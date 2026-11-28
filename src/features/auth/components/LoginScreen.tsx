@@ -43,8 +43,9 @@ export function LoginScreen({ expired = false }: { expired?: boolean }) {
   });
 
   return (
-    <main className="flex min-h-dvh items-center justify-center p-4">
-      <Card className="w-full max-w-sm">
+    // Grand écran : carte de 460 px centrée sur un fond dégradé bleu nuit.
+    <main className="flex min-h-dvh items-center justify-center p-4 md:bg-[radial-gradient(circle_at_50%_40%,var(--hero-from),var(--hero-to))]">
+      <Card className="w-full max-w-sm md:max-w-[460px] md:p-8">
         <CardTitle>{t("connexion.titre")}</CardTitle>
         <form
           onSubmit={(e) => void onSubmit(e)}
