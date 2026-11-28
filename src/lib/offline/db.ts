@@ -1,0 +1,135 @@
+import Dexie, { type EntityTable } from "dexie";
+
+/**
+ * Base locale IndexedDB (Dexie). Les écrans hors ligne lisent et écrivent ici ;
+ * le moteur de synchronisation échange ensuite avec l'API (ADR-0005 de l'API).
+ *
+ * Étape 1 : schéma et file d'attente. Les tables métier sont remplies à partir
+ * de l'étape 2 (catalogue) et 4 (ventes). Aucune base n'est encore en
+ * production : la version 1 peut changer jusqu'à la première mise en service,
+ * ensuite chaque changement passe par `this.version(n + 1)`.
+ */
+
+export interface LocalProduct {
+  id: string;
+  nom: string;
+  categoryId: string | null;
+  unitId: string;
+  supplierId: string | null;
+  /** Prix de l'unité de base. */
+  prixVente: number;
+  /** Absent pour un vendeur : les coûts ne sont jamais copiés (SYN-04). */
+  prixAchat?: number;
+  coutRevient?: number;
+  seuilAlerte: number;
+  codeBarres: string | null;
+  actif: boolean;
+}
+
+/** Unité de base (pièce, kg…). `decimale` autorise 2,5 (RG-17). */
+export interface LocalUnit {
+  id: string;
+  nom: string;
+  decimale: boolean;
+  actif: boolean;
+}
+
+/** Conditionnement d'un produit : Carton = 24 pièces (RG-21, ADR 0007 de l'API). */
+export interface LocalPackaging {
+  id: string;
+  productId: string;
+  nom: string;
+  quantiteBase: number;
+  /** Prix de gros ; null = quantiteBase × prix unitaire. */
+  prixVente: number | null;
+  codeBarres: string | null;
+  actif: boolean;
+}
+
+export interface LocalCategory {
+  id: string;
+  nom: string;
+  actif: boolean;
+}
+
+export interface LocalStock {
+  productId: string;
+  quantite: number;
+}
+
+export interface LocalCustomer {
+  id: string;
+  nom: string;
+  telephone: string | null;
+}
+
+export type OperationType =
+  | "sale.create"
+  | "sale.cancel"
+  | "customer.create"
+  | "customer.payment"
+  | "product.create"
+  | "product.update"
+  | "stock.correction"
+  | "stock.exit"
+  | "expense.create"
+  | "purchase.create"
+  | "purchase.receive"
+  | "supplier.payment";
+
+export type OperationStatus = "pending" | "sending" | "error";
+
+/** Une opération en attente d'envoi (format de `POST /sync/push`). */
+export interface OutboxOperation {
+  opId: string;
+  type: OperationType;
+  entityId: string;
+  userId: string;
+  deviceId: string;
+  occurredAt: string;
+  payload: unknown;
+  status: OperationStatus;
+  attempts: number;
+  lastError: string | null;
+  /** Ordre de création : les opérations partent dans cet ordre. */
+  seq?: number;
+}
+
+export interface MetaEntry {
+  key: string;
+  value: string;
+}
+
+export class BoutiqueDb extends Dexie {
+  products!: EntityTable<LocalProduct, "id">;
+  packagings!: EntityTable<LocalPackaging, "id">;
+  units!: EntityTable<LocalUnit, "id">;
+  categories!: EntityTable<LocalCategory, "id">;
+  stock!: EntityTable<LocalStock, "productId">;
+  customers!: EntityTable<LocalCustomer, "id">;
+  outbox!: EntityTable<OutboxOperation, "seq">;
+  meta!: EntityTable<MetaEntry, "key">;
+
+  constructor(name = "boutique") {
+    super(name);
+    this.version(1).stores({
+      products: "id, nom, codeBarres, categoryId",
+      // Scanner le code d'un carton doit retrouver le conditionnement.
+      packagings: "id, productId, codeBarres",
+      units: "id",
+      categories: "id, nom",
+      stock: "productId",
+      customers: "id, nom, telephone",
+      outbox: "++seq, &opId, status",
+      meta: "key",
+    });
+  }
+}
+
+let instance: BoutiqueDb | null = null;
+
+/** Base de l'appareil (créée à la première utilisation, côté navigateur). */
+export function getDb(): BoutiqueDb {
+  instance ??= new BoutiqueDb();
+  return instance;
+}

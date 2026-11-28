@@ -1,0 +1,61 @@
+/**
+ * Erreur d'API typée. On branche le comportement sur `code`, jamais sur le
+ * texte de `message` (voir boutique-api/docs/error-codes.md).
+ */
+export const API_ERROR_CODES = [
+  "LOGIN_TEMPORARILY_LOCKED",
+  "MUST_CHANGE_PASSWORD",
+  "DEVICE_NOT_REGISTERED",
+  "IDENTIFIANT_ALREADY_USED",
+  "BARCODE_ALREADY_USED",
+  "PACKAGING_INVALID_QUANTITY",
+  "DECIMAL_NOT_ALLOWED",
+  "NAME_ALREADY_USED",
+  "REASON_INVALID",
+  "MOVEMENT_ALREADY_REVERSED",
+  "MOVEMENT_NOT_REVERSIBLE",
+  "INVENTORY_CLOSED",
+  "INVENTORY_ALREADY_OPEN",
+  "RECEPTION_EXCEEDS_ORDERED",
+  "DISCOUNT_ABOVE_LIMIT",
+  "SALE_ALREADY_CANCELLED",
+  "PAYMENT_EXCEEDS_DEBT",
+  // Posé par le proxy Next.js quand l'API ne répond pas.
+  "BACKEND_UNREACHABLE",
+  // Posé par le client quand le réseau est coupé.
+  "NETWORK",
+] as const;
+
+export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: ApiErrorCode | undefined;
+  readonly details: Record<string, unknown> | undefined;
+  /** Messages de validation, un par champ fautif. */
+  readonly messages: readonly string[];
+
+  constructor(params: {
+    status: number;
+    message: string | readonly string[];
+    code?: string | undefined;
+    details?: Record<string, unknown> | undefined;
+  }) {
+    const messages =
+      typeof params.message === "string" ? [params.message] : params.message;
+    super(messages[0] ?? "Erreur");
+    this.name = "ApiError";
+    this.status = params.status;
+    this.code = isKnownCode(params.code) ? params.code : undefined;
+    this.details = params.details;
+    this.messages = messages;
+  }
+}
+
+function isKnownCode(code: string | undefined): code is ApiErrorCode {
+  return code !== undefined && (API_ERROR_CODES as readonly string[]).includes(code);
+}
+
+export function isApiError(value: unknown): value is ApiError {
+  return value instanceof ApiError;
+}

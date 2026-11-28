@@ -1,0 +1,66 @@
+{
+  "app": {
+    "nom": "Ma boutique"
+  },
+  "connexion": {
+    "titre": "Connexion",
+    "identifiant": "Identifiant (téléphone)",
+    "motDePasse": "Mot de passe",
+    "valider": "Se connecter",
+    "enCours": "Connexion…",
+    "expiree": "Votre session a expiré. Reconnectez-vous.",
+    "erreurIdentifiants": "Identifiant ou mot de passe incorrect.",
+    "horsLigne": "Pas de connexion Internet. La connexion hors ligne arrivera avec la synchronisation."
+  },
+  "motDePasse": {
+    "titre": "Choisir votre mot de passe",
+    "explication": "Votre mot de passe actuel est provisoire. Choisissez-en un nouveau pour continuer.",
+    "actuel": "Mot de passe actuel",
+    "nouveau": "Nouveau mot de passe",
+    "confirmation": "Confirmer le nouveau mot de passe",
+    "valider": "Enregistrer",
+    "differents": "Les deux mots de passe ne sont pas identiques.",
+    "tropCourt": "Au moins 6 caractères."
+  },
+  "menu": {
+    "accueil": "Accueil",
+    "vendre": "Vendre",
+    "produits": "Produits",
+    "clients": "Clients",
+    "utilisateurs": "Utilisateurs",
+    "deconnexion": "Se déconnecter"
+  },
+  "connexionReseau": {
+    "enLigne": "En ligne",
+    "horsLigne": "Hors ligne"
+  },
+  "accueil": {
+    "bonjour": "Bonjour {nom}",
+    "aVenir": "Le tableau de bord du jour arrive à l'étape 5. Commencez par les produits (étape 2) et la vente (étape 3)."
+  },
+  "aVenir": {
+    "titre": "Bientôt disponible",
+    "texte": "Cet écran sera construit à l'étape {etape} du plan de développement."
+  },
+  "utilisateurs": {
+    "titre": "Utilisateurs",
+    "ajouter": "Ajouter un vendeur",
+    "nom": "Nom",
+    "identifiant": "Identifiant",
+    "role": "Rôle",
+    "statut": "Statut",
+    "actif": "Actif",
+    "inactif": "Désactivé",
+    "motDePasseProvisoire": "Mot de passe provisoire",
+    "creer": "Créer le compte",
+    "aucun": "Aucun compte pour le moment.",
+    "roles": {
+      "ADMIN": "Administrateur",
+      "VENDEUR": "Vendeur"
+    }
+  },
+  "erreurs": {
+    "generique": "Une erreur est survenue. Réessayez.",
+    "reseau": "Impossible de joindre le serveur."
+  }
+}

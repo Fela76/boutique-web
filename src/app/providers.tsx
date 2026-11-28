@@ -1,0 +1,46 @@
+"use client";
+
+import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { useState, type ReactNode } from "react";
+import { isApiError } from "@/lib/api/errors";
+
+/**
+ * Une session morte (401 après tentative de renouvellement par le proxy)
+ * renvoie vers la connexion ; un mot de passe provisoire vers son écran.
+ */
+function handleGlobalError(error: unknown): void {
+  if (!isApiError(error)) {
+    return;
+  }
+  // Rechargement complet voulu : il vide le cache de la session morte.
+  if (error.status === 401) {
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- rechargement complet voulu
+    window.location.assign("/connexion?expire=1");
+  } else if (error.code === "MUST_CHANGE_PASSWORD") {
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- hors composant : pas de routeur
+    window.location.assign("/changer-mot-de-passe");
+  }
+}
+
+export function Providers({ children }: { children: ReactNode }) {
+  const [client] = useState(
+    () =>
+      new QueryClient({
+        queryCache: new QueryCache({ onError: handleGlobalError }),
+        defaultOptions: {
+          queries: {
+            retry: (count, error) =>
+              !(isApiError(error) && error.status >= 400 && error.status < 500) &&
+              count < 2,
+            refetchOnWindowFocus: false,
+          },
+        },
+      }),
+  );
+  return (
+    <QueryClientProvider client={client}>
+      <NuqsAdapter>{children}</NuqsAdapter>
+    </QueryClientProvider>
+  );
+}

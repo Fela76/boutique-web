@@ -1,0 +1,32 @@
+# Déploiement sur le VPS : `web` (Next.js) + `proxy` (Caddy, HTTPS).
+# L'API (boutique-api) tourne sur le même réseau Docker `boutique` et n'a aucun
+# port public. La base est sur Neon.
+#
+#   docker network create boutique   (une seule fois)
+services:
+  web:
+    image: boutique-web:latest
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://api:3000
+    networks:
+      - boutique
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    networks:
+      - boutique
+
+networks:
+  boutique:
+    external: true
+
+volumes:
+  caddy-data:

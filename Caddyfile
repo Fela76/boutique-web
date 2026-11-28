@@ -1,0 +1,7 @@
+# Remplacer app.example.com par le domaine réel (question ouverte du PRD).
+# Caddy obtient et renouvelle le certificat HTTPS tout seul.
+# Tout va vers Next.js : l'API n'est jamais exposée.
+app.example.com {
+	encode gzip
+	reverse_proxy web:3000
+}

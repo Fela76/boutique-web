@@ -1,0 +1,111 @@
+import * as z from "zod";
+import { ApiError } from "./errors";
+
+/**
+ * Client HTTP unique du navigateur (règle SmartSMS : aucun `fetch` dispersé
+ * dans les composants). Il appelle le proxy `/api/…`, lit l'enveloppe
+ * `{ success, data, meta }` et valide `data` avec un schéma zod : une dérive
+ * du contrat se voit comme une erreur, pas comme un écran faux.
+ */
+const errorEnvelopeSchema = z.object({
+  success: z.literal(false),
+  error: z.object({
+    statusCode: z.number(),
+    message: z.union([z.string(), z.array(z.string())]),
+    code: z.string().optional(),
+    details: z.record(z.string(), z.unknown()).optional(),
+  }),
+});
+
+const pageMetaSchema = z.object({
+  page: z.number(),
+  limit: z.number(),
+  total: z.number(),
+  totalPages: z.number(),
+});
+
+export type PageMeta = z.infer<typeof pageMetaSchema>;
+export interface Page<T> {
+  items: T[];
+  meta: PageMeta;
+}
+
+type Query = Record<string, string | number | boolean | undefined>;
+type Method = "GET" | "POST" | "PATCH" | "DELETE";
+
+function buildUrl(path: string, query?: Query): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query ?? {})) {
+    if (value !== undefined && value !== "") {
+      params.set(key, String(value));
+    }
+  }
+  const search = params.toString();
+  return `/api${path}${search === "" ? "" : `?${search}`}`;
+}
+
+async function send(method: Method, path: string, body?: unknown, query?: Query) {
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path, query), {
+      method,
+      headers: body === undefined ? {} : { "Content-Type": "application/json" },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      credentials: "same-origin",
+    });
+  } catch {
+    throw new ApiError({ status: 0, code: "NETWORK", message: "Pas de connexion." });
+  }
+  if (response.status === 204) {
+    return null;
+  }
+  const payload: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    const parsed = errorEnvelopeSchema.safeParse(payload);
+    throw parsed.success
+      ? new ApiError({
+          status: response.status,
+          message: parsed.data.error.message,
+          code: parsed.data.error.code,
+          details: parsed.data.error.details,
+        })
+      : new ApiError({ status: response.status, message: "Erreur inattendue." });
+  }
+  return payload;
+}
+
+function parseData<T>(payload: unknown, schema: z.ZodType<T>): T {
+  return z.object({ success: z.literal(true), data: schema }).parse(payload).data;
+}
+
+export const api = {
+  async get<T>(path: string, schema: z.ZodType<T>, query?: Query): Promise<T> {
+    return parseData(await send("GET", path, undefined, query), schema);
+  },
+  async post<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
+    return parseData(await send("POST", path, body), schema);
+  },
+  async patch<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
+    return parseData(await send("PATCH", path, body), schema);
+  },
+  /** Pour une route qui répond 204 sans corps. */
+  async postNoContent(path: string, body?: unknown): Promise<void> {
+    await send("POST", path, body);
+  },
+  /** Liste paginée : les éléments dans `data`, la pagination dans `meta`. */
+  async getPage<T>(
+    path: string,
+    itemSchema: z.ZodType<T>,
+    query?: Query,
+  ): Promise<Page<T>> {
+    const payload = await send("GET", path, undefined, query);
+    const parsed = z
+      .object({
+        success: z.literal(true),
+        data: z.array(itemSchema),
+        meta: pageMetaSchema,
+      })
+      .parse(payload);
+    return { items: parsed.data, meta: parsed.meta };
+  },
+};

@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/*
+ * Jetons de couleur repris du design Boutik v18 (clair), v18 sombre et
+ * v19 desktop — voir docs/design/README.md. Convention shadcn/ui.
+ * Une couleur du design est foncée ici pour passer le contraste AA en plein
+ * soleil : texte secondaire clair (#8A8597 → #6B6678).
+ */
+:root {
+  color-scheme: light;
+  --background: #fcfbf8;
+  --foreground: #1f2241; /* bleu nuit */
+  --card: #ffffff;
+  --muted: #f3efe8; /* fond des champs et des puces */
+  --muted-foreground: #6b6678;
+  --border: #ece7df;
+  --primary: #262a4f; /* boutons, en-têtes, menu latéral */
+  --primary-foreground: #ffffff;
+  --accent: #f5c842; /* jaune : Vendre, onglet actif, montants clés */
+  --accent-foreground: #1f2241;
+  --sidebar: #262a4f;
+  --sidebar-foreground: #c9cbe0;
+  --sidebar-active: #f5c842;
+  --sidebar-active-foreground: #262a4f;
+  --destructive: #b91c1c;
+  --destructive-muted: #fee2e2;
+  --success: #047857;
+  --success-muted: #d1fae5;
+  --warning: #b45309;
+  --warning-muted: #fef3c7;
+  --radius: 0.875rem; /* 14 px ; cartes 22 px, puces et boutons en pilule */
+}
+
+/* Mode sombre (Boutik v18 sombre) : classe `dark` sur <html>, posée selon le
+   choix de l'utilisateur ou, à défaut, selon le système (tâche F-03). */
+.dark {
+  color-scheme: dark;
+  --background: #22253e;
+  --foreground: #f2efe8;
+  --card: #2d3150;
+  --muted: #373b5b;
+  --muted-foreground: #aeabc2;
+  --border: #444868;
+  --primary: #f5c842; /* en sombre, l'action principale passe au jaune */
+  --primary-foreground: #22253e;
+  --accent: #f5c842;
+  --accent-foreground: #22253e;
+  --sidebar: #1b1e3a;
+  --sidebar-foreground: #c9cbe0;
+  --sidebar-active: #f5c842;
+  --sidebar-active-foreground: #22253e;
+  --destructive: #f87171;
+  --destructive-muted: #3f2a3d;
+  --success: #34d399;
+  --success-muted: #23423f;
+  --warning: #fbbf24;
+  --warning-muted: #3f3a35;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-muted: var(--destructive-muted);
+  --color-success: var(--success);
+  --color-success-muted: var(--success-muted);
+  --color-warning: var(--warning);
+  --color-warning-muted: var(--warning-muted);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --radius-md: var(--radius);
+  --radius-card: 1.375rem;
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  /* Manrope et Geist Mono : chargées par next/font (tâche F-03 de docs/roadmap.md). */
+  font-family: var(--font-sans);
+}
