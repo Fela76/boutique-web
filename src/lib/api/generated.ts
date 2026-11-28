@@ -196,6 +196,38 @@ export interface paths {
         patch: operations["BoutiqueController_update_v1"];
         trace?: never;
     };
+    "/api/v1/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UnitsController_list_v1"];
+        put?: never;
+        post: operations["UnitsController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["UnitsController_update_v1"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -324,6 +356,41 @@ export interface components {
             telephone?: string;
             /** @description Remise maximale autorisée au vendeur, en % (RG-04). */
             plafondRemisePct?: number;
+        };
+        UnitResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Identifiant stable, jamais modifié.
+             * @example PIECE
+             */
+            code: string;
+            /** @example pièce */
+            nom: string;
+            /** @description Accepte une quantité décimale (kg, litre…). */
+            decimale: boolean;
+            actif: boolean;
+        };
+        CreateUnitDto: {
+            /**
+             * @description Nom affiché. Unique dans la boutique, sans tenir compte de la casse ni des accents.
+             * @example planche
+             */
+            nom: string;
+            /**
+             * @description Accepte une quantité décimale (2,5 kg). Ne peut plus changer après la création.
+             * @default false
+             */
+            decimale: Record<string, never>;
+        };
+        UpdateUnitDto: {
+            /**
+             * @description Nouveau nom.
+             * @example planche
+             */
+            nom?: string;
+            /** @description Désactiver retire l’unité des nouveaux produits ; les produits existants la gardent. */
+            actif?: boolean;
         };
     };
     responses: never;
@@ -661,6 +728,88 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BoutiqueResponseDto"];
                 };
+            };
+        };
+    };
+    UnitsController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Toutes les unités, actives ou non, triées par nom. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitResponseDto"][];
+                };
+            };
+        };
+    };
+    UnitsController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateUnitDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitResponseDto"];
+                };
+            };
+            /** @description NAME_ALREADY_USED : ce nom existe déjà. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UnitsController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUnitDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitResponseDto"];
+                };
+            };
+            /** @description NAME_ALREADY_USED : ce nom existe déjà. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

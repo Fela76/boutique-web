@@ -538,6 +538,120 @@
           "boutique"
         ]
       }
+    },
+    "/api/v1/units": {
+      "get": {
+        "operationId": "UnitsController_list_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Toutes les unités, actives ou non, triées par nom.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnitResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "units"
+        ]
+      },
+      "post": {
+        "operationId": "UnitsController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUnitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NAME_ALREADY_USED : ce nom existe déjà."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "units"
+        ]
+      }
+    },
+    "/api/v1/units/{id}": {
+      "patch": {
+        "operationId": "UnitsController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUnitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NAME_ALREADY_USED : ce nom existe déjà."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "units"
+        ]
+      }
     }
   },
   "info": {
@@ -958,6 +1072,70 @@
             "minimum": 0,
             "maximum": 100,
             "description": "Remise maximale autorisée au vendeur, en % (RG-04)."
+          }
+        }
+      },
+      "UnitResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "PIECE",
+            "description": "Identifiant stable, jamais modifié."
+          },
+          "nom": {
+            "type": "string",
+            "example": "pièce"
+          },
+          "decimale": {
+            "type": "boolean",
+            "description": "Accepte une quantité décimale (kg, litre…)."
+          },
+          "actif": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "nom",
+          "decimale",
+          "actif"
+        ]
+      },
+      "CreateUnitDto": {
+        "type": "object",
+        "properties": {
+          "nom": {
+            "type": "string",
+            "example": "planche",
+            "description": "Nom affiché. Unique dans la boutique, sans tenir compte de la casse ni des accents."
+          },
+          "decimale": {
+            "type": "object",
+            "default": false,
+            "description": "Accepte une quantité décimale (2,5 kg). Ne peut plus changer après la création."
+          }
+        },
+        "required": [
+          "nom"
+        ]
+      },
+      "UpdateUnitDto": {
+        "type": "object",
+        "properties": {
+          "nom": {
+            "type": "string",
+            "example": "planche",
+            "description": "Nouveau nom."
+          },
+          "actif": {
+            "type": "boolean",
+            "description": "Désactiver retire l’unité des nouveaux produits ; les produits existants la gardent."
           }
         }
       }
