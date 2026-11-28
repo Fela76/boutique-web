@@ -1,13 +1,11 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
+/** Carte du design : fond `card`, arrondi de 22 px. */
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn(
-        "rounded-md border border-border bg-background p-4 shadow-sm",
-        className,
-      )}
+      className={cn("rounded-card border border-border bg-card p-4 shadow-sm", className)}
       {...props}
     />
   );

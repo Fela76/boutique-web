@@ -22,6 +22,8 @@
   --sidebar-foreground: #c9cbe0;
   --sidebar-active: #f5c842;
   --sidebar-active-foreground: #262a4f;
+  --hero-from: #3b4072; /* fond dégradé de la connexion sur grand écran */
+  --hero-to: #1b1e3a;
   --destructive: #b91c1c;
   --destructive-muted: #fee2e2;
   --success: #047857;
@@ -31,8 +33,9 @@
   --radius: 0.875rem; /* 14 px ; cartes 22 px, puces et boutons en pilule */
 }
 
-/* Mode sombre (Boutik v18 sombre) : classe `dark` sur <html>, posée selon le
-   choix de l'utilisateur ou, à défaut, selon le système (tâche F-03). */
+/* Mode sombre (Boutik v18 sombre) : classe `dark` sur <html>, posée avant
+   l'affichage selon le choix de l'utilisateur ou, à défaut, selon le système
+   (voir lib/theme). */
 .dark {
   color-scheme: dark;
   --background: #22253e;
@@ -49,6 +52,8 @@
   --sidebar-foreground: #c9cbe0;
   --sidebar-active: #f5c842;
   --sidebar-active-foreground: #22253e;
+  --hero-from: #25324f;
+  --hero-to: #0b1220;
   --destructive: #f87171;
   --destructive-muted: #3f2a3d;
   --success: #34d399;
@@ -80,10 +85,15 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-active: var(--sidebar-active);
   --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-hero-from: var(--hero-from);
+  --color-hero-to: var(--hero-to);
   --radius-md: var(--radius);
   --radius-card: 1.375rem;
-  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
+  /* `--font-manrope` et `--font-geist-mono` viennent de next/font (app/layout.tsx). */
+  --font-sans:
+    var(--font-manrope), "Manrope", system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
 }
 
 html {
@@ -93,6 +103,5 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  /* Manrope et Geist Mono : chargées par next/font (tâche F-03 de docs/roadmap.md). */
   font-family: var(--font-sans);
 }

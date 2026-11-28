@@ -1,28 +1,33 @@
 "use client";
 
 import { LogOut } from "lucide-react";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, type ReactNode } from "react";
 import { ConnectionIndicator } from "@/components/shared/ConnectionIndicator";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Button } from "@/components/ui/button";
-import { NAVIGATION } from "@/config/navigation";
-import { api } from "@/lib/api/client";
-import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { cn } from "@/lib/utils";
+import { BottomBar } from "./BottomBar";
+import { Sidebar } from "./Sidebar";
+import { SideRail } from "./SideRail";
+import { useLogout } from "./use-logout";
 
 const CHANGE_PASSWORD_PATH = "/changer-mot-de-passe";
+/** L'Accueil prend toute la largeur sur ordinateur ; les autres écrans restent en colonne. */
+const FULL_WIDTH_PATHS = ["/accueil"];
 
 /**
- * Cadre des écrans connectés : en-tête, menu filtré par permissions (barre en
- * bas sur téléphone, colonne à gauche sur ordinateur), état de connexion.
+ * Cadre des écrans connectés, une seule application sur trois largeurs :
+ * barre du bas (téléphone), rail de 92 px (tablette), menu latéral de 236 px
+ * (ordinateur). Le menu est filtré par rôle et permissions.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const t = useTranslations();
   const pathname = usePathname();
   const router = useRouter();
+  const logout = useLogout();
   const { data: user } = useCurrentUser();
 
   // Mot de passe provisoire : tout le reste est bloqué par l'API.
@@ -32,51 +37,36 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }, [user, pathname, router]);
 
-  const items = NAVIGATION.filter((item) => can(user, item.permission));
-
-  async function logout(): Promise<void> {
-    await api.postNoContent("/logout").catch(() => undefined);
-    router.replace("/connexion");
-  }
+  const fullWidth = FULL_WIDTH_PATHS.includes(pathname);
 
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
-      <nav
-        aria-label="Menu principal"
-        className="order-last border-t border-border bg-background md:order-first md:w-56 md:border-t-0 md:border-r"
-      >
-        <ul className="flex justify-around md:flex-col md:gap-1 md:p-3">
-          {items.map(({ href, label, icon: Icon }) => (
-            <li key={href}>
-              <Link
-                href={href}
-                className={cn(
-                  "flex min-h-14 flex-col items-center justify-center gap-1 rounded-md px-3 text-sm md:flex-row md:justify-start md:text-base",
-                  pathname.startsWith(href)
-                    ? "text-primary font-semibold"
-                    : "text-foreground",
-                )}
-              >
-                <Icon className="size-5" aria-hidden />
-                {t(`menu.${label}`)}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="flex flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+    <div className="flex min-h-dvh">
+      {user !== undefined ? <SideRail user={user} /> : null}
+      {user !== undefined ? <Sidebar user={user} /> : null}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 xl:hidden">
           <span className="text-lg font-semibold">{t("app.nom")}</span>
           <div className="flex items-center gap-2">
             <ConnectionIndicator />
-            <Button variant="ghost" size="icon" onClick={() => void logout()}>
-              <LogOut className="size-5" aria-hidden />
-              <span className="sr-only">{t("menu.deconnexion")}</span>
-            </Button>
+            <span className="flex items-center gap-1 md:hidden">
+              <ThemeToggle />
+              <Button variant="ghost" size="icon" onClick={() => void logout()}>
+                <LogOut className="size-5" aria-hidden />
+                <span className="sr-only">{t("menu.deconnexion")}</span>
+              </Button>
+            </span>
           </div>
         </header>
-        <main className="flex-1 p-4">{children}</main>
+        <main
+          className={cn(
+            "mx-auto w-full flex-1 p-4 pb-28 md:max-w-[760px] md:pb-6 xl:max-w-[820px]",
+            fullWidth && "xl:max-w-none",
+          )}
+        >
+          {children}
+        </main>
       </div>
+      {user !== undefined ? <BottomBar user={user} /> : null}
     </div>
   );
 }

@@ -25,10 +25,49 @@
   "menu": {
     "accueil": "Accueil",
     "vendre": "Vendre",
+    "ventesDuJour": "Ventes du jour",
+    "mesVentes": "Mes ventes",
+    "stock": "Stock",
     "produits": "Produits",
     "clients": "Clients",
+    "achats": "Achats",
+    "depenses": "Dépenses",
+    "rapports": "Rapports",
+    "synchro": "Synchro",
+    "reglages": "Réglages",
+    "plus": "Plus",
+    "historique": "Historique des ventes",
+    "fournisseurs": "Fournisseurs",
+    "aCommander": "À commander",
+    "inventaires": "Inventaires",
+    "mouvements": "Mouvements",
+    "categories": "Catégories",
+    "synchronisation": "Synchronisation",
     "utilisateurs": "Utilisateurs",
     "deconnexion": "Se déconnecter"
+  },
+  "navigation": {
+    "principale": "Menu principal",
+    "scanner": "Scanner un produit",
+    "retour": "Retour",
+    "fermer": "Fermer"
+  },
+  "theme": {
+    "passerSombre": "Passer en mode sombre",
+    "passerClair": "Passer en mode clair"
+  },
+  "reglages": {
+    "titre": "Réglages",
+    "apparence": "Apparence",
+    "theme": {
+      "groupe": "Thème de l'application",
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Système"
+    },
+    "compte": "Mon compte",
+    "changerMotDePasse": "Changer mon mot de passe",
+    "utilisateurs": "Gérer les utilisateurs"
   },
   "connexionReseau": {
     "enLigne": "En ligne",
@@ -40,7 +79,8 @@
   },
   "aVenir": {
     "titre": "Bientôt disponible",
-    "texte": "Cet écran sera construit à l'étape {etape} du plan de développement."
+    "texte": "Cet écran sera construit à l'étape {etape} du plan de développement.",
+    "texteGenerique": "Cet écran sera construit dans une prochaine étape du plan de développement."
   },
   "utilisateurs": {
     "titre": "Utilisateurs",
