@@ -260,6 +260,54 @@ export interface paths {
         patch: operations["CategoriesController_update_v1"];
         trace?: never;
     };
+    "/api/v1/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductsController_list_v1"];
+        put?: never;
+        post: operations["ProductsController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/by-barcode/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductsController_findByBarcode_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductsController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ProductsController_update_v1"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -447,6 +495,128 @@ export interface components {
              */
             nom?: string;
             /** @description Désactiver retire la catégorie des nouveaux produits ; ses produits la gardent. Une catégorie ne se supprime jamais. */
+            actif?: boolean;
+        };
+        ProductUnitDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example pièce */
+            nom: string;
+            /** @description Accepte une quantité décimale (kg, litre…). */
+            decimale: boolean;
+        };
+        ProductCategoryDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+        };
+        ProductResponseDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+            unite: components["schemas"]["ProductUnitDto"];
+            categorie: components["schemas"]["ProductCategoryDto"] | null;
+            /** Format: uuid */
+            fournisseurId: string | null;
+            /** @description GNF, par unité de base. */
+            prixVente: number;
+            /** @description GNF. Absent sans la permission `products.read-cost`. */
+            prixAchat?: number;
+            /** @description GNF. Absent sans la permission `products.read-cost`. */
+            coutRevient?: number;
+            seuilAlerte: number;
+            /** @example 2027-03-31 */
+            datePeremption: string | null;
+            codeBarres: string | null;
+            /** @description Code généré par la boutique (EAN-13 de 20 à 29). */
+            codeInterne: boolean;
+            actif: boolean;
+            /** @description Stock en unité de base. */
+            stock: number;
+            /** @enum {string} */
+            etatStock: "NORMAL" | "FAIBLE" | "EPUISE" | "NEGATIF";
+            createdAt: string;
+        };
+        ScannedPackagingDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Carton */
+            nom: string;
+            /**
+             * @description Nombre d’unités de base dans un conditionnement.
+             * @example 24
+             */
+            quantiteBase: number;
+            /** @description Prix de gros du conditionnement, en GNF. */
+            prixVente: number | null;
+        };
+        ScanResultDto: {
+            produit: components["schemas"]["ProductResponseDto"];
+            /** @description Renseigné quand le code scanné est celui d’un conditionnement (carton…). */
+            conditionnement: components["schemas"]["ScannedPackagingDto"] | null;
+        };
+        CreateProductDto: {
+            /** @example Savon Lux 125 g */
+            nom: string;
+            /**
+             * Format: uuid
+             * @description Unité de vente. Ne change plus après la création : le stock est tenu dans cette unité.
+             */
+            unitId: string;
+            /**
+             * @description Prix de vente de l’unité de base, en GNF.
+             * @example 2500
+             */
+            prixVente: number;
+            /**
+             * @description Prix d’achat de référence, en GNF.
+             * @default 0
+             * @example 1800
+             */
+            prixAchat: number;
+            /** Format: uuid */
+            categoryId?: Record<string, never> | null;
+            /**
+             * Format: uuid
+             * @description Fournisseur principal (facultatif).
+             */
+            supplierId?: Record<string, never> | null;
+            /**
+             * @description Seuil d’alerte, en unité de base. Décimal seulement pour une unité décimale (RG-17).
+             * @default 0
+             * @example 5
+             */
+            seuilAlerte: number;
+            /** @example 2027-03-31 */
+            datePeremption?: Record<string, never> | null;
+            /**
+             * @description Code du fabricant ou code interne.
+             * @example 6001234567890
+             */
+            codeBarres?: Record<string, never> | null;
+        };
+        UpdateProductDto: {
+            nom?: string;
+            /**
+             * Format: uuid
+             * @description `null` retire la catégorie.
+             */
+            categoryId?: Record<string, never> | null;
+            /**
+             * Format: uuid
+             * @description `null` retire le fournisseur.
+             */
+            supplierId?: Record<string, never> | null;
+            /** @description Un changement de prix est ajouté à l’historique. */
+            prixVente?: number;
+            /** @description Un changement de prix est ajouté à l’historique. */
+            prixAchat?: number;
+            seuilAlerte?: number;
+            /** @description `null` efface la date. */
+            datePeremption?: Record<string, never> | null;
+            /** @description `null` efface le code. */
+            codeBarres?: Record<string, never> | null;
+            /** @description Désactiver retire le produit de la vente ; il reste dans l’historique. Un produit ne se supprime jamais. */
             actif?: boolean;
         };
     };
@@ -945,6 +1115,180 @@ export interface operations {
             };
             /** @description NAME_ALREADY_USED : ce nom existe déjà. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+                sortBy?: string;
+                sortOrder?: "asc" | "desc";
+                /** @description Nom (début ou milieu), code-barres du produit ou de son conditionnement. */
+                search?: string;
+                categoryId?: string;
+                supplierId?: string;
+                /** @description Seulement les produits sans fournisseur (RG-23). */
+                sansFournisseur?: boolean;
+                etatStock?: "NORMAL" | "FAIBLE" | "EPUISE" | "NEGATIF";
+                /** @description Absent : actifs et inactifs. */
+                actif?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Liste paginée. Filtres : recherche, catégorie, fournisseur (ou sans), état du stock, actif. Les coûts n’apparaissent qu’avec `products.read-cost`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductResponseDto"][];
+                };
+            };
+        };
+    };
+    ProductsController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProductDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductResponseDto"];
+                };
+            };
+            /** @description BARCODE_ALREADY_USED : ce code appartient déjà à un produit actif (`details.productId`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description DECIMAL_NOT_ALLOWED : l’unité se compte en entiers (`details.unit`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_findByBarcode_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Trouve un produit actif par son code, ou par celui d’un de ses conditionnements (alors `conditionnement` est renseigné). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanResultDto"];
+                };
+            };
+            /** @description Aucun produit actif avec ce code. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductResponseDto"];
+                };
+            };
+            /** @description Produit introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProductDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductResponseDto"];
+                };
+            };
+            /** @description Produit introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description BARCODE_ALREADY_USED : ce code appartient déjà à un produit actif (`details.productId`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description DECIMAL_NOT_ALLOWED : l’unité se compte en entiers (`details.unit`). */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
