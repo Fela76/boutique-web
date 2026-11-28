@@ -766,6 +766,313 @@
           "categories"
         ]
       }
+    },
+    "/api/v1/products": {
+      "get": {
+        "operationId": "ProductsController_list_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Nom (début ou milieu), code-barres du produit ou de son conditionnement.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "supplierId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sansFournisseur",
+            "required": false,
+            "in": "query",
+            "description": "Seulement les produits sans fournisseur (RG-23).",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "etatStock",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NORMAL",
+                "FAIBLE",
+                "EPUISE",
+                "NEGATIF"
+              ]
+            }
+          },
+          {
+            "name": "actif",
+            "required": false,
+            "in": "query",
+            "description": "Absent : actifs et inactifs.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste paginée. Filtres : recherche, catégorie, fournisseur (ou sans), état du stock, actif. Les coûts n’apparaissent qu’avec `products.read-cost`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "products"
+        ]
+      },
+      "post": {
+        "operationId": "ProductsController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "BARCODE_ALREADY_USED : ce code appartient déjà à un produit actif (`details.productId`)."
+          },
+          "422": {
+            "description": "DECIMAL_NOT_ALLOWED : l’unité se compte en entiers (`details.unit`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/v1/products/by-barcode/{code}": {
+      "get": {
+        "operationId": "ProductsController_findByBarcode_v1",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trouve un produit actif par son code, ou par celui d’un de ses conditionnements (alors `conditionnement` est renseigné).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanResultDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Aucun produit actif avec ce code."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/v1/products/{id}": {
+      "get": {
+        "operationId": "ProductsController_get_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produit introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "products"
+        ]
+      },
+      "patch": {
+        "operationId": "ProductsController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produit introuvable."
+          },
+          "409": {
+            "description": "BARCODE_ALREADY_USED : ce code appartient déjà à un produit actif (`details.productId`)."
+          },
+          "422": {
+            "description": "DECIMAL_NOT_ALLOWED : l’unité se compte en entiers (`details.unit`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "products"
+        ]
+      }
     }
   },
   "info": {
@@ -1303,6 +1610,290 @@
           "actif": {
             "type": "boolean",
             "description": "Désactiver retire la catégorie des nouveaux produits ; ses produits la gardent. Une catégorie ne se supprime jamais."
+          }
+        }
+      },
+      "ProductUnitDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string",
+            "example": "pièce"
+          },
+          "decimale": {
+            "type": "boolean",
+            "description": "Accepte une quantité décimale (kg, litre…)."
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "decimale"
+        ]
+      },
+      "ProductCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom"
+        ]
+      },
+      "ProductResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "unite": {
+            "$ref": "#/components/schemas/ProductUnitDto"
+          },
+          "categorie": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductCategoryDto"
+              }
+            ]
+          },
+          "fournisseurId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "prixVente": {
+            "type": "number",
+            "description": "GNF, par unité de base."
+          },
+          "prixAchat": {
+            "type": "number",
+            "description": "GNF. Absent sans la permission `products.read-cost`."
+          },
+          "coutRevient": {
+            "type": "number",
+            "description": "GNF. Absent sans la permission `products.read-cost`."
+          },
+          "seuilAlerte": {
+            "type": "number"
+          },
+          "datePeremption": {
+            "type": "string",
+            "example": "2027-03-31",
+            "nullable": true
+          },
+          "codeBarres": {
+            "type": "string",
+            "nullable": true
+          },
+          "codeInterne": {
+            "type": "boolean",
+            "description": "Code généré par la boutique (EAN-13 de 20 à 29)."
+          },
+          "actif": {
+            "type": "boolean"
+          },
+          "stock": {
+            "type": "number",
+            "description": "Stock en unité de base."
+          },
+          "etatStock": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "FAIBLE",
+              "EPUISE",
+              "NEGATIF"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "unite",
+          "categorie",
+          "fournisseurId",
+          "prixVente",
+          "seuilAlerte",
+          "datePeremption",
+          "codeBarres",
+          "codeInterne",
+          "actif",
+          "stock",
+          "etatStock",
+          "createdAt"
+        ]
+      },
+      "ScannedPackagingDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string",
+            "example": "Carton"
+          },
+          "quantiteBase": {
+            "type": "number",
+            "example": 24,
+            "description": "Nombre d’unités de base dans un conditionnement."
+          },
+          "prixVente": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix de gros du conditionnement, en GNF."
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "quantiteBase",
+          "prixVente"
+        ]
+      },
+      "ScanResultDto": {
+        "type": "object",
+        "properties": {
+          "produit": {
+            "$ref": "#/components/schemas/ProductResponseDto"
+          },
+          "conditionnement": {
+            "nullable": true,
+            "description": "Renseigné quand le code scanné est celui d’un conditionnement (carton…).",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScannedPackagingDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "produit",
+          "conditionnement"
+        ]
+      },
+      "CreateProductDto": {
+        "type": "object",
+        "properties": {
+          "nom": {
+            "type": "string",
+            "example": "Savon Lux 125 g"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unité de vente. Ne change plus après la création : le stock est tenu dans cette unité."
+          },
+          "prixVente": {
+            "type": "number",
+            "example": 2500,
+            "description": "Prix de vente de l’unité de base, en GNF."
+          },
+          "prixAchat": {
+            "type": "number",
+            "example": 1800,
+            "default": 0,
+            "description": "Prix d’achat de référence, en GNF."
+          },
+          "categoryId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "supplierId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Fournisseur principal (facultatif)."
+          },
+          "seuilAlerte": {
+            "type": "number",
+            "example": 5,
+            "default": 0,
+            "description": "Seuil d’alerte, en unité de base. Décimal seulement pour une unité décimale (RG-17)."
+          },
+          "datePeremption": {
+            "type": "object",
+            "example": "2027-03-31",
+            "nullable": true
+          },
+          "codeBarres": {
+            "type": "object",
+            "example": "6001234567890",
+            "nullable": true,
+            "description": "Code du fabricant ou code interne."
+          }
+        },
+        "required": [
+          "nom",
+          "unitId",
+          "prixVente"
+        ]
+      },
+      "UpdateProductDto": {
+        "type": "object",
+        "properties": {
+          "nom": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "`null` retire la catégorie."
+          },
+          "supplierId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "`null` retire le fournisseur."
+          },
+          "prixVente": {
+            "type": "number",
+            "description": "Un changement de prix est ajouté à l’historique."
+          },
+          "prixAchat": {
+            "type": "number",
+            "description": "Un changement de prix est ajouté à l’historique."
+          },
+          "seuilAlerte": {
+            "type": "number"
+          },
+          "datePeremption": {
+            "type": "object",
+            "nullable": true,
+            "description": "`null` efface la date."
+          },
+          "codeBarres": {
+            "type": "object",
+            "nullable": true,
+            "description": "`null` efface le code."
+          },
+          "actif": {
+            "type": "boolean",
+            "description": "Désactiver retire le produit de la vente ; il reste dans l’historique. Un produit ne se supprime jamais."
           }
         }
       }
