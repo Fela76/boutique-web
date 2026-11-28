@@ -84,8 +84,9 @@ describe("écran Plus", () => {
 describe("écrans pas encore construits", () => {
   it("liste les liens sans écran, sans les écrans qui existent", () => {
     expect(PENDING_HREFS).toContain("/stock");
-    expect(PENDING_HREFS).toContain("/produits/categories");
+    expect(PENDING_HREFS).toContain("/stock/mouvements");
     expect(PENDING_HREFS).not.toContain("/produits");
+    expect(PENDING_HREFS).not.toContain("/produits/categories");
     expect(PENDING_HREFS).not.toContain("/reglages");
     expect(new Set(PENDING_HREFS).size).toBe(PENDING_HREFS.length);
   });
