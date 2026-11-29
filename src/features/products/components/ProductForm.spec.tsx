@@ -1,0 +1,375 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PERMISSION_KEYS } from "@/lib/auth/permissions";
+import type { SessionUser } from "@/lib/auth/session-user";
+import { apiError, stubApi, type Call } from "@/test/fake-api";
+import { renderWithProviders } from "@/test/render";
+import type { Packaging, Product } from "../api/schemas";
+import { ProductForm } from "./ProductForm";
+
+const replace = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
+vi.mock("@/lib/auth/use-current-user", () => ({
+  useCurrentUser: () => ({ data: admin }),
+}));
+
+const admin: SessionUser = {
+  id: "u1",
+  nom: "Fatou",
+  role: "ADMIN",
+  boutiqueId: "b1",
+  deviceId: null,
+  mustChangePassword: false,
+  permissions: [...PERMISSION_KEYS],
+};
+
+const units = [
+  { id: "u-piece", code: "PIECE", nom: "pièce", decimale: false, actif: true },
+  { id: "u-kg", code: "KG", nom: "kg", decimale: true, actif: true },
+];
+const categories = [{ id: "c1", nom: "Hygiène", actif: true, produits: 2 }];
+
+const created = {
+  id: "p-new",
+  nom: "Savon",
+  unite: units[0],
+  categorie: null,
+  fournisseurId: null,
+  prixVente: 2500,
+  seuilAlerte: 0,
+  datePeremption: null,
+  codeBarres: null,
+  codeInterne: false,
+  actif: true,
+  stock: 0,
+  etatStock: "EPUISE",
+  createdAt: "2026-01-01T00:00:00.000Z",
+};
+
+const existing: Product = {
+  ...(created as unknown as Product),
+  id: "p1",
+  nom: "Savon Lux 125 g",
+  unite: { id: "u-piece", nom: "pièce", decimale: false },
+  categorie: { id: "c1", nom: "Hygiène" },
+  prixAchat: 1800,
+  coutRevient: 2000,
+  codeBarres: "6001234567890",
+};
+const carton: Packaging = {
+  id: "k1",
+  nom: "Carton",
+  quantiteBase: 24,
+  prixVente: 58000,
+  prixParUnite: 2417,
+  codeBarres: null,
+};
+
+function baseApi(extra: Record<string, unknown> = {}) {
+  return stubApi({
+    "GET /api/units": units,
+    "GET /api/categories": categories,
+    "POST /api/products": created,
+    "PATCH /api/products/p1": existing,
+    "PUT /api/products/p-new/packagings": [],
+    "PUT /api/products/p1/packagings": [carton],
+    ...extra,
+  });
+}
+
+const writes = (calls: Call[]) => calls.filter((call) => call.method !== "GET");
+
+async function chooseUnit(name: string): Promise<void> {
+  await userEvent.click(screen.getByRole("button", { name: /Unité de vente/ }));
+  const sheet = await screen.findByRole("dialog", { name: "Unité de vente" });
+  await userEvent.click(await within(sheet).findByRole("button", { name }));
+}
+
+async function fillRequired(): Promise<void> {
+  await userEvent.type(screen.getByLabelText("Nom du produit"), "Savon");
+  await chooseUnit("pièce");
+  await userEvent.type(screen.getByLabelText("Prix de vente (GNF)"), "2 500");
+}
+
+describe("ProductForm — création", () => {
+  beforeEach(() => replace.mockReset());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("crée un produit, puis ouvre sa fiche", async () => {
+    const { calls } = baseApi();
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+    await userEvent.type(screen.getByLabelText("Prix d'achat (GNF)"), "1 800");
+    await userEvent.type(screen.getByLabelText("Seuil d'alerte"), "5");
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/p-new"));
+    expect(writes(calls)).toEqual([
+      {
+        method: "POST",
+        url: "/api/products",
+        body: {
+          nom: "Savon",
+          unitId: "u-piece",
+          categoryId: null,
+          prixVente: 2500,
+          prixAchat: 1800,
+          seuilAlerte: 5,
+          datePeremption: null,
+          codeBarres: null,
+        },
+      },
+    ]);
+  });
+
+  it("enregistre aussi les conditionnements, avec le prix par pièce affiché", async () => {
+    const { calls } = baseApi({
+      "PUT /api/products/p-new/packagings": [{ ...carton, id: "k9" }],
+    });
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Ajouter un conditionnement" }),
+    );
+    await userEvent.type(screen.getByLabelText("Nom"), "Carton");
+    await userEvent.type(screen.getByLabelText("Nombre d'unités"), "24");
+    await userEvent.type(screen.getByLabelText("Prix de gros (GNF)"), "58 000");
+    expect(screen.getByText("soit 2 417 GNF / pièce")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/p-new"));
+    expect(writes(calls).map((call) => `${call.method} ${call.url}`)).toEqual([
+      "POST /api/products",
+      "PUT /api/products/p-new/packagings",
+    ]);
+    expect(calls.at(-1)?.body).toEqual({
+      conditionnements: [
+        { nom: "Carton", quantiteBase: 24, prixVente: 58000, codeBarres: null },
+      ],
+    });
+  });
+
+  it("sans conditionnement, n'appelle pas l'API des conditionnements", async () => {
+    const { calls } = baseApi();
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+    expect(calls.some((call) => call.url.includes("/packagings"))).toBe(false);
+  });
+
+  it("signale les champs obligatoires et n'envoie rien", async () => {
+    const { calls } = baseApi();
+    renderWithProviders(<ProductForm />);
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    expect(await screen.findByText("Au moins 2 caractères.")).toBeInTheDocument();
+    expect(screen.getByText("Choisissez une unité.")).toBeInTheDocument();
+    expect(screen.getByText("Entrez un montant entier en GNF.")).toBeInTheDocument();
+    expect(writes(calls)).toHaveLength(0);
+  });
+
+  it("RG-21 : refuse un conditionnement de 1 unité", async () => {
+    const { calls } = baseApi();
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Ajouter un conditionnement" }),
+    );
+    await userEvent.type(screen.getByLabelText("Nom"), "Carton");
+    await userEvent.type(screen.getByLabelText("Nombre d'unités"), "1");
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    expect(
+      await screen.findByText("Un nombre entier supérieur à 1."),
+    ).toBeInTheDocument();
+    expect(writes(calls)).toHaveLength(0);
+  });
+
+  it("avertit, sans bloquer, quand le prix de vente est sous le prix d'achat", async () => {
+    baseApi();
+    renderWithProviders(<ProductForm />);
+    await userEvent.type(screen.getByLabelText("Prix de vente (GNF)"), "1000");
+    await userEvent.type(screen.getByLabelText("Prix d'achat (GNF)"), "1800");
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Le prix de vente est inférieur au prix d'achat.",
+    );
+  });
+
+  it("RG-17 : refuse un seuil décimal pour une unité entière, l'accepte pour le kg", async () => {
+    const { calls } = baseApi();
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+    await userEvent.type(screen.getByLabelText("Seuil d'alerte"), "2,5");
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    expect(
+      await screen.findByText("Cette unité se compte en entiers."),
+    ).toBeInTheDocument();
+    expect(writes(calls)).toHaveLength(0);
+
+    await chooseUnit("kg");
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+    expect(writes(calls)[0]?.body).toMatchObject({ unitId: "u-kg", seuilAlerte: 2.5 });
+  });
+
+  it("montre sur le champ code-barres le produit qui le porte déjà", async () => {
+    baseApi({
+      "POST /api/products": apiError(
+        409,
+        "BARCODE_ALREADY_USED",
+        "Ce code-barres est déjà utilisé par « Eau 1,5 l ».",
+        { productId: "p9" },
+      ),
+    });
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+    await userEvent.type(screen.getByLabelText("Code-barres"), "6000000000001");
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "déjà utilisé par « Eau 1,5 l »",
+    );
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("crée une catégorie sans quitter le formulaire", async () => {
+    const { calls } = baseApi({
+      "POST /api/categories": { id: "c9", nom: "Boissons", actif: true, produits: 0 },
+    });
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+    await userEvent.click(screen.getByRole("button", { name: /Catégorie/ }));
+    const sheet = await screen.findByRole("dialog", { name: "Catégorie" });
+    await userEvent.type(within(sheet).getByRole("searchbox"), "Boissons");
+    await userEvent.click(
+      within(sheet).getByRole("button", { name: "Créer « Boissons »" }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+    expect(
+      calls.find((call) => call.url === "/api/categories" && call.method === "POST")
+        ?.body,
+    ).toEqual({
+      nom: "Boissons",
+    });
+    expect(
+      writes(calls).find((call) => call.url === "/api/products")?.body,
+    ).toMatchObject({
+      categoryId: "c9",
+    });
+  });
+
+  it("si les conditionnements échouent, le produit existe : on passe en modification", async () => {
+    baseApi({
+      "PUT /api/products/p-new/packagings": apiError(
+        409,
+        "NAME_ALREADY_USED",
+        "Deux conditionnements portent le nom « Carton ».",
+      ),
+    });
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Ajouter un conditionnement" }),
+    );
+    await userEvent.type(screen.getByLabelText("Nom"), "Carton");
+    await userEvent.type(screen.getByLabelText("Nombre d'unités"), "24");
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith(
+        "/produits/p-new/modifier?conditionnements=erreur",
+      ),
+    );
+  });
+});
+
+describe("ProductForm — modification", () => {
+  beforeEach(() => replace.mockReset());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("reprend le produit et ses conditionnements, l'unité est figée", () => {
+    baseApi();
+    renderWithProviders(<ProductForm product={existing} packagings={[carton]} />);
+
+    expect(screen.getByLabelText("Nom du produit")).toHaveValue("Savon Lux 125 g");
+    expect(screen.getByLabelText("Prix de vente (GNF)")).toHaveValue("2500");
+    expect(screen.getByLabelText("Prix d'achat (GNF)")).toHaveValue("1800");
+    expect(screen.getByLabelText("Code-barres", { selector: "#codeBarres" })).toHaveValue(
+      "6001234567890",
+    );
+    expect(screen.getByDisplayValue("Carton")).toBeInTheDocument();
+    expect(screen.getByText("soit 2 417 GNF / pièce")).toBeInTheDocument();
+    expect(screen.getByText(/L'unité ne peut plus changer/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Unité de vente/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("enregistre les changements sans renvoyer l'unité, puis la liste des conditionnements", async () => {
+    const { calls } = baseApi();
+    renderWithProviders(<ProductForm product={existing} packagings={[carton]} />);
+    const price = screen.getByLabelText("Prix de vente (GNF)");
+    await userEvent.clear(price);
+    await userEvent.type(price, "2700");
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/p1"));
+    const [patch, put] = writes(calls);
+    expect(patch).toMatchObject({ method: "PATCH", url: "/api/products/p1" });
+    expect(patch?.body).toMatchObject({ prixVente: 2700, prixAchat: 1800 });
+    expect(patch?.body).not.toHaveProperty("unitId");
+    expect(put).toMatchObject({
+      method: "PUT",
+      url: "/api/products/p1/packagings",
+      body: {
+        conditionnements: [
+          {
+            id: "k1",
+            nom: "Carton",
+            quantiteBase: 24,
+            prixVente: 58000,
+            codeBarres: null,
+          },
+        ],
+      },
+    });
+  });
+
+  it("désactive un produit sans le supprimer", async () => {
+    const { calls } = baseApi();
+    renderWithProviders(<ProductForm product={existing} packagings={[]} />);
+    await userEvent.click(screen.getByRole("button", { name: "Désactiver ce produit" }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/p1"));
+    expect(writes(calls)).toEqual([
+      { method: "PATCH", url: "/api/products/p1", body: { actif: false } },
+    ]);
+  });
+
+  it("propose de réactiver un produit désactivé", async () => {
+    const { calls } = baseApi();
+    renderWithProviders(
+      <ProductForm product={{ ...existing, actif: false }} packagings={[]} />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Réactiver ce produit" }));
+
+    await waitFor(() => expect(writes(calls)[0]?.body).toEqual({ actif: true }));
+  });
+
+  it("retirer un conditionnement l'enlève de la liste envoyée", async () => {
+    const { calls } = baseApi({ "PUT /api/products/p1/packagings": [] });
+    renderWithProviders(<ProductForm product={existing} packagings={[carton]} />);
+    await userEvent.click(screen.getByRole("button", { name: "Retirer Carton" }));
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+    expect(calls.at(-1)?.body).toEqual({ conditionnements: [] });
+  });
+});

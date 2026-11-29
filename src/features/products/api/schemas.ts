@@ -1,0 +1,78 @@
+import * as z from "zod";
+
+export const STOCK_STATES = ["NORMAL", "FAIBLE", "EPUISE", "NEGATIF"] as const;
+export type StockState = (typeof STOCK_STATES)[number];
+
+/** Champs affichés d'un produit ; tout autre champ renvoyé est ignoré. */
+export const productSchema = z.object({
+  id: z.string(),
+  nom: z.string(),
+  unite: z.object({ id: z.string(), nom: z.string(), decimale: z.boolean() }),
+  categorie: z.object({ id: z.string(), nom: z.string() }).nullable(),
+  fournisseurId: z.string().nullable(),
+  prixVente: z.number(),
+  // Absents sans la permission `products.read-cost` : jamais à zéro.
+  prixAchat: z.number().optional(),
+  coutRevient: z.number().optional(),
+  seuilAlerte: z.number(),
+  datePeremption: z.string().nullable(),
+  codeBarres: z.string().nullable(),
+  codeInterne: z.boolean(),
+  actif: z.boolean(),
+  stock: z.number(),
+  etatStock: z.enum(STOCK_STATES),
+  createdAt: z.string(),
+});
+export type Product = z.infer<typeof productSchema>;
+
+export const packagingSchema = z.object({
+  id: z.string(),
+  nom: z.string(),
+  quantiteBase: z.number(),
+  prixVente: z.number().nullable(),
+  prixParUnite: z.number().nullable(),
+  codeBarres: z.string().nullable(),
+});
+export type Packaging = z.infer<typeof packagingSchema>;
+export const packagingListSchema = z.array(packagingSchema);
+
+export const unitSchema = z.object({
+  id: z.string(),
+  code: z.string(),
+  nom: z.string(),
+  decimale: z.boolean(),
+  actif: z.boolean(),
+});
+export type Unit = z.infer<typeof unitSchema>;
+export const unitListSchema = z.array(unitSchema);
+
+export const categorySchema = z.object({
+  id: z.string(),
+  nom: z.string(),
+  actif: z.boolean(),
+  produits: z.number(),
+});
+export type Category = z.infer<typeof categorySchema>;
+export const categoryListSchema = z.array(categorySchema);
+
+/** Corps de `POST /products` et `PATCH /products/:id` (l'unité ne se modifie pas). */
+export interface ProductPayload {
+  nom?: string;
+  unitId?: string;
+  categoryId?: string | null;
+  prixVente?: number;
+  prixAchat?: number;
+  seuilAlerte?: number;
+  datePeremption?: string | null;
+  codeBarres?: string | null;
+  actif?: boolean;
+}
+
+/** Une ligne de `PUT /products/:id/packagings`. */
+export interface PackagingPayload {
+  id?: string;
+  nom: string;
+  quantiteBase: number;
+  prixVente: number | null;
+  codeBarres: string | null;
+}

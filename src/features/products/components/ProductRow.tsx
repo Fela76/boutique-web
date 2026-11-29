@@ -1,0 +1,55 @@
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
+import { formatGNF, formatQuantity } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import type { Product, StockState } from "../api/schemas";
+import { pluralize } from "../lib/stock-display";
+
+export const STOCK_TONES: Record<StockState, StatusTone> = {
+  NORMAL: "success",
+  FAIBLE: "warning",
+  EPUISE: "danger",
+  NEGATIF: "danger",
+};
+
+/** Deux premières lettres du nom, pour la pastille (pas de photo en V1). */
+export function initials(name: string): string {
+  return name.trim().slice(0, 2).toUpperCase();
+}
+
+/** Ligne de la liste Produits : pastille, nom, prix et catégorie, stock et état. */
+export function ProductRow({ product }: { product: Product }) {
+  const t = useTranslations("produits");
+  return (
+    <Link
+      href={`/produits/${product.id}`}
+      className={cn(
+        "flex min-h-16 items-center gap-3 py-3",
+        !product.actif && "opacity-60",
+      )}
+    >
+      <span
+        aria-hidden
+        className="flex size-11 shrink-0 items-center justify-center rounded-md bg-muted text-sm font-bold text-primary"
+      >
+        {initials(product.nom)}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-semibold">{product.nom}</span>
+        <span className="block truncate text-sm text-muted-foreground">
+          {formatGNF(product.prixVente)} ·{" "}
+          {product.categorie?.nom ?? t("fiche.sansCategorie")}
+        </span>
+      </span>
+      <span className="flex shrink-0 flex-col items-end gap-1">
+        <span className="text-sm font-bold tabular-nums">
+          {formatQuantity(product.stock)} {pluralize(product.unite.nom, product.stock)}
+        </span>
+        <StatusBadge tone={STOCK_TONES[product.etatStock]}>
+          {t(`etat.${product.etatStock}`)}
+        </StatusBadge>
+      </span>
+    </Link>
+  );
+}
