@@ -63,6 +63,23 @@ describe("api client", () => {
     expect(error.code).toBe("NETWORK");
   });
 
+  it("envoie un PUT avec son corps JSON", async () => {
+    mockFetch(200, { success: true, data: [{ id: "k1" }], meta: {} });
+    const result = await api.put(
+      "/products/p1/packagings",
+      { conditionnements: [] },
+      z.array(z.object({ id: z.string() })),
+    );
+    expect(result).toEqual([{ id: "k1" }]);
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/products/p1/packagings",
+      expect.objectContaining({
+        method: "PUT",
+        body: JSON.stringify({ conditionnements: [] }),
+      }),
+    );
+  });
+
   it("lit la pagination dans meta", async () => {
     mockFetch(200, {
       success: true,

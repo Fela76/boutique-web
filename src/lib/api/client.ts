@@ -31,7 +31,7 @@ export interface Page<T> {
 }
 
 type Query = Record<string, string | number | boolean | undefined>;
-type Method = "GET" | "POST" | "PATCH" | "DELETE";
+type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 function buildUrl(path: string, query?: Query): string {
   const params = new URLSearchParams();
@@ -84,6 +84,10 @@ export const api = {
   },
   async post<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
     return parseData(await send("POST", path, body), schema);
+  },
+  /** Remplace une ressource ou une liste entière (ex. les conditionnements d'un produit). */
+  async put<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
+    return parseData(await send("PUT", path, body), schema);
   },
   async patch<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
     return parseData(await send("PATCH", path, body), schema);
