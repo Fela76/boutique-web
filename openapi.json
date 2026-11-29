@@ -1073,6 +1073,102 @@
           "products"
         ]
       }
+    },
+    "/api/v1/products/{id}/packagings": {
+      "get": {
+        "operationId": "ProductPackagingsController_list_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conditionnements actifs, du plus petit au plus grand.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PackagingResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produit introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "products"
+        ]
+      },
+      "put": {
+        "operationId": "ProductPackagingsController_replace_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplacePackagingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Remplace la liste. Un conditionnement absent est désactivé, jamais supprimé. Renvoie la liste obtenue.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PackagingResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produit introuvable."
+          },
+          "409": {
+            "description": "NAME_ALREADY_USED (nom en double) ou BARCODE_ALREADY_USED (`details.productId`)."
+          },
+          "422": {
+            "description": "PACKAGING_INVALID_QUANTITY : un nombre entier d’unités, supérieur à 1."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "products"
+        ]
+      }
     }
   },
   "info": {
@@ -1896,6 +1992,96 @@
             "description": "Désactiver retire le produit de la vente ; il reste dans l’historique. Un produit ne se supprime jamais."
           }
         }
+      },
+      "PackagingResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string",
+            "example": "Carton"
+          },
+          "quantiteBase": {
+            "type": "number",
+            "example": 24
+          },
+          "prixVente": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix de gros, en GNF."
+          },
+          "prixParUnite": {
+            "type": "number",
+            "nullable": true,
+            "example": 24167,
+            "description": "Prix par unité de base qui en découle (« soit 24 167 / pièce »), arrondi au franc."
+          },
+          "codeBarres": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "quantiteBase",
+          "prixVente",
+          "prixParUnite",
+          "codeBarres"
+        ]
+      },
+      "PackagingInputDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifiant d’un conditionnement existant : il est mis à jour, ou renommé. Sans identifiant, le nom sert à retrouver un conditionnement existant, sinon il est créé."
+          },
+          "nom": {
+            "type": "string",
+            "example": "Carton",
+            "description": "Unique pour ce produit, sans tenir compte de la casse ni des accents."
+          },
+          "quantiteBase": {
+            "type": "number",
+            "example": 24,
+            "description": "Nombre d’unités de base : entier, supérieur à 1 (RG-21)."
+          },
+          "prixVente": {
+            "type": "object",
+            "example": 55000,
+            "nullable": true,
+            "description": "Prix de gros du conditionnement, en GNF. Absent : le prix de l’unité de base × la quantité."
+          },
+          "codeBarres": {
+            "type": "object",
+            "example": "6009999999990",
+            "nullable": true
+          }
+        },
+        "required": [
+          "nom",
+          "quantiteBase"
+        ]
+      },
+      "ReplacePackagingsDto": {
+        "type": "object",
+        "properties": {
+          "conditionnements": {
+            "description": "La liste complète. Un conditionnement absent de la liste est désactivé, pas supprimé. 10 au plus.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackagingInputDto"
+            }
+          }
+        },
+        "required": [
+          "conditionnements"
+        ]
       }
     }
   }

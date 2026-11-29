@@ -308,6 +308,22 @@ export interface paths {
         patch: operations["ProductsController_update_v1"];
         trace?: never;
     };
+    "/api/v1/products/{id}/packagings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductPackagingsController_list_v1"];
+        put: operations["ProductPackagingsController_replace_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -618,6 +634,50 @@ export interface components {
             codeBarres?: Record<string, never> | null;
             /** @description Désactiver retire le produit de la vente ; il reste dans l’historique. Un produit ne se supprime jamais. */
             actif?: boolean;
+        };
+        PackagingResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Carton */
+            nom: string;
+            /** @example 24 */
+            quantiteBase: number;
+            /** @description Prix de gros, en GNF. */
+            prixVente: number | null;
+            /**
+             * @description Prix par unité de base qui en découle (« soit 24 167 / pièce »), arrondi au franc.
+             * @example 24167
+             */
+            prixParUnite: number | null;
+            codeBarres: string | null;
+        };
+        PackagingInputDto: {
+            /**
+             * Format: uuid
+             * @description Identifiant d’un conditionnement existant : il est mis à jour, ou renommé. Sans identifiant, le nom sert à retrouver un conditionnement existant, sinon il est créé.
+             */
+            id?: string;
+            /**
+             * @description Unique pour ce produit, sans tenir compte de la casse ni des accents.
+             * @example Carton
+             */
+            nom: string;
+            /**
+             * @description Nombre d’unités de base : entier, supérieur à 1 (RG-21).
+             * @example 24
+             */
+            quantiteBase: number;
+            /**
+             * @description Prix de gros du conditionnement, en GNF. Absent : le prix de l’unité de base × la quantité.
+             * @example 55000
+             */
+            prixVente?: Record<string, never> | null;
+            /** @example 6009999999990 */
+            codeBarres?: Record<string, never> | null;
+        };
+        ReplacePackagingsDto: {
+            /** @description La liste complète. Un conditionnement absent de la liste est désactivé, pas supprimé. 10 au plus. */
+            conditionnements: components["schemas"]["PackagingInputDto"][];
         };
     };
     responses: never;
@@ -1288,6 +1348,82 @@ export interface operations {
                 content?: never;
             };
             /** @description DECIMAL_NOT_ALLOWED : l’unité se compte en entiers (`details.unit`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductPackagingsController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Conditionnements actifs, du plus petit au plus grand. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackagingResponseDto"][];
+                };
+            };
+            /** @description Produit introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductPackagingsController_replace_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplacePackagingsDto"];
+            };
+        };
+        responses: {
+            /** @description Remplace la liste. Un conditionnement absent est désactivé, jamais supprimé. Renvoie la liste obtenue. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackagingResponseDto"][];
+                };
+            };
+            /** @description Produit introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NAME_ALREADY_USED (nom en double) ou BARCODE_ALREADY_USED (`details.productId`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description PACKAGING_INVALID_QUANTITY : un nombre entier d’unités, supérieur à 1. */
             422: {
                 headers: {
                     [name: string]: unknown;
