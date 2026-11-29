@@ -19,6 +19,16 @@ export const keys = {
     all: ["categories"] as const,
     list: () => [...keys.categories.all, "list"] as const,
   },
+  units: {
+    all: ["units"] as const,
+    list: () => [...keys.units.all, "list"] as const,
+  },
+  products: {
+    all: ["products"] as const,
+    list: (filters: Filters) => [...keys.products.all, "list", filters] as const,
+    detail: (id: string) => [...keys.products.all, "detail", id] as const,
+    packagings: (id: string) => [...keys.products.all, "packagings", id] as const,
+  },
   devices: {
     all: ["devices"] as const,
   },

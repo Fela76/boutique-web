@@ -1,0 +1,138 @@
+"use client";
+
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+  type UseInfiniteQueryResult,
+  type UseMutationResult,
+  type UseQueryResult,
+} from "@tanstack/react-query";
+import { api, type Page } from "@/lib/api/client";
+import { keys } from "@/lib/api/query-keys";
+import type { ProductsApiQuery } from "../lib/list-query";
+import {
+  categoryListSchema,
+  categorySchema,
+  packagingListSchema,
+  productSchema,
+  unitListSchema,
+  unitSchema,
+  type Category,
+  type Packaging,
+  type PackagingPayload,
+  type Product,
+  type ProductPayload,
+  type Unit,
+} from "./schemas";
+
+const PAGE_SIZE = 20;
+
+/** `GET /products` : pages de 20, la suivante s'ajoute avec « Voir plus ». */
+export function useProducts(
+  query: ProductsApiQuery,
+): UseInfiniteQueryResult<InfiniteData<Page<Product>>> {
+  return useInfiniteQuery({
+    queryKey: keys.products.list(query),
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      api.getPage("/products", productSchema, {
+        ...query,
+        page: pageParam,
+        limit: PAGE_SIZE,
+      }),
+    getNextPageParam: (last) =>
+      last.meta.page < last.meta.totalPages ? last.meta.page + 1 : undefined,
+  });
+}
+
+export function useProduct(id: string | undefined): UseQueryResult<Product> {
+  return useQuery({
+    queryKey: keys.products.detail(id ?? ""),
+    queryFn: () => api.get(`/products/${id ?? ""}`, productSchema),
+    enabled: id !== undefined,
+  });
+}
+
+export function usePackagings(id: string | undefined): UseQueryResult<Packaging[]> {
+  return useQuery({
+    queryKey: keys.products.packagings(id ?? ""),
+    queryFn: () => api.get(`/products/${id ?? ""}/packagings`, packagingListSchema),
+    enabled: id !== undefined,
+  });
+}
+
+export function useCreateProduct(): UseMutationResult<Product, Error, ProductPayload> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: ProductPayload) =>
+      api.post("/products", payload, productSchema),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.products.all }),
+  });
+}
+
+export function useUpdateProduct(): UseMutationResult<
+  Product,
+  Error,
+  { id: string; payload: ProductPayload }
+> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: ProductPayload }) =>
+      api.patch(`/products/${id}`, payload, productSchema),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.products.all }),
+  });
+}
+
+/** `PUT /products/:id/packagings` : la liste complète ; ce qui manque est désactivé. */
+export function useReplacePackagings(): UseMutationResult<
+  Packaging[],
+  Error,
+  { id: string; packagings: PackagingPayload[] }
+> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, packagings }: { id: string; packagings: PackagingPayload[] }) =>
+      api.put(
+        `/products/${id}/packagings`,
+        { conditionnements: packagings },
+        packagingListSchema,
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.products.all }),
+  });
+}
+
+// ── Listes de choix du formulaire ───────────────────────────────────────────
+
+export function useUnits(): UseQueryResult<Unit[]> {
+  return useQuery({
+    queryKey: keys.units.list(),
+    queryFn: () => api.get("/units", unitListSchema),
+  });
+}
+
+export function useCategories(): UseQueryResult<Category[]> {
+  return useQuery({
+    queryKey: keys.categories.list(),
+    queryFn: () => api.get("/categories", categoryListSchema),
+  });
+}
+
+/** « + Créer » depuis le formulaire : l'unité créée se compte en entiers (les unités au poids existent déjà). */
+export function useCreateUnit(): UseMutationResult<Unit, Error, string> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (nom: string) => api.post("/units", { nom }, unitSchema),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.units.all }),
+  });
+}
+
+export function useCreateCategory(): UseMutationResult<Category, Error, string> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (nom: string) => api.post("/categories", { nom }, categorySchema),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.categories.all }),
+  });
+}

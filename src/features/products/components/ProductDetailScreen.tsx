@@ -1,0 +1,261 @@
+"use client";
+
+import { Pencil } from "lucide-react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { ScreenHeader } from "@/components/shared/ScreenHeader";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { Card } from "@/components/ui/card";
+import { can } from "@/lib/auth/permissions";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { formatDate, formatGNF, formatQuantity } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { isApiError } from "@/lib/api/errors";
+import type { Packaging, Product, StockState } from "../api/schemas";
+import { usePackagings, useProduct } from "../api/queries";
+import { describeStockInPackagings, pluralize } from "../lib/stock-display";
+import { initials, STOCK_TONES } from "./ProductRow";
+
+const BAR_TONES: Record<StockState, string> = {
+  NORMAL: "bg-success",
+  FAIBLE: "bg-warning",
+  EPUISE: "bg-destructive",
+  NEGATIF: "bg-destructive",
+};
+
+/** Fiche produit : prix, conditionnements, coûts (admin), stock, péremption, code-barres. */
+export function ProductDetailScreen({ id }: { id: string }) {
+  const t = useTranslations("produits.fiche");
+  const { data: user } = useCurrentUser();
+  const product = useProduct(id);
+  const packagings = usePackagings(id);
+
+  if (product.isPending) {
+    return (
+      <div
+        role="status"
+        aria-label={t("chargement")}
+        className="h-48 animate-pulse rounded-card bg-muted"
+      />
+    );
+  }
+  if (product.isError) {
+    const notFound = isApiError(product.error) && product.error.status === 404;
+    return (
+      <>
+        <ScreenHeader title={t("titre")} backHref="/produits" />
+        <p role="alert" className="text-destructive">
+          {notFound ? t("introuvable") : t("erreur")}
+        </p>
+      </>
+    );
+  }
+
+  const data = product.data;
+  const list = packagings.data ?? [];
+  return (
+    <>
+      <ScreenHeader
+        title={t("titre")}
+        backHref="/produits"
+        action={
+          can(user, "products.write") ? (
+            <Link
+              href={`/produits/${data.id}/modifier`}
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+            >
+              <Pencil className="size-5" aria-hidden />
+              <span className="sr-only">{t("modifier")}</span>
+            </Link>
+          ) : undefined
+        }
+      />
+      <div className="flex flex-col gap-4">
+        <PriceCard product={data} packagings={list} />
+        <StockCard product={data} packagings={list} />
+      </div>
+    </>
+  );
+}
+
+function PriceCard({
+  product,
+  packagings,
+}: {
+  product: Product;
+  packagings: readonly Packaging[];
+}) {
+  const t = useTranslations("produits.fiche");
+  const unit = product.unite.nom;
+  const cost =
+    product.coutRevient !== undefined && product.coutRevient > 0
+      ? product.coutRevient
+      : product.prixAchat;
+  const margin = cost === undefined ? null : product.prixVente - cost;
+
+  return (
+    <Card className="flex flex-col gap-4 p-5">
+      <div className="flex items-center gap-4">
+        <span
+          aria-hidden
+          className="flex size-16 shrink-0 items-center justify-center rounded-card bg-muted text-xl font-bold text-primary"
+        >
+          {initials(product.nom)}
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-xl font-bold leading-tight">{product.nom}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {product.categorie?.nom ?? t("sansCategorie")} ·{" "}
+            {t("venduEn", { unite: unit })}
+          </p>
+          {!product.actif ? (
+            <StatusBadge tone="neutral">{t("desactive")}</StatusBadge>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="flex items-baseline justify-between gap-3 border-t border-border pt-4">
+        <span className="text-sm text-muted-foreground">{t("prixDetail")}</span>
+        <span className="text-2xl font-bold tabular-nums">
+          {formatGNF(product.prixVente)}
+        </span>
+      </div>
+
+      {packagings.length > 0 ? (
+        <section className="flex flex-col gap-2">
+          <h3 className="text-sm font-semibold text-muted-foreground">
+            {t("conditionnements")}
+          </h3>
+          {packagings.map((packaging) => (
+            <div
+              key={packaging.id}
+              className="flex items-center gap-3 rounded-md border border-border bg-background px-3 py-2.5"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold">
+                  {packaging.nom} ({formatQuantity(packaging.quantiteBase)})
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {packaging.prixParUnite === null
+                    ? t("sansPrixDeGros", {
+                        quantite: formatQuantity(packaging.quantiteBase),
+                      })
+                    : t("soitParUnite", {
+                        prix: formatGNF(packaging.prixParUnite),
+                        unite: unit,
+                      })}
+                </p>
+              </div>
+              {packaging.prixVente !== null ? (
+                <span className="font-bold tabular-nums">
+                  {formatGNF(packaging.prixVente)}
+                </span>
+              ) : null}
+            </div>
+          ))}
+        </section>
+      ) : null}
+
+      {cost !== undefined ? (
+        <dl className="flex flex-col gap-1.5 text-sm">
+          {product.prixAchat !== undefined ? (
+            <Line label={t("prixAchat")} value={formatGNF(product.prixAchat)} />
+          ) : null}
+          {product.coutRevient !== undefined ? (
+            <Line label={t("coutRevient")} value={formatGNF(product.coutRevient)} />
+          ) : null}
+          {margin !== null ? (
+            <Line
+              label={t("marge")}
+              value={formatGNF(margin)}
+              className={margin >= 0 ? "text-success" : "text-destructive"}
+            />
+          ) : null}
+        </dl>
+      ) : null}
+    </Card>
+  );
+}
+
+function Line({
+  label,
+  value,
+  className,
+}: {
+  label: string;
+  value: string;
+  className?: string;
+}) {
+  return (
+    <div className="flex justify-between gap-3">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className={cn("font-semibold tabular-nums", className)}>{value}</dd>
+    </div>
+  );
+}
+
+function StockCard({
+  product,
+  packagings,
+}: {
+  product: Product;
+  packagings: readonly Packaging[];
+}) {
+  const t = useTranslations("produits.fiche");
+  const tEtat = useTranslations("produits.etat");
+  const equivalent = describeStockInPackagings(
+    product.stock,
+    product.unite.nom,
+    packagings,
+  );
+  const fill = Math.max(
+    4,
+    Math.min(100, (product.stock / Math.max(1, product.seuilAlerte * 3)) * 100),
+  );
+
+  return (
+    <Card className="flex flex-col gap-3 p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-sm text-muted-foreground">{t("stock")}</h3>
+        <StatusBadge tone={STOCK_TONES[product.etatStock]}>
+          {tEtat(product.etatStock)}
+        </StatusBadge>
+      </div>
+      <div className="flex flex-wrap items-baseline gap-2">
+        <span className="text-3xl font-extrabold tabular-nums">
+          {formatQuantity(product.stock)} {pluralize(product.unite.nom, product.stock)}
+        </span>
+        {equivalent !== null ? (
+          <span className="text-sm text-muted-foreground">
+            {t("equivaut", { detail: equivalent })}
+          </span>
+        ) : null}
+      </div>
+      <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
+        <div
+          className={cn("h-full rounded-full", BAR_TONES[product.etatStock])}
+          style={{ width: `${fill}%` }}
+        />
+      </div>
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-muted-foreground">
+        <span>{t("seuil", { seuil: formatQuantity(product.seuilAlerte) })}</span>
+        {product.datePeremption !== null ? (
+          <span className="font-semibold text-foreground">
+            {t("peremption", { date: formatDate(product.datePeremption) })}
+          </span>
+        ) : null}
+      </div>
+      {product.codeBarres !== null ? (
+        <p className="border-t border-border pt-3 text-sm">
+          <span className="text-muted-foreground">{t("codeBarres")} : </span>
+          <span className="font-mono">{product.codeBarres}</span>
+          {product.codeInterne ? (
+            <span className="ml-2 text-xs text-muted-foreground">
+              ({t("codeInterne")})
+            </span>
+          ) : null}
+        </p>
+      ) : null}
+    </Card>
+  );
+}

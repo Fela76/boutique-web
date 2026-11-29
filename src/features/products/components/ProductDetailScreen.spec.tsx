@@ -1,0 +1,160 @@
+import { screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PERMISSION_KEYS } from "@/lib/auth/permissions";
+import type { SessionUser } from "@/lib/auth/session-user";
+import { apiError, stubApi } from "@/test/fake-api";
+import { renderWithProviders } from "@/test/render";
+import type { Packaging, Product } from "../api/schemas";
+import { ProductDetailScreen } from "./ProductDetailScreen";
+
+let currentUser: SessionUser;
+vi.mock("@/lib/auth/use-current-user", () => ({
+  useCurrentUser: () => ({ data: currentUser }),
+}));
+
+const admin: SessionUser = {
+  id: "u1",
+  nom: "Fatou",
+  role: "ADMIN",
+  boutiqueId: "b1",
+  deviceId: null,
+  mustChangePassword: false,
+  permissions: [...PERMISSION_KEYS],
+};
+const vendeur: SessionUser = {
+  ...admin,
+  role: "VENDEUR",
+  permissions: ["products.read", "sales.create"],
+};
+
+const savon: Product = {
+  id: "p1",
+  nom: "Savon Lux 125 g",
+  unite: { id: "u", nom: "pièce", decimale: false },
+  categorie: { id: "c1", nom: "Hygiène" },
+  fournisseurId: null,
+  prixVente: 2500,
+  prixAchat: 1800,
+  coutRevient: 2000,
+  seuilAlerte: 5,
+  datePeremption: "2027-03-31",
+  codeBarres: "6001234567890",
+  codeInterne: false,
+  actif: true,
+  stock: 34,
+  etatStock: "NORMAL",
+  createdAt: "2026-01-01T00:00:00.000Z",
+};
+
+const carton: Packaging = {
+  id: "k1",
+  nom: "Carton",
+  quantiteBase: 24,
+  prixVente: 58000,
+  prixParUnite: 2417,
+  codeBarres: null,
+};
+
+/** Ce que l'API renvoie à un vendeur : jamais les coûts. */
+function withoutCosts(product: Product): Product {
+  const hidden = structuredClone(product);
+  delete hidden.prixAchat;
+  delete hidden.coutRevient;
+  return hidden;
+}
+
+function setup(product: Product, packagings: Packaging[] = [carton]) {
+  stubApi({
+    "GET /api/products/p1": product,
+    "GET /api/products/p1/packagings": packagings,
+  });
+  renderWithProviders(<ProductDetailScreen id="p1" />);
+}
+
+describe("ProductDetailScreen", () => {
+  beforeEach(() => {
+    currentUser = admin;
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("montre le produit, son prix et ses conditionnements avec le prix par pièce", async () => {
+    setup(savon);
+
+    expect(
+      await screen.findByRole("heading", { name: "Savon Lux 125 g" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Hygiène · vendu en pièce/)).toBeInTheDocument();
+    expect(screen.getByText("2 500 GNF")).toBeInTheDocument();
+    expect(await screen.findByText("Carton (24)")).toBeInTheDocument();
+    expect(screen.getByText("soit 2 417 GNF / pièce")).toBeInTheDocument();
+    expect(screen.getByText("58 000 GNF")).toBeInTheDocument();
+  });
+
+  it("exprime le stock en conditionnements : 34 pièces = 1 carton + 10 pièces", async () => {
+    setup(savon);
+
+    expect(await screen.findByText("34 pièces")).toBeInTheDocument();
+    expect(await screen.findByText("= 1 carton + 10 pièces")).toBeInTheDocument();
+    expect(screen.getByText("En stock")).toBeInTheDocument();
+    expect(screen.getByText("Seuil d'alerte : 5")).toBeInTheDocument();
+    expect(screen.getByText("Périme le 31/03/2027")).toBeInTheDocument();
+    expect(screen.getByText("6001234567890")).toBeInTheDocument();
+  });
+
+  it("l'admin voit le prix d'achat, le coût de revient et la marge", async () => {
+    setup(savon);
+
+    const section = (await screen.findByText("Coût de revient")).closest(
+      "dl",
+    ) as HTMLElement;
+    expect(within(section).getByText("1 800 GNF")).toBeInTheDocument();
+    expect(within(section).getByText("2 000 GNF")).toBeInTheDocument();
+    // Marge = prix de vente − coût de revient.
+    expect(within(section).getByText("500 GNF")).toHaveClass("text-success");
+    expect(screen.getByRole("link", { name: "Modifier" })).toHaveAttribute(
+      "href",
+      "/produits/p1/modifier",
+    );
+  });
+
+  it("une marge négative est signalée en rouge", async () => {
+    setup({ ...savon, coutRevient: 3000 });
+
+    const margin = await screen.findByText("-500 GNF");
+    expect(margin).toHaveClass("text-destructive");
+  });
+
+  it("le vendeur ne voit ni coûts ni marge, ni le bouton Modifier", async () => {
+    currentUser = vendeur;
+    setup(withoutCosts(savon));
+
+    await screen.findByRole("heading", { name: "Savon Lux 125 g" });
+    expect(screen.queryByText("Coût de revient")).not.toBeInTheDocument();
+    expect(screen.queryByText("Prix d'achat")).not.toBeInTheDocument();
+    expect(screen.queryByText("Marge")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Modifier" })).not.toBeInTheDocument();
+  });
+
+  it("signale un produit désactivé, un stock épuisé et un produit sans catégorie", async () => {
+    setup({ ...savon, actif: false, categorie: null, stock: 0, etatStock: "EPUISE" }, []);
+
+    expect(await screen.findByText("Produit désactivé")).toBeInTheDocument();
+    expect(screen.getByText(/Sans catégorie/)).toBeInTheDocument();
+    expect(screen.getByText("Épuisé")).toBeInTheDocument();
+    expect(screen.queryByText(/Conditionnements/)).not.toBeInTheDocument();
+  });
+
+  it("produit introuvable : message clair", async () => {
+    stubApi({
+      "GET /api/products/p1": apiError(404, "NOT_FOUND", "Produit introuvable."),
+      "GET /api/products/p1/packagings": apiError(
+        404,
+        "NOT_FOUND",
+        "Produit introuvable.",
+      ),
+    });
+    renderWithProviders(<ProductDetailScreen id="p1" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Produit introuvable.");
+  });
+});

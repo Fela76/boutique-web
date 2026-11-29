@@ -1,0 +1,202 @@
+import { assertPackagingQuantity } from "@/lib/domain/packaging";
+import { normalizeText } from "@/lib/text/normalize-name";
+import type {
+  Packaging,
+  PackagingPayload,
+  Product,
+  ProductPayload,
+} from "../api/schemas";
+import { isBlank, parseAmount, parseQuantity } from "./amounts";
+
+/** Tout est du texte : c'est ce que tape l'utilisateur. La conversion se fait à l'envoi. */
+export interface ProductFormValues {
+  nom: string;
+  unitId: string;
+  categoryId: string | null;
+  prixVente: string;
+  prixAchat: string;
+  seuilAlerte: string;
+  datePeremption: string;
+  codeBarres: string;
+}
+
+export const EMPTY_VALUES: ProductFormValues = {
+  nom: "",
+  unitId: "",
+  categoryId: null,
+  prixVente: "",
+  prixAchat: "",
+  seuilAlerte: "",
+  datePeremption: "",
+  codeBarres: "",
+};
+
+export function valuesFromProduct(product: Product): ProductFormValues {
+  return {
+    nom: product.nom,
+    unitId: product.unite.id,
+    categoryId: product.categorie?.id ?? null,
+    prixVente: String(product.prixVente),
+    prixAchat: product.prixAchat === undefined ? "" : String(product.prixAchat),
+    seuilAlerte:
+      product.seuilAlerte === 0 ? "" : String(product.seuilAlerte).replace(".", ","),
+    datePeremption: product.datePeremption ?? "",
+    codeBarres: product.codeBarres ?? "",
+  };
+}
+
+/** Le code de l'erreur est aussi la clé du texte : `produits.formulaire.erreurs.<code>`. */
+export type ProductFieldError =
+  "nom" | "unite" | "montant" | "seuil" | "seuilEntier" | "peremption";
+
+export type ProductErrors = Partial<Record<keyof ProductFormValues, ProductFieldError>>;
+
+/** Contrôles avant l'envoi. `unitDecimal` : l'unité choisie accepte-t-elle les décimales ? */
+export function validateProduct(
+  values: ProductFormValues,
+  unitDecimal: boolean | undefined,
+): ProductErrors {
+  const errors: ProductErrors = {};
+  if (values.nom.trim().length < 2) errors.nom = "nom";
+  if (values.unitId === "") errors.unitId = "unite";
+  if (parseAmount(values.prixVente) === null) errors.prixVente = "montant";
+  if (!isBlank(values.prixAchat) && parseAmount(values.prixAchat) === null) {
+    errors.prixAchat = "montant";
+  }
+  if (!isBlank(values.seuilAlerte)) {
+    const threshold = parseQuantity(values.seuilAlerte);
+    if (threshold === null) errors.seuilAlerte = "seuil";
+    else if (unitDecimal === false && !Number.isInteger(threshold))
+      errors.seuilAlerte = "seuilEntier";
+  }
+  if (
+    !isBlank(values.datePeremption) &&
+    !/^\d{4}-\d{2}-\d{2}$/.test(values.datePeremption)
+  ) {
+    errors.datePeremption = "peremption";
+  }
+  return errors;
+}
+
+/** Vrai quand les deux prix sont valides et que la vente est sous l'achat : avertissement, jamais blocage. */
+export function sellsBelowPurchase(
+  values: Pick<ProductFormValues, "prixVente" | "prixAchat">,
+): boolean {
+  const sale = parseAmount(values.prixVente);
+  const purchase = parseAmount(values.prixAchat);
+  return sale !== null && purchase !== null && sale < purchase;
+}
+
+const orNull = (text: string): string | null => (isBlank(text) ? null : text.trim());
+
+/** Les champs communs à la création et à la modification. */
+function sharedPayload(values: ProductFormValues): ProductPayload {
+  const prixVente = parseAmount(values.prixVente);
+  const prixAchat = parseAmount(values.prixAchat);
+  const seuil = parseQuantity(values.seuilAlerte);
+  return {
+    nom: values.nom.trim(),
+    categoryId: values.categoryId,
+    ...(prixVente !== null ? { prixVente } : {}),
+    ...(prixAchat !== null ? { prixAchat } : {}),
+    seuilAlerte: seuil ?? 0,
+    datePeremption: orNull(values.datePeremption),
+    codeBarres: orNull(values.codeBarres),
+  };
+}
+
+export function toCreatePayload(values: ProductFormValues): ProductPayload {
+  return { ...sharedPayload(values), unitId: values.unitId };
+}
+
+/** L'unité n'y figure pas : elle ne change plus après la création. */
+export function toUpdatePayload(values: ProductFormValues): ProductPayload {
+  return sharedPayload(values);
+}
+
+// ── Conditionnements ─────────────────────────────────────────────────────────
+
+/** Une ligne de l'éditeur. `key` ne sert qu'à React ; `id` existe si elle vient de l'API. */
+export interface PackagingDraft {
+  key: string;
+  id?: string;
+  nom: string;
+  quantiteBase: string;
+  prixVente: string;
+  codeBarres: string;
+}
+
+let nextKey = 0;
+export function newDraft(partial: Partial<PackagingDraft> = {}): PackagingDraft {
+  nextKey += 1;
+  return {
+    key: `draft-${nextKey}`,
+    nom: "",
+    quantiteBase: "",
+    prixVente: "",
+    codeBarres: "",
+    ...partial,
+  };
+}
+
+export function draftsFromPackagings(packagings: readonly Packaging[]): PackagingDraft[] {
+  return packagings.map((packaging) =>
+    newDraft({
+      id: packaging.id,
+      nom: packaging.nom,
+      quantiteBase: String(packaging.quantiteBase),
+      prixVente: packaging.prixVente === null ? "" : String(packaging.prixVente),
+      codeBarres: packaging.codeBarres ?? "",
+    }),
+  );
+}
+
+export interface PackagingErrors {
+  nom?: true;
+  quantite?: true;
+  prix?: true;
+  doublon?: true;
+}
+
+/** Erreurs par ligne (clé = `key`). RG-21 : un nombre entier d'unités, supérieur à 1. */
+export function validatePackagings(
+  drafts: readonly PackagingDraft[],
+): Record<string, PackagingErrors> {
+  const errors: Record<string, PackagingErrors> = {};
+  const seen = new Set<string>();
+  for (const draft of drafts) {
+    const row: PackagingErrors = {};
+    const name = normalizeText(draft.nom);
+    if (name === "") row.nom = true;
+    else if (seen.has(name)) row.doublon = true;
+    seen.add(name);
+    const quantity = parseQuantity(draft.quantiteBase);
+    if (quantity === null || !isValidPackagingQuantity(quantity)) row.quantite = true;
+    if (!isBlank(draft.prixVente) && parseAmount(draft.prixVente) === null)
+      row.prix = true;
+    if (Object.keys(row).length > 0) errors[draft.key] = row;
+  }
+  return errors;
+}
+
+function isValidPackagingQuantity(quantity: number): boolean {
+  try {
+    assertPackagingQuantity(quantity);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Les lignes valides, prêtes pour `PUT`. À n'appeler qu'après `validatePackagings`. */
+export function toPackagingPayloads(
+  drafts: readonly PackagingDraft[],
+): PackagingPayload[] {
+  return drafts.map((draft) => ({
+    ...(draft.id !== undefined ? { id: draft.id } : {}),
+    nom: draft.nom.trim(),
+    quantiteBase: parseQuantity(draft.quantiteBase) ?? 0,
+    prixVente: parseAmount(draft.prixVente),
+    codeBarres: orNull(draft.codeBarres),
+  }));
+}

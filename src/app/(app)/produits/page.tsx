@@ -1,6 +1,11 @@
-import { ComingSoon } from "@/components/shared/ComingSoon";
+import { Suspense } from "react";
+import { ProductsScreen } from "@/features/products/components/ProductsScreen";
 
-/** Produits, catégories et codes-barres (PRD-01 à PRD-07, CAT-01 à CAT-03) : étape 2. */
+/** `Suspense` : l'écran lit la recherche et les filtres dans l'URL (nuqs). */
 export default function ProduitsPage() {
-  return <ComingSoon etape={2} />;
+  return (
+    <Suspense>
+      <ProductsScreen />
+    </Suspense>
+  );
 }
