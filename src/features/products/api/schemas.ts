@@ -76,3 +76,19 @@ export interface PackagingPayload {
   prixVente: number | null;
   codeBarres: string | null;
 }
+
+/** Rapport de `POST /products/import` : ce qui est (ou serait) importé, et les lignes refusées. */
+export const importReportSchema = z.object({
+  simulation: z.boolean(),
+  lignes: z.number(),
+  valides: z.number(),
+  importes: z.number(),
+  erreurs: z.array(
+    z.object({
+      ligne: z.number(),
+      produit: z.string().nullable(),
+      message: z.string(),
+    }),
+  ),
+});
+export type ImportReport = z.infer<typeof importReportSchema>;

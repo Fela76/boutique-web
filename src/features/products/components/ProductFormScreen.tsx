@@ -14,6 +14,12 @@ export function ProductFormScreen({ id }: { id?: string }) {
   const product = useProduct(id);
   const packagings = usePackagings(id);
 
+  const notice =
+    searchParams.get("conditionnements") === "erreur"
+      ? t("formulaire.erreurs.conditionnementsApresCreation")
+      : searchParams.get("codeInterne") === "erreur"
+        ? t("formulaire.erreurs.codeInterne")
+        : null;
   const backHref = id === undefined ? "/produits" : `/produits/${id}`;
   const header = (
     <ScreenHeader
@@ -63,11 +69,7 @@ export function ProductFormScreen({ id }: { id?: string }) {
         key={`${product.data.id}-${product.dataUpdatedAt}`}
         product={product.data}
         packagings={packagings.data ?? []}
-        notice={
-          searchParams.get("conditionnements") === "erreur"
-            ? t("formulaire.erreurs.conditionnementsApresCreation")
-            : null
-        }
+        notice={notice}
       />
     </>
   );

@@ -14,6 +14,7 @@ import { isApiError } from "@/lib/api/errors";
 import type { Packaging, Product, StockState } from "../api/schemas";
 import { usePackagings, useProduct } from "../api/queries";
 import { describeStockInPackagings, pluralize } from "../lib/stock-display";
+import { ProductCodeActions } from "./ProductCodeActions";
 import { initials, STOCK_TONES } from "./ProductRow";
 
 const BAR_TONES: Record<StockState, string> = {
@@ -73,6 +74,9 @@ export function ProductDetailScreen({ id }: { id: string }) {
       <div className="flex flex-col gap-4">
         <PriceCard product={data} packagings={list} />
         <StockCard product={data} packagings={list} />
+        {can(user, "products.write") ? (
+          <ProductCodeActions product={data} packagings={list} />
+        ) : null}
       </div>
     </>
   );

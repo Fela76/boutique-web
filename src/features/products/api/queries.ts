@@ -15,12 +15,14 @@ import { keys } from "@/lib/api/query-keys";
 import type { ProductsApiQuery } from "../lib/list-query";
 import {
   categoryListSchema,
+  importReportSchema,
   categorySchema,
   packagingListSchema,
   productSchema,
   unitListSchema,
   unitSchema,
   type Category,
+  type ImportReport,
   type Packaging,
   type PackagingPayload,
   type Product,
@@ -134,5 +136,38 @@ export function useCreateCategory(): UseMutationResult<Category, Error, string> 
   return useMutation({
     mutationFn: (nom: string) => api.post("/categories", { nom }, categorySchema),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.categories.all }),
+  });
+}
+
+/** `POST /products/:id/internal-code` : un code EAN-13 interne pour un produit sans code-barres (PRD-03). */
+export function useGenerateInternalCode(): UseMutationResult<Product, Error, string> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      api.post(`/products/${id}/internal-code`, {}, productSchema),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.products.all }),
+  });
+}
+
+/**
+ * `POST /products/import` : le fichier (CSV ou Excel). Avec `simulation`, le
+ * serveur contrôle le fichier sans rien enregistrer et renvoie le même rapport.
+ */
+export function useImportProducts(): UseMutationResult<
+  ImportReport,
+  Error,
+  { file: File; simulation: boolean }
+> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ file, simulation }: { file: File; simulation: boolean }) => {
+      const form = new FormData();
+      form.append("fichier", file);
+      return api.postForm("/products/import", form, importReportSchema, { simulation });
+    },
+    onSuccess: (report) =>
+      report.simulation
+        ? undefined
+        : queryClient.invalidateQueries({ queryKey: keys.products.all }),
   });
 }

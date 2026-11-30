@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Tag } from "lucide-react";
+import { FileUp, Plus, Tag } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
@@ -88,18 +88,33 @@ export function ProductsScreen() {
           ) : undefined
         }
       />
-      {can(user, "categories.write") ? (
-        <Link href="/produits/categories" className="mb-3 block">
-          <Card className="flex items-center gap-3 p-3">
-            <span className="flex size-10 items-center justify-center rounded-md bg-muted text-primary">
-              <Tag className="size-5" aria-hidden />
-            </span>
-            <span>
-              <span className="block text-sm font-bold">{t("categories")}</span>
-              <span className="block text-xs text-muted-foreground">{t("gerer")}</span>
-            </span>
-          </Card>
-        </Link>
+      {can(user, "products.write") ? (
+        <div className="mb-3 grid grid-cols-2 gap-3">
+          <Link href="/produits/categories">
+            <Card className="flex h-full items-center gap-3 p-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-primary">
+                <Tag className="size-5" aria-hidden />
+              </span>
+              <span>
+                <span className="block text-sm font-bold">{t("categories")}</span>
+                <span className="block text-xs text-muted-foreground">{t("gerer")}</span>
+              </span>
+            </Card>
+          </Link>
+          <Link href="/produits/importer">
+            <Card className="flex h-full items-center gap-3 p-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-primary">
+                <FileUp className="size-5" aria-hidden />
+              </span>
+              <span>
+                <span className="block text-sm font-bold">{t("importer")}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {t("importerAide")}
+                </span>
+              </span>
+            </Card>
+          </Link>
+        </div>
       ) : null}
       <FilterableList
         items={items}

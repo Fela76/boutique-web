@@ -47,10 +47,12 @@ function buildUrl(path: string, query?: Query): string {
 async function send(method: Method, path: string, body?: unknown, query?: Query) {
   let response: Response;
   try {
+    // Un fichier part en multipart : le navigateur pose lui-même l'en-tête et sa « boundary ».
+    const isForm = body instanceof FormData;
     response = await fetch(buildUrl(path, query), {
       method,
-      headers: body === undefined ? {} : { "Content-Type": "application/json" },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      headers: body === undefined || isForm ? {} : { "Content-Type": "application/json" },
+      ...(body === undefined ? {} : { body: isForm ? body : JSON.stringify(body) }),
       credentials: "same-origin",
     });
   } catch {
@@ -84,6 +86,15 @@ export const api = {
   },
   async post<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
     return parseData(await send("POST", path, body), schema);
+  },
+  /** Envoie un fichier (`multipart/form-data`) : import de produits. */
+  async postForm<T>(
+    path: string,
+    form: FormData,
+    schema: z.ZodType<T>,
+    query?: Query,
+  ): Promise<T> {
+    return parseData(await send("POST", path, form, query), schema);
   },
   /** Remplace une ressource ou une liste entière (ex. les conditionnements d'un produit). */
   async put<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
