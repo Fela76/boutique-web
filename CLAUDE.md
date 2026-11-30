@@ -7,9 +7,9 @@ Frontend Next.js (PWA) de **Boutik**, application de gestion d'une boutique gén
 | But                                | Commande                                                         |
 | ---------------------------------- | ---------------------------------------------------------------- |
 | Tout vérifier (types, lint, tests) | `pnpm check`                                                     |
-| Lancer en développement            | `pnpm dev` (port 3001 ; l'API doit tourner sur 3000)             |
+| Lancer en développement            | `pnpm dev` (port 3011 ; l'API doit tourner sur 3010)             |
 | Types de l'API                     | copier `../boutique-api/openapi.json` ici, puis `pnpm api:types` |
-| Voir le design | `npx serve docs/design` puis ouvrir `Boutik v18.dc.html` |
+| Voir le design                     | `npx serve docs/design` puis ouvrir `Boutik v18.dc.html`         |
 
 Commandes Claude Code du projet : `/tache <id>` (réaliser une tâche), `/verifier`, `/etat`.
 

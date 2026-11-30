@@ -14,30 +14,30 @@ Ce document traduit le [PRD V1](https://claude.ai/artifact/VJwYGH3b832vCbKNpZnfU
 
 L'architecture reprend celle de SmartSMS : deux dépôts séparés, une API NestJS en couches avec le pattern repository, et un frontend Next.js organisé par fonctionnalité qui passe par un proxy (BFF). La seule couche ajoutée est le fonctionnement hors ligne.
 
-| Couche | Choix | Origine |
-| --- | --- | --- |
-| API — framework | NestJS 11, TypeScript strict | SmartSMS |
-| API — données | Prisma 5 + PostgreSQL 17 hébergé sur Neon | SmartSMS |
-| API — validation | DTO class-validator + class-transformer, `ValidationPipe` global (`whitelist`, `forbidNonWhitelisted`, `transform`) | SmartSMS |
-| API — documentation | @nestjs/swagger sur `/api/docs`, export `openapi.json` | SmartSMS |
-| API — authentification | passport-jwt, jeton d'accès 15 min + jeton de renouvellement en rotation, bcrypt | SmartSMS |
-| API — configuration | @nestjs/config avec validation des variables au démarrage | SmartSMS |
-| API — journaux et erreurs | nestjs-pino, Sentry (actif si `SENTRY_DSN` est défini) | SmartSMS |
-| API — sécurité HTTP | helmet, @nestjs/throttler | SmartSMS |
-| API — événements | @nestjs/event-emitter (journal d'audit, anomalies) | SmartSMS |
-| API — PDF des rapports | pdfmake | SmartSMS |
-| API — tests | Jest (unitaires) + supertest (e2e sur vraie base) | SmartSMS |
-| Web — framework | Next.js 16 (App Router), React 19, TypeScript strict, versions épinglées sans `^` | SmartSMS |
-| Web — interface | Tailwind CSS v4, shadcn/ui, lucide-react | SmartSMS |
-| Web — données serveur | TanStack Query v5, TanStack Table v8 | SmartSMS |
-| Web — formulaires | react-hook-form + zod | SmartSMS |
-| Web — état | Zustand (interface), nuqs (filtres dans l'URL) | SmartSMS |
-| Web — textes | next-intl (français, prêt pour d'autres langues) | SmartSMS |
-| Web — contrat API | openapi-typescript (types générés depuis `openapi.json`) | SmartSMS |
-| Web — tests | Vitest + Testing Library | SmartSMS |
-| Web — hors ligne | Dexie.js (IndexedDB), Serwist (Service Worker), fake-indexeddb pour les tests | Ajouté |
-| Web — boutique | @zxing/browser (scan caméra), bwip-js (codes-barres), @react-pdf/renderer (reçus), Playwright (tests hors ligne) | Ajouté |
-| Outillage | ESLint + Prettier + Husky + lint-staged ; npm pour l'API, pnpm pour le web ; Docker | SmartSMS |
+| Couche                    | Choix                                                                                                               | Origine  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------- |
+| API — framework           | NestJS 11, TypeScript strict                                                                                        | SmartSMS |
+| API — données             | Prisma 5 + PostgreSQL 17 hébergé sur Neon                                                                           | SmartSMS |
+| API — validation          | DTO class-validator + class-transformer, `ValidationPipe` global (`whitelist`, `forbidNonWhitelisted`, `transform`) | SmartSMS |
+| API — documentation       | @nestjs/swagger sur `/api/docs`, export `openapi.json`                                                              | SmartSMS |
+| API — authentification    | passport-jwt, jeton d'accès 15 min + jeton de renouvellement en rotation, bcrypt                                    | SmartSMS |
+| API — configuration       | @nestjs/config avec validation des variables au démarrage                                                           | SmartSMS |
+| API — journaux et erreurs | nestjs-pino, Sentry (actif si `SENTRY_DSN` est défini)                                                              | SmartSMS |
+| API — sécurité HTTP       | helmet, @nestjs/throttler                                                                                           | SmartSMS |
+| API — événements          | @nestjs/event-emitter (journal d'audit, anomalies)                                                                  | SmartSMS |
+| API — PDF des rapports    | pdfmake                                                                                                             | SmartSMS |
+| API — tests               | Jest (unitaires) + supertest (e2e sur vraie base)                                                                   | SmartSMS |
+| Web — framework           | Next.js 16 (App Router), React 19, TypeScript strict, versions épinglées sans `^`                                   | SmartSMS |
+| Web — interface           | Tailwind CSS v4, shadcn/ui, lucide-react                                                                            | SmartSMS |
+| Web — données serveur     | TanStack Query v5, TanStack Table v8                                                                                | SmartSMS |
+| Web — formulaires         | react-hook-form + zod                                                                                               | SmartSMS |
+| Web — état                | Zustand (interface), nuqs (filtres dans l'URL)                                                                      | SmartSMS |
+| Web — textes              | next-intl (français, prêt pour d'autres langues)                                                                    | SmartSMS |
+| Web — contrat API         | openapi-typescript (types générés depuis `openapi.json`)                                                            | SmartSMS |
+| Web — tests               | Vitest + Testing Library                                                                                            | SmartSMS |
+| Web — hors ligne          | Dexie.js (IndexedDB), Serwist (Service Worker), fake-indexeddb pour les tests                                       | Ajouté   |
+| Web — boutique            | @zxing/browser (scan caméra), bwip-js (codes-barres), @react-pdf/renderer (reçus), Playwright (tests hors ligne)    | Ajouté   |
+| Outillage                 | ESLint + Prettier + Husky + lint-staged ; npm pour l'API, pnpm pour le web ; Docker                                 | SmartSMS |
 
 **Ce qu'on ne reprend pas de SmartSMS en V1** : Redis et les files BullMQ (aucun envoi en masse ici), WebAuthn, double authentification et connexion Google/Facebook, stockage S3, Storybook, gestion des secrets par SOPS/Infisical. Chacun pourra revenir avec le SaaS.
 
@@ -168,37 +168,37 @@ boutique-web/
 
 **Tables**
 
-| Domaine | Table | Champs principaux | Relations et contraintes |
-| --- | --- | --- | --- |
-| Boutique | `boutiques` | nom, adresse, téléphone, logo, message\_recu, plafond\_remise\_pct | Une seule ligne en V1 |
-| Comptes | `users` | nom, identifiant, password\_hash, role (ADMIN, VENDEUR), actif, doit\_changer\_mdp | Identifiant unique sur la plateforme |
-| Comptes | `devices` | code (A1, A2…), nom, actif, revoque\_le, dernier\_sync\_at, dernier\_numero\_recu | Code unique par boutique |
-| Comptes | `user_sessions` | user\_id, device\_id, refresh\_hash, expire\_at, revoque\_at, dernier\_usage\_at | Jeton de renouvellement haché, changé à chaque usage |
-| Catalogue | `units` | code, nom, decimale (booléen) | 15 unités créées avec la boutique, plus celles de l'admin ; `decimale` autorise 2,5 kg (RG-17) |
-| Catalogue | `categories` | nom, actif | Nom unique par boutique |
-| Catalogue | `products` | category\_id, unit\_id, supplier\_id (facultatif), nom, prix\_vente, prix\_achat, cout\_revient, seuil\_alerte, date\_peremption, code\_barres, code\_interne, actif, version | Code-barres unique parmi les produits actifs (index partiel) |
-| Catalogue | `product_packagings` | product\_id, nom (Carton, Pack…), quantite\_base, prix\_vente (facultatif), code\_barres (facultatif), actif | quantite\_base entier > 1 ; nom unique par produit (RG-21) |
-| Catalogue | `product_price_history` | product\_id, packaging\_id, prix\_vente, prix\_achat, user\_id | Une ligne par changement de prix |
-| Stock | `stock_movements` | product\_id, type, quantite (signée, unité de base), stock\_avant, stock\_apres, cout\_unitaire, motif, precision, ref\_type, ref\_id, annule\_mouvement\_id, supplier\_id, user\_id, device\_id | Jamais modifié ni supprimé ; un mouvement n'est annulé qu'une fois (RG-25) |
-| Stock | `product_stock` | product\_id, quantite | Cache du total des mouvements |
-| Stock | `inventories` | numero (INV-003), statut (EN\_COURS, VALIDE, ABANDONNE), note, valide\_par, valide\_le | Une session validée ne change plus |
-| Stock | `inventory_items` | inventory\_id, product\_id, quantite\_theorique, quantite\_comptee, ecart, valeur\_ecart | Un produit une fois par session |
-| Ventes | `sales` | numero, customer\_id, statut, sous\_total, remise, total, montant\_regle, monnaie\_rendue, reste\_du, annulation (date, user, motif) | Numéro unique par boutique |
-| Ventes | `sale_items` | sale\_id, product\_id, packaging\_id, nom\_produit, libelle\_conditionnement, quantite\_saisie, quantite (unité de base), prix\_unitaire\_saisi, cout\_unitaire, total\_ligne | Prix et coût figés au moment de la vente (RG-05) |
-| Ventes | `sale_payments` | sale\_id, moyen (ESPECES, ORANGE\_MONEY, MTN\_MOMO), montant, reference | Somme ≤ total de la vente |
-| Clients | `customers` | nom, telephone, quartier, adresse, observations, actif | Téléphone en doublon signalé, pas bloqué |
-| Clients | `customer_payments` | customer\_id, montant, moyen, reference | Remboursements de dette |
-| Achats | `suppliers` | nom, contact, telephone, quartier, adresse, email, actif | — |
-| Achats | `purchases` | numero (ACH-0012), supplier\_id, fournisseur\_libre, date, total\_marchandise, statut\_reception (EN\_ATTENTE, PARTIEL, RECU), notes | Fournisseur facultatif (RG-23) |
-| Achats | `purchase_items` | purchase\_id, product\_id, packaging\_id, nb\_conditionnements, quantite\_base\_par\_cond, quantite (unité de base), quantite\_recue, cout\_total, cout\_unitaire | quantite\_recue ≤ quantite (RG-14) |
-| Achats | `purchase_receptions` | purchase\_id, date, frais, user\_id, device\_id | Une par réception ; les frais sont répartis sur ses lignes (RG-22) |
-| Achats | `purchase_reception_items` | reception\_id, purchase\_item\_id, product\_id, quantite, date\_peremption, cout\_revient\_unitaire | Crée un mouvement RECEPTION |
-| Achats | `supplier_payments` | supplier\_id, purchase\_id, montant, moyen | Inclut le paiement fait au moment de l'achat |
-| Dépenses | `expense_categories` | nom, actif | 8 catégories créées avec la boutique |
-| Dépenses | `expenses` | category\_id, montant, moyen, date, description, annulee\_le, motif\_annulation | Annulée, jamais supprimée |
-| Synchronisation | `sync_operations` | op\_id, device\_id, type, entity\_id, payload, statut, erreur, recu\_at | op\_id unique : garantit l'idempotence |
-| Contrôle | `anomalies` | type, entity\_type, entity\_id, message, resolu, resolu\_par | Ventes et paiements « à vérifier » |
-| Contrôle | `audit_logs` | user\_id, device\_id, action, entity\_type, entity\_id, avant, apres | Journal des opérations importantes |
+| Domaine         | Table                      | Champs principaux                                                                                                                                                                                | Relations et contraintes                                                                       |
+| --------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Boutique        | `boutiques`                | nom, adresse, téléphone, logo, message\_recu, plafond\_remise\_pct                                                                                                                               | Une seule ligne en V1                                                                          |
+| Comptes         | `users`                    | nom, identifiant, password\_hash, role (ADMIN, VENDEUR), actif, doit\_changer\_mdp                                                                                                               | Identifiant unique sur la plateforme                                                           |
+| Comptes         | `devices`                  | code (A1, A2…), nom, actif, revoque\_le, dernier\_sync\_at, dernier\_numero\_recu                                                                                                                | Code unique par boutique                                                                       |
+| Comptes         | `user_sessions`            | user\_id, device\_id, refresh\_hash, expire\_at, revoque\_at, dernier\_usage\_at                                                                                                                 | Jeton de renouvellement haché, changé à chaque usage                                           |
+| Catalogue       | `units`                    | code, nom, decimale (booléen)                                                                                                                                                                    | 15 unités créées avec la boutique, plus celles de l'admin ; `decimale` autorise 2,5 kg (RG-17) |
+| Catalogue       | `categories`               | nom, actif                                                                                                                                                                                       | Nom unique par boutique                                                                        |
+| Catalogue       | `products`                 | category\_id, unit\_id, supplier\_id (facultatif), nom, prix\_vente, prix\_achat, cout\_revient, seuil\_alerte, date\_peremption, code\_barres, code\_interne, actif, version                    | Code-barres unique parmi les produits actifs (index partiel)                                   |
+| Catalogue       | `product_packagings`       | product\_id, nom (Carton, Pack…), quantite\_base, prix\_vente (facultatif), code\_barres (facultatif), actif                                                                                     | quantite\_base entier > 1 ; nom unique par produit (RG-21)                                     |
+| Catalogue       | `product_price_history`    | product\_id, packaging\_id, prix\_vente, prix\_achat, user\_id                                                                                                                                   | Une ligne par changement de prix                                                               |
+| Stock           | `stock_movements`          | product\_id, type, quantite (signée, unité de base), stock\_avant, stock\_apres, cout\_unitaire, motif, precision, ref\_type, ref\_id, annule\_mouvement\_id, supplier\_id, user\_id, device\_id | Jamais modifié ni supprimé ; un mouvement n'est annulé qu'une fois (RG-25)                     |
+| Stock           | `product_stock`            | product\_id, quantite                                                                                                                                                                            | Cache du total des mouvements                                                                  |
+| Stock           | `inventories`              | numero (INV-003), statut (EN\_COURS, VALIDE, ABANDONNE), note, valide\_par, valide\_le                                                                                                           | Une session validée ne change plus                                                             |
+| Stock           | `inventory_items`          | inventory\_id, product\_id, quantite\_theorique, quantite\_comptee, ecart, valeur\_ecart                                                                                                         | Un produit une fois par session                                                                |
+| Ventes          | `sales`                    | numero, customer\_id, statut, sous\_total, remise, total, montant\_regle, monnaie\_rendue, reste\_du, annulation (date, user, motif)                                                             | Numéro unique par boutique                                                                     |
+| Ventes          | `sale_items`               | sale\_id, product\_id, packaging\_id, nom\_produit, libelle\_conditionnement, quantite\_saisie, quantite (unité de base), prix\_unitaire\_saisi, cout\_unitaire, total\_ligne                    | Prix et coût figés au moment de la vente (RG-05)                                               |
+| Ventes          | `sale_payments`            | sale\_id, moyen (ESPECES, ORANGE\_MONEY, MTN\_MOMO), montant, reference                                                                                                                          | Somme ≤ total de la vente                                                                      |
+| Clients         | `customers`                | nom, telephone, quartier, adresse, observations, actif                                                                                                                                           | Téléphone en doublon signalé, pas bloqué                                                       |
+| Clients         | `customer_payments`        | customer\_id, montant, moyen, reference                                                                                                                                                          | Remboursements de dette                                                                        |
+| Achats          | `suppliers`                | nom, contact, telephone, quartier, adresse, email, actif                                                                                                                                         | —                                                                                              |
+| Achats          | `purchases`                | numero (ACH-0012), supplier\_id, fournisseur\_libre, date, total\_marchandise, statut\_reception (EN\_ATTENTE, PARTIEL, RECU), notes                                                             | Fournisseur facultatif (RG-23)                                                                 |
+| Achats          | `purchase_items`           | purchase\_id, product\_id, packaging\_id, nb\_conditionnements, quantite\_base\_par\_cond, quantite (unité de base), quantite\_recue, cout\_total, cout\_unitaire                                | quantite\_recue ≤ quantite (RG-14)                                                             |
+| Achats          | `purchase_receptions`      | purchase\_id, date, frais, user\_id, device\_id                                                                                                                                                  | Une par réception ; les frais sont répartis sur ses lignes (RG-22)                             |
+| Achats          | `purchase_reception_items` | reception\_id, purchase\_item\_id, product\_id, quantite, date\_peremption, cout\_revient\_unitaire                                                                                              | Crée un mouvement RECEPTION                                                                    |
+| Achats          | `supplier_payments`        | supplier\_id, purchase\_id, montant, moyen                                                                                                                                                       | Inclut le paiement fait au moment de l'achat                                                   |
+| Dépenses        | `expense_categories`       | nom, actif                                                                                                                                                                                       | 8 catégories créées avec la boutique                                                           |
+| Dépenses        | `expenses`                 | category\_id, montant, moyen, date, description, annulee\_le, motif\_annulation                                                                                                                  | Annulée, jamais supprimée                                                                      |
+| Synchronisation | `sync_operations`          | op\_id, device\_id, type, entity\_id, payload, statut, erreur, recu\_at                                                                                                                          | op\_id unique : garantit l'idempotence                                                         |
+| Contrôle        | `anomalies`                | type, entity\_type, entity\_id, message, resolu, resolu\_par                                                                                                                                     | Ventes et paiements « à vérifier »                                                             |
+| Contrôle        | `audit_logs`               | user\_id, device\_id, action, entity\_type, entity\_id, avant, apres                                                                                                                             | Journal des opérations importantes                                                             |
 
 **Types et motifs de mouvement.** `type` : VENTE, ANNULATION\_VENTE, RECEPTION, SORTIE, CORRECTION, INVENTAIRE, ANNULATION\_MOUVEMENT. `motif` (RG-24) : PRODUIT\_ENDOMMAGE, DATE\_DEPASSEE, PRODUIT\_MANQUANT, CONSOMMATION\_BOUTIQUE, RETOUR\_FOURNISSEUR, ERREUR\_SAISIE, COMPTAGE, AUTRE (`precision` obligatoire).
 
@@ -220,7 +220,11 @@ L'API expose environ 50 routes sous `/api/v1` (versionnage par URI, comme SmartS
 **Contrat de réponse** (`ResponseInterceptor` et `AllExceptionsFilter` globaux)
 
 ```json
-{ "success": true, "data": { }, "meta": { "page": 1, "limit": 20, "total": 134, "totalPages": 7 } }
+{
+  "success": true,
+  "data": {},
+  "meta": { "page": 1, "limit": 20, "total": 134, "totalPages": 7 }
+}
 ```
 
 ```json
@@ -240,39 +244,39 @@ L'API expose environ 50 routes sous `/api/v1` (versionnage par URI, comme SmartS
 - Une erreur 5xx inattendue renvoie toujours « Erreur interne du serveur », sans détail technique. Elle est écrite dans les journaux Pino et envoyée à Sentry.
 - `code` n'existe que lorsque l'interface peut réagir autrement grâce à lui. Les codes sont définis dans un registre unique (`common/errors/error-code.ts`) et levés avec `AppException`. Le message, lui, est écrit là où l'erreur se produit, avec ses chiffres.
 
-| Code | Statut | L'interface réagit par… |
-| --- | --- | --- |
-| `BARCODE_ALREADY_USED` | 409 | Lien vers le produit qui porte déjà le code |
-| `DISCOUNT_ABOVE_LIMIT` | 403 | Rappel du plafond de remise autorisé |
-| `SALE_ALREADY_CANCELLED` | 409 | Rafraîchit la vente au lieu d'afficher une erreur |
-| `PAYMENT_EXCEEDS_DEBT` | 422 | Propose le montant dû exact |
-| `SUPPLIER_REQUIRED_FOR_CREDIT` | 422 | Ouvre le choix du fournisseur |
-| `DEVICE_NOT_REGISTERED` | 403 | Propose d'enregistrer l'appareil (admin) |
-| `LOGIN_TEMPORARILY_LOCKED` | 429 | Affiche le temps d'attente (`details.retryAfter`) |
-| `MUST_CHANGE_PASSWORD` | 403 | Ouvre l'écran de changement de mot de passe |
+| Code                           | Statut | L'interface réagit par…                           |
+| ------------------------------ | ------ | ------------------------------------------------- |
+| `BARCODE_ALREADY_USED`         | 409    | Lien vers le produit qui porte déjà le code       |
+| `DISCOUNT_ABOVE_LIMIT`         | 403    | Rappel du plafond de remise autorisé              |
+| `SALE_ALREADY_CANCELLED`       | 409    | Rafraîchit la vente au lieu d'afficher une erreur |
+| `PAYMENT_EXCEEDS_DEBT`         | 422    | Propose le montant dû exact                       |
+| `SUPPLIER_REQUIRED_FOR_CREDIT` | 422    | Ouvre le choix du fournisseur                     |
+| `DEVICE_NOT_REGISTERED`        | 403    | Propose d'enregistrer l'appareil (admin)          |
+| `LOGIN_TEMPORARILY_LOCKED`     | 429    | Affiche le temps d'attente (`details.retryAfter`) |
+| `MUST_CHANGE_PASSWORD`         | 403    | Ouvre l'écran de changement de mot de passe       |
 
 **Routes par module**
 
-| Module | Routes principales | Profil |
-| --- | --- | --- |
-| auth | `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/change-password`, `GET /auth/me` | Tous |
-| users | `GET/POST /users`, `PATCH /users/:id`, `POST /users/:id/reset-password` | Admin |
-| devices | `POST /devices`, `GET /devices`, `PATCH /devices/:id`, `POST /devices/:id/revoke` | Admin |
-| boutique | `GET /boutique`, `PATCH /boutique` | Lecture tous, modification admin |
-| units | `GET/POST /units`, `PATCH /units/:id` | Lecture tous, écriture admin |
-| categories | `GET/POST /categories`, `PATCH /categories/:id` | Lecture tous, écriture admin |
-| products | `GET /products`, `GET /products/:id`, `GET /products/by-barcode/:code` (produit ou conditionnement), `POST /products`, `PATCH /products/:id`, `PUT /products/:id/packagings`, `POST /products/import`, `GET /products/:id/labels` | Lecture tous (sans coûts pour le vendeur), écriture admin |
-| stock | `GET /stock`, `GET /stock/summary` (valeur, par catégorie), `GET /stock/reorder` (à commander), `GET /stock/movements`, `GET /stock/movements/:id`, `POST /stock/movements/:id/reverse`, `POST /stock/exits`, `POST /stock/corrections` | Admin |
-| inventories | `GET/POST /inventories`, `GET /inventories/:id`, `PUT /inventories/:id/items/:productId`, `DELETE /inventories/:id/items/:productId`, `POST /inventories/:id/validate`, `POST /inventories/:id/abandon` | Admin |
-| sales | `GET /sales` (filtres, résumé), `GET /sales/:id`, `GET /sales/by-number/:numero`, `POST /sales`, `POST /sales/:id/cancel`, `GET /sales/export` | Vendeur : ses ventes ; admin : toutes |
-| customers | `GET/POST /customers`, `PATCH /customers/:id`, `GET /customers/:id`, `POST /customers/:id/payments` | Création tous ; reste admin |
-| suppliers | `GET/POST /suppliers`, `GET /suppliers/:id`, `PATCH /suppliers/:id`, `POST /suppliers/:id/payments` | Admin |
-| purchases | `GET/POST /purchases`, `GET /purchases/:id`, `POST /purchases/:id/receptions`, `POST /purchases/:id/payments` | Admin |
-| expenses | `GET/POST /expenses`, `PATCH /expenses/:id`, `POST /expenses/:id/cancel`, `GET/POST /expense-categories`, `PATCH /expense-categories/:id` | Admin |
-| reports | `GET /reports/dashboard`, `/reports/sales`, `/reports/top-products`, `/reports/stock` (valeur, pertes par motif, produits qui dorment), `/reports/expenses`, `/reports/debts`, \`?format=pdf | xlsx\` |
-| sync | `POST /sync/push`, `GET /sync/pull` | Tous, selon permissions |
-| anomalies | `GET /anomalies`, `PATCH /anomalies/:id/resolve` | Admin |
-| health | `GET /api/health` (hors versionnage) | Public |
+| Module      | Routes principales                                                                                                                                                                                                                      | Profil                                                    |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| auth        | `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/change-password`, `GET /auth/me`                                                                                                                             | Tous                                                      |
+| users       | `GET/POST /users`, `PATCH /users/:id`, `POST /users/:id/reset-password`                                                                                                                                                                 | Admin                                                     |
+| devices     | `POST /devices`, `GET /devices`, `PATCH /devices/:id`, `POST /devices/:id/revoke`                                                                                                                                                       | Admin                                                     |
+| boutique    | `GET /boutique`, `PATCH /boutique`                                                                                                                                                                                                      | Lecture tous, modification admin                          |
+| units       | `GET/POST /units`, `PATCH /units/:id`                                                                                                                                                                                                   | Lecture tous, écriture admin                              |
+| categories  | `GET/POST /categories`, `PATCH /categories/:id`                                                                                                                                                                                         | Lecture tous, écriture admin                              |
+| products    | `GET /products`, `GET /products/:id`, `GET /products/by-barcode/:code` (produit ou conditionnement), `POST /products`, `PATCH /products/:id`, `PUT /products/:id/packagings`, `POST /products/import`, `GET /products/:id/labels`       | Lecture tous (sans coûts pour le vendeur), écriture admin |
+| stock       | `GET /stock`, `GET /stock/summary` (valeur, par catégorie), `GET /stock/reorder` (à commander), `GET /stock/movements`, `GET /stock/movements/:id`, `POST /stock/movements/:id/reverse`, `POST /stock/exits`, `POST /stock/corrections` | Admin                                                     |
+| inventories | `GET/POST /inventories`, `GET /inventories/:id`, `PUT /inventories/:id/items/:productId`, `DELETE /inventories/:id/items/:productId`, `POST /inventories/:id/validate`, `POST /inventories/:id/abandon`                                 | Admin                                                     |
+| sales       | `GET /sales` (filtres, résumé), `GET /sales/:id`, `GET /sales/by-number/:numero`, `POST /sales`, `POST /sales/:id/cancel`, `GET /sales/export`                                                                                          | Vendeur : ses ventes ; admin : toutes                     |
+| customers   | `GET/POST /customers`, `PATCH /customers/:id`, `GET /customers/:id`, `POST /customers/:id/payments`                                                                                                                                     | Création tous ; reste admin                               |
+| suppliers   | `GET/POST /suppliers`, `GET /suppliers/:id`, `PATCH /suppliers/:id`, `POST /suppliers/:id/payments`                                                                                                                                     | Admin                                                     |
+| purchases   | `GET/POST /purchases`, `GET /purchases/:id`, `POST /purchases/:id/receptions`, `POST /purchases/:id/payments`                                                                                                                           | Admin                                                     |
+| expenses    | `GET/POST /expenses`, `PATCH /expenses/:id`, `POST /expenses/:id/cancel`, `GET/POST /expense-categories`, `PATCH /expense-categories/:id`                                                                                               | Admin                                                     |
+| reports     | `GET /reports/dashboard`, `/reports/sales`, `/reports/top-products`, `/reports/stock` (valeur, pertes par motif, produits qui dorment), `/reports/expenses`, `/reports/debts`, \`?format=pdf                                            | xlsx\`                                                    |
+| sync        | `POST /sync/push`, `GET /sync/pull`                                                                                                                                                                                                     | Tous, selon permissions                                   |
+| anomalies   | `GET /anomalies`, `PATCH /anomalies/:id/resolve`                                                                                                                                                                                        | Admin                                                     |
+| health      | `GET /api/health` (hors versionnage)                                                                                                                                                                                                    | Public                                                    |
 
 **Règles communes**
 
@@ -306,16 +310,16 @@ Le même échange sert en ligne : une vente faite avec du réseau part tout de s
 
 **Types d'opérations**
 
-| Type | Qui | Conflits possibles |
-| --- | --- | --- |
-| `sale.create` | Tous | Stock négatif, prix différent, produit désactivé → anomalie (SYN-07) |
-| `customer.create` | Tous | Téléphone en doublon → anomalie |
-| `sale.cancel` | Admin | Vente déjà annulée → ignorée sans erreur |
-| `customer.payment` | Admin | Dette négative → anomalie (SYN-12) |
-| `product.create`, `product.update` | Admin | Code-barres pris, modification concurrente (SYN-13, SYN-14) |
-| `stock.correction`, `expense.create` | Admin | Aucun (SYN-15) |
-| `purchase.create`, `purchase.receive` | Admin | Aucun (SYN-15) |
-| `supplier.payment` | Admin | Dette négative → anomalie (SYN-12) |
+| Type                                  | Qui   | Conflits possibles                                                   |
+| ------------------------------------- | ----- | -------------------------------------------------------------------- |
+| `sale.create`                         | Tous  | Stock négatif, prix différent, produit désactivé → anomalie (SYN-07) |
+| `customer.create`                     | Tous  | Téléphone en doublon → anomalie                                      |
+| `sale.cancel`                         | Admin | Vente déjà annulée → ignorée sans erreur                             |
+| `customer.payment`                    | Admin | Dette négative → anomalie (SYN-12)                                   |
+| `product.create`, `product.update`    | Admin | Code-barres pris, modification concurrente (SYN-13, SYN-14)          |
+| `stock.correction`, `expense.create`  | Admin | Aucun (SYN-15)                                                       |
+| `purchase.create`, `purchase.receive` | Admin | Aucun (SYN-15)                                                       |
+| `supplier.payment`                    | Admin | Dette négative → anomalie (SYN-12)                                   |
 
 **Règles du moteur**
 
@@ -371,10 +375,10 @@ Le web reprend la couche de données de SmartSMS (client HTTP unique, clés de c
 
 **Deux chemins pour les données**
 
-| Données | Chemin | Exemples |
-| --- | --- | --- |
+| Données                | Chemin                                                                                                         | Exemples                                                                       |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Utilisables hors ligne | Hooks Dexie (`useLiveQuery`) dans `features/x/api`, écritures par `lib/offline` (base locale + file d'attente) | Catalogue, vente, panier, clients, ventes du jour, opérations admin hors ligne |
-| En ligne seulement | Hooks TanStack Query → `lib/api/client` → proxy `/api/…` | Rapports, tableau de bord, comptes, appareils, anomalies |
+| En ligne seulement     | Hooks TanStack Query → `lib/api/client` → proxy `/api/…`                                                       | Rapports, tableau de bord, comptes, appareils, anomalies                       |
 
 **Règles reprises de SmartSMS**
 
@@ -386,15 +390,15 @@ Le web reprend la couche de données de SmartSMS (client HTTP unique, clés de c
 
 **Base locale (Dexie)**
 
-| Table locale | Contenu | Source |
-| --- | --- | --- |
-| `products`, `categories` | Catalogue actif, sans prix d'achat pour un vendeur | Reçu du serveur (pull) |
-| `stock` | Quantité par produit, ajustée localement après chaque vente | Pull + mouvements locaux |
-| `customers`, `suppliers` | Fiches (fournisseurs seulement pour l'admin) | Pull + créations locales |
-| `sales`, `sale_items`, `sale_payments` | Ventes de l'appareil des 30 derniers jours | Créées localement |
-| `outbox` | Opérations à envoyer : id, type, payload, statut, tentatives, erreur | Créées localement |
-| `session` | Utilisateur, rôle, empreinte hors ligne, code appareil, dernier numéro de reçu | Connexion |
-| `meta` | Curseur de synchronisation, date du dernier pull | Moteur de sync |
+| Table locale                           | Contenu                                                                        | Source                   |
+| -------------------------------------- | ------------------------------------------------------------------------------ | ------------------------ |
+| `products`, `categories`               | Catalogue actif, sans prix d'achat pour un vendeur                             | Reçu du serveur (pull)   |
+| `stock`                                | Quantité par produit, ajustée localement après chaque vente                    | Pull + mouvements locaux |
+| `customers`, `suppliers`               | Fiches (fournisseurs seulement pour l'admin)                                   | Pull + créations locales |
+| `sales`, `sale_items`, `sale_payments` | Ventes de l'appareil des 30 derniers jours                                     | Créées localement        |
+| `outbox`                               | Opérations à envoyer : id, type, payload, statut, tentatives, erreur           | Créées localement        |
+| `session`                              | Utilisateur, rôle, empreinte hors ligne, code appareil, dernier numéro de reçu | Connexion                |
+| `meta`                                 | Curseur de synchronisation, date du dernier pull                               | Moteur de sync           |
 
 Une vente validée est écrite en **une seule transaction Dexie** : la vente, ses lignes, ses paiements, la baisse du stock local et l'opération dans `outbox`. Si une partie échoue, rien n'est écrit.
 
@@ -423,33 +427,33 @@ Une vente validée est écrite en **une seule transaction Dexie** : la vente, se
 
 Un seul serveur VPS suffit pour la V1. Comme pour SmartSMS, Next.js tourne en **serveur Node** (pas en fichiers statiques), car le proxy et les cookies de session en dépendent. L'API n'est joignable que par Next.js, sur le réseau interne Docker.
 
-| Élément | Choix V1 |
-| --- | --- |
-| Serveur | VPS 2 vCPU, 4 Go RAM, 80 Go SSD (hébergeur à choisir, question ouverte du PRD) |
-| Conteneurs | `docker-compose.deploy.yml` : `web` (Next.js, port 3000), `api` (NestJS, réseau interne seulement), `proxy` (Caddy) |
-| Domaine | `app.<domaine>` vers `web` uniquement. Aucune route publique vers l'API |
-| HTTPS | Caddy, certificat Let's Encrypt renouvelé automatiquement |
-| Développement local | API : `docker-compose.dev.yml` (PostgreSQL) + `npm run start:dev` ; web : `pnpm dev` (port 3001) avec `BACKEND_URL=http://localhost:3000` |
-| Environnements | `local`, `staging` (Swagger visible) et `production` (Swagger masqué) |
-| Intégration continue | Par dépôt, comme SmartSMS : lint (avec les règles du projet) → vérification des types → tests unitaires → tests e2e sur PostgreSQL → image Docker → déploiement. GitLab CI ou GitHub Actions |
-| Migrations | `prisma migrate deploy` avant le démarrage de l'API, qui refuse de démarrer s'il en manque une |
-| Secrets | `.env` sur le serveur, jamais versionné ; `.env.example` sans valeurs dans chaque dépôt ; variables validées au démarrage |
-| Sauvegardes | Restauration instantanée de Neon dans sa fenêtre d'historique, plus un `pg_dump` quotidien chiffré vers un stockage externe, gardé 30 jours ; restauration testée chaque mois sur une branche Neon |
-| Surveillance | Sentry (web et API), sonde sur `/api/health`, alerte si la sauvegarde échoue |
-| Journaux | Pino en JSON, conservés 14 jours |
+| Élément              | Choix V1                                                                                                                                                                                           |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Serveur              | VPS 2 vCPU, 4 Go RAM, 80 Go SSD (hébergeur à choisir, question ouverte du PRD)                                                                                                                     |
+| Conteneurs           | `docker-compose.deploy.yml` : `web` (Next.js, port 3000), `api` (NestJS, réseau interne seulement), `proxy` (Caddy)                                                                                |
+| Domaine              | `app.<domaine>` vers `web` uniquement. Aucune route publique vers l'API                                                                                                                            |
+| HTTPS                | Caddy, certificat Let's Encrypt renouvelé automatiquement                                                                                                                                          |
+| Développement local  | API : `docker-compose.dev.yml` (PostgreSQL) + `npm run start:dev` ; web : `pnpm dev` (port 3011) avec `BACKEND_URL=http://localhost:3010`                                                          |
+| Environnements       | `local`, `staging` (Swagger visible) et `production` (Swagger masqué)                                                                                                                              |
+| Intégration continue | Par dépôt, comme SmartSMS : lint (avec les règles du projet) → vérification des types → tests unitaires → tests e2e sur PostgreSQL → image Docker → déploiement. GitLab CI ou GitHub Actions       |
+| Migrations           | `prisma migrate deploy` avant le démarrage de l'API, qui refuse de démarrer s'il en manque une                                                                                                     |
+| Secrets              | `.env` sur le serveur, jamais versionné ; `.env.example` sans valeurs dans chaque dépôt ; variables validées au démarrage                                                                          |
+| Sauvegardes          | Restauration instantanée de Neon dans sa fenêtre d'historique, plus un `pg_dump` quotidien chiffré vers un stockage externe, gardé 30 jours ; restauration testée chaque mois sur une branche Neon |
+| Surveillance         | Sentry (web et API), sonde sur `/api/health`, alerte si la sauvegarde échoue                                                                                                                       |
+| Journaux             | Pino en JSON, conservés 14 jours                                                                                                                                                                   |
 
 **Base de données sur Neon**
 
 La base n'est plus un conteneur sur le VPS : c'est un PostgreSQL géré par [Neon](https://neon.com/docs/introduction/regions). Neon s'occupe des mises à jour, du stockage et de la restauration ; le VPS ne fait tourner que `web`, `api` et `proxy`.
 
-| Point | Réglage |
-| --- | --- |
-| Région | `aws-eu-central-1` (Frankfurt), ou `aws-eu-west-2` (Londres) ; le VPS doit être dans la même région pour limiter la latence. La région ne peut plus changer après la création du projet |
-| Connexions | Deux URL : `DATABASE_URL` poolée (hôte en `-pooler`, PgBouncer en mode transaction) pour l'application, `DIRECT_URL` directe pour `prisma migrate`, qui ne passe pas par le pool. Dans `schema.prisma` : `url` + `directUrl` |
-| Réveil | L'offre gratuite suspend la base après 5 minutes sans requête ; la suivante la réveille en quelques centaines de millisecondes. On ajoute `connect_timeout=15` à l'URL. L'offre Launch permet de désactiver cette mise en veille |
-| Branches | `main` = production, `staging` = recette, une branche `dev` pour le développement. Une branche est une copie instantanée de la base, utile pour tester une migration sur de vraies données |
-| Restauration | Fenêtre d'historique de 6 heures en offre gratuite, jusqu'à 7 jours en offre Launch : c'est pourquoi le `pg_dump` quotidien externe est gardé |
-| Tests | Les tests e2e de l'intégration continue gardent un PostgreSQL Docker local : rapides, sans réseau, sans consommer le quota Neon |
+| Point        | Réglage                                                                                                                                                                                                                          |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Région       | `aws-eu-central-1` (Frankfurt), ou `aws-eu-west-2` (Londres) ; le VPS doit être dans la même région pour limiter la latence. La région ne peut plus changer après la création du projet                                          |
+| Connexions   | Deux URL : `DATABASE_URL` poolée (hôte en `-pooler`, PgBouncer en mode transaction) pour l'application, `DIRECT_URL` directe pour `prisma migrate`, qui ne passe pas par le pool. Dans `schema.prisma` : `url` + `directUrl`     |
+| Réveil       | L'offre gratuite suspend la base après 5 minutes sans requête ; la suivante la réveille en quelques centaines de millisecondes. On ajoute `connect_timeout=15` à l'URL. L'offre Launch permet de désactiver cette mise en veille |
+| Branches     | `main` = production, `staging` = recette, une branche `dev` pour le développement. Une branche est une copie instantanée de la base, utile pour tester une migration sur de vraies données                                       |
+| Restauration | Fenêtre d'historique de 6 heures en offre gratuite, jusqu'à 7 jours en offre Launch : c'est pourquoi le `pg_dump` quotidien externe est gardé                                                                                    |
+| Tests        | Les tests e2e de l'intégration continue gardent un PostgreSQL Docker local : rapides, sans réseau, sans consommer le quota Neon                                                                                                  |
 
 Recommandation : offre gratuite pendant le développement, offre Launch pour la boutique pilote et la production (mise en veille désactivable, 7 jours d'historique).
 
@@ -459,18 +463,18 @@ Pour le SaaS, la même architecture tiendra : il suffira d'ajouter l'inscription
 
 Comme SmartSMS, chaque changement de logique métier arrive avec ses tests, placés à côté du fichier testé (`*.spec.ts`). L'effort porte là où une erreur coûte de l'argent au commerçant : calculs, stock, dettes et synchronisation.
 
-| Dépôt | Niveau | Outil | Ce qui est testé |
-| --- | --- | --- | --- |
-| API | Fonctions pures | Jest | Totaux, remise, monnaie, reste dû, clé EAN-13, carton × unités |
-| API | Services | Jest, repository simulé | Règles RG et SYN : crédit sans client refusé, annulation, anomalies |
-| API | Permissions | Jest (`*.controller.permissions.spec.ts`) | Chaque route exige la bonne permission ; un vendeur ne voit pas le prix d'achat |
-| API | Repositories | Jest + PostgreSQL de test | Filtre `boutiqueId`, mouvements de stock, soldes |
-| API | Bout en bout | Jest + supertest (`test/*.e2e-spec.ts`) | Vente, annulation, achat reçu, synchronisation rejouée deux fois = une seule vente |
-| Web | Schémas | Vitest | Les schémas zod acceptent les réponses réelles de l'API |
-| Web | Composants et hooks | Vitest + Testing Library | Écran de vente, paiement partagé, formulaires |
-| Web | Base locale | Vitest + fake-indexeddb | Transaction de vente atomique, file d'attente, reprise après erreur |
-| Web | Parcours complets | Playwright | Connexion, vente par scan, coupure réseau puis reprise |
-| Les deux | Appareils réels | Manuel | Android d'entrée de gamme, iPhone, lecteur Bluetooth, imprimante ticket |
+| Dépôt    | Niveau              | Outil                                     | Ce qui est testé                                                                   |
+| -------- | ------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------- |
+| API      | Fonctions pures     | Jest                                      | Totaux, remise, monnaie, reste dû, clé EAN-13, carton × unités                     |
+| API      | Services            | Jest, repository simulé                   | Règles RG et SYN : crédit sans client refusé, annulation, anomalies                |
+| API      | Permissions         | Jest (`*.controller.permissions.spec.ts`) | Chaque route exige la bonne permission ; un vendeur ne voit pas le prix d'achat    |
+| API      | Repositories        | Jest + PostgreSQL de test                 | Filtre `boutiqueId`, mouvements de stock, soldes                                   |
+| API      | Bout en bout        | Jest + supertest (`test/*.e2e-spec.ts`)   | Vente, annulation, achat reçu, synchronisation rejouée deux fois = une seule vente |
+| Web      | Schémas             | Vitest                                    | Les schémas zod acceptent les réponses réelles de l'API                            |
+| Web      | Composants et hooks | Vitest + Testing Library                  | Écran de vente, paiement partagé, formulaires                                      |
+| Web      | Base locale         | Vitest + fake-indexeddb                   | Transaction de vente atomique, file d'attente, reprise après erreur                |
+| Web      | Parcours complets   | Playwright                                | Connexion, vente par scan, coupure réseau puis reprise                             |
+| Les deux | Appareils réels     | Manuel                                    | Android d'entrée de gamme, iPhone, lecteur Bluetooth, imprimante ticket            |
 
 Chaque critère de validation du PRD (section 11) a au moins un test Playwright. Les tests tournent dans l'intégration continue ; un test qui échoue bloque le déploiement.
 

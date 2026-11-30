@@ -7,19 +7,19 @@ Application web (PWA) de gestion de boutique — Next.js 16. Le navigateur n'app
 
 ## Démarrer en local
 
-Prérequis : Node.js 24, pnpm 10, et `boutique-api` lancée sur le port 3000.
+Prérequis : Node.js 24, pnpm 10, et `boutique-api` lancée sur le port 3010.
 
 ```bash
 pnpm install
-cp .env.example .env.local      # BACKEND_URL=http://localhost:3000
-pnpm dev                        # http://localhost:3001
+cp .env.example .env.local      # BACKEND_URL=http://localhost:3010
+pnpm dev                        # http://localhost:3011
 ```
 
 ## Commandes
 
 | Commande         | Rôle                                                      |
 | ---------------- | --------------------------------------------------------- |
-| `pnpm dev`       | Serveur de développement (port 3001)                      |
+| `pnpm dev`       | Serveur de développement (port 3011)                      |
 | `pnpm check`     | Types, lint et tests : avant chaque commit                |
 | `pnpm typecheck` | Vérification des types                                    |
 | `pnpm lint`      | ESLint (dont la règle « pas d'import entre features »)    |
