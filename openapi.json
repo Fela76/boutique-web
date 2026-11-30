@@ -767,6 +767,98 @@
         ]
       }
     },
+    "/api/v1/products/import/template": {
+      "get": {
+        "operationId": "ProductsImportController_template_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Un CSV UTF-8 (séparateur « ; ») avec les titres des colonnes et deux lignes d’exemple.",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Modèle de fichier d’import (CSV)",
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/v1/products/import": {
+      "post": {
+        "operationId": "ProductsImportController_import_v1",
+        "parameters": [
+          {
+            "name": "simulation",
+            "required": false,
+            "in": "query",
+            "description": "Vérifier le fichier sans rien enregistrer : renvoie le même rapport, avec `importes` à 0.",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "fichier"
+                ],
+                "properties": {
+                  "fichier": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "CSV ou .xlsx, 2 Mo et 2 000 lignes au plus."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReportDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fichier absent, illisible, trop gros, ou colonne obligatoire manquante. Les erreurs de ligne ne sont pas des erreurs HTTP : elles sont dans le rapport."
+          },
+          "409": {
+            "description": "Un code-barres a été pris pendant l’import : rien n’est enregistré."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Importer des produits depuis un fichier CSV ou Excel",
+        "tags": [
+          "products"
+        ]
+      }
+    },
     "/api/v1/products": {
       "get": {
         "operationId": "ProductsController_list_v1",
@@ -1074,6 +1166,47 @@
         ]
       }
     },
+    "/api/v1/products/{id}/internal-code": {
+      "post": {
+        "operationId": "ProductsController_generateInternalCode_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Donne au produit un code EAN-13 interne (préfixe 2, clé de contrôle valide, unique dans la boutique).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produit introuvable."
+          },
+          "409": {
+            "description": "Le produit a déjà un code-barres : il n’est jamais écrasé."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "products"
+        ]
+      }
+    },
     "/api/v1/products/{id}/packagings": {
       "get": {
         "operationId": "ProductPackagingsController_list_v1",
@@ -1158,6 +1291,70 @@
           },
           "422": {
             "description": "PACKAGING_INVALID_QUANTITY : un nombre entier d’unités, supérieur à 1."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/v1/products/{id}/labels": {
+      "get": {
+        "operationId": "ProductLabelsController_labelsPdf_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "copies",
+            "required": false,
+            "in": "query",
+            "description": "Nombre d’étiquettes à imprimer. Par défaut une page entière de 24 (3 colonnes × 8 lignes).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 240,
+              "default": 24,
+              "type": "number"
+            }
+          },
+          {
+            "name": "packagingId",
+            "required": false,
+            "in": "query",
+            "description": "Étiquette d’un conditionnement (carton…) : son nom, son prix de gros et son propre code-barres.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF A4 : des étiquettes de 70 × 37 mm (nom, prix, code-barres), 24 par page, à imprimer à 100 %.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produit ou conditionnement introuvable."
+          },
+          "422": {
+            "description": "Pas de code-barres à imprimer : générer d’abord un code interne."
           }
         },
         "security": [
@@ -1708,6 +1905,65 @@
             "description": "Désactiver retire la catégorie des nouveaux produits ; ses produits la gardent. Une catégorie ne se supprime jamais."
           }
         }
+      },
+      "ImportErrorDto": {
+        "type": "object",
+        "properties": {
+          "ligne": {
+            "type": "number",
+            "example": 7,
+            "description": "Numéro de ligne dans le fichier (les titres sont la ligne 1)."
+          },
+          "produit": {
+            "type": "string",
+            "nullable": true,
+            "example": "Savon Lux"
+          },
+          "message": {
+            "type": "string",
+            "example": "Unité « planche » inconnue."
+          }
+        },
+        "required": [
+          "ligne",
+          "produit",
+          "message"
+        ]
+      },
+      "ImportReportDto": {
+        "type": "object",
+        "properties": {
+          "simulation": {
+            "type": "boolean",
+            "description": "Vrai : rien n’a été enregistré."
+          },
+          "lignes": {
+            "type": "number",
+            "description": "Nombre de lignes de données dans le fichier."
+          },
+          "valides": {
+            "type": "number",
+            "description": "Lignes sans erreur : celles qui sont (ou seraient) importées."
+          },
+          "importes": {
+            "type": "number",
+            "description": "Produits réellement créés (0 en simulation)."
+          },
+          "erreurs": {
+            "description": "Les lignes refusées, avec la raison. Elles n’empêchent pas les autres.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportErrorDto"
+            }
+          }
+        },
+        "required": [
+          "simulation",
+          "lignes",
+          "valides",
+          "importes",
+          "erreurs"
+        ]
       },
       "ProductUnitDto": {
         "type": "object",

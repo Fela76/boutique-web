@@ -19,6 +19,7 @@ import {
   useCreateCategory,
   useCreateProduct,
   useCreateUnit,
+  useGenerateInternalCode,
   useReplacePackagings,
   useUnits,
   useUpdateProduct,
@@ -69,6 +70,8 @@ export function ProductForm({
   );
   const [formError, setFormError] = useState<string | null>(notice);
   const [saving, setSaving] = useState(false);
+  const [wantInternalCode, setWantInternalCode] = useState(false);
+  const generateCode = useGenerateInternalCode();
 
   const units = useUnits();
   const categories = useCategories();
@@ -82,6 +85,7 @@ export function ProductForm({
   const categoryId = useWatch({ control: form.control, name: "categoryId" });
   const prixVente = useWatch({ control: form.control, name: "prixVente" });
   const prixAchat = useWatch({ control: form.control, name: "prixAchat" });
+  const codeBarres = useWatch({ control: form.control, name: "codeBarres" });
   const unit = units.data?.find((candidate) => candidate.id === unitId);
   const unitName = product?.unite.nom ?? unit?.nom ?? "";
   const showPurchasePrice =
@@ -152,8 +156,29 @@ export function ProductForm({
         router.replace(`/produits/${productId}/modifier?conditionnements=erreur`);
       return;
     }
+    // PRD-03 : un produit sans code-barres reçoit un code interne, s'il l'a demandé.
+    if (!isEdit && wantInternalCode && submitted.codeBarres.trim() === "") {
+      try {
+        await generateCode.mutateAsync(productId);
+      } catch {
+        setSaving(false);
+        router.replace(`/produits/${productId}/modifier?codeInterne=erreur`);
+        return;
+      }
+    }
     router.replace(`/produits/${productId}`);
   });
+
+  /** Modification : le serveur donne le code tout de suite, et le champ le montre. */
+  async function generateInternalCode(): Promise<void> {
+    if (product === undefined) return;
+    try {
+      const updated = await generateCode.mutateAsync(product.id);
+      form.setValue("codeBarres", updated.codeBarres ?? "", { shouldDirty: false });
+    } catch {
+      setFormError(tErreurs("generique"));
+    }
+  }
 
   async function toggleActive(): Promise<void> {
     if (product === undefined) return;
@@ -288,6 +313,27 @@ export function ProductForm({
           {...form.register("codeBarres")}
         />
       </Field>
+      {isEdit && product.codeBarres === null && codeBarres.trim() === "" ? (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={generateCode.isPending}
+          onClick={() => void generateInternalCode()}
+        >
+          {t("genererCode")}
+        </Button>
+      ) : null}
+      {!isEdit ? (
+        <label className="flex min-h-11 items-center gap-3">
+          <input
+            type="checkbox"
+            checked={wantInternalCode && codeBarres.trim() === ""}
+            disabled={codeBarres.trim() !== ""}
+            onChange={(event) => setWantInternalCode(event.target.checked)}
+          />
+          <span className="text-sm">{t("genererCodeApres")}</span>
+        </label>
+      ) : null}
 
       <PackagingEditor
         drafts={drafts}

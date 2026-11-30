@@ -260,6 +260,40 @@ export interface paths {
         patch: operations["CategoriesController_update_v1"];
         trace?: never;
     };
+    "/api/v1/products/import/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Modèle de fichier d’import (CSV) */
+        get: operations["ProductsImportController_template_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Importer des produits depuis un fichier CSV ou Excel */
+        post: operations["ProductsImportController_import_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products": {
         parameters: {
             query?: never;
@@ -308,6 +342,22 @@ export interface paths {
         patch: operations["ProductsController_update_v1"];
         trace?: never;
     };
+    "/api/v1/products/{id}/internal-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ProductsController_generateInternalCode_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products/{id}/packagings": {
         parameters: {
             query?: never;
@@ -317,6 +367,22 @@ export interface paths {
         };
         get: operations["ProductPackagingsController_list_v1"];
         put: operations["ProductPackagingsController_replace_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}/labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductLabelsController_labelsPdf_v1"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -512,6 +578,29 @@ export interface components {
             nom?: string;
             /** @description Désactiver retire la catégorie des nouveaux produits ; ses produits la gardent. Une catégorie ne se supprime jamais. */
             actif?: boolean;
+        };
+        ImportErrorDto: {
+            /**
+             * @description Numéro de ligne dans le fichier (les titres sont la ligne 1).
+             * @example 7
+             */
+            ligne: number;
+            /** @example Savon Lux */
+            produit: string | null;
+            /** @example Unité « planche » inconnue. */
+            message: string;
+        };
+        ImportReportDto: {
+            /** @description Vrai : rien n’a été enregistré. */
+            simulation: boolean;
+            /** @description Nombre de lignes de données dans le fichier. */
+            lignes: number;
+            /** @description Lignes sans erreur : celles qui sont (ou seraient) importées. */
+            valides: number;
+            /** @description Produits réellement créés (0 en simulation). */
+            importes: number;
+            /** @description Les lignes refusées, avec la raison. Elles n’empêchent pas les autres. */
+            erreurs: components["schemas"]["ImportErrorDto"][];
         };
         ProductUnitDto: {
             /** Format: uuid */
@@ -1182,6 +1271,72 @@ export interface operations {
             };
         };
     };
+    ProductsImportController_template_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Un CSV UTF-8 (séparateur « ; ») avec les titres des colonnes et deux lignes d’exemple. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    ProductsImportController_import_v1: {
+        parameters: {
+            query?: {
+                /** @description Vérifier le fichier sans rien enregistrer : renvoie le même rapport, avec `importes` à 0. */
+                simulation?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description CSV ou .xlsx, 2 Mo et 2 000 lignes au plus.
+                     */
+                    fichier: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportReportDto"];
+                };
+            };
+            /** @description Fichier absent, illisible, trop gros, ou colonne obligatoire manquante. Les erreurs de ligne ne sont pas des erreurs HTTP : elles sont dans le rapport. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Un code-barres a été pris pendant l’import : rien n’est enregistré. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ProductsController_list_v1: {
         parameters: {
             query?: {
@@ -1356,6 +1511,42 @@ export interface operations {
             };
         };
     };
+    ProductsController_generateInternalCode_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Donne au produit un code EAN-13 interne (préfixe 2, clé de contrôle valide, unique dans la boutique). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductResponseDto"];
+                };
+            };
+            /** @description Produit introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Le produit a déjà un code-barres : il n’est jamais écrasé. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ProductPackagingsController_list_v1: {
         parameters: {
             query?: never;
@@ -1424,6 +1615,47 @@ export interface operations {
                 content?: never;
             };
             /** @description PACKAGING_INVALID_QUANTITY : un nombre entier d’unités, supérieur à 1. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductLabelsController_labelsPdf_v1: {
+        parameters: {
+            query?: {
+                /** @description Nombre d’étiquettes à imprimer. Par défaut une page entière de 24 (3 colonnes × 8 lignes). */
+                copies?: number;
+                /** @description Étiquette d’un conditionnement (carton…) : son nom, son prix de gros et son propre code-barres. */
+                packagingId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PDF A4 : des étiquettes de 70 × 37 mm (nom, prix, code-barres), 24 par page, à imprimer à 100 %. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Produit ou conditionnement introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Pas de code-barres à imprimer : générer d’abord un code interne. */
             422: {
                 headers: {
                     [name: string]: unknown;

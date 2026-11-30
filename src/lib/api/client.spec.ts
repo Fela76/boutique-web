@@ -80,6 +80,25 @@ describe("api client", () => {
     );
   });
 
+  it("envoie un fichier en multipart, sans forcer l'en-tête JSON", async () => {
+    mockFetch(200, { success: true, data: { importes: 2 }, meta: {} });
+    const form = new FormData();
+    form.append("fichier", new Blob(["Nom;Unité;Prix"]), "produits.csv");
+
+    const result = await api.postForm(
+      "/products/import",
+      form,
+      z.object({ importes: z.number() }),
+      { simulation: true },
+    );
+
+    expect(result).toEqual({ importes: 2 });
+    const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
+    expect(url).toBe("/api/products/import?simulation=true");
+    expect((init as RequestInit).body).toBe(form);
+    expect((init as RequestInit).headers).toEqual({});
+  });
+
   it("lit la pagination dans meta", async () => {
     mockFetch(200, {
       success: true,

@@ -185,7 +185,13 @@
       "codeInterne": "code interne",
       "equivaut": "= {detail}",
       "chargement": "Chargement…",
-      "erreur": "Impossible de charger ce produit."
+      "erreur": "Impossible de charger ce produit.",
+      "genererCode": "Générer un code interne",
+      "generationEnCours": "Génération…",
+      "codeGenere": "Code interne créé.",
+      "erreurCode": "Impossible de générer le code. Réessayez.",
+      "imprimer": "Imprimer les étiquettes",
+      "sansCode": "Ce produit n'a pas de code-barres. Un code interne permet de l'étiqueter et de le scanner en caisse."
     },
     "formulaire": {
       "titreNouveau": "Nouveau produit",
@@ -216,8 +222,11 @@
         "seuilEntier": "Cette unité se compte en entiers.",
         "peremption": "Date invalide.",
         "conditionnements": "Le produit est enregistré, mais pas ses conditionnements : {message}",
-        "conditionnementsApresCreation": "Le produit est créé, mais ses conditionnements n’ont pas pu être enregistrés. Corrigez-les ci-dessous et enregistrez à nouveau."
-      }
+        "conditionnementsApresCreation": "Le produit est créé, mais ses conditionnements n’ont pas pu être enregistrés. Corrigez-les ci-dessous et enregistrez à nouveau.",
+        "codeInterne": "Le produit est enregistré, mais son code interne n'a pas pu être créé : vous pouvez le générer depuis sa fiche."
+      },
+      "genererCode": "Générer un code interne",
+      "genererCodeApres": "Générer un code interne à l'enregistrement"
     },
     "conditionnements": {
       "titre": "Conditionnements",
@@ -235,6 +244,40 @@
         "prix": "Entrez un montant entier en GNF.",
         "doublon": "Deux conditionnements portent le même nom."
       }
+    },
+    "importer": "Importer",
+    "importerAide": "Depuis Excel ou CSV",
+    "etiquettes": {
+      "titre": "Étiquettes",
+      "aide": "Des étiquettes de 70 × 37 mm, 24 par page A4. Imprimez le PDF à 100 % (sans « ajuster à la page »), puis découpez.",
+      "quoi": "Étiqueter",
+      "nombre": "Nombre d'étiquettes",
+      "nombreInvalide": "Un nombre entier de 1 à {max}.",
+      "pages": "{count, plural, one {# page A4} other {# pages A4}}",
+      "ouvrir": "Ouvrir le PDF"
+    },
+    "import": {
+      "titre": "Importer des produits",
+      "etape1": "1. Préparer le fichier",
+      "aideColonnes": "Un fichier Excel (.xlsx) ou CSV. Les colonnes Nom, Unité et Prix de vente sont obligatoires ; Prix d'achat, Catégorie, Seuil d'alerte, Date de péremption et Code-barres sont facultatives. L'unité et la catégorie doivent déjà exister.",
+      "modele": "Télécharger le modèle",
+      "etape2": "2. Choisir et vérifier",
+      "fichier": "Fichier à importer",
+      "choisir": "Choisir un fichier",
+      "changer": "Choisir un autre fichier",
+      "verifier": "Vérifier le fichier",
+      "encours": "En cours…",
+      "rapport": "Rapport d'import",
+      "resultatVerification": "Résultat de la vérification",
+      "resultatImport": "Résultat de l'import",
+      "simulation": "Rien enregistré",
+      "termine": "Terminé",
+      "resumeSimulation": "{valides, plural, =0 {Aucune ligne valide} one {# ligne valide} other {# lignes valides}} sur {lignes}.",
+      "resumeImport": "{importes, plural, =0 {Aucun produit importé} one {# produit importé} other {# produits importés}} sur {lignes} lignes.",
+      "lignesRefusees": "{count, plural, one {# ligne refusée} other {# lignes refusées}}",
+      "ligne": "Ligne {numero}",
+      "importer": "{count, plural, one {Importer # produit} other {Importer # produits}}",
+      "voirProduits": "Voir les produits"
     }
   },
   "erreurs": {

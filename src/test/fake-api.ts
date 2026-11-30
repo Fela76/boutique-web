@@ -7,6 +7,13 @@ export interface Call {
   body: unknown;
 }
 
+/** Un envoi de fichier arrive en `FormData` : on le lit champ par champ (`{ fichier: File }`). */
+function parseBody(body: BodyInit | null | undefined): unknown {
+  if (body === undefined || body === null) return undefined;
+  if (body instanceof FormData) return Object.fromEntries(body.entries());
+  return JSON.parse(String(body)) as unknown;
+}
+
 type Handler = ((call: Call) => unknown) | Response | object;
 
 const envelope = (data: unknown, meta: unknown = {}): Response =>
@@ -61,10 +68,7 @@ export function stubApi(handlers: Record<string, Handler>): { calls: Call[] } {
       const call: Call = {
         method,
         url,
-        body:
-          init?.body === undefined
-            ? undefined
-            : (JSON.parse(String(init.body)) as unknown),
+        body: parseBody(init?.body),
       };
       calls.push(call);
       const path = url.split("?")[0] ?? url;

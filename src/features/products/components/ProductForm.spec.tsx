@@ -288,6 +288,118 @@ describe("ProductForm — création", () => {
       ),
     );
   });
+
+  it("génère un code interne à l'enregistrement quand on le demande", async () => {
+    const { calls } = baseApi({
+      "POST /api/products/p-new/internal-code": {
+        ...created,
+        codeBarres: "2000000000015",
+        codeInterne: true,
+      },
+    });
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+    await userEvent.click(
+      screen.getByRole("checkbox", {
+        name: "Générer un code interne à l'enregistrement",
+      }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/p-new"));
+    expect(writes(calls).map((call) => `${call.method} ${call.url}`)).toEqual([
+      "POST /api/products",
+      "POST /api/products/p-new/internal-code",
+    ]);
+  });
+
+  it("ne génère rien sans la case cochée", async () => {
+    const { calls } = baseApi();
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+    expect(calls.some((call) => call.url.includes("internal-code"))).toBe(false);
+  });
+
+  it("la case est inactive dès qu'un code-barres est saisi : un code existant n'est jamais remplacé", async () => {
+    baseApi();
+    renderWithProviders(<ProductForm />);
+    const checkbox = screen.getByRole("checkbox", {
+      name: "Générer un code interne à l'enregistrement",
+    });
+    expect(checkbox).toBeEnabled();
+
+    await userEvent.type(screen.getByLabelText("Code-barres"), "6001234567890");
+
+    expect(checkbox).toBeDisabled();
+    expect(checkbox).not.toBeChecked();
+  });
+
+  it("si le code interne échoue, le produit existe : on passe en modification avec un avertissement", async () => {
+    baseApi({
+      "POST /api/products/p-new/internal-code": apiError(
+        409,
+        "CONFLICT",
+        "Ce produit a déjà un code-barres.",
+      ),
+    });
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+    await userEvent.click(
+      screen.getByRole("checkbox", {
+        name: "Générer un code interne à l'enregistrement",
+      }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/produits/p-new/modifier?codeInterne=erreur"),
+    );
+  });
+});
+
+describe("ProductForm — code interne en modification", () => {
+  beforeEach(() => replace.mockReset());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("génère le code pour un produit qui n'en a pas, et le montre dans le champ", async () => {
+    const { calls } = baseApi({
+      "POST /api/products/p1/internal-code": {
+        ...existing,
+        codeBarres: "2000000000015",
+        codeInterne: true,
+      },
+    });
+    renderWithProviders(
+      <ProductForm product={{ ...existing, codeBarres: null }} packagings={[]} />,
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Générer un code interne" }),
+    );
+
+    await waitFor(() =>
+      expect(
+        screen.getByLabelText("Code-barres", { selector: "#codeBarres" }),
+      ).toHaveValue("2000000000015"),
+    );
+    expect(writes(calls)).toEqual([
+      { method: "POST", url: "/api/products/p1/internal-code", body: {} },
+    ]);
+    expect(
+      screen.queryByRole("button", { name: "Générer un code interne" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("ne propose pas de générer un code quand le produit en a déjà un", () => {
+    baseApi();
+    renderWithProviders(<ProductForm product={existing} packagings={[]} />);
+
+    expect(
+      screen.queryByRole("button", { name: "Générer un code interne" }),
+    ).not.toBeInTheDocument();
+  });
 });
 
 describe("ProductForm — modification", () => {
