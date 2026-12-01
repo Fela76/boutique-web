@@ -1417,6 +1417,176 @@
           "products"
         ]
       }
+    },
+    "/api/v1/stock": {
+      "get": {
+        "operationId": "StockController_list_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "nom",
+              "type": "string",
+              "enum": [
+                "nom",
+                "stock"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Nom ou code-barres.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "supplierId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sansFournisseur",
+            "required": false,
+            "in": "query",
+            "description": "Seulement les produits sans fournisseur.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "etatStock",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NORMAL",
+                "FAIBLE",
+                "EPUISE",
+                "NEGATIF"
+              ]
+            }
+          },
+          {
+            "name": "bientotPerime",
+            "required": false,
+            "in": "query",
+            "description": "Seulement les produits en stock dont la date de péremption tombe dans les 30 jours (STK-09).",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Le stock des produits actifs : quantité en unité de base, état (normal, faible, épuisé, négatif), bientôt périmé, valeur au coût de revient. Recherche, filtres, tri, pagination.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StockItemDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/stock/summary": {
+      "get": {
+        "operationId": "StockController_summary_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Valeur totale du stock au coût de revient, par catégorie, et nombre de produits par état.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "stock"
+        ]
+      }
     }
   },
   "info": {
@@ -2489,6 +2659,232 @@
         },
         "required": [
           "conditionnements"
+        ]
+      },
+      "StockUnitDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string",
+            "example": "pièce"
+          },
+          "decimale": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "decimale"
+        ]
+      },
+      "StockCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom"
+        ]
+      },
+      "StockPackagingDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string",
+            "example": "Carton"
+          },
+          "quantiteBase": {
+            "type": "number",
+            "example": 24,
+            "description": "Unités de base contenues."
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "quantiteBase"
+        ]
+      },
+      "StockItemDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "unite": {
+            "$ref": "#/components/schemas/StockUnitDto"
+          },
+          "categorie": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockCategoryDto"
+              }
+            ]
+          },
+          "fournisseurId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "stock": {
+            "type": "number",
+            "example": 34,
+            "description": "Stock en unité de base."
+          },
+          "seuilAlerte": {
+            "type": "number",
+            "example": 5
+          },
+          "etat": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "FAIBLE",
+              "EPUISE",
+              "NEGATIF"
+            ]
+          },
+          "bientotPerime": {
+            "type": "boolean",
+            "description": "Date de péremption dans les 30 jours (ou passée), stock positif."
+          },
+          "datePeremption": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-03-31",
+            "description": "Date de péremption, AAAA-MM-JJ."
+          },
+          "valeur": {
+            "type": "number",
+            "example": 61200,
+            "description": "Valeur au coût de revient, en GNF : stock positif × coût. Zéro si le stock est vide ou négatif."
+          },
+          "conditionnements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockPackagingDto"
+            }
+          }
+        },
+        "required": [
+          "productId",
+          "nom",
+          "unite",
+          "categorie",
+          "fournisseurId",
+          "stock",
+          "seuilAlerte",
+          "etat",
+          "bientotPerime",
+          "datePeremption",
+          "valeur",
+          "conditionnements"
+        ]
+      },
+      "StockStatesCountDto": {
+        "type": "object",
+        "properties": {
+          "normal": {
+            "type": "number"
+          },
+          "faible": {
+            "type": "number"
+          },
+          "epuise": {
+            "type": "number"
+          },
+          "negatif": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "normal",
+          "faible",
+          "epuise",
+          "negatif"
+        ]
+      },
+      "StockCategorySummaryDto": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "nom": {
+            "type": "string",
+            "example": "Hygiène",
+            "description": "« Sans catégorie » si vide."
+          },
+          "produits": {
+            "type": "number"
+          },
+          "valeur": {
+            "type": "number",
+            "description": "GNF."
+          }
+        },
+        "required": [
+          "categoryId",
+          "nom",
+          "produits",
+          "valeur"
+        ]
+      },
+      "StockSummaryDto": {
+        "type": "object",
+        "properties": {
+          "valeurTotale": {
+            "type": "number",
+            "description": "Valeur totale du stock au coût de revient, GNF."
+          },
+          "produits": {
+            "type": "number",
+            "description": "Produits actifs."
+          },
+          "etats": {
+            "$ref": "#/components/schemas/StockStatesCountDto"
+          },
+          "bientotPerimes": {
+            "type": "number",
+            "description": "Produits en stock bientôt périmés."
+          },
+          "parCategorie": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockCategorySummaryDto"
+            }
+          }
+        },
+        "required": [
+          "valeurTotale",
+          "produits",
+          "etats",
+          "bientotPerimes",
+          "parCategorie"
         ]
       }
     }

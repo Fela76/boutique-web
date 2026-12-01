@@ -406,6 +406,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StockController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StockController_summary_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -817,6 +849,88 @@ export interface components {
         ReplacePackagingsDto: {
             /** @description La liste complète. Un conditionnement absent de la liste est désactivé, pas supprimé. 10 au plus. */
             conditionnements: components["schemas"]["PackagingInputDto"][];
+        };
+        StockUnitDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example pièce */
+            nom: string;
+            decimale: boolean;
+        };
+        StockCategoryDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+        };
+        StockPackagingDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Carton */
+            nom: string;
+            /**
+             * @description Unités de base contenues.
+             * @example 24
+             */
+            quantiteBase: number;
+        };
+        StockItemDto: {
+            /** Format: uuid */
+            productId: string;
+            nom: string;
+            unite: components["schemas"]["StockUnitDto"];
+            categorie: components["schemas"]["StockCategoryDto"] | null;
+            /** Format: uuid */
+            fournisseurId: string | null;
+            /**
+             * @description Stock en unité de base.
+             * @example 34
+             */
+            stock: number;
+            /** @example 5 */
+            seuilAlerte: number;
+            /** @enum {string} */
+            etat: "NORMAL" | "FAIBLE" | "EPUISE" | "NEGATIF";
+            /** @description Date de péremption dans les 30 jours (ou passée), stock positif. */
+            bientotPerime: boolean;
+            /**
+             * @description Date de péremption, AAAA-MM-JJ.
+             * @example 2027-03-31
+             */
+            datePeremption: string | null;
+            /**
+             * @description Valeur au coût de revient, en GNF : stock positif × coût. Zéro si le stock est vide ou négatif.
+             * @example 61200
+             */
+            valeur: number;
+            conditionnements: components["schemas"]["StockPackagingDto"][];
+        };
+        StockStatesCountDto: {
+            normal: number;
+            faible: number;
+            epuise: number;
+            negatif: number;
+        };
+        StockCategorySummaryDto: {
+            /** Format: uuid */
+            categoryId: string | null;
+            /**
+             * @description « Sans catégorie » si vide.
+             * @example Hygiène
+             */
+            nom: string;
+            produits: number;
+            /** @description GNF. */
+            valeur: number;
+        };
+        StockSummaryDto: {
+            /** @description Valeur totale du stock au coût de revient, GNF. */
+            valeurTotale: number;
+            /** @description Produits actifs. */
+            produits: number;
+            etats: components["schemas"]["StockStatesCountDto"];
+            /** @description Produits en stock bientôt périmés. */
+            bientotPerimes: number;
+            parCategorie: components["schemas"]["StockCategorySummaryDto"][];
         };
     };
     responses: never;
@@ -1734,6 +1848,60 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StockController_list_v1: {
+        parameters: {
+            query?: {
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+                sortBy?: "nom" | "stock";
+                sortOrder?: "asc" | "desc";
+                /** @description Nom ou code-barres. */
+                search?: string;
+                categoryId?: string;
+                supplierId?: string;
+                /** @description Seulement les produits sans fournisseur. */
+                sansFournisseur?: boolean;
+                etatStock?: "NORMAL" | "FAIBLE" | "EPUISE" | "NEGATIF";
+                /** @description Seulement les produits en stock dont la date de péremption tombe dans les 30 jours (STK-09). */
+                bientotPerime?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Le stock des produits actifs : quantité en unité de base, état (normal, faible, épuisé, négatif), bientôt périmé, valeur au coût de revient. Recherche, filtres, tri, pagination. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockItemDto"][];
+                };
+            };
+        };
+    };
+    StockController_summary_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Valeur totale du stock au coût de revient, par catégorie, et nombre de produits par état. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockSummaryDto"];
+                };
             };
         };
     };
