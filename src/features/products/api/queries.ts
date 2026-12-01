@@ -11,8 +11,10 @@ import {
   type UseQueryResult,
 } from "@tanstack/react-query";
 import { api, type Page } from "@/lib/api/client";
+import { isOfflineError } from "@/lib/api/errors";
 import { keys } from "@/lib/api/query-keys";
 import type { ProductsApiQuery } from "../lib/list-query";
+import { localPackagings, localProduct, localProductsPage } from "./local";
 import {
   categoryListSchema,
   importReportSchema,
@@ -32,6 +34,27 @@ import {
 
 const PAGE_SIZE = 20;
 
+/**
+ * Lit sur le serveur ; si le serveur est injoignable (pas de réseau), lit la copie
+ * de l'appareil. Une vraie erreur du serveur (404, 403…) n'est jamais masquée.
+ * `networkMode: "always"` : sans cela, TanStack Query ne lance même pas la
+ * requête hors ligne, et la copie locale ne servirait à rien.
+ */
+async function serverOrLocal<T>(
+  fromServer: () => Promise<T>,
+  fromDevice: () => Promise<T | null>,
+): Promise<T> {
+  try {
+    return await fromServer();
+  } catch (error) {
+    if (isOfflineError(error)) {
+      const local = await fromDevice();
+      if (local !== null) return local;
+    }
+    throw error;
+  }
+}
+
 /** `GET /products` : pages de 20, la suivante s'ajoute avec « Voir plus ». */
 export function useProducts(
   query: ProductsApiQuery,
@@ -39,12 +62,17 @@ export function useProducts(
   return useInfiniteQuery({
     queryKey: keys.products.list(query),
     initialPageParam: 1,
+    networkMode: "always",
     queryFn: ({ pageParam }) =>
-      api.getPage("/products", productSchema, {
-        ...query,
-        page: pageParam,
-        limit: PAGE_SIZE,
-      }),
+      serverOrLocal(
+        () =>
+          api.getPage("/products", productSchema, {
+            ...query,
+            page: pageParam,
+            limit: PAGE_SIZE,
+          }),
+        () => localProductsPage(query, pageParam),
+      ),
     getNextPageParam: (last) =>
       last.meta.page < last.meta.totalPages ? last.meta.page + 1 : undefined,
   });
@@ -53,7 +81,12 @@ export function useProducts(
 export function useProduct(id: string | undefined): UseQueryResult<Product> {
   return useQuery({
     queryKey: keys.products.detail(id ?? ""),
-    queryFn: () => api.get(`/products/${id ?? ""}`, productSchema),
+    networkMode: "always",
+    queryFn: () =>
+      serverOrLocal(
+        () => api.get(`/products/${id ?? ""}`, productSchema),
+        () => localProduct(id ?? ""),
+      ),
     enabled: id !== undefined,
   });
 }
@@ -61,7 +94,12 @@ export function useProduct(id: string | undefined): UseQueryResult<Product> {
 export function usePackagings(id: string | undefined): UseQueryResult<Packaging[]> {
   return useQuery({
     queryKey: keys.products.packagings(id ?? ""),
-    queryFn: () => api.get(`/products/${id ?? ""}/packagings`, packagingListSchema),
+    networkMode: "always",
+    queryFn: () =>
+      serverOrLocal(
+        () => api.get(`/products/${id ?? ""}/packagings`, packagingListSchema),
+        () => localPackagings(id ?? ""),
+      ),
     enabled: id !== undefined,
   });
 }

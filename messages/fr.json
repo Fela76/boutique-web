@@ -283,5 +283,29 @@
   "erreurs": {
     "generique": "Une erreur est survenue. Réessayez.",
     "reseau": "Impossible de joindre le serveur."
+  },
+  "scan": {
+    "titre": "Scanner un produit",
+    "bouton": "Scanner",
+    "camera": "Image de la caméra",
+    "etat": {
+      "starting": "Ouverture de la caméra…",
+      "scanning": "Placez le code-barres dans le cadre.",
+      "denied": "L'accès à la caméra est refusé. Autorisez-la dans les réglages du navigateur, ou saisissez le code ci-dessous.",
+      "unavailable": "Aucune caméra utilisable sur cet appareil (ou connexion non sécurisée). Saisissez le code ci-dessous.",
+      "error": "La lecture par la caméra n'a pas pu démarrer. Saisissez le code ci-dessous."
+    },
+    "manuel": "Ou saisissez le code",
+    "codePlaceholder": "Code-barres",
+    "chercher": "Chercher",
+    "recherche": "Recherche…",
+    "introuvable": "Aucun produit avec le code {code}.",
+    "introuvableHorsLigne": "Aucun produit avec le code {code} dans la copie de l'appareil. Reconnectez-vous pour chercher sur le serveur.",
+    "erreur": "La recherche a échoué. Réessayez.",
+    "scannerEncore": "Scanner un autre code"
+  },
+  "horsLigne": {
+    "avertissement": "Pas de connexion : les produits viennent de la copie de l'appareil (mise à jour le {date}).",
+    "sansCopie": "Pas de connexion et aucune copie du catalogue sur cet appareil. Connectez-vous une première fois à Internet."
   }
 }

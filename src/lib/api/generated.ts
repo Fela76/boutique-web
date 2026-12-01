@@ -310,6 +310,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/products/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductsController_catalog_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products/by-barcode/{code}": {
         parameters: {
             query?: never;
@@ -641,6 +657,40 @@ export interface components {
             /** @enum {string} */
             etatStock: "NORMAL" | "FAIBLE" | "EPUISE" | "NEGATIF";
             createdAt: string;
+        };
+        CatalogPackagingDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Carton */
+            nom: string;
+            /** @example 24 */
+            quantiteBase: number;
+            /** @description Prix de gros, en GNF. */
+            prixVente: number | null;
+            codeBarres: string | null;
+        };
+        CatalogItemDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+            /** Format: uuid */
+            unitId: string;
+            /** Format: uuid */
+            categoryId: string | null;
+            /** Format: uuid */
+            supplierId: string | null;
+            /** @description GNF, par unité de base. */
+            prixVente: number;
+            /** @description GNF. Absent sans la permission `products.read-cost` (SYN-04). */
+            prixAchat?: number;
+            /** @description GNF. Absent sans la permission `products.read-cost` (SYN-04). */
+            coutRevient?: number;
+            seuilAlerte: number;
+            codeBarres: string | null;
+            /** @description Stock en unité de base. */
+            stock: number;
+            /** @description Conditionnements actifs, du plus petit au plus grand. */
+            conditionnements: components["schemas"]["CatalogPackagingDto"][];
         };
         ScannedPackagingDto: {
             /** Format: uuid */
@@ -1405,6 +1455,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ProductsController_catalog_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Le catalogue actif, 500 produits par page au plus, avec conditionnements et stock : de quoi le copier sur l’appareil pour travailler sans Internet. Sans `products.read-cost`, aucun coût (SYN-04). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogItemDto"][];
+                };
             };
         };
     };

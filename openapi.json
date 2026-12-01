@@ -1038,6 +1038,57 @@
         ]
       }
     },
+    "/api/v1/products/catalog": {
+      "get": {
+        "operationId": "ProductsController_catalog_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "default": 500,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Le catalogue actif, 500 produits par page au plus, avec conditionnements et stock : de quoi le copier sur l’appareil pour travailler sans Internet. Sans `products.read-cost`, aucun coût (SYN-04).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogItemDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "products"
+        ]
+      }
+    },
     "/api/v1/products/by-barcode/{code}": {
       "get": {
         "operationId": "ProductsController_findByBarcode_v1",
@@ -2093,6 +2144,107 @@
           "stock",
           "etatStock",
           "createdAt"
+        ]
+      },
+      "CatalogPackagingDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string",
+            "example": "Carton"
+          },
+          "quantiteBase": {
+            "type": "number",
+            "example": 24
+          },
+          "prixVente": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix de gros, en GNF."
+          },
+          "codeBarres": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "quantiteBase",
+          "prixVente",
+          "codeBarres"
+        ]
+      },
+      "CatalogItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "supplierId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "prixVente": {
+            "type": "number",
+            "description": "GNF, par unité de base."
+          },
+          "prixAchat": {
+            "type": "number",
+            "description": "GNF. Absent sans la permission `products.read-cost` (SYN-04)."
+          },
+          "coutRevient": {
+            "type": "number",
+            "description": "GNF. Absent sans la permission `products.read-cost` (SYN-04)."
+          },
+          "seuilAlerte": {
+            "type": "number"
+          },
+          "codeBarres": {
+            "type": "string",
+            "nullable": true
+          },
+          "stock": {
+            "type": "number",
+            "description": "Stock en unité de base."
+          },
+          "conditionnements": {
+            "description": "Conditionnements actifs, du plus petit au plus grand.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogPackagingDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "unitId",
+          "categoryId",
+          "supplierId",
+          "prixVente",
+          "seuilAlerte",
+          "codeBarres",
+          "stock",
+          "conditionnements"
         ]
       },
       "ScannedPackagingDto": {

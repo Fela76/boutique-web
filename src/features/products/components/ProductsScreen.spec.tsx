@@ -1,13 +1,20 @@
+import "fake-indexeddb/auto";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PERMISSION_KEYS } from "@/lib/auth/permissions";
+import { syncCatalog } from "@/lib/offline/catalog-sync";
+import { getDb } from "@/lib/offline/db";
+import { resetCatalogIndex } from "@/lib/offline/local-catalog";
 import type { SessionUser } from "@/lib/auth/session-user";
 import { pageOf, stubApi } from "@/test/fake-api";
 import { renderWithProviders } from "@/test/render";
 import type { Product } from "../api/schemas";
 import { ProductsScreen } from "./ProductsScreen";
+
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 let currentUser: SessionUser;
 vi.mock("@/lib/auth/use-current-user", () => ({
@@ -204,5 +211,226 @@ describe("ProductsScreen", () => {
       screen.queryByRole("link", { name: "Ajouter un produit" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Catégories/ })).not.toBeInTheDocument();
+  });
+});
+
+/** L'heure de chaque touche est pilotée à la main : un lecteur tape en quelques millisecondes. */
+function scanWithReader(code: string, gap = 10): void {
+  let clock = 0;
+  const press = (key: string): void => {
+    const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+    Object.defineProperty(event, "timeStamp", { value: clock });
+    document.body.dispatchEvent(event);
+    clock += gap;
+  };
+  for (const key of code) press(key);
+  press("Enter");
+}
+
+const catalogItem = (n: number, extra: Record<string, unknown> = {}) => ({
+  id: `p${n}`,
+  nom: `Produit ${n}`,
+  unitId: "u-piece",
+  categoryId: null,
+  supplierId: null,
+  prixVente: 1000 * n,
+  seuilAlerte: 5,
+  codeBarres: `60000000000${n}0`,
+  stock: n === 2 ? 0 : 20,
+  conditionnements:
+    n === 1
+      ? [
+          {
+            id: "k1",
+            nom: "Carton",
+            quantiteBase: 24,
+            prixVente: 58000,
+            codeBarres: "6009999999990",
+          },
+        ]
+      : [],
+  ...extra,
+});
+
+/** Copie le catalogue sur l'appareil, puis coupe le réseau : plus aucune réponse du serveur. */
+async function goOffline(): Promise<void> {
+  stubApi({
+    "GET /api/units": [
+      { id: "u-piece", code: "PIECE", nom: "pièce", decimale: false, actif: true },
+    ],
+    "GET /api/categories": [],
+    "GET /api/products/catalog": pageOf(
+      [catalogItem(1), catalogItem(2), catalogItem(3)],
+      {
+        page: 1,
+        total: 3,
+      },
+    ),
+  });
+  await syncCatalog(getDb(), () => new Date("2026-12-01T10:00:00.000Z"));
+  stubApi({});
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+}
+
+async function clearDevice(): Promise<void> {
+  const db = getDb();
+  await Promise.all(
+    [db.products, db.packagings, db.stock, db.units, db.categories, db.meta].map(
+      (table) => table.clear(),
+    ),
+  );
+  resetCatalogIndex();
+}
+
+describe("ProductsScreen — scan et copie de l'appareil", () => {
+  beforeEach(async () => {
+    currentUser = admin;
+    push.mockReset();
+    await clearDevice();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  function render() {
+    renderWithProviders(
+      <NuqsTestingAdapter>
+        <ProductsScreen />
+      </NuqsTestingAdapter>,
+    );
+  }
+
+  it("le bouton « Scanner » ouvre la feuille avec la caméra et la saisie du code", async () => {
+    stubApi({
+      "GET /api/products": pageOf([savon], { page: 1, total: 1 }),
+      "GET /api/categories": categories,
+    });
+    render();
+    await screen.findByText("Savon Lux 125 g");
+
+    await userEvent.click(screen.getByRole("button", { name: "Scanner" }));
+
+    const sheet = await screen.findByRole("dialog", { name: "Scanner un produit" });
+    expect(within(sheet).getByLabelText("Ou saisissez le code")).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "Chercher" })).toBeDisabled();
+  });
+
+  it("tous les profils peuvent scanner : le vendeur aussi", async () => {
+    currentUser = vendeur;
+    stubApi({ "GET /api/products": pageOf([savon], { page: 1, total: 1 }) });
+    render();
+    await screen.findByText("Savon Lux 125 g");
+
+    expect(screen.getByRole("button", { name: "Scanner" })).toBeInTheDocument();
+  });
+
+  it("hors ligne, un code saisi ouvre la fiche du produit, grâce à la copie de l'appareil", async () => {
+    await goOffline();
+    render();
+    await screen.findByText("Produit 1");
+
+    await userEvent.click(screen.getByRole("button", { name: "Scanner" }));
+    await userEvent.type(
+      await screen.findByLabelText("Ou saisissez le code"),
+      "6000000000010",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Chercher" }));
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/produits/p1"));
+  });
+
+  it("hors ligne, le code d'un CARTON ouvre la fiche de son produit", async () => {
+    await goOffline();
+    render();
+    await screen.findByText("Produit 1");
+
+    scanWithReader("6009999999990");
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/produits/p1"));
+  });
+
+  it("un scan au lecteur ne déclenche rien quand l'utilisateur tape lentement", async () => {
+    await goOffline();
+    render();
+    await screen.findByText("Produit 1");
+
+    scanWithReader("6009999999990", 200);
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("hors ligne, un code inconnu est annoncé clairement, sans fiche ouverte", async () => {
+    await goOffline();
+    render();
+    await screen.findByText("Produit 1");
+
+    scanWithReader("9999999999999");
+
+    expect(
+      await screen.findByText(/Aucun produit avec le code 9999999999999 dans la copie/),
+    ).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("en ligne, un code absent de la copie est cherché sur le serveur", async () => {
+    stubApi({
+      "GET /api/products": pageOf([savon], { page: 1, total: 1 }),
+      "GET /api/categories": categories,
+      "GET /api/products/by-barcode/6001112223334": {
+        produit: { id: "p-nouveau" },
+        conditionnement: null,
+      },
+    });
+    render();
+    await screen.findByText("Savon Lux 125 g");
+
+    scanWithReader("6001112223334");
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/produits/p-nouveau"));
+  });
+
+  it("hors ligne, la liste vient de la copie de l'appareil, avec un avis daté", async () => {
+    await goOffline();
+    render();
+
+    expect(await screen.findByText("Produit 1")).toBeInTheDocument();
+    expect(screen.getByText("Produit 3")).toBeInTheDocument();
+    expect(screen.getByText("3 sur 3")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Pas de connexion : les produits viennent de la copie/),
+    ).toHaveTextContent("01/12/2026");
+    // Le stock vient de la copie : l'état aussi.
+    expect(screen.getByText("Épuisé")).toBeInTheDocument();
+  });
+
+  it("hors ligne, la recherche se fait sur la copie", async () => {
+    await goOffline();
+    render();
+    await screen.findByText("Produit 1");
+
+    await userEvent.type(
+      screen.getByRole("searchbox", { name: "Nom ou code-barres" }),
+      "Produit 3",
+    );
+
+    // Le temps du rechargement, un squelette remplace la liste : on attend le résultat final.
+    await waitFor(() => {
+      expect(screen.queryByText("Produit 1")).not.toBeInTheDocument();
+      expect(screen.getByText("Produit 3")).toBeInTheDocument();
+    });
+    expect(screen.getByText("1 sur 1")).toBeInTheDocument();
+  });
+
+  it("sans réseau et sans copie : l'avis explique quoi faire, et aucune fausse liste", async () => {
+    stubApi({});
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    render();
+
+    expect(
+      await screen.findByText(/aucune copie du catalogue sur cet appareil/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Produit 1")).not.toBeInTheDocument();
   });
 });
