@@ -1,9 +1,11 @@
 "use client";
 
-import { FileUp, Plus, Tag } from "lucide-react";
+import { FileUp, Plus, ScanBarcode, Tag } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
+import { useState } from "react";
 import { FilterableList } from "@/components/shared/list/FilterableList";
 import type { FilterGroup, FilterValues } from "@/components/shared/list/types";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
@@ -11,10 +13,16 @@ import { Card } from "@/components/ui/card";
 import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
+import { useOnlineStatus } from "@/lib/offline/use-online-status";
+import { useKeyboardScanner } from "@/lib/scan/use-keyboard-scanner";
 import { STOCK_STATES } from "../api/schemas";
 import { useCategories, useProducts } from "../api/queries";
+import { useProductScan } from "../api/useProductScan";
 import { DEFAULT_SORT, SORTS, toApiQuery } from "../lib/list-query";
+import { scanMessageKey } from "../lib/scan-lookup";
+import { OfflineNotice } from "./OfflineNotice";
 import { ProductRow } from "./ProductRow";
+import { ScanSheet } from "./ScanSheet";
 
 const FILTER_PARAMS = {
   q: parseAsString.withDefault(""),
@@ -30,8 +38,26 @@ const FILTER_PARAMS = {
  */
 export function ProductsScreen() {
   const t = useTranslations("produits");
+  const tScan = useTranslations("scan");
+  const router = useRouter();
+  const online = useOnlineStatus();
+  const { lookup } = useProductScan();
   const { data: user } = useCurrentUser();
+  const [scanOpen, setScanOpen] = useState(false);
+  const [scanMessage, setScanMessage] = useState<string | null>(null);
   const [state, setState] = useQueryStates(FILTER_PARAMS);
+
+  /** Un scan au lecteur USB ou Bluetooth ouvre directement la fiche du produit. */
+  useKeyboardScanner((code) => {
+    setScanMessage(null);
+    void lookup(code).then((result) => {
+      if (result.kind === "found") {
+        router.push(`/produits/${result.productId}`);
+      } else {
+        setScanMessage(tScan(scanMessageKey(result), { code: result.code }));
+      }
+    });
+  }, !scanOpen);
   const search = useDebouncedValue(state.q, 300);
   const products = useProducts(toApiQuery(state, search));
   const categories = useCategories();
@@ -77,17 +103,34 @@ export function ProductsScreen() {
         title={t("titre")}
         {...(products.isSuccess ? { subtitle: t("compteur", { count: total }) } : {})}
         action={
-          can(user, "products.write") ? (
-            <Link
-              href="/produits/nouveau"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setScanOpen(true)}
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground"
             >
-              <Plus className="size-5" aria-hidden />
-              <span className="sr-only">{t("ajouter")}</span>
-            </Link>
-          ) : undefined
+              <ScanBarcode className="size-5" aria-hidden />
+              <span className="sr-only">{tScan("bouton")}</span>
+            </button>
+            {can(user, "products.write") ? (
+              <Link
+                href="/produits/nouveau"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+              >
+                <Plus className="size-5" aria-hidden />
+                <span className="sr-only">{t("ajouter")}</span>
+              </Link>
+            ) : null}
+          </div>
         }
       />
+      {online ? null : <OfflineNotice />}
+      {scanMessage !== null ? (
+        <p role="status" className="mb-3 rounded-md bg-muted p-3 text-sm">
+          {scanMessage}
+        </p>
+      ) : null}
+      <ScanSheet open={scanOpen} onClose={() => setScanOpen(false)} />
       {can(user, "products.write") ? (
         <div className="mb-3 grid grid-cols-2 gap-3">
           <Link href="/produits/categories">

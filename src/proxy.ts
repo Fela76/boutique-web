@@ -30,6 +30,6 @@ export function proxy(request: NextRequest): NextResponse {
 export const config = {
   // Ni l'API, ni les fichiers de Next, ni les ressources statiques.
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|manifest.webmanifest|icons).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|manifest.webmanifest|icons|vendor).*)",
   ],
 };

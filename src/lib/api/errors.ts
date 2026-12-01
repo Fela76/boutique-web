@@ -59,3 +59,15 @@ function isKnownCode(code: string | undefined): code is ApiErrorCode {
 export function isApiError(value: unknown): value is ApiError {
   return value instanceof ApiError;
 }
+
+/**
+ * Le serveur est injoignable : le téléphone n'a pas de réseau (`NETWORK`) ou le
+ * web n'arrive pas à joindre l'API (`BACKEND_UNREACHABLE`). Les écrans qui ont
+ * une copie locale s'en servent alors, au lieu d'afficher une erreur.
+ */
+export function isOfflineError(value: unknown): boolean {
+  return (
+    isApiError(value) &&
+    (value.code === "NETWORK" || value.code === "BACKEND_UNREACHABLE")
+  );
+}

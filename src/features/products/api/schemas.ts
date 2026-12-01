@@ -92,3 +92,10 @@ export const importReportSchema = z.object({
   ),
 });
 export type ImportReport = z.infer<typeof importReportSchema>;
+
+/** Réponse de `GET /products/by-barcode/:code` : seul ce dont l'écran a besoin pour ouvrir la fiche. */
+export const scanResultSchema = z.object({
+  produit: z.object({ id: z.string() }),
+  conditionnement: z.object({ nom: z.string() }).nullable(),
+});
+export type ScanResult = z.infer<typeof scanResultSchema>;
