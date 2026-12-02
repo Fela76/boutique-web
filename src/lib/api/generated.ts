@@ -742,6 +742,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SalesController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SalesController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1768,6 +1800,119 @@ export interface components {
             fournisseur: components["schemas"]["SupplierDto"];
             /** @description Comment le paiement a été réparti : d’abord les achats les plus anciens. */
             repartition: components["schemas"]["PaymentShareDto"][];
+        };
+        SaleLineInputDto: {
+            /** Format: uuid */
+            productId: string;
+            /**
+             * Format: uuid
+             * @description Conditionnement vendu (carton…) ; absent : l’unité de base.
+             */
+            packagingId?: string | null;
+            /**
+             * @description Quantité dans l’unité choisie (2 cartons, ou 1,5 kg). Le prix n’est jamais envoyé : il vient du produit (RG-04).
+             * @example 2
+             */
+            quantiteSaisie: number;
+        };
+        SalePaymentInputDto: {
+            /** @enum {string} */
+            moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+            /**
+             * @description Montant réglé par ce moyen, GNF.
+             * @example 25000
+             */
+            montant: number;
+            /** @description Référence de la transaction mobile (facultatif). */
+            reference?: string;
+        };
+        CreateSaleDto: {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l’appareil : rejouer la même vente la renvoie sans la dupliquer (synchronisation).
+             */
+            id?: string;
+            /**
+             * @description Numéro de reçu déjà attribué par un appareil hors ligne ; absent : le serveur le donne (RG-18).
+             * @example A1-000042
+             */
+            numero?: string;
+            /**
+             * Format: uuid
+             * @description Obligatoire quand la vente est à crédit (RG-08).
+             */
+            customerId?: string;
+            /**
+             * @description Remise sur la vente, GNF. Le vendeur est limité par le plafond de la boutique ; l’admin peut le dépasser (RG-04).
+             * @default 0
+             * @example 500
+             */
+            remise: number;
+            lignes: components["schemas"]["SaleLineInputDto"][];
+            /** @description Vide : tout à crédit. Le total réglé ne dépasse jamais le total. */
+            paiements?: components["schemas"]["SalePaymentInputDto"][];
+            /** @description Billets donnés par le client, pour calculer la monnaie rendue (RG-07). */
+            especesDonnees?: number;
+            /** @description Heure réelle de la vente, pour une vente faite hors ligne ; défaut : maintenant. */
+            occurredAt?: string;
+        };
+        SaleCustomerDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+        };
+        SaleLineDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            productId: string;
+            /** @description Nom du produit au moment de la vente. */
+            nom: string;
+            /** @example Carton de 24 */
+            libelle: string;
+            /** @example 2 */
+            quantiteSaisie: number;
+            /**
+             * @description En unité de base : c’est ce qui est sorti du stock.
+             * @example 48
+             */
+            quantite: number;
+            /**
+             * @description Prix d’une unité choisie, figé à la vente (RG-05).
+             * @example 58000
+             */
+            prixUnitaire: number;
+            /** @example 116000 */
+            totalLigne: number;
+        };
+        SalePaymentDto: {
+            /** @enum {string} */
+            moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+            montant: number;
+            reference: string | null;
+        };
+        SaleDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example A1-000042 */
+            numero: string;
+            /** @enum {string} */
+            statut: "VALIDEE" | "ANNULEE";
+            /** @example 2026-12-02T09:15:00.000Z */
+            occurredAt: string;
+            /** @example Fodé */
+            vendeur: string;
+            client: components["schemas"]["SaleCustomerDto"] | null;
+            lignes: components["schemas"]["SaleLineDto"][];
+            paiements: components["schemas"]["SalePaymentDto"][];
+            sousTotal: number;
+            remise: number;
+            total: number;
+            /** @description Seul ce montant compte dans les encaissements (RG-07). */
+            montantRegle: number;
+            monnaieRendue: number;
+            /** @description Ajouté à la dette du client quand il est positif (RG-08). */
+            resteDu: number;
         };
     };
     responses: never;
@@ -3557,6 +3702,87 @@ export interface operations {
             };
             /** @description PAYMENT_EXCEEDS_DEBT : le paiement dépasse le reste dû (`details.resteDu`). */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SalesController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSaleDto"];
+            };
+        };
+        responses: {
+            /** @description Enregistre la vente : prix et coût figés (RG-05), stock réduit par un mouvement VENTE par ligne, numéro de reçu de l’appareil (A1-000042). Rejouer la même vente (`id`) la renvoie sans la dupliquer. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaleDto"];
+                };
+            };
+            /** @description Produit, conditionnement ou client introuvable ou désactivé. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description DISCOUNT_ABOVE_LIMIT : remise au-dessus du plafond du vendeur (`details.plafondPct`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Paiements au-dessus du total, vente à crédit sans client, DECIMAL_NOT_ALLOWED (`details.unit`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SalesController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Une vente. Le vendeur ne voit que les siennes ; l’admin les voit toutes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaleDto"];
+                };
+            };
+            /** @description Ce n’est pas la vente de ce vendeur. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Vente introuvable. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
