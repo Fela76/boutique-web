@@ -518,6 +518,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stock/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StockReorderController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1010,6 +1026,8 @@ export interface components {
             etats: components["schemas"]["StockStatesCountDto"];
             /** @description Produits en stock bientôt périmés. */
             bientotPerimes: number;
+            /** @description Produits à commander : stock au seuil d’alerte ou en dessous (faible, épuisé ou négatif). */
+            aCommander: number;
             parCategorie: components["schemas"]["StockCategorySummaryDto"][];
         };
         MovementProductDto: {
@@ -1122,6 +1140,62 @@ export interface components {
             valeurEcart: number;
             /** @description Le mouvement créé ; absent quand le comptage égale le stock. */
             mouvement: components["schemas"]["MovementDto"] | null;
+        };
+        ReorderPackagingDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Carton */
+            nom: string;
+            /**
+             * @description Unités de base contenues.
+             * @example 24
+             */
+            quantiteBase: number;
+        };
+        ReorderProposalDto: {
+            /**
+             * @description Nombre de conditionnements à commander (d’unités de base s’il n’y a pas de conditionnement).
+             * @example 2
+             */
+            quantite: number;
+            /** @description Le plus grand conditionnement actif ; absent : on commande à l’unité. */
+            conditionnement: components["schemas"]["ReorderPackagingDto"] | null;
+            /**
+             * @description Total proposé, en unité de base.
+             * @example 48
+             */
+            quantiteBase: number;
+        };
+        ReorderLineDto: {
+            /** Format: uuid */
+            productId: string;
+            nom: string;
+            unite: components["schemas"]["StockUnitDto"];
+            /** @description Stock en unité de base. */
+            stock: number;
+            seuilAlerte: number;
+            /** @enum {string} */
+            etat: "NORMAL" | "FAIBLE" | "EPUISE" | "NEGATIF";
+            proposition: components["schemas"]["ReorderProposalDto"];
+            /** @description Coût estimé de la proposition au coût de revient, GNF ; absent si le coût du produit n’est pas connu. */
+            cout: number | null;
+        };
+        ReorderGroupDto: {
+            /** Format: uuid */
+            fournisseurId: string | null;
+            /** @description Absent pour le groupe « Sans fournisseur ». */
+            fournisseur: string | null;
+            produits: number;
+            /** @description Coût estimé du groupe, GNF. */
+            total: number;
+            lignes: components["schemas"]["ReorderLineDto"][];
+        };
+        ReorderDto: {
+            /** @description Produits à commander, tous groupes confondus. */
+            produits: number;
+            /** @description Coût estimé de tout, GNF. */
+            total: number;
+            groupes: components["schemas"]["ReorderGroupDto"][];
         };
     };
     responses: never;
@@ -2278,6 +2352,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StockReorderController_list_v1: {
+        parameters: {
+            query?: {
+                /** @description Nom du produit ou du fournisseur. */
+                search?: string;
+                supplierId?: string;
+                /** @description Seulement les produits sans fournisseur principal (RG-23). */
+                sansFournisseur?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Les produits actifs au seuil d’alerte ou en dessous, groupés par fournisseur principal (« Sans fournisseur » en dernier). Quantité proposée : de quoi remonter à 2 × le seuil, en conditionnements entiers. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReorderDto"];
+                };
             };
         };
     };

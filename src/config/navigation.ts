@@ -181,6 +181,9 @@ const IMPLEMENTED_HREFS: readonly string[] = [
   "/clients",
   "/plus",
   "/produits/categories",
+  "/stock",
+  "/stock/a-commander",
+  "/stock/mouvements",
   "/reglages",
   "/reglages/utilisateurs",
 ];

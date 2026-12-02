@@ -84,3 +84,84 @@ export interface ExitPayload {
   motif: ExitReason;
   precision?: string;
 }
+
+export const STOCK_STATES = ["NORMAL", "FAIBLE", "EPUISE", "NEGATIF"] as const;
+export type StockState = (typeof STOCK_STATES)[number];
+
+const unitSchema = z.object({ id: z.string(), nom: z.string(), decimale: z.boolean() });
+
+/** Une ligne de `GET /stock` : un produit actif et son stock. */
+export const stockItemSchema = z.object({
+  productId: z.string(),
+  nom: z.string(),
+  unite: unitSchema,
+  categorie: z.object({ id: z.string(), nom: z.string() }).nullable(),
+  fournisseurId: z.string().nullable(),
+  stock: z.number(),
+  seuilAlerte: z.number(),
+  etat: z.enum(STOCK_STATES),
+  bientotPerime: z.boolean(),
+  datePeremption: z.string().nullable(),
+  valeur: z.number(),
+  conditionnements: z.array(
+    z.object({ id: z.string(), nom: z.string(), quantiteBase: z.number() }),
+  ),
+});
+export type StockItem = z.infer<typeof stockItemSchema>;
+
+/** `GET /stock/summary` : valeur totale, par catégorie, produits par état. */
+export const stockSummarySchema = z.object({
+  valeurTotale: z.number(),
+  produits: z.number(),
+  etats: z.object({
+    normal: z.number(),
+    faible: z.number(),
+    epuise: z.number(),
+    negatif: z.number(),
+  }),
+  bientotPerimes: z.number(),
+  aCommander: z.number(),
+  parCategorie: z.array(
+    z.object({
+      categoryId: z.string().nullable(),
+      nom: z.string(),
+      produits: z.number(),
+      valeur: z.number(),
+    }),
+  ),
+});
+export type StockSummary = z.infer<typeof stockSummarySchema>;
+
+const reorderLineSchema = z.object({
+  productId: z.string(),
+  nom: z.string(),
+  unite: unitSchema,
+  stock: z.number(),
+  seuilAlerte: z.number(),
+  etat: z.enum(STOCK_STATES),
+  proposition: z.object({
+    quantite: z.number(),
+    conditionnement: z
+      .object({ id: z.string(), nom: z.string(), quantiteBase: z.number() })
+      .nullable(),
+    quantiteBase: z.number(),
+  }),
+  cout: z.number().nullable(),
+});
+export type ReorderLine = z.infer<typeof reorderLineSchema>;
+
+/** `GET /stock/reorder` : les produits à commander, groupés par fournisseur principal. */
+export const reorderSchema = z.object({
+  produits: z.number(),
+  total: z.number(),
+  groupes: z.array(
+    z.object({
+      fournisseurId: z.string().nullable(),
+      fournisseur: z.string().nullable(),
+      produits: z.number(),
+      total: z.number(),
+      lignes: z.array(reorderLineSchema),
+    }),
+  ),
+});
+export type Reorder = z.infer<typeof reorderSchema>;

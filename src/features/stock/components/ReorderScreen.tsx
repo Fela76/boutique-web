@@ -1,0 +1,155 @@
+"use client";
+
+import { Search, Truck } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { parseAsString, useQueryStates } from "nuqs";
+import { ScreenHeader } from "@/components/shared/ScreenHeader";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
+import { formatGNF, formatQuantity } from "@/lib/format";
+import { useReorder } from "../api/queries";
+import type { ReorderLine } from "../api/schemas";
+import { pluralizeUnit } from "../lib/movement-display";
+import { initials } from "./StockRow";
+
+/** « 1 carton · 24 pièces », ou « 17 pièces » quand le produit n'a pas de conditionnement. */
+function proposalLabel(line: ReorderLine): { main: string; detail: string | null } {
+  const { quantite, conditionnement, quantiteBase } = line.proposition;
+  const unit = (count: number) => pluralizeUnit(line.unite.nom, count);
+  if (conditionnement === null) {
+    return { main: `${formatQuantity(quantite)} ${unit(quantite)}`, detail: null };
+  }
+  return {
+    main: `${formatQuantity(quantite)} ${pluralizeUnit(conditionnement.nom, quantite)}`,
+    detail: `${formatQuantity(quantiteBase)} ${unit(quantiteBase)}`,
+  };
+}
+
+function Line({ line }: { line: ReorderLine }) {
+  const t = useTranslations("stock.aCommander");
+  const proposal = proposalLabel(line);
+  return (
+    <li className="flex min-h-16 items-center gap-3 py-3">
+      <span
+        aria-hidden
+        className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-sm font-bold text-primary"
+      >
+        {initials(line.nom)}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-semibold">{line.nom}</span>
+        <span className="block truncate text-sm text-muted-foreground tabular-nums">
+          {t("stockSeuil", {
+            stock: formatQuantity(line.stock),
+            seuil: formatQuantity(line.seuilAlerte),
+          })}
+        </span>
+      </span>
+      <span className="shrink-0 text-right">
+        <span className="block text-sm font-bold tabular-nums">{proposal.main}</span>
+        <span className="block text-xs text-muted-foreground tabular-nums">
+          {[proposal.detail, line.cout === null ? null : formatGNF(line.cout)]
+            .filter((part): part is string => part !== null)
+            .join(" · ")}
+        </span>
+      </span>
+    </li>
+  );
+}
+
+/**
+ * « À commander » (STK-04) : les produits au seuil ou en dessous, groupés par
+ * fournisseur principal, avec la quantité proposée en conditionnements. Le bouton
+ * « Créer l'achat » arrive avec les achats.
+ */
+export function ReorderScreen() {
+  const t = useTranslations("stock.aCommander");
+  const [state, setState] = useQueryStates({ q: parseAsString.withDefault("") });
+  const search = useDebouncedValue(state.q, 300);
+  const reorder = useReorder(search);
+  const isFiltered = state.q.trim() !== "";
+
+  return (
+    <>
+      <ScreenHeader
+        title={t("titre")}
+        backHref="/stock"
+        {...(reorder.isSuccess
+          ? { subtitle: t("sousTitre", { count: reorder.data.produits }) }
+          : {})}
+      />
+      <div className="flex flex-col gap-4">
+        <label className="flex min-h-12 items-center gap-2 rounded-md border border-border bg-card px-3">
+          <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+          <input
+            type="search"
+            value={state.q}
+            onChange={(event) => void setState({ q: event.target.value })}
+            placeholder={t("rechercher")}
+            aria-label={t("rechercher")}
+            className="min-w-0 flex-1 bg-transparent text-base outline-none"
+          />
+        </label>
+        {reorder.isPending ? (
+          <div
+            role="status"
+            aria-label={t("chargement")}
+            className="h-32 animate-pulse rounded-card bg-muted"
+          />
+        ) : null}
+        {reorder.isError ? (
+          <Card className="flex flex-col items-center gap-3 py-6 text-center">
+            <p role="alert" className="font-semibold text-destructive">
+              {t("erreur")}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void reorder.refetch()}
+            >
+              {t("reessayer")}
+            </Button>
+          </Card>
+        ) : null}
+        {reorder.isSuccess && reorder.data.groupes.length === 0 ? (
+          <Card className="py-8 text-center">
+            <p className="font-semibold">
+              {isFiltered ? t("aucunResultat") : t("rienAcommander")}
+            </p>
+            {isFiltered ? null : (
+              <p className="mt-1 text-sm text-muted-foreground">
+                {t("rienAcommanderAide")}
+              </p>
+            )}
+          </Card>
+        ) : null}
+        {(reorder.data?.groupes ?? []).map((group) => (
+          <Card
+            key={group.fournisseurId ?? "sans-fournisseur"}
+            className="px-4 pt-4 pb-1"
+          >
+            <header className="flex items-center gap-3 pb-2">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-primary">
+                <Truck className="size-5" aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <h2 className="truncate font-bold">
+                  {group.fournisseur ?? t("sansFournisseur")}
+                </h2>
+                <p className="truncate text-sm text-muted-foreground tabular-nums">
+                  {t("produits", { count: group.produits })} · {formatGNF(group.total)}
+                </p>
+              </div>
+            </header>
+            <ul className="divide-y divide-border">
+              {group.lignes.map((line) => (
+                <Line key={line.productId} line={line} />
+              ))}
+            </ul>
+          </Card>
+        ))}
+      </div>
+    </>
+  );
+}

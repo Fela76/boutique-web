@@ -13,13 +13,20 @@ import {
 import { api, type Page } from "@/lib/api/client";
 import { keys } from "@/lib/api/query-keys";
 import type { MovementsApiQuery } from "../lib/movements-query";
+import type { StockApiQuery } from "../lib/stock-list-query";
 import {
   movementSchema,
   productChoiceSchema,
+  reorderSchema,
+  stockItemSchema,
+  stockSummarySchema,
   stockUserSchema,
   type ExitPayload,
   type Movement,
   type ProductChoice,
+  type Reorder,
+  type StockItem,
+  type StockSummary,
   type StockUser,
 } from "./schemas";
 
@@ -120,5 +127,45 @@ export function useCreateExit(): UseMutationResult<Movement, Error, ExitPayload>
         queryClient.invalidateQueries({ queryKey: keys.products.all }),
       ]);
     },
+  });
+}
+
+/** `GET /stock/summary` : valeur du stock, par catégorie, produits à commander et bientôt périmés. */
+export function useStockSummary(): UseQueryResult<StockSummary> {
+  return useQuery({
+    queryKey: keys.stock.summary(),
+    queryFn: () => api.get("/stock/summary", stockSummarySchema),
+  });
+}
+
+/** `GET /stock` : pages de 20, la suivante s'ajoute avec « Voir plus ». */
+export function useStockList(
+  query: StockApiQuery,
+): UseInfiniteQueryResult<InfiniteData<Page<StockItem>>> {
+  return useInfiniteQuery({
+    queryKey: keys.stock.list(query),
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      api.getPage("/stock", stockItemSchema, {
+        ...query,
+        page: pageParam,
+        limit: PAGE_SIZE,
+      }),
+    getNextPageParam: (last) =>
+      last.meta.page < last.meta.totalPages ? last.meta.page + 1 : undefined,
+  });
+}
+
+/** `GET /stock/reorder` : ce qu'il faut commander, groupé par fournisseur principal. */
+export function useReorder(search: string): UseQueryResult<Reorder> {
+  const text = search.trim();
+  return useQuery({
+    queryKey: keys.stock.reorder({ search: text }),
+    queryFn: () =>
+      api.get(
+        "/stock/reorder",
+        reorderSchema,
+        text.length >= 2 ? { search: text } : undefined,
+      ),
   });
 }

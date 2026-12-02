@@ -435,6 +435,59 @@
         "introuvable": "Produit introuvable.",
         "generale": "Impossible d’enregistrer la sortie."
       }
+    },
+    "ecran": {
+      "titre": "Stock",
+      "sousTitre": "{aCommander, plural, =0 {Rien à réapprovisionner} one {# à réapprovisionner} other {# à réapprovisionner}} · {perimes, plural, =0 {aucun bientôt périmé} one {# bientôt périmé} other {# bientôt périmés}}",
+      "valeur": "Valeur du stock (coût de revient)",
+      "produitsActifs": "{count, plural, =0 {Aucun produit actif} one {# produit actif} other {# produits actifs}}",
+      "parCategorie": "Par catégorie",
+      "erreurResume": "Impossible de charger la valeur du stock.",
+      "rechercher": "Nom ou code-barres",
+      "aucun": "Aucun produit pour le moment.",
+      "seuil": "seuil {seuil}",
+      "perime": "Périme le {date}",
+      "bientotPerime": "Bientôt périmé",
+      "etat": {
+        "NORMAL": "En stock",
+        "FAIBLE": "Stock faible",
+        "EPUISE": "Épuisé",
+        "NEGATIF": "Stock négatif"
+      },
+      "filtre": {
+        "categorie": "Catégorie",
+        "etat": "État du stock",
+        "peremption": "Péremption"
+      },
+      "tri": {
+        "stockAsc": "Stock le plus bas",
+        "stockDesc": "Stock le plus haut",
+        "nomAsc": "Nom A → Z"
+      },
+      "tuiles": {
+        "aCommander": "À commander",
+        "produits": "{count, plural, =0 {Aucun produit} one {# produit} other {# produits}}",
+        "inventaire": "Inventaire",
+        "inventaireAide": "Compter le stock",
+        "mouvements": "Mouvements",
+        "mouvementsAide": "Qui, quand, motif",
+        "sortie": "Sortie hors vente",
+        "sortieAide": "Casse, pertes, retours"
+      }
+    },
+    "aCommander": {
+      "titre": "À commander",
+      "sousTitre": "{count, plural, =0 {Rien sous le seuil} one {# produit sous le seuil} other {# produits sous le seuil}}",
+      "rechercher": "Produit ou fournisseur",
+      "chargement": "Chargement…",
+      "erreur": "Impossible de charger la liste.",
+      "reessayer": "Réessayer",
+      "aucunResultat": "Aucun résultat pour cette recherche",
+      "rienAcommander": "Rien à commander",
+      "rienAcommanderAide": "Tous les produits sont au-dessus de leur seuil d'alerte.",
+      "sansFournisseur": "Sans fournisseur",
+      "produits": "{count, plural, one {# produit} other {# produits}}",
+      "stockSeuil": "Stock {stock} · seuil {seuil}"
     }
   }
 }

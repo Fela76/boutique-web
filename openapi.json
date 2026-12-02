@@ -1905,6 +1905,60 @@
           "stock"
         ]
       }
+    },
+    "/api/v1/stock/reorder": {
+      "get": {
+        "operationId": "StockReorderController_list_v1",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Nom du produit ou du fournisseur.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "supplierId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sansFournisseur",
+            "required": false,
+            "in": "query",
+            "description": "Seulement les produits sans fournisseur principal (RG-23).",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Les produits actifs au seuil d’alerte ou en dessous, groupés par fournisseur principal (« Sans fournisseur » en dernier). Quantité proposée : de quoi remonter à 2 × le seuil, en conditionnements entiers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReorderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "stock"
+        ]
+      }
     }
   },
   "info": {
@@ -3190,6 +3244,10 @@
             "type": "number",
             "description": "Produits en stock bientôt périmés."
           },
+          "aCommander": {
+            "type": "number",
+            "description": "Produits à commander : stock au seuil d’alerte ou en dessous (faible, épuisé ou négatif)."
+          },
           "parCategorie": {
             "type": "array",
             "items": {
@@ -3202,6 +3260,7 @@
           "produits",
           "etats",
           "bientotPerimes",
+          "aCommander",
           "parCategorie"
         ]
       },
@@ -3490,6 +3549,167 @@
           "ecart",
           "valeurEcart",
           "mouvement"
+        ]
+      },
+      "ReorderPackagingDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string",
+            "example": "Carton"
+          },
+          "quantiteBase": {
+            "type": "number",
+            "example": 24,
+            "description": "Unités de base contenues."
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "quantiteBase"
+        ]
+      },
+      "ReorderProposalDto": {
+        "type": "object",
+        "properties": {
+          "quantite": {
+            "type": "number",
+            "example": 2,
+            "description": "Nombre de conditionnements à commander (d’unités de base s’il n’y a pas de conditionnement)."
+          },
+          "conditionnement": {
+            "nullable": true,
+            "description": "Le plus grand conditionnement actif ; absent : on commande à l’unité.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReorderPackagingDto"
+              }
+            ]
+          },
+          "quantiteBase": {
+            "type": "number",
+            "example": 48,
+            "description": "Total proposé, en unité de base."
+          }
+        },
+        "required": [
+          "quantite",
+          "conditionnement",
+          "quantiteBase"
+        ]
+      },
+      "ReorderLineDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "unite": {
+            "$ref": "#/components/schemas/StockUnitDto"
+          },
+          "stock": {
+            "type": "number",
+            "description": "Stock en unité de base."
+          },
+          "seuilAlerte": {
+            "type": "number"
+          },
+          "etat": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "FAIBLE",
+              "EPUISE",
+              "NEGATIF"
+            ]
+          },
+          "proposition": {
+            "$ref": "#/components/schemas/ReorderProposalDto"
+          },
+          "cout": {
+            "type": "number",
+            "nullable": true,
+            "description": "Coût estimé de la proposition au coût de revient, GNF ; absent si le coût du produit n’est pas connu."
+          }
+        },
+        "required": [
+          "productId",
+          "nom",
+          "unite",
+          "stock",
+          "seuilAlerte",
+          "etat",
+          "proposition",
+          "cout"
+        ]
+      },
+      "ReorderGroupDto": {
+        "type": "object",
+        "properties": {
+          "fournisseurId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "fournisseur": {
+            "type": "string",
+            "nullable": true,
+            "description": "Absent pour le groupe « Sans fournisseur »."
+          },
+          "produits": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number",
+            "description": "Coût estimé du groupe, GNF."
+          },
+          "lignes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReorderLineDto"
+            }
+          }
+        },
+        "required": [
+          "fournisseurId",
+          "fournisseur",
+          "produits",
+          "total",
+          "lignes"
+        ]
+      },
+      "ReorderDto": {
+        "type": "object",
+        "properties": {
+          "produits": {
+            "type": "number",
+            "description": "Produits à commander, tous groupes confondus."
+          },
+          "total": {
+            "type": "number",
+            "description": "Coût estimé de tout, GNF."
+          },
+          "groupes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReorderGroupDto"
+            }
+          }
+        },
+        "required": [
+          "produits",
+          "total",
+          "groupes"
         ]
       }
     }

@@ -83,8 +83,11 @@ describe("écran Plus", () => {
 
 describe("écrans pas encore construits", () => {
   it("liste les liens sans écran, sans les écrans qui existent", () => {
-    expect(PENDING_HREFS).toContain("/stock");
-    expect(PENDING_HREFS).toContain("/stock/mouvements");
+    expect(PENDING_HREFS).toContain("/stock/inventaires");
+    expect(PENDING_HREFS).toContain("/achats");
+    expect(PENDING_HREFS).not.toContain("/stock");
+    expect(PENDING_HREFS).not.toContain("/stock/a-commander");
+    expect(PENDING_HREFS).not.toContain("/stock/mouvements");
     expect(PENDING_HREFS).not.toContain("/produits");
     expect(PENDING_HREFS).not.toContain("/produits/categories");
     expect(PENDING_HREFS).not.toContain("/reglages");
