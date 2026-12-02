@@ -40,6 +40,11 @@ export const keys = {
     list: (filters: Filters) => [...keys.stock.all, "list", filters] as const,
     reorder: (filters: Filters) => [...keys.stock.all, "reorder", filters] as const,
   },
+  inventories: {
+    all: ["inventories"] as const,
+    list: (filters: Filters) => [...keys.inventories.all, "list", filters] as const,
+    detail: (id: string) => [...keys.inventories.all, "detail", id] as const,
+  },
   devices: {
     all: ["devices"] as const,
   },

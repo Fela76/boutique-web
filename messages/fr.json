@@ -488,6 +488,73 @@
       "sansFournisseur": "Sans fournisseur",
       "produits": "{count, plural, one {# produit} other {# produits}}",
       "stockSeuil": "Stock {stock} · seuil {seuil}"
+    },
+    "inventaires": {
+      "titre": "Inventaires",
+      "sousTitre": "Comptage et écarts",
+      "nouveau": "Nouvel inventaire",
+      "rechercher": "N°, produit ou note",
+      "aucun": "Aucun inventaire pour le moment.",
+      "erreurCreation": "Impossible d'ouvrir un inventaire.",
+      "produits": "{count, plural, =0 {Aucun produit} one {# produit} other {# produits}}",
+      "statut": {
+        "EN_COURS": "En cours",
+        "VALIDE": "Validé",
+        "ABANDONNE": "Abandonné"
+      },
+      "filtre": {
+        "statut": "État"
+      },
+      "tri": {
+        "recents": "Plus récents",
+        "anciens": "Plus anciens"
+      },
+      "chargement": "Chargement…",
+      "introuvable": "Cet inventaire n'existe pas.",
+      "erreur": "Impossible de charger l'inventaire.",
+      "compte": "Comptés",
+      "ecarts": "Écarts",
+      "valeur": "Valeur",
+      "vide": "Ajoutez les produits que vous comptez : par recherche ou en scannant.",
+      "videTermine": "Aucun produit n'a été compté.",
+      "valider": "Valider l'inventaire et ajuster le stock",
+      "abandonner": "Abandonner cet inventaire",
+      "valide": "Inventaire validé · stock ajusté.",
+      "abandonne": "Inventaire abandonné : le stock n'a pas été touché.",
+      "ajout": {
+        "scanner": "Scanner un article",
+        "quantite": "Quantité comptée ({unite})",
+        "ajouter": "Ajouter"
+      },
+      "ligne": {
+        "stock": "Stock attendu : {quantite} {unite}",
+        "aucunEcart": "Aucun écart",
+        "compte": "Quantité comptée de {nom}",
+        "retirer": "Retirer {nom}"
+      },
+      "scan": {
+        "titre": "Scanner un article",
+        "recherche": "Recherche du produit…",
+        "introuvable": "Aucun produit avec le code {code}.",
+        "erreur": "Impossible de chercher ce code.",
+        "saisir": "Ou saisissez le code-barres",
+        "chercher": "Chercher"
+      },
+      "confirmation": {
+        "validerTitre": "Valider l'inventaire",
+        "validerMessage": "{ecarts, plural, =0 {Aucun écart} one {# écart} other {# écarts}} · {valeur}. Le stock des produits comptés sera ajusté, et cette session ne pourra plus être modifiée.",
+        "validerBouton": "Valider et ajuster le stock",
+        "abandonnerTitre": "Abandonner l'inventaire",
+        "abandonnerMessage": "Les comptages saisis seront gardés dans l'historique, mais le stock ne changera pas.",
+        "abandonnerBouton": "Abandonner",
+        "retour": "Retour",
+        "enCours": "Enregistrement…"
+      },
+      "erreurs": {
+        "termine": "Cet inventaire est terminé : il ne se modifie plus.",
+        "entier": "Ce produit se compte en entiers.",
+        "generale": "Impossible d'enregistrer. Réessayez."
+      }
     }
   }
 }

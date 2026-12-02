@@ -534,6 +534,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InventoriesController_list_v1"];
+        put?: never;
+        post: operations["InventoriesController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InventoriesController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventories/{id}/items/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["InventoriesController_setCount_v1"];
+        post?: never;
+        delete: operations["InventoriesController_removeCount_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventories/{id}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["InventoriesController_validate_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventories/{id}/abandon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["InventoriesController_abandon_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1196,6 +1276,85 @@ export interface components {
             /** @description Coût estimé de tout, GNF. */
             total: number;
             groupes: components["schemas"]["ReorderGroupDto"][];
+        };
+        InventorySummaryDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example INV-003 */
+            numero: string;
+            /** @enum {string} */
+            statut: "EN_COURS" | "VALIDE" | "ABANDONNE";
+            note: string | null;
+            /** @example Fodé */
+            creePar: string;
+            validePar: string | null;
+            /** @description Produits comptés. */
+            produits: number;
+            /** @description Produits dont le comptage diffère du stock ; vide tant que la session n’est pas validée. */
+            ecarts: number | null;
+            /** @description Somme des écarts au coût de revient, GNF ; vide tant que la session n’est pas validée. */
+            valeurEcart: number | null;
+            /** @example 2026-12-02T09:00:00.000Z */
+            createdAt: string;
+            valideLe: string | null;
+        };
+        CreateInventoryDto: {
+            /** @description Libellé libre : « Inventaire de fin d’année ». */
+            note?: string;
+        };
+        InventoryLineDto: {
+            /** Format: uuid */
+            productId: string;
+            nom: string;
+            /** @example pièce */
+            unite: string;
+            decimale: boolean;
+            /** @description Stock attendu. En cours : le stock du moment. Validé : le stock figé à la validation. */
+            quantiteTheorique: number;
+            quantiteComptee: number;
+            /**
+             * @description Compté − théorique, en unité de base.
+             * @example -4
+             */
+            ecart: number;
+            /**
+             * @description Écart × coût de revient, GNF.
+             * @example -4000
+             */
+            valeurEcart: number;
+        };
+        InventoryDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example INV-003 */
+            numero: string;
+            /** @enum {string} */
+            statut: "EN_COURS" | "VALIDE" | "ABANDONNE";
+            note: string | null;
+            /** @example Fodé */
+            creePar: string;
+            validePar: string | null;
+            /** @description Produits comptés. */
+            produits: number;
+            /** @description Produits dont le comptage diffère du stock ; vide tant que la session n’est pas validée. */
+            ecarts: number | null;
+            /** @description Somme des écarts au coût de revient, GNF ; vide tant que la session n’est pas validée. */
+            valeurEcart: number | null;
+            /** @example 2026-12-02T09:00:00.000Z */
+            createdAt: string;
+            valideLe: string | null;
+            lignes: components["schemas"]["InventoryLineDto"][];
+            /** @description Nombre de lignes dont l’écart n’est pas nul. */
+            nbEcarts: number;
+            /** @description Somme des écarts au coût de revient, GNF. */
+            totalEcart: number;
+        };
+        SetCountDto: {
+            /**
+             * @description Quantité comptée, en unité de base. Entière si l’unité du produit ne se divise pas.
+             * @example 30
+             */
+            quantiteComptee: number;
         };
     };
     responses: never;
@@ -2378,6 +2537,255 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReorderDto"];
                 };
+            };
+        };
+    };
+    InventoriesController_list_v1: {
+        parameters: {
+            query?: {
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+                sortBy?: string;
+                sortOrder?: "asc" | "desc";
+                /** @description Numéro (INV-003), note ou nom d’un produit compté. */
+                search?: string;
+                statut?: "EN_COURS" | "VALIDE" | "ABANDONNE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description L’historique des inventaires, du plus récent au plus ancien. Recherche par numéro, note ou produit compté. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventorySummaryDto"][];
+                };
+            };
+        };
+    };
+    InventoriesController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateInventoryDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryDetailDto"];
+                };
+            };
+            /** @description INVENTORY_ALREADY_OPEN : une session est déjà en cours (`details.inventoryId`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventoriesController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La session et ses lignes. En cours : l’écart se calcule avec le stock du moment. Validée : les chiffres sont ceux figés à la validation. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryDetailDto"];
+                };
+            };
+            /** @description Inventaire introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventoriesController_setCount_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetCountDto"];
+            };
+        };
+        responses: {
+            /** @description Ajoute le produit à la session, ou remplace son comptage. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryLineDto"];
+                };
+            };
+            /** @description Inventaire ou produit introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description INVENTORY_CLOSED : la session est validée ou abandonnée, elle ne se modifie plus. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description DECIMAL_NOT_ALLOWED : l’unité se compte en entiers (`details.unit`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventoriesController_removeCount_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Le produit n’est plus dans la session. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Inventaire ou ligne introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description INVENTORY_CLOSED : la session est validée ou abandonnée, elle ne se modifie plus. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventoriesController_validate_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fige le stock théorique de chaque ligne et crée un mouvement « Inventaire » par écart non nul, en une seule transaction. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryDetailDto"];
+                };
+            };
+            /** @description Inventaire introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description INVENTORY_CLOSED : la session est validée ou abandonnée, elle ne se modifie plus. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Aucun produit compté : rien à valider. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventoriesController_abandon_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Abandonne la session : le stock n’est pas touché. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryDetailDto"];
+                };
+            };
+            /** @description Inventaire introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description INVENTORY_CLOSED : la session est validée ou abandonnée, elle ne se modifie plus. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

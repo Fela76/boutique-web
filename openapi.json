@@ -1959,6 +1959,370 @@
           "stock"
         ]
       }
+    },
+    "/api/v1/inventories": {
+      "get": {
+        "operationId": "InventoriesController_list_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Numéro (INV-003), note ou nom d’un produit compté.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "statut",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "EN_COURS",
+                "VALIDE",
+                "ABANDONNE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "L’historique des inventaires, du plus récent au plus ancien. Recherche par numéro, note ou produit compté.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InventorySummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "inventories"
+        ]
+      },
+      "post": {
+        "operationId": "InventoriesController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInventoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryDetailDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVENTORY_ALREADY_OPEN : une session est déjà en cours (`details.inventoryId`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "inventories"
+        ]
+      }
+    },
+    "/api/v1/inventories/{id}": {
+      "get": {
+        "operationId": "InventoriesController_get_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La session et ses lignes. En cours : l’écart se calcule avec le stock du moment. Validée : les chiffres sont ceux figés à la validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Inventaire introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "inventories"
+        ]
+      }
+    },
+    "/api/v1/inventories/{id}/items/{productId}": {
+      "put": {
+        "operationId": "InventoriesController_setCount_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ajoute le produit à la session, ou remplace son comptage.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryLineDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Inventaire ou produit introuvable."
+          },
+          "409": {
+            "description": "INVENTORY_CLOSED : la session est validée ou abandonnée, elle ne se modifie plus."
+          },
+          "422": {
+            "description": "DECIMAL_NOT_ALLOWED : l’unité se compte en entiers (`details.unit`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "inventories"
+        ]
+      },
+      "delete": {
+        "operationId": "InventoriesController_removeCount_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Le produit n’est plus dans la session."
+          },
+          "404": {
+            "description": "Inventaire ou ligne introuvable."
+          },
+          "409": {
+            "description": "INVENTORY_CLOSED : la session est validée ou abandonnée, elle ne se modifie plus."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "inventories"
+        ]
+      }
+    },
+    "/api/v1/inventories/{id}/validate": {
+      "post": {
+        "operationId": "InventoriesController_validate_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fige le stock théorique de chaque ligne et crée un mouvement « Inventaire » par écart non nul, en une seule transaction.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Inventaire introuvable."
+          },
+          "409": {
+            "description": "INVENTORY_CLOSED : la session est validée ou abandonnée, elle ne se modifie plus."
+          },
+          "422": {
+            "description": "Aucun produit compté : rien à valider."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "inventories"
+        ]
+      }
+    },
+    "/api/v1/inventories/{id}/abandon": {
+      "post": {
+        "operationId": "InventoriesController_abandon_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Abandonne la session : le stock n’est pas touché.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Inventaire introuvable."
+          },
+          "409": {
+            "description": "INVENTORY_CLOSED : la session est validée ou abandonnée, elle ne se modifie plus."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "inventories"
+        ]
+      }
     }
   },
   "info": {
@@ -3710,6 +4074,227 @@
           "produits",
           "total",
           "groupes"
+        ]
+      },
+      "InventorySummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numero": {
+            "type": "string",
+            "example": "INV-003"
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "EN_COURS",
+              "VALIDE",
+              "ABANDONNE"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "creePar": {
+            "type": "string",
+            "example": "Fodé"
+          },
+          "validePar": {
+            "type": "string",
+            "nullable": true
+          },
+          "produits": {
+            "type": "number",
+            "description": "Produits comptés."
+          },
+          "ecarts": {
+            "type": "number",
+            "nullable": true,
+            "description": "Produits dont le comptage diffère du stock ; vide tant que la session n’est pas validée."
+          },
+          "valeurEcart": {
+            "type": "number",
+            "nullable": true,
+            "description": "Somme des écarts au coût de revient, GNF ; vide tant que la session n’est pas validée."
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-02T09:00:00.000Z"
+          },
+          "valideLe": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "statut",
+          "note",
+          "creePar",
+          "validePar",
+          "produits",
+          "ecarts",
+          "valeurEcart",
+          "createdAt",
+          "valideLe"
+        ]
+      },
+      "CreateInventoryDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "description": "Libellé libre : « Inventaire de fin d’année »."
+          }
+        }
+      },
+      "InventoryLineDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "unite": {
+            "type": "string",
+            "example": "pièce"
+          },
+          "decimale": {
+            "type": "boolean"
+          },
+          "quantiteTheorique": {
+            "type": "number",
+            "description": "Stock attendu. En cours : le stock du moment. Validé : le stock figé à la validation."
+          },
+          "quantiteComptee": {
+            "type": "number"
+          },
+          "ecart": {
+            "type": "number",
+            "example": -4,
+            "description": "Compté − théorique, en unité de base."
+          },
+          "valeurEcart": {
+            "type": "number",
+            "example": -4000,
+            "description": "Écart × coût de revient, GNF."
+          }
+        },
+        "required": [
+          "productId",
+          "nom",
+          "unite",
+          "decimale",
+          "quantiteTheorique",
+          "quantiteComptee",
+          "ecart",
+          "valeurEcart"
+        ]
+      },
+      "InventoryDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numero": {
+            "type": "string",
+            "example": "INV-003"
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "EN_COURS",
+              "VALIDE",
+              "ABANDONNE"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "creePar": {
+            "type": "string",
+            "example": "Fodé"
+          },
+          "validePar": {
+            "type": "string",
+            "nullable": true
+          },
+          "produits": {
+            "type": "number",
+            "description": "Produits comptés."
+          },
+          "ecarts": {
+            "type": "number",
+            "nullable": true,
+            "description": "Produits dont le comptage diffère du stock ; vide tant que la session n’est pas validée."
+          },
+          "valeurEcart": {
+            "type": "number",
+            "nullable": true,
+            "description": "Somme des écarts au coût de revient, GNF ; vide tant que la session n’est pas validée."
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-02T09:00:00.000Z"
+          },
+          "valideLe": {
+            "type": "string",
+            "nullable": true
+          },
+          "lignes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InventoryLineDto"
+            }
+          },
+          "nbEcarts": {
+            "type": "number",
+            "description": "Nombre de lignes dont l’écart n’est pas nul."
+          },
+          "totalEcart": {
+            "type": "number",
+            "description": "Somme des écarts au coût de revient, GNF."
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "statut",
+          "note",
+          "creePar",
+          "validePar",
+          "produits",
+          "ecarts",
+          "valeurEcart",
+          "createdAt",
+          "valideLe",
+          "lignes",
+          "nbEcarts",
+          "totalEcart"
+        ]
+      },
+      "SetCountDto": {
+        "type": "object",
+        "properties": {
+          "quantiteComptee": {
+            "type": "number",
+            "example": 30,
+            "description": "Quantité comptée, en unité de base. Entière si l’unité du produit ne se divise pas."
+          }
+        },
+        "required": [
+          "quantiteComptee"
         ]
       }
     }
