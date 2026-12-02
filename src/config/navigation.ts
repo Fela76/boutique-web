@@ -183,6 +183,7 @@ const IMPLEMENTED_HREFS: readonly string[] = [
   "/produits/categories",
   "/stock",
   "/stock/a-commander",
+  "/stock/inventaires",
   "/stock/mouvements",
   "/reglages",
   "/reglages/utilisateurs",

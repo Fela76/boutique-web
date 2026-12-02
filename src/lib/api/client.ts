@@ -103,6 +103,10 @@ export const api = {
   async patch<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
     return parseData(await send("PATCH", path, body), schema);
   },
+  /** Supprime une ressource ; la route répond 204 sans corps. */
+  async delete(path: string): Promise<void> {
+    await send("DELETE", path);
+  },
   /** Pour une route qui répond 204 sans corps. */
   async postNoContent(path: string, body?: unknown): Promise<void> {
     await send("POST", path, body);
