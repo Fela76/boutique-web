@@ -1,6 +1,7 @@
 "use client";
 
 import { Search, Truck } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
@@ -10,6 +11,7 @@ import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { formatGNF, formatQuantity } from "@/lib/format";
 import { useReorder } from "../api/queries";
 import type { ReorderLine } from "../api/schemas";
+import { purchaseHref } from "../lib/purchase-link";
 import { pluralizeUnit } from "../lib/movement-display";
 import { initials } from "./StockRow";
 
@@ -147,6 +149,12 @@ export function ReorderScreen() {
                 <Line key={line.productId} line={line} />
               ))}
             </ul>
+            <Link
+              href={purchaseHref(group)}
+              className="mt-1 mb-3 flex min-h-12 items-center justify-center rounded-full bg-primary px-4 font-semibold text-primary-foreground"
+            >
+              {t("creerAchat")}
+            </Link>
           </Card>
         ))}
       </div>

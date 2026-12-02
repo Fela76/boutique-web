@@ -490,7 +490,8 @@
       "rienAcommanderAide": "Tous les produits sont au-dessus de leur seuil d'alerte.",
       "sansFournisseur": "Sans fournisseur",
       "produits": "{count, plural, one {# produit} other {# produits}}",
-      "stockSeuil": "Stock {stock} · seuil {seuil}"
+      "stockSeuil": "Stock {stock} · seuil {seuil}",
+      "creerAchat": "Créer l'achat"
     },
     "inventaires": {
       "titre": "Inventaires",
@@ -617,6 +618,107 @@
         "nom": "Indiquez le nom de l'entreprise (2 lettres au moins).",
         "email": "Cette adresse e-mail n'est pas valide.",
         "generale": "Impossible d'enregistrer le fournisseur."
+      }
+    }
+  },
+  "achats": {
+    "titre": "Achats",
+    "sousTitre": "Commandes, paiements et réceptions",
+    "nouveau": "Nouvel achat",
+    "rechercher": "N°, fournisseur ou produit",
+    "aucun": "Aucun achat pour le moment.",
+    "fournisseurNonPrecise": "Fournisseur non précisé",
+    "produits": "{count, plural, one {# produit} other {# produits}}",
+    "reste": "Reste {montant}",
+    "paiement": {
+      "PAYE": "Payé",
+      "PARTIEL": "Payé en partie",
+      "NON_PAYE": "Non payé"
+    },
+    "reception": {
+      "RECU": "Reçu",
+      "PARTIEL": "Reçu en partie",
+      "EN_ATTENTE": "En attente"
+    },
+    "filtre": {
+      "paiement": "Paiement",
+      "reception": "Réception",
+      "periode": "Période"
+    },
+    "periode": {
+      "7j": "7 derniers jours",
+      "30j": "30 derniers jours"
+    },
+    "tri": {
+      "recents": "Plus récents"
+    },
+    "detail": {
+      "titre": "Détail de l'achat",
+      "chargement": "Chargement…",
+      "introuvable": "Cet achat n'existe pas.",
+      "erreur": "Impossible de charger l'achat.",
+      "total": "Total",
+      "paye": "Payé",
+      "resteDu": "Reste dû",
+      "nonSuivi": "Cet achat n'a pas de fiche fournisseur : le reste dû ne peut pas être suivi.",
+      "lignes": "Produits",
+      "paiements": "Paiements",
+      "parUnite": "{montant} / unité",
+      "recu": "Reçu {recu} sur {commande}",
+      "creePar": "Enregistré par {nom}",
+      "moyen": {
+        "ESPECES": "Espèces",
+        "ORANGE_MONEY": "Orange Money",
+        "MTN_MOMO": "MTN MoMo"
+      }
+    },
+    "formulaire": {
+      "titre": "Nouvel achat",
+      "chargement": "Chargement…",
+      "erreurPrerempli": "Impossible de préremplir l'achat : ajoutez les produits à la main.",
+      "date": "Date de l'achat",
+      "fournisseur": "Fournisseur",
+      "fournisseurNonPrecise": "Fournisseur non précisé",
+      "fournisseurRetirer": "Retirer le fournisseur",
+      "nomLibre": "Ou un nom libre",
+      "nomLibreExemple": "ex. Marché de Madina",
+      "produits": "Produits",
+      "ajouterProduit": "Ajouter un produit",
+      "total": "Total de l'achat",
+      "paye": "Payé maintenant (GNF)",
+      "moyen": "Moyen de paiement",
+      "resteDu": "Reste dû",
+      "avertissementNonSuivi": "Sans fiche fournisseur, le reste dû ne pourra pas être suivi. Vous pouvez enregistrer quand même.",
+      "notes": "Notes",
+      "enregistrer": "Enregistrer l'achat",
+      "enCours": "Enregistrement…",
+      "produit": {
+        "titre": "Ajouter un produit",
+        "rechercher": "Nom du produit",
+        "aucun": "Aucun produit trouvé.",
+        "stock": "Stock {quantite} {unite}",
+        "erreurRecherche": "Impossible de chercher les produits.",
+        "erreurConditionnements": "Impossible de charger les conditionnements."
+      },
+      "ligne": {
+        "retirer": "Retirer {nom}",
+        "conditionnement": "Acheté en",
+        "uniteDeBase": "{unite} (unité)",
+        "quantite": "Quantité",
+        "prixUnite": "Prix de l'unité (GNF)",
+        "prixConditionnement": "Prix du conditionnement (GNF)",
+        "resume": "= {quantite} {unite} · {parUnite} / unité · {total}",
+        "erreurs": {
+          "quantite": "Indiquez la quantité.",
+          "entier": "Cette quantité se compte en entiers.",
+          "cout": "Indiquez le prix."
+        }
+      },
+      "erreurs": {
+        "aucuneLigne": "Ajoutez au moins un produit.",
+        "paiementTrop": "Le montant payé dépasse le total de l'achat.",
+        "entier": "Une quantité se compte en entiers pour ce produit.",
+        "generale": "Impossible d'enregistrer l'achat."
       }
     }
   }

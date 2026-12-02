@@ -662,6 +662,38 @@ export interface paths {
         patch: operations["SuppliersController_update_v1"];
         trace?: never;
     };
+    "/api/v1/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PurchasesController_list_v1"];
+        put?: never;
+        post: operations["PurchasesController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PurchasesController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1456,6 +1488,157 @@ export interface components {
             email?: string | null;
             /** @description Désactiver une fiche ne l’efface jamais : ses achats restent. */
             actif?: boolean;
+        };
+        PurchaseSupplierDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+        };
+        PurchaseSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example ACH-0012 */
+            numero: string;
+            /** @example 2026-12-02 */
+            date: string;
+            fournisseur: components["schemas"]["PurchaseSupplierDto"] | null;
+            fournisseurLibre: string | null;
+            /** @description Valeur de la marchandise commandée, GNF (sans frais de réception). */
+            totalMarchandise: number;
+            /** @description Déjà payé, GNF. */
+            paye: number;
+            /** @description Reste à payer, GNF ; jamais négatif. */
+            resteDu: number;
+            /** @enum {string} */
+            statutPaiement: "PAYE" | "PARTIEL" | "NON_PAYE";
+            /** @enum {string} */
+            statutReception: "EN_ATTENTE" | "PARTIEL" | "RECU";
+            /** @description Nombre de lignes. */
+            produits: number;
+            /** @example 2026-12-02T09:00:00.000Z */
+            createdAt: string;
+        };
+        PurchaseLineInputDto: {
+            /** Format: uuid */
+            productId: string;
+            /**
+             * Format: uuid
+             * @description Conditionnement acheté (carton…) ; absent : l’unité de base.
+             */
+            packagingId?: string | null;
+            /**
+             * @description Nombre de conditionnements (entier), ou de l’unité de base (décimal permis si l’unité se divise).
+             * @example 10
+             */
+            nbConditionnements: number;
+            /**
+             * @description Prix d’un conditionnement (ou d’une unité de base), en GNF.
+             * @example 252000
+             */
+            coutConditionnement: number;
+        };
+        InitialPaymentDto: {
+            /**
+             * @description Montant payé à l’achat, GNF, au plus le total.
+             * @example 500000
+             */
+            montant: number;
+            /** @enum {string} */
+            moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+        };
+        CreatePurchaseDto: {
+            /**
+             * @description Date de l’achat ; défaut : aujourd’hui.
+             * @example 2026-12-02
+             */
+            date?: string;
+            /**
+             * Format: uuid
+             * @description Fiche fournisseur (facultatif, RG-23). Sans elle, le reste dû ne peut pas être suivi.
+             */
+            supplierId?: string;
+            /** @description Nom libre du fournisseur (« Marché de Madina »), sans fiche. Ignoré si `supplierId` est donné. */
+            fournisseurLibre?: string;
+            notes?: string;
+            lignes: components["schemas"]["PurchaseLineInputDto"][];
+            /** @description Paiement fait à l’achat (ACH-02). */
+            paiement?: components["schemas"]["InitialPaymentDto"];
+        };
+        PurchaseLineDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            productId: string;
+            nom: string;
+            /** @example pièce */
+            unite: string;
+            /** @example Carton */
+            conditionnement: string | null;
+            /** @example 10 */
+            nbConditionnements: number;
+            /**
+             * @description 1 pour l’unité de base.
+             * @example 24
+             */
+            quantiteBaseParCond: number;
+            /**
+             * @description Commandé, en unité de base.
+             * @example 240
+             */
+            quantite: number;
+            /**
+             * @description Déjà reçu, en unité de base.
+             * @example 0
+             */
+            quantiteRecue: number;
+            /**
+             * @description Total de la ligne, GNF.
+             * @example 2520000
+             */
+            coutTotal: number;
+            /**
+             * @description Coût d’une unité de base, GNF, hors frais.
+             * @example 10500
+             */
+            coutUnitaire: number;
+        };
+        PurchasePaymentDto: {
+            /** Format: uuid */
+            id: string;
+            montant: number;
+            /** @enum {string} */
+            moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+            /** @example 2026-12-02T09:00:00.000Z */
+            occurredAt: string;
+        };
+        PurchaseDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example ACH-0012 */
+            numero: string;
+            /** @example 2026-12-02 */
+            date: string;
+            fournisseur: components["schemas"]["PurchaseSupplierDto"] | null;
+            fournisseurLibre: string | null;
+            /** @description Valeur de la marchandise commandée, GNF (sans frais de réception). */
+            totalMarchandise: number;
+            /** @description Déjà payé, GNF. */
+            paye: number;
+            /** @description Reste à payer, GNF ; jamais négatif. */
+            resteDu: number;
+            /** @enum {string} */
+            statutPaiement: "PAYE" | "PARTIEL" | "NON_PAYE";
+            /** @enum {string} */
+            statutReception: "EN_ATTENTE" | "PARTIEL" | "RECU";
+            /** @description Nombre de lignes. */
+            produits: number;
+            /** @example 2026-12-02T09:00:00.000Z */
+            createdAt: string;
+            notes: string | null;
+            /** @example Fodé */
+            creePar: string;
+            lignes: components["schemas"]["PurchaseLineDto"][];
+            paiements: components["schemas"]["PurchasePaymentDto"][];
         };
     };
     responses: never;
@@ -3017,6 +3200,106 @@ export interface operations {
                 };
             };
             /** @description Fournisseur introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PurchasesController_list_v1: {
+        parameters: {
+            query?: {
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+                sortBy?: string;
+                sortOrder?: "asc" | "desc";
+                /** @description Numéro (ACH-0012), fournisseur, nom libre ou produit acheté. */
+                search?: string;
+                supplierId?: string;
+                statutPaiement?: "PAYE" | "PARTIEL" | "NON_PAYE";
+                statutReception?: "EN_ATTENTE" | "PARTIEL" | "RECU";
+                /** @description Date d’achat, début inclus. */
+                from?: string;
+                /** @description Date d’achat, fin incluse. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Les achats, du plus récent au plus ancien, avec ce qui est payé et reçu. Filtres : période, fournisseur, état de paiement, état de réception, recherche. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseSummaryDto"][];
+                };
+            };
+        };
+    };
+    PurchasesController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePurchaseDto"];
+            };
+        };
+        responses: {
+            /** @description Crée l’achat (ACH-0001…), ses lignes saisies en conditionnements, et son paiement initial. Le stock n’augmente qu’à la réception. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseDetailDto"];
+                };
+            };
+            /** @description Fournisseur, produit ou conditionnement introuvable ou désactivé. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description DECIMAL_NOT_ALLOWED : quantité décimale refusée (`details.unit`). PAYMENT_EXCEEDS_DEBT : le paiement dépasse le total (`details.resteDu`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PurchasesController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseDetailDto"];
+                };
+            };
+            /** @description Achat introuvable. */
             404: {
                 headers: {
                     [name: string]: unknown;
