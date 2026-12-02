@@ -1,6 +1,5 @@
-import { ComingSoon } from "@/components/shared/ComingSoon";
+import { SellScreen } from "@/features/sales/components/SellScreen";
 
-/** Écran de vente (VTE-01 à VTE-10) : étape 3. */
 export default function VentePage() {
-  return <ComingSoon etape={3} />;
+  return <SellScreen />;
 }

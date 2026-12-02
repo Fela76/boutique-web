@@ -63,6 +63,33 @@ export interface LocalCustomer {
   telephone: string | null;
 }
 
+/** Une vente faite sur cet appareil, gardée pour le reçu et « Mes ventes » même sans réseau. */
+export interface LocalSale {
+  /** Créé sur l'appareil : l'API s'en sert pour ne jamais enregistrer deux fois la même vente. */
+  id: string;
+  userId: string;
+  occurredAt: string;
+  customerId: string | null;
+  customerNom: string | null;
+  lignes: {
+    productId: string;
+    packagingId: string | null;
+    nom: string;
+    libelle: string;
+    quantiteSaisie: number;
+    quantite: number;
+    prixUnitaire: number;
+    totalLigne: number;
+  }[];
+  paiements: { moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO"; montant: number }[];
+  sousTotal: number;
+  remise: number;
+  total: number;
+  montantRegle: number;
+  monnaieRendue: number;
+  resteDu: number;
+}
+
 export type OperationType =
   | "sale.create"
   | "sale.cancel"
@@ -107,6 +134,7 @@ export class BoutiqueDb extends Dexie {
   categories!: EntityTable<LocalCategory, "id">;
   stock!: EntityTable<LocalStock, "productId">;
   customers!: EntityTable<LocalCustomer, "id">;
+  sales!: EntityTable<LocalSale, "id">;
   outbox!: EntityTable<OutboxOperation, "seq">;
   meta!: EntityTable<MetaEntry, "key">;
 
@@ -123,6 +151,8 @@ export class BoutiqueDb extends Dexie {
       outbox: "++seq, &opId, status",
       meta: "key",
     });
+    // Ajout des ventes locales : aucun appareil ne perd sa file d'attente.
+    this.version(2).stores({ sales: "id, occurredAt" });
   }
 }
 
