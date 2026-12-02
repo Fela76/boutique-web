@@ -1,4 +1,5 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiError, stubApi } from "@/test/fake-api";
 import { renderWithProviders } from "@/test/render";
@@ -158,6 +159,73 @@ describe("PurchaseDetailScreen", () => {
     expect(plain(within(reception).getByText(/10\s600/).textContent)).toBe(
       "10 600 GNF / unité",
     );
+  });
+
+  it("paye un achat : montant, moyen, puis le reste dû diminue", async () => {
+    const after = {
+      ...detail,
+      paye: 1_000_000,
+      resteDu: 1_520_000,
+      statutPaiement: "PARTIEL" as const,
+    };
+    // Comme le vrai serveur : une fois payé, l'achat se relit avec son nouveau reste dû.
+    let paid = false;
+    const { calls } = (() => {
+      const api = stubApi({
+        "GET /api/purchases/a1": () => (paid ? after : detail),
+        "POST /api/purchases/a1/payments": () => {
+          paid = true;
+          return after;
+        },
+      });
+      renderWithProviders(<PurchaseDetailScreen id="a1" />);
+      return api;
+    })();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Payer" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText("Montant payé (GNF)"), "500000");
+    await userEvent.click(within(dialog).getByRole("radio", { name: "MTN MoMo" }));
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Enregistrer le paiement" }),
+    );
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(calls.find((c) => c.method === "POST")?.body).toEqual({
+      montant: 500_000,
+      moyen: "MTN_MOMO",
+    });
+    expect(
+      plain((screen.getByText("Reste dû").parentElement as HTMLElement).textContent),
+    ).toContain("1 520 000 GNF");
+  });
+
+  it("le serveur refuse un dépassement : le reste dû exact est annoncé", async () => {
+    stubApi({
+      "GET /api/purchases/a1": detail,
+      "POST /api/purchases/a1/payments": apiError(422, "PAYMENT_EXCEEDS_DEBT", "Trop.", {
+        resteDu: 2_020_000,
+      }),
+    });
+    renderWithProviders(<PurchaseDetailScreen id="a1" />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Payer" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText("Montant payé (GNF)"), "2000000");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Enregistrer le paiement" }),
+    );
+
+    expect(
+      (await within(dialog).findByRole("alert")).textContent?.replace(/\s/g, " "),
+    ).toContain("2 020 000 GNF");
+  });
+
+  it("un achat soldé n'a pas de bouton « Payer »", async () => {
+    setup({ ...detail, paye: 2_520_000, resteDu: 0, statutPaiement: "PAYE" });
+
+    await screen.findByRole("heading", { name: "ACH-0012" });
+    expect(screen.queryByRole("button", { name: "Payer" })).not.toBeInTheDocument();
   });
 
   it("les notes et l'auteur", async () => {

@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
+import { PaymentSheet } from "@/components/shared/PaymentSheet";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { isApiError } from "@/lib/api/errors";
 import { formatDate, formatDateTime, formatGNF, formatQuantity } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { usePurchase } from "../api/queries";
+import { usePayPurchase, usePurchase } from "../api/queries";
 import type { PurchaseDetail, PurchaseLine } from "../api/schemas";
 import { PAYMENT_TONES, RECEPTION_TONES, supplierLabel } from "./PurchaseRow";
 
@@ -52,6 +55,20 @@ function Line({ line }: { line: PurchaseLine }) {
   );
 }
 
+/** Le message d'un paiement refusé : le reste dû exact quand le serveur le donne. */
+function paymentMessage(
+  failure: unknown,
+  t: (key: "erreurs.depasse" | "erreurs.generale", values?: { reste: string }) => string,
+): string {
+  if (isApiError(failure) && failure.code === "PAYMENT_EXCEEDS_DEBT") {
+    const left = failure.details?.resteDu;
+    return t("erreurs.depasse", {
+      reste: typeof left === "number" ? formatGNF(left) : "",
+    });
+  }
+  return t("erreurs.generale");
+}
+
 /** Détail d'un achat : total, payé, reste dû, lignes saisies en conditionnements, paiements. */
 export function PurchaseDetailScreen({ id }: { id: string }) {
   const t = useTranslations("achats.detail");
@@ -83,6 +100,10 @@ export function PurchaseDetailScreen({ id }: { id: string }) {
 function Detail({ purchase }: { purchase: PurchaseDetail }) {
   const t = useTranslations("achats");
   const tt = useTranslations("achats.detail");
+  const tPay = useTranslations("paiement");
+  const pay = usePayPurchase(purchase.id);
+  const [payOpen, setPayOpen] = useState(false);
+  const [payError, setPayError] = useState<string | null>(null);
   return (
     <>
       <ScreenHeader
@@ -124,6 +145,12 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
             ))}
           </ul>
         </section>
+
+        {purchase.resteDu > 0 ? (
+          <Button type="button" size="lg" onClick={() => setPayOpen(true)}>
+            {tPay("payer")}
+          </Button>
+        ) : null}
 
         {purchase.statutReception !== "RECU" ? (
           <Link
@@ -207,6 +234,24 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
           {tt("creePar", { nom: purchase.creePar })}
         </p>
       </div>
+      <PaymentSheet
+        open={payOpen}
+        title={tPay("titreAchat", { numero: purchase.numero })}
+        resteDu={purchase.resteDu}
+        pending={pay.isPending}
+        error={payError}
+        onClose={() => setPayOpen(false)}
+        onSubmit={(montant, moyen) => {
+          setPayError(null);
+          pay.mutate(
+            { montant, moyen },
+            {
+              onSuccess: () => setPayOpen(false),
+              onError: (failure) => setPayError(paymentMessage(failure, tPay)),
+            },
+          );
+        }}
+      />
     </>
   );
 }

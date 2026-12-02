@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiError, stubApi } from "@/test/fake-api";
@@ -63,6 +63,57 @@ describe("SupplierDetailScreen", () => {
     expect(await screen.findByText("À jour")).toBeInTheDocument();
     expect(screen.getByText("Aucun achat")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^\d/ })).not.toBeInTheDocument();
+  });
+
+  it("paye le fournisseur : le paiement est réparti sur ses achats et la dette diminue", async () => {
+    const { calls } = setup(diallo, {
+      "POST /api/suppliers/s1/payments": {
+        fournisseur: { ...diallo, dette: 40_000 },
+        repartition: [
+          { purchaseId: "a1", numero: "ACH-0001", montant: 40_000 },
+          { purchaseId: "a2", numero: "ACH-0002", montant: 20_000 },
+        ],
+      },
+    });
+
+    await userEvent.click(await screen.findByRole("button", { name: "Payer" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText("Montant payé (GNF)"), "60000");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Enregistrer le paiement" }),
+    );
+
+    expect(
+      await screen.findByText("Paiement enregistré sur 2 achats."),
+    ).toBeInTheDocument();
+    expect(calls.find((c) => c.method === "POST")?.body).toEqual({
+      montant: 60_000,
+      moyen: "ESPECES",
+    });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("plus que la dette : refusé avant l'envoi", async () => {
+    const { calls } = setup();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Payer" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText("Montant payé (GNF)"), "100001");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Enregistrer le paiement" }),
+    );
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "dépasse le reste dû",
+    );
+    expect(calls.filter((c) => c.method === "POST")).toEqual([]);
+  });
+
+  it("un fournisseur qu'on ne doit rien n'a pas de bouton « Payer »", async () => {
+    setup({ ...diallo, dette: 0 });
+
+    await screen.findByText("À jour");
+    expect(screen.queryByRole("button", { name: "Payer" })).not.toBeInTheDocument();
   });
 
   it("le bouton crayon mène à la modification", async () => {

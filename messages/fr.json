@@ -750,5 +750,27 @@
         "generale": "Impossible d'enregistrer la réception."
       }
     }
+  },
+  "paiement": {
+    "payer": "Payer",
+    "titreAchat": "Payer l'achat {numero}",
+    "titreFournisseur": "Payer {nom}",
+    "resteDu": "Reste dû : {montant}",
+    "montant": "Montant payé (GNF)",
+    "toutPayer": "Tout payer",
+    "moyen": "Moyen de paiement",
+    "moyens": {
+      "ESPECES": "Espèces",
+      "ORANGE_MONEY": "Orange Money",
+      "MTN_MOMO": "MTN MoMo"
+    },
+    "valider": "Enregistrer le paiement",
+    "enCours": "Enregistrement…",
+    "enregistre": "{achats, plural, =0 {Paiement enregistré.} one {Paiement enregistré sur # achat.} other {Paiement enregistré sur # achats.}}",
+    "erreurs": {
+      "montant": "Indiquez un montant.",
+      "depasse": "Le montant dépasse le reste dû ({reste}).",
+      "generale": "Impossible d'enregistrer le paiement."
+    }
   }
 }

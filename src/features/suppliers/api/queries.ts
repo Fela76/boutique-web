@@ -15,10 +15,12 @@ import { keys } from "@/lib/api/query-keys";
 import { MIN_PHONE_DIGITS, phoneDigits } from "../lib/supplier-form";
 import type { SuppliersApiQuery } from "../lib/suppliers-query";
 import {
+  supplierPaymentResultSchema,
   supplierSchema,
   suppliersSummarySchema,
   type Supplier,
   type SupplierPayload,
+  type SupplierPaymentResult,
   type SuppliersSummary,
 } from "./schemas";
 
@@ -101,5 +103,29 @@ export function useUpdateSupplier(): UseMutationResult<
     mutationFn: ({ id, payload }: { id: string; payload: SupplierPayload }) =>
       api.patch(`/suppliers/${id}`, payload, supplierSchema),
     onSuccess: invalidate,
+  });
+}
+
+/** `POST /suppliers/:id/payments` : payer un fournisseur, réparti sur ses achats les plus anciens. */
+export function usePaySupplier(
+  supplierId: string,
+): UseMutationResult<
+  SupplierPaymentResult,
+  Error,
+  { montant: number; moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO" }
+> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: {
+      montant: number;
+      moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+    }) =>
+      api.post(`/suppliers/${supplierId}/payments`, payload, supplierPaymentResultSchema),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: keys.suppliers.all }),
+        queryClient.invalidateQueries({ queryKey: keys.purchases.all }),
+      ]);
+    },
   });
 }

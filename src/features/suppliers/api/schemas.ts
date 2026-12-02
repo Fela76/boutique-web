@@ -17,6 +17,19 @@ export const supplierSchema = z.object({
 });
 export type Supplier = z.infer<typeof supplierSchema>;
 
+/** `POST /suppliers/:id/payments` : le fournisseur à jour, et sur quels achats le paiement est tombé. */
+export const supplierPaymentResultSchema = z.object({
+  fournisseur: supplierSchema,
+  repartition: z.array(
+    z.object({
+      purchaseId: z.string().nullable(),
+      numero: z.string().nullable(),
+      montant: z.number(),
+    }),
+  ),
+});
+export type SupplierPaymentResult = z.infer<typeof supplierPaymentResultSchema>;
+
 /** `GET /suppliers/summary` : le total dû à tous les fournisseurs. */
 export const suppliersSummarySchema = z.object({
   totalDette: z.number(),

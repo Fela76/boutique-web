@@ -22,6 +22,7 @@ import {
   purchaseSummarySchema,
   supplierChoiceSchema,
   type PackagingChoice,
+  type PaymentMethod,
   type PurchasableProduct,
   type PurchaseDetail,
   type PurchasePayload,
@@ -148,6 +149,24 @@ export function useReceive(
         queryClient.invalidateQueries({ queryKey: keys.purchases.all }),
         queryClient.invalidateQueries({ queryKey: keys.stock.all }),
         queryClient.invalidateQueries({ queryKey: keys.products.all }),
+      ]);
+    },
+  });
+}
+
+/** `POST /purchases/:id/payments` : le reste dû de l'achat et la dette du fournisseur diminuent. */
+export function usePayPurchase(
+  purchaseId: string,
+): UseMutationResult<PurchaseDetail, Error, { montant: number; moyen: PaymentMethod }> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: { montant: number; moyen: PaymentMethod }) =>
+      api.post(`/purchases/${purchaseId}/payments`, payload, purchaseDetailSchema),
+    onSuccess: async (detail) => {
+      queryClient.setQueryData(keys.purchases.detail(purchaseId), detail);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: keys.purchases.all }),
+        queryClient.invalidateQueries({ queryKey: keys.suppliers.all }),
       ]);
     },
   });
