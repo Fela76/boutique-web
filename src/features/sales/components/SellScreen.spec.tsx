@@ -1,0 +1,307 @@
+import "fake-indexeddb/auto";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getDb } from "@/lib/offline/db";
+import { CATALOG_SYNCED_AT } from "@/lib/offline/catalog-sync";
+import { resetCatalogIndex } from "@/lib/offline/local-catalog";
+import { stubApi } from "@/test/fake-api";
+import { renderWithProviders } from "@/test/render";
+import { SellScreen } from "./SellScreen";
+
+const me = (role: "ADMIN" | "VENDEUR") => ({
+  id: "u1",
+  nom: "Aminata",
+  role,
+  boutiqueId: "b1",
+  deviceId: "d1",
+  mustChangePassword: false,
+  permissions: ["sales.create"],
+});
+
+const plain = (text: string | null) => (text ?? "").replace(/\s/g, " ");
+
+async function seed(withCatalog = true): Promise<void> {
+  const db = getDb();
+  await Promise.all(db.tables.map((table) => table.clear()));
+  resetCatalogIndex();
+  if (!withCatalog) return;
+  await db.units.bulkPut([
+    { id: "u-piece", nom: "pièce", decimale: false, actif: true },
+    { id: "u-kg", nom: "kg", decimale: true, actif: true },
+  ]);
+  await db.products.bulkPut([
+    {
+      id: "p1",
+      nom: "Savon Lux",
+      categoryId: null,
+      unitId: "u-piece",
+      supplierId: null,
+      prixVente: 2_500,
+      seuilAlerte: 5,
+      codeBarres: "6001234567890",
+      actif: true,
+    },
+    {
+      id: "p2",
+      nom: "Riz en vrac",
+      categoryId: null,
+      unitId: "u-kg",
+      supplierId: null,
+      prixVente: 12_000,
+      seuilAlerte: 5,
+      codeBarres: null,
+      actif: true,
+    },
+  ]);
+  await db.packagings.put({
+    id: "k1",
+    productId: "p1",
+    nom: "Carton",
+    quantiteBase: 24,
+    prixVente: 58_000,
+    codeBarres: null,
+    actif: true,
+  });
+  await db.stock.bulkPut([
+    { productId: "p1", quantite: 34 },
+    { productId: "p2", quantite: 20 },
+  ]);
+  await db.customers.put({ id: "k-mariam", nom: "Mariam Camara", telephone: null });
+  await db.meta.put({ key: CATALOG_SYNCED_AT, value: "2026-12-02T08:00:00.000Z" });
+}
+
+function setup(role: "ADMIN" | "VENDEUR" = "VENDEUR") {
+  stubApi({ "GET /api/auth/me": me(role) });
+  renderWithProviders(<SellScreen />);
+}
+
+describe("SellScreen", () => {
+  beforeEach(() => seed());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("ajoute un article au panier d'un clic, puis le même article cumule", async () => {
+    setup();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Ajouter Savon Lux" }));
+
+    expect(screen.getByLabelText("Quantité de Savon Lux")).toHaveValue("2");
+    expect(plain(screen.getByText(/^Total/).textContent)).toContain("5 000 GNF");
+  });
+
+  it("un carton s'ajoute à son prix de gros, à part de l'unité", async () => {
+    setup();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ajouter Savon Lux en Carton de 24" }),
+    );
+
+    expect(screen.getByText(/Carton de 24/, { selector: "p" })).toBeInTheDocument();
+    expect(plain(screen.getByText(/^Total/).textContent)).toContain("58 000 GNF");
+  });
+
+  it("un kg accepte la virgule : 1,5 kg à 12 000 = 18 000", async () => {
+    setup();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ajouter Riz en vrac" }),
+    );
+    const field = screen.getByLabelText("Quantité de Riz en vrac");
+    await userEvent.clear(field);
+    await userEvent.type(field, "1,5");
+
+    expect(plain(screen.getByText(/^Total/).textContent)).toContain("18 000 GNF");
+  });
+
+  it("une pièce refuse la virgule", async () => {
+    setup();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
+    );
+    const field = screen.getByLabelText("Quantité de Savon Lux");
+    await userEvent.clear(field);
+    await userEvent.type(field, "2,5");
+
+    expect(field).toHaveValue("25");
+  });
+
+  it("un code-barres tapé puis Entrée ajoute l'article (scanner USB)", async () => {
+    setup();
+
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "Nom ou code-barres" }),
+      "6001234567890{Enter}",
+    );
+
+    expect(await screen.findByLabelText("Quantité de Savon Lux")).toBeInTheDocument();
+  });
+
+  it("retirer une ligne vide le panier et bloque « Encaisser »", async () => {
+    setup();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Retirer Savon Lux" }));
+
+    expect(screen.getByText("Le panier est vide.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Encaisser" })).toBeDisabled();
+  });
+
+  it("encaisse en espèces avec la monnaie : vente, stock et file d'attente écrits ensemble", async () => {
+    setup();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(
+      within(dialog).getByLabelText("Espèces données par le client (GNF)"),
+      "5000",
+    );
+    expect(plain(within(dialog).getByRole("status").textContent)).toContain(
+      "Monnaie à rendre : 2 500 GNF",
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Valider la vente" }),
+    );
+
+    expect(await screen.findByText("Vente enregistrée")).toBeInTheDocument();
+    expect(plain(screen.getByText(/Monnaie à rendre/).textContent)).toContain(
+      "2 500 GNF",
+    );
+    const db = getDb();
+    expect(await db.sales.count()).toBe(1);
+    expect((await db.stock.get("p1"))?.quantite).toBe(33);
+    expect((await db.outbox.toArray())[0]).toMatchObject({
+      type: "sale.create",
+      userId: "u1",
+      deviceId: "d1",
+    });
+  });
+
+  it("à crédit sans client : refusé ; avec un client : enregistré avec le reste dû", async () => {
+    setup();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
+    const dialog = await screen.findByRole("dialog");
+    const montant = within(dialog).getByLabelText("Montant 1 (GNF)");
+    await userEvent.clear(montant);
+    await userEvent.type(montant, "1000");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Valider la vente" }),
+    );
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "Choisissez le client pour vendre à crédit.",
+    );
+    expect(await getDb().sales.count()).toBe(0);
+
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: /Choisir un client/ }),
+    );
+    await userEvent.click(await screen.findByText("Mariam Camara"));
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Valider la vente" }),
+    );
+
+    expect(await screen.findByText("Vente enregistrée")).toBeInTheDocument();
+    expect(plain(screen.getByText(/Reste dû/).textContent)).toContain("1 500 GNF");
+    expect((await getDb().sales.toArray())[0]).toMatchObject({
+      customerId: "k-mariam",
+      resteDu: 1_500,
+    });
+  });
+
+  it("paiement partagé : espèces et Orange Money", async () => {
+    setup();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Ajouter un autre paiement" }),
+    );
+    await userEvent.type(within(dialog).getByLabelText("Montant 2 (GNF)"), "1000");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Valider la vente" }),
+    );
+
+    await screen.findByText("Vente enregistrée");
+    const sale = (await getDb().sales.toArray())[0];
+    expect(sale?.paiements).toEqual([
+      { moyen: "ESPECES", montant: 1_500 },
+      { moyen: "ORANGE_MONEY", montant: 1_000 },
+    ]);
+  });
+
+  it("seul l'admin voit la remise", async () => {
+    setup("VENDEUR");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
+    expect(screen.queryByLabelText("Remise (GNF)")).not.toBeInTheDocument();
+  });
+
+  it("l'admin applique une remise : le total baisse", async () => {
+    setup("ADMIN");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText("Remise (GNF)"), "500");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Valider la vente" }),
+    );
+
+    await screen.findByText("Vente enregistrée");
+    expect((await getDb().sales.toArray())[0]).toMatchObject({
+      remise: 500,
+      total: 2_000,
+    });
+  });
+
+  it("« Nouvelle vente » vide le panier et le stock affiché est à jour", async () => {
+    setup();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
+    await userEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Valider la vente",
+      }),
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "Nouvelle vente" }));
+
+    expect(await screen.findByText("Le panier est vide.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByText("Stock : 33")).toHaveLength(1));
+  });
+});
+
+describe("SellScreen sans catalogue", () => {
+  beforeEach(() => seed(false));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("explique qu'il faut une première connexion", async () => {
+    setup();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Le catalogue n'est pas encore copié sur cet appareil.",
+    );
+  });
+});

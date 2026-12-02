@@ -751,6 +751,60 @@
       }
     }
   },
+  "vente": {
+    "titre": "Vendre",
+    "sousTitre": "Scannez ou cherchez les articles",
+    "rechercher": "Nom ou code-barres",
+    "scanner": "Scanner",
+    "fermerScanner": "Fermer le scanner",
+    "aucunProduit": "Aucun produit trouvé.",
+    "codeInconnu": "Le code {code} n'est pas dans le catalogue de cet appareil.",
+    "sansCatalogue": "Le catalogue n'est pas encore copié sur cet appareil. Connectez-vous une fois à Internet pour le récupérer.",
+    "stock": "Stock : {quantite}",
+    "ajouter": "Ajouter {nom}",
+    "ajouterConditionnement": "Ajouter {nom} en {conditionnement}",
+    "panier": "Panier",
+    "panierVide": "Le panier est vide.",
+    "quantite": "Quantité de {nom}",
+    "retirer": "Retirer {nom}",
+    "prixLigne": "{prix} × {quantite}",
+    "total": "Total",
+    "articles": "{n, plural, one {# article} other {# articles}}",
+    "encaisser": "Encaisser",
+    "paiement": {
+      "titre": "Encaisser",
+      "total": "À payer",
+      "remise": "Remise (GNF)",
+      "moyen": "Moyen de paiement {n}",
+      "montant": "Montant {n} (GNF)",
+      "ajouter": "Ajouter un autre paiement",
+      "retirer": "Retirer le paiement {n}",
+      "toutPayer": "Tout payer",
+      "especesDonnees": "Espèces données par le client (GNF)",
+      "monnaie": "Monnaie à rendre : {montant}",
+      "resteDu": "Reste dû (à crédit) : {montant}",
+      "client": "Client",
+      "clientPlaceholder": "Choisir un client",
+      "clientAucun": "Sans client",
+      "clientCredit": "Un reste dû exige un client : choisissez-le.",
+      "valider": "Valider la vente",
+      "enCours": "Enregistrement…"
+    },
+    "erreurs": {
+      "vide": "Ajoutez au moins un article.",
+      "client": "Choisissez le client pour vendre à crédit.",
+      "invalide": "Vérifiez les montants : les paiements ne peuvent pas dépasser le total.",
+      "generale": "Impossible d'enregistrer la vente."
+    },
+    "fait": {
+      "titre": "Vente enregistrée",
+      "total": "Total : {montant}",
+      "monnaie": "Monnaie à rendre : {montant}",
+      "resteDu": "Reste dû : {montant}",
+      "enAttente": "Elle partira vers le serveur dès que la connexion sera là.",
+      "nouvelle": "Nouvelle vente"
+    }
+  },
   "paiement": {
     "payer": "Payer",
     "titreAchat": "Payer l'achat {numero}",
