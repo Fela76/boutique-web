@@ -670,7 +670,11 @@
         "ESPECES": "Espèces",
         "ORANGE_MONEY": "Orange Money",
         "MTN_MOMO": "MTN MoMo"
-      }
+      },
+      "receptionner": "Réceptionner",
+      "receptions": "Réceptions",
+      "frais": "Frais {montant}",
+      "coutRevient": "{montant} / unité"
     },
     "formulaire": {
       "titre": "Nouvel achat",
@@ -719,6 +723,31 @@
         "paiementTrop": "Le montant payé dépasse le total de l'achat.",
         "entier": "Une quantité se compte en entiers pour ce produit.",
         "generale": "Impossible d'enregistrer l'achat."
+      }
+    },
+    "receptionEcran": {
+      "titre": "Réceptionner",
+      "chargement": "Chargement…",
+      "introuvable": "Cet achat n'existe pas.",
+      "erreur": "Impossible de charger l'achat.",
+      "tout": "Tout est déjà reçu.",
+      "date": "Date d'arrivée",
+      "frais": "Frais de cette réception (GNF)",
+      "fraisAide": "Transport, manutention… Ils sont répartis sur les produits reçus au prorata de leur valeur et entrent dans le coût de revient.",
+      "reste": "Reste à recevoir : {quantite} {unite}",
+      "resteCond": "soit {nb} {conditionnement}",
+      "recu": "Reçu maintenant ({unite})",
+      "complete": "Ligne complète",
+      "peremption": "Date de péremption",
+      "enregistrer": "Enregistrer la réception",
+      "enCours": "Enregistrement…",
+      "erreurs": {
+        "quantite": "Quantité invalide.",
+        "depasse": "Plus que ce qui reste à recevoir.",
+        "aucune": "Indiquez ce qui est arrivé : au moins une ligne.",
+        "depasseApi": "Une quantité dépasse ce qui reste à recevoir ({restant}).",
+        "entier": "Ce produit se compte en entiers.",
+        "generale": "Impossible d'enregistrer la réception."
       }
     }
   }

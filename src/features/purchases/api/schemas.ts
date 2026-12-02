@@ -44,6 +44,22 @@ export const purchaseDetailSchema = z.object({
   notes: z.string().nullable(),
   creePar: z.string(),
   lignes: z.array(purchaseLineSchema),
+  receptions: z.array(
+    z.object({
+      id: z.string(),
+      date: z.string(),
+      frais: z.number(),
+      lignes: z.array(
+        z.object({
+          productId: z.string(),
+          nom: z.string(),
+          quantite: z.number(),
+          datePeremption: z.string().nullable(),
+          coutRevientUnitaire: z.number(),
+        }),
+      ),
+    }),
+  ),
   paiements: z.array(
     z.object({
       id: z.string(),

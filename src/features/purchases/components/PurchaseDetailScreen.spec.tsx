@@ -48,6 +48,7 @@ const detail: PurchaseDetail = {
       coutUnitaire: 0,
     },
   ],
+  receptions: [],
   paiements: [
     {
       id: "y1",
@@ -108,6 +109,55 @@ describe("PurchaseDetailScreen", () => {
     const row = (await screen.findByText("Orange Money")).closest("li") as HTMLElement;
     expect(within(row).getByText(/01\/12\/2026 à 09:05/)).toBeInTheDocument();
     expect(plain(within(row).getByText(/500\s000/).textContent)).toBe("500 000 GNF");
+  });
+
+  it("un achat pas encore entièrement reçu propose « Réceptionner »", async () => {
+    setup();
+
+    expect(await screen.findByRole("link", { name: "Réceptionner" })).toHaveAttribute(
+      "href",
+      "/achats/a1/receptionner",
+    );
+  });
+
+  it("un achat entièrement reçu n'a plus de bouton « Réceptionner »", async () => {
+    setup({ ...detail, statutReception: "RECU" });
+
+    await screen.findByRole("heading", { name: "ACH-0012" });
+    expect(screen.queryByRole("link", { name: "Réceptionner" })).not.toBeInTheDocument();
+  });
+
+  it("les réceptions : date, frais, ce qui est arrivé et son coût de revient", async () => {
+    setup({
+      ...detail,
+      receptions: [
+        {
+          id: "r1",
+          date: "2026-12-02",
+          frais: 14_400,
+          lignes: [
+            {
+              productId: "p1",
+              nom: "Savon Lux",
+              quantite: 144,
+              datePeremption: "2027-03-31",
+              coutRevientUnitaire: 10_600,
+            },
+          ],
+        },
+      ],
+    });
+
+    const reception = (await screen.findByText("02/12/2026")).closest(
+      "li",
+    ) as HTMLElement;
+    expect(plain(within(reception).getByText(/Frais/).textContent)).toBe(
+      "Frais 14 400 GNF",
+    );
+    expect(within(reception).getByText(/Savon Lux · 144/)).toBeInTheDocument();
+    expect(plain(within(reception).getByText(/10\s600/).textContent)).toBe(
+      "10 600 GNF / unité",
+    );
   });
 
   it("les notes et l'auteur", async () => {

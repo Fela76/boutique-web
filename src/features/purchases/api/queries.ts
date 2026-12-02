@@ -13,6 +13,7 @@ import {
 import * as z from "zod";
 import { api, type Page } from "@/lib/api/client";
 import { keys } from "@/lib/api/query-keys";
+import type { ReceptionPayload } from "../lib/reception-draft";
 import type { PurchasesApiQuery } from "../lib/purchases-query";
 import {
   packagingChoiceSchema,
@@ -128,4 +129,26 @@ export async function fetchProductToBuy(
     fetchPackagings(productId),
   ]);
   return { product, packagings };
+}
+
+/**
+ * `POST /purchases/:id/receptions` : le stock augmente de ce qui est reçu, les coûts de
+ * revient des produits changent, l'état de réception de l'achat aussi.
+ */
+export function useReceive(
+  purchaseId: string,
+): UseMutationResult<PurchaseDetail, Error, ReceptionPayload> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: ReceptionPayload) =>
+      api.post(`/purchases/${purchaseId}/receptions`, payload, purchaseDetailSchema),
+    onSuccess: async (detail) => {
+      queryClient.setQueryData(keys.purchases.detail(purchaseId), detail);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: keys.purchases.all }),
+        queryClient.invalidateQueries({ queryKey: keys.stock.all }),
+        queryClient.invalidateQueries({ queryKey: keys.products.all }),
+      ]);
+    },
+  });
 }
