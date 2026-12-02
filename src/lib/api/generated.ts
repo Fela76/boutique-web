@@ -614,6 +614,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SuppliersController_list_v1"];
+        put?: never;
+        post: operations["SuppliersController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suppliers/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SuppliersController_summary_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suppliers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SuppliersController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["SuppliersController_update_v1"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1355,6 +1403,59 @@ export interface components {
              * @example 30
              */
             quantiteComptee: number;
+        };
+        SupplierDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+            contact: string | null;
+            telephone: string | null;
+            quartier: string | null;
+            adresse: string | null;
+            email: string | null;
+            actif: boolean;
+            /**
+             * @description Ce qu’on lui doit : achats − paiements, GNF. Jamais négatif.
+             * @example 150000
+             */
+            dette: number;
+            /** @description Nombre d’achats faits chez lui. */
+            achats: number;
+            /** @example 2026-12-02T09:00:00.000Z */
+            createdAt: string;
+        };
+        SuppliersSummaryDto: {
+            /** @description Total dû à tous les fournisseurs, GNF. */
+            totalDette: number;
+            /** @description Nombre de fournisseurs à qui on doit de l’argent. */
+            avecDette: number;
+        };
+        CreateSupplierDto: {
+            /**
+             * @description Nom de l’entreprise.
+             * @example Grossiste Diallo
+             */
+            nom: string;
+            /** @example Mamadou Diallo */
+            contact?: string | null;
+            /** @example 622 00 00 00 */
+            telephone?: string | null;
+            /** @example Madina */
+            quartier?: string | null;
+            adresse?: string | null;
+            email?: string | null;
+        };
+        UpdateSupplierDto: {
+            /** @example Grossiste Diallo */
+            nom?: string;
+            /** @description `null` ou vide efface la valeur. */
+            contact?: string | null;
+            telephone?: string | null;
+            quartier?: string | null;
+            adresse?: string | null;
+            email?: string | null;
+            /** @description Désactiver une fiche ne l’efface jamais : ses achats restent. */
+            actif?: boolean;
         };
     };
     responses: never;
@@ -2782,6 +2883,141 @@ export interface operations {
             };
             /** @description INVENTORY_CLOSED : la session est validée ou abandonnée, elle ne se modifie plus. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SuppliersController_list_v1: {
+        parameters: {
+            query?: {
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+                sortBy?: "nom" | "dette";
+                sortOrder?: "asc" | "desc";
+                /** @description Nom, contact, quartier ou téléphone (chiffres seulement). */
+                search?: string;
+                /** @description Absent : actifs et désactivés. */
+                actif?: boolean;
+                /** @description Seulement les fournisseurs à qui on doit de l’argent. */
+                avecDette?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Liste paginée avec ce qu’on doit à chacun. Recherche (nom, contact, quartier, téléphone), filtre « avec dette », tri par nom ou par dette. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDto"][];
+                };
+            };
+        };
+    };
+    SuppliersController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSupplierDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDto"];
+                };
+            };
+        };
+    };
+    SuppliersController_summary_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Le total dû à tous les fournisseurs, et à combien d’entre eux. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuppliersSummaryDto"];
+                };
+            };
+        };
+    };
+    SuppliersController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDto"];
+                };
+            };
+            /** @description Fournisseur introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SuppliersController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSupplierDto"];
+            };
+        };
+        responses: {
+            /** @description Modifie la fiche ou la désactive (`actif: false`). Une fiche ne se supprime jamais. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDto"];
+                };
+            };
+            /** @description Fournisseur introuvable. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

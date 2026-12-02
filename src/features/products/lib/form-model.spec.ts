@@ -91,11 +91,21 @@ describe("toCreatePayload / toUpdatePayload", () => {
       nom: "Savon Lux 125 g",
       unitId: "u1",
       categoryId: "c1",
+      supplierId: null,
       prixVente: 2500,
       prixAchat: 1800,
       seuilAlerte: 5,
       datePeremption: null,
       codeBarres: null,
+    });
+  });
+
+  it("garde le fournisseur choisi, ou l'enlève avec null", () => {
+    expect(toCreatePayload({ ...valid, supplierId: "s1" })).toMatchObject({
+      supplierId: "s1",
+    });
+    expect(toUpdatePayload({ ...valid, supplierId: null })).toMatchObject({
+      supplierId: null,
     });
   });
 
@@ -147,6 +157,7 @@ describe("valuesFromProduct", () => {
       nom: "Riz en vrac",
       unitId: "u-kg",
       categoryId: "c1",
+      supplierId: null,
       prixVente: "12000",
       prixAchat: "9000",
       seuilAlerte: "2,5",
