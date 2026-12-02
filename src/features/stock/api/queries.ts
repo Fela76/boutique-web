@@ -15,8 +15,11 @@ import { keys } from "@/lib/api/query-keys";
 import type { MovementsApiQuery } from "../lib/movements-query";
 import {
   movementSchema,
+  productChoiceSchema,
   stockUserSchema,
+  type ExitPayload,
   type Movement,
+  type ProductChoice,
   type StockUser,
 } from "./schemas";
 
@@ -68,6 +71,49 @@ export function useReverseMovement(): UseMutationResult<
     mutationFn: ({ id, motif }: { id: string; motif: string }) =>
       api.post(`/stock/movements/${id}/reverse`, { motif }, movementSchema),
     // Le stock des produits a changé : on recharge aussi leurs listes et fiches.
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: keys.stock.all }),
+        queryClient.invalidateQueries({ queryKey: keys.products.all }),
+      ]);
+    },
+  });
+}
+
+/** Les produits actifs qui correspondent à la recherche (20 au plus), pour choisir celui qui sort. */
+export function useProductChoices(search: string): UseQueryResult<ProductChoice[]> {
+  const text = search.trim();
+  return useQuery({
+    queryKey: keys.stock.products({ search: text }),
+    queryFn: async () =>
+      (
+        await api.getPage("/products", productChoiceSchema, {
+          actif: true,
+          sortBy: "nom",
+          sortOrder: "asc",
+          page: 1,
+          limit: PAGE_SIZE,
+          ...(text.length >= 2 ? { search: text } : {}),
+        })
+      ).items,
+  });
+}
+
+/** Le produit annoncé dans l'adresse (`?produit=`), avec son stock à jour. */
+export function useProductChoice(id: string | null): UseQueryResult<ProductChoice> {
+  return useQuery({
+    queryKey: keys.stock.product(id ?? ""),
+    queryFn: () => api.get(`/products/${id ?? ""}`, productChoiceSchema),
+    enabled: id !== null,
+  });
+}
+
+/** `POST /stock/exits` : une sortie hors vente, qui devient un mouvement. */
+export function useCreateExit(): UseMutationResult<Movement, Error, ExitPayload> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: ExitPayload) =>
+      api.post("/stock/exits", payload, movementSchema),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: keys.stock.all }),

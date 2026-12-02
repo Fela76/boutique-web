@@ -1,10 +1,14 @@
 "use client";
 
+import Link from "next/link";
+import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
 import { FilterableList } from "@/components/shared/list/FilterableList";
 import type { FilterGroup, FilterValues } from "@/components/shared/list/types";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
+import { can } from "@/lib/auth/permissions";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { useMovements, useMovementUsers } from "../api/queries";
 import { MOVEMENT_TYPES } from "../api/schemas";
@@ -33,6 +37,7 @@ const FILTER_PARAMS = {
  */
 export function MovementsScreen() {
   const t = useTranslations("stock.mouvements");
+  const { data: user } = useCurrentUser();
   const [state, setState] = useQueryStates(FILTER_PARAMS);
   const search = useDebouncedValue(state.q, 300);
   const movements = useMovements(toApiQuery(state, search));
@@ -78,6 +83,17 @@ export function MovementsScreen() {
         title={t("titre")}
         backHref="/stock"
         {...(movements.isSuccess ? { subtitle: t("compteur", { count: total }) } : {})}
+        action={
+          can(user, "stock.adjust") ? (
+            <Link
+              href="/stock/sortie"
+              className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
+            >
+              <Plus className="size-4" aria-hidden />
+              {t("nouvelleSortie")}
+            </Link>
+          ) : undefined
+        }
       />
       {state.produit !== null ? (
         <p className="mb-3 flex items-center gap-2 rounded-md bg-muted p-3 text-sm">

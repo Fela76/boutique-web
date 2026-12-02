@@ -486,6 +486,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stock/exits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StockOperationsController_exit_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StockOperationsController_correct_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1045,6 +1077,51 @@ export interface components {
              * @example Erreur de saisie
              */
             motif: string;
+        };
+        CreateExitDto: {
+            /** Format: uuid */
+            productId: string;
+            /**
+             * @description Quantité sortie, en unité de base, positive. Entière si l’unité du produit ne se divise pas.
+             * @example 2
+             */
+            quantite: number;
+            /** @enum {string} */
+            motif: "PRODUIT_ENDOMMAGE" | "DATE_DEPASSEE" | "PRODUIT_MANQUANT" | "CONSOMMATION_BOUTIQUE" | "RETOUR_FOURNISSEUR" | "AUTRE";
+            /** @description Obligatoire quand le motif est « Autre » (REASON_INVALID). */
+            precision?: string;
+            /**
+             * Format: uuid
+             * @description Fournisseur d’un retour (facultatif, RG-23).
+             */
+            supplierId?: string;
+        };
+        CreateCorrectionDto: {
+            /** Format: uuid */
+            productId: string;
+            /**
+             * @description Quantité comptée, en unité de base. L’écart avec le stock du moment est calculé par l’API.
+             * @example 30
+             */
+            quantiteComptee: number;
+            /** @enum {string} */
+            motif: "PRODUIT_ENDOMMAGE" | "DATE_DEPASSEE" | "PRODUIT_MANQUANT" | "ERREUR_SAISIE" | "COMPTAGE" | "AUTRE";
+            /** @description Obligatoire quand le motif est « Autre » (REASON_INVALID). */
+            precision?: string;
+        };
+        CorrectionResultDto: {
+            /**
+             * @description Compté − stock du moment, en unité de base.
+             * @example -4
+             */
+            ecart: number;
+            /**
+             * @description Écart × coût de revient, GNF.
+             * @example -24000
+             */
+            valeurEcart: number;
+            /** @description Le mouvement créé ; absent quand le comptage égale le stock. */
+            mouvement: components["schemas"]["MovementDto"] | null;
         };
     };
     responses: never;
@@ -2120,6 +2197,82 @@ export interface operations {
                 content?: never;
             };
             /** @description MOVEMENT_NOT_REVERSIBLE : mouvement de vente, d’inventaire ou déjà inverse. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StockOperationsController_exit_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateExitDto"];
+            };
+        };
+        responses: {
+            /** @description Le mouvement SORTIE créé (quantité négative). */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovementDto"];
+                };
+            };
+            /** @description Produit ou fournisseur introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description REASON_INVALID : « Autre » sans précision, ou fournisseur hors retour. DECIMAL_NOT_ALLOWED : l’unité se compte en entiers (`details.unit`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StockOperationsController_correct_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCorrectionDto"];
+            };
+        };
+        responses: {
+            /** @description L’écart (compté − stock du moment) et le mouvement CORRECTION ; aucun mouvement si le comptage égale le stock. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionResultDto"];
+                };
+            };
+            /** @description Produit introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description REASON_INVALID : « Autre » sans précision. DECIMAL_NOT_ALLOWED : l’unité se compte en entiers (`details.unit`). */
             422: {
                 headers: {
                     [name: string]: unknown;

@@ -1,12 +1,30 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PERMISSION_KEYS } from "@/lib/auth/permissions";
+import type { SessionUser } from "@/lib/auth/session-user";
 import { pageOf, stubApi } from "@/test/fake-api";
 import { renderWithProviders } from "@/test/render";
 import type { Movement } from "../api/schemas";
 import { movement } from "@/test/movement";
 import { MovementsScreen } from "./MovementsScreen";
+
+let currentUser: SessionUser;
+vi.mock("@/lib/auth/use-current-user", () => ({
+  useCurrentUser: () => ({ data: currentUser }),
+}));
+
+const admin: SessionUser = {
+  id: "u1",
+  nom: "Fatou",
+  role: "ADMIN",
+  boutiqueId: "b1",
+  deviceId: null,
+  mustChangePassword: false,
+  permissions: [...PERMISSION_KEYS],
+};
+const lecteur: SessionUser = { ...admin, permissions: ["stock.read"] };
 
 const sortie = movement({ id: "m1" });
 const reception = movement({
@@ -44,6 +62,9 @@ const movementCalls = (calls: { url: string }[]) =>
     .map((call) => new URL(call.url, "http://x"));
 
 describe("MovementsScreen", () => {
+  beforeEach(() => {
+    currentUser = admin;
+  });
   afterEach(() => vi.unstubAllGlobals());
 
   it("liste les mouvements : produit, type, qui, quand, motif et quantité signée", async () => {
@@ -125,6 +146,24 @@ describe("MovementsScreen", () => {
     expect(await screen.findByText("Aminata")).toBeInTheDocument();
     expect(screen.getByText("Annulation de mouvement")).toBeInTheDocument();
     expect(screen.getByText("7 derniers jours")).toBeInTheDocument();
+  });
+
+  it("l'admin a le bouton « Nouvelle sortie », pas celui qui ne fait que lire", async () => {
+    setup();
+    expect(await screen.findByRole("link", { name: /Nouvelle sortie/ })).toHaveAttribute(
+      "href",
+      "/stock/sortie",
+    );
+  });
+
+  it("sans stock.adjust, pas de bouton « Nouvelle sortie »", async () => {
+    currentUser = lecteur;
+    setup();
+
+    await screen.findByText("Savon Lux");
+    expect(
+      screen.queryByRole("link", { name: /Nouvelle sortie/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("aucun mouvement : message simple", async () => {

@@ -192,7 +192,8 @@
       "codeGenere": "Code interne créé.",
       "erreurCode": "Impossible de générer le code. Réessayez.",
       "imprimer": "Imprimer les étiquettes",
-      "sansCode": "Ce produit n'a pas de code-barres. Un code interne permet de l'étiqueter et de le scanner en caisse."
+      "sansCode": "Ce produit n'a pas de code-barres. Un code interne permet de l'étiqueter et de le scanner en caisse.",
+      "corrigerStock": "Corriger le stock"
     },
     "formulaire": {
       "titreNouveau": "Nouveau produit",
@@ -279,6 +280,26 @@
       "ligne": "Ligne {numero}",
       "importer": "{count, plural, one {Importer # produit} other {Importer # produits}}",
       "voirProduits": "Voir les produits"
+    },
+    "correction": {
+      "titre": "Corriger le stock",
+      "stockActuel": "Stock actuel : {stock} {unite}",
+      "compte": "Stock compté *",
+      "ecart": "Écart : {ecart}",
+      "motif": "Motif *",
+      "precision": "Précision *",
+      "precisionExemple": "Que s’est-il passé ?",
+      "enregistrer": "Enregistrer la correction",
+      "enCours": "Enregistrement…",
+      "corrige": "Stock corrigé · mouvement enregistré",
+      "aucunEcart": "Le stock compté est déjà le stock enregistré : rien à corriger.",
+      "erreurs": {
+        "compte": "Indiquez le stock compté.",
+        "motif": "Choisissez un motif.",
+        "precision": "Précisez le motif.",
+        "entier": "Ce produit se compte en entiers.",
+        "generale": "Impossible d’enregistrer la correction."
+      }
     }
   },
   "erreurs": {
@@ -387,6 +408,32 @@
         "dejaAnnule": "Ce mouvement a déjà été annulé.",
         "nonAnnulable": "Ce mouvement ne peut pas être annulé.",
         "erreur": "Impossible d'annuler ce mouvement."
+      },
+      "nouvelleSortie": "Nouvelle sortie"
+    },
+    "sortie": {
+      "titre": "Sortie hors vente",
+      "produit": "Produit",
+      "choisirProduit": "Choisir un produit",
+      "rechercher": "Rechercher…",
+      "aucunProduit": "Aucun produit trouvé.",
+      "erreurRecherche": "Impossible de chercher les produits.",
+      "quantite": "Quantité sortie",
+      "quantiteUnite": "Quantité sortie ({unite})",
+      "stock": "Stock {stock} {unite}",
+      "motif": "Motif *",
+      "precision": "Précision *",
+      "precisionExemple": "Que s’est-il passé ?",
+      "perteEstimee": "Perte estimée {montant}",
+      "enregistrer": "Enregistrer la sortie",
+      "enCours": "Enregistrement…",
+      "erreurs": {
+        "produitQuantite": "Indiquez le produit et la quantité.",
+        "motif": "Le motif est obligatoire.",
+        "precision": "Précisez le motif.",
+        "entier": "Ce produit se compte en entiers.",
+        "introuvable": "Produit introuvable.",
+        "generale": "Impossible d’enregistrer la sortie."
       }
     }
   }

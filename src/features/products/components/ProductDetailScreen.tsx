@@ -3,8 +3,10 @@
 import { ChevronRight, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
@@ -14,6 +16,7 @@ import { isApiError } from "@/lib/api/errors";
 import type { Packaging, Product, StockState } from "../api/schemas";
 import { usePackagings, useProduct } from "../api/queries";
 import { describeStockInPackagings, pluralize } from "../lib/stock-display";
+import { CorrectionSheet } from "./CorrectionSheet";
 import { ProductCodeActions } from "./ProductCodeActions";
 import { initials, STOCK_TONES } from "./ProductRow";
 
@@ -27,9 +30,12 @@ const BAR_TONES: Record<StockState, string> = {
 /** Fiche produit : prix, conditionnements, coûts (admin), stock, péremption, code-barres. */
 export function ProductDetailScreen({ id }: { id: string }) {
   const t = useTranslations("produits.fiche");
+  const tCorrection = useTranslations("produits.correction");
   const { data: user } = useCurrentUser();
   const product = useProduct(id);
   const packagings = usePackagings(id);
+  const [correctionOpen, setCorrectionOpen] = useState(false);
+  const [corrected, setCorrected] = useState<string | null>(null);
 
   if (product.isPending) {
     return (
@@ -73,15 +79,41 @@ export function ProductDetailScreen({ id }: { id: string }) {
       />
       <div className="flex flex-col gap-4">
         <PriceCard product={data} packagings={list} />
+        {corrected !== null ? (
+          <p
+            role="status"
+            className="rounded-md bg-success-muted p-3 text-sm font-semibold text-success"
+          >
+            {corrected}
+          </p>
+        ) : null}
         <StockCard
           product={data}
           packagings={list}
           showMovements={can(user, "stock.read")}
         />
+        {can(user, "stock.adjust") ? (
+          <Button type="button" variant="outline" onClick={() => setCorrectionOpen(true)}>
+            {t("corrigerStock")}
+          </Button>
+        ) : null}
         {can(user, "products.write") ? (
           <ProductCodeActions product={data} packagings={list} />
         ) : null}
       </div>
+      <CorrectionSheet
+        product={data}
+        open={correctionOpen}
+        onClose={() => setCorrectionOpen(false)}
+        onCorrected={(result) => {
+          setCorrectionOpen(false);
+          setCorrected(
+            result.mouvement === null
+              ? tCorrection("aucunEcart")
+              : tCorrection("corrige"),
+          );
+        }}
+      />
     </>
   );
 }

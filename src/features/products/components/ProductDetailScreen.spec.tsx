@@ -1,4 +1,5 @@
-import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PERMISSION_KEYS } from "@/lib/auth/permissions";
 import type { SessionUser } from "@/lib/auth/session-user";
@@ -116,6 +117,44 @@ describe("ProductDetailScreen", () => {
     await screen.findByText("34 pièces");
     expect(
       screen.queryByRole("link", { name: /Voir les mouvements de stock/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("l'admin corrige le stock : la feuille s'ouvre, puis un message confirme", async () => {
+    stubApi({
+      "GET /api/products/p1": savon,
+      "GET /api/products/p1/packagings": [carton],
+      "POST /api/stock/corrections": {
+        ecart: -4,
+        valeurEcart: -8000,
+        mouvement: { id: "m1" },
+      },
+    });
+    renderWithProviders(<ProductDetailScreen id="p1" />);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Corriger le stock" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText("Stock compté *"), "30");
+    await userEvent.click(within(dialog).getByRole("radio", { name: "Comptage" }));
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Enregistrer la correction" }),
+    );
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Stock corrigé · mouvement enregistré",
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("le vendeur n'a pas le bouton « Corriger le stock »", async () => {
+    currentUser = vendeur;
+    setup(withoutCosts(savon));
+
+    await screen.findByText("34 pièces");
+    expect(
+      screen.queryByRole("button", { name: "Corriger le stock" }),
     ).not.toBeInTheDocument();
   });
 

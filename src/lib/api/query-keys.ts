@@ -34,6 +34,8 @@ export const keys = {
     movements: (filters: Filters) => [...keys.stock.all, "movements", filters] as const,
     movement: (id: string) => [...keys.stock.all, "movement", id] as const,
     users: () => [...keys.stock.all, "users"] as const,
+    products: (filters: Filters) => [...keys.stock.all, "products", filters] as const,
+    product: (id: string) => [...keys.stock.all, "product", id] as const,
   },
   devices: {
     all: ["devices"] as const,
