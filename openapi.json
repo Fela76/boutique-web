@@ -2855,6 +2855,108 @@
           "purchases"
         ]
       }
+    },
+    "/api/v1/purchases/{id}/payments": {
+      "post": {
+        "operationId": "PaymentsController_payPurchase_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enregistre un paiement sur cet achat ; rend l’achat avec son reste dû à jour.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Achat introuvable."
+          },
+          "422": {
+            "description": "PAYMENT_EXCEEDS_DEBT : le paiement dépasse le reste dû (`details.resteDu`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "purchases"
+        ]
+      }
+    },
+    "/api/v1/suppliers/{id}/payments": {
+      "post": {
+        "operationId": "PaymentsController_paySupplier_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enregistre un paiement au fournisseur, réparti sur ses achats non soldés (les plus anciens d’abord) ; rend le fournisseur avec sa dette à jour.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierPaymentResultDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fournisseur introuvable."
+          },
+          "422": {
+            "description": "PAYMENT_EXCEEDS_DEBT : le paiement dépasse le reste dû (`details.resteDu`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "purchases"
+        ]
+      }
     }
   },
   "info": {
@@ -5482,6 +5584,76 @@
         },
         "required": [
           "lignes"
+        ]
+      },
+      "CreatePaymentDto": {
+        "type": "object",
+        "properties": {
+          "montant": {
+            "type": "number",
+            "example": 500000,
+            "description": "Montant payé, GNF : au plus le reste dû (ACH-04)."
+          },
+          "moyen": {
+            "type": "string",
+            "enum": [
+              "ESPECES",
+              "ORANGE_MONEY",
+              "MTN_MOMO"
+            ]
+          }
+        },
+        "required": [
+          "montant",
+          "moyen"
+        ]
+      },
+      "PaymentShareDto": {
+        "type": "object",
+        "properties": {
+          "purchaseId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "numero": {
+            "type": "string",
+            "nullable": true,
+            "example": "ACH-0012"
+          },
+          "montant": {
+            "type": "number",
+            "description": "Part du paiement affectée à cet achat, GNF."
+          }
+        },
+        "required": [
+          "purchaseId",
+          "numero",
+          "montant"
+        ]
+      },
+      "SupplierPaymentResultDto": {
+        "type": "object",
+        "properties": {
+          "fournisseur": {
+            "description": "Le fournisseur, avec sa dette à jour.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SupplierDto"
+              }
+            ]
+          },
+          "repartition": {
+            "description": "Comment le paiement a été réparti : d’abord les achats les plus anciens.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentShareDto"
+            }
+          }
+        },
+        "required": [
+          "fournisseur",
+          "repartition"
         ]
       }
     }

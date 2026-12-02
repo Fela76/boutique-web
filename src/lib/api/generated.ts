@@ -710,6 +710,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/purchases/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PaymentsController_payPurchase_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suppliers/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PaymentsController_paySupplier_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1713,6 +1745,29 @@ export interface components {
              */
             frais: number;
             lignes: components["schemas"]["ReceptionLineInputDto"][];
+        };
+        CreatePaymentDto: {
+            /**
+             * @description Montant payé, GNF : au plus le reste dû (ACH-04).
+             * @example 500000
+             */
+            montant: number;
+            /** @enum {string} */
+            moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+        };
+        PaymentShareDto: {
+            /** Format: uuid */
+            purchaseId: string | null;
+            /** @example ACH-0012 */
+            numero: string | null;
+            /** @description Part du paiement affectée à cet achat, GNF. */
+            montant: number;
+        };
+        SupplierPaymentResultDto: {
+            /** @description Le fournisseur, avec sa dette à jour. */
+            fournisseur: components["schemas"]["SupplierDto"];
+            /** @description Comment le paiement a été réparti : d’abord les achats les plus anciens. */
+            repartition: components["schemas"]["PaymentShareDto"][];
         };
     };
     responses: never;
@@ -3421,6 +3476,86 @@ export interface operations {
                 content?: never;
             };
             /** @description RECEPTION_EXCEEDS_ORDERED : plus que ce qui reste à recevoir (`details.restant`). DECIMAL_NOT_ALLOWED : l’unité se compte en entiers (`details.unit`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PaymentsController_payPurchase_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePaymentDto"];
+            };
+        };
+        responses: {
+            /** @description Enregistre un paiement sur cet achat ; rend l’achat avec son reste dû à jour. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseDetailDto"];
+                };
+            };
+            /** @description Achat introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description PAYMENT_EXCEEDS_DEBT : le paiement dépasse le reste dû (`details.resteDu`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PaymentsController_paySupplier_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePaymentDto"];
+            };
+        };
+        responses: {
+            /** @description Enregistre un paiement au fournisseur, réparti sur ses achats non soldés (les plus anciens d’abord) ; rend le fournisseur avec sa dette à jour. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierPaymentResultDto"];
+                };
+            };
+            /** @description Fournisseur introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description PAYMENT_EXCEEDS_DEBT : le paiement dépasse le reste dû (`details.resteDu`). */
             422: {
                 headers: {
                     [name: string]: unknown;

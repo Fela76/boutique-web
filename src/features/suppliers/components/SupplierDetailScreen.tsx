@@ -6,13 +6,14 @@ import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { FormError } from "@/components/shared/FormError";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
+import { PaymentSheet } from "@/components/shared/PaymentSheet";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { isApiError } from "@/lib/api/errors";
 import { formatGNF } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { useSupplier, useUpdateSupplier } from "../api/queries";
+import { usePaySupplier, useSupplier, useUpdateSupplier } from "../api/queries";
 import type { Supplier } from "../api/schemas";
 import { initials } from "./SupplierRow";
 
@@ -23,6 +24,20 @@ function Info({ icon: Icon, children }: { icon: typeof Phone; children: ReactNod
       <span className="min-w-0 break-words">{children}</span>
     </li>
   );
+}
+
+/** Le message d'un paiement refusé : la dette exacte quand le serveur la donne. */
+function paymentMessage(
+  failure: unknown,
+  t: (key: "erreurs.depasse" | "erreurs.generale", values?: { reste: string }) => string,
+): string {
+  if (isApiError(failure) && failure.code === "PAYMENT_EXCEEDS_DEBT") {
+    const left = failure.details?.resteDu;
+    return t("erreurs.depasse", {
+      reste: typeof left === "number" ? formatGNF(left) : "",
+    });
+  }
+  return t("erreurs.generale");
 }
 
 /** Fiche fournisseur (FRN-02) : ses coordonnées, ce qu'on lui doit, modifier ou désactiver. */
@@ -56,6 +71,11 @@ export function SupplierDetailScreen({ id }: { id: string }) {
 function Fiche({ supplier }: { supplier: Supplier }) {
   const t = useTranslations("fournisseurs.fiche");
   const update = useUpdateSupplier();
+  const tPay = useTranslations("paiement");
+  const pay = usePaySupplier(supplier.id);
+  const [payOpen, setPayOpen] = useState(false);
+  const [payError, setPayError] = useState<string | null>(null);
+  const [paid, setPaid] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const place = [supplier.quartier, supplier.adresse]
     .filter((part) => part !== null)
@@ -132,6 +152,20 @@ function Fiche({ supplier }: { supplier: Supplier }) {
           </p>
         </Card>
 
+        {paid !== null ? (
+          <p
+            role="status"
+            className="rounded-md bg-success-muted p-3 text-sm font-semibold text-success"
+          >
+            {paid}
+          </p>
+        ) : null}
+        {supplier.dette > 0 ? (
+          <Button type="button" size="lg" onClick={() => setPayOpen(true)}>
+            {tPay("payer")}
+          </Button>
+        ) : null}
+
         <FormError message={error} />
         <Button
           type="button"
@@ -143,6 +177,33 @@ function Fiche({ supplier }: { supplier: Supplier }) {
         </Button>
         <p className="text-center text-xs text-muted-foreground">{t("jamaisSupprime")}</p>
       </div>
+      <PaymentSheet
+        open={payOpen}
+        title={tPay("titreFournisseur", { nom: supplier.nom })}
+        resteDu={supplier.dette}
+        pending={pay.isPending}
+        error={payError}
+        onClose={() => setPayOpen(false)}
+        onSubmit={(montant, moyen) => {
+          setPayError(null);
+          pay.mutate(
+            { montant, moyen },
+            {
+              onSuccess: (result) => {
+                setPayOpen(false);
+                setPaid(
+                  tPay("enregistre", {
+                    achats: result.repartition.filter(
+                      (share) => share.purchaseId !== null,
+                    ).length,
+                  }),
+                );
+              },
+              onError: (failure) => setPayError(paymentMessage(failure, tPay)),
+            },
+          );
+        }}
+      />
     </>
   );
 }
