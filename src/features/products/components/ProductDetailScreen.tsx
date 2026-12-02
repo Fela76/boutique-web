@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil } from "lucide-react";
+import { ChevronRight, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
@@ -73,7 +73,11 @@ export function ProductDetailScreen({ id }: { id: string }) {
       />
       <div className="flex flex-col gap-4">
         <PriceCard product={data} packagings={list} />
-        <StockCard product={data} packagings={list} />
+        <StockCard
+          product={data}
+          packagings={list}
+          showMovements={can(user, "stock.read")}
+        />
         {can(user, "products.write") ? (
           <ProductCodeActions product={data} packagings={list} />
         ) : null}
@@ -201,9 +205,11 @@ function Line({
 function StockCard({
   product,
   packagings,
+  showMovements,
 }: {
   product: Product;
   packagings: readonly Packaging[];
+  showMovements: boolean;
 }) {
   const t = useTranslations("produits.fiche");
   const tEtat = useTranslations("produits.etat");
@@ -259,6 +265,15 @@ function StockCard({
             </span>
           ) : null}
         </p>
+      ) : null}
+      {showMovements ? (
+        <Link
+          href={`/stock/mouvements?produit=${product.id}`}
+          className="flex min-h-11 items-center justify-between border-t border-border pt-3 text-sm font-semibold"
+        >
+          {t("voirMouvements")}
+          <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+        </Link>
       ) : null}
     </Card>
   );

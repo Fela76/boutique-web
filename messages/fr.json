@@ -167,6 +167,7 @@
     "fiche": {
       "titre": "Fiche produit",
       "modifier": "Modifier",
+      "voirMouvements": "Voir les mouvements de stock",
       "introuvable": "Produit introuvable.",
       "desactive": "Produit désactivé",
       "sansCategorie": "Sans catégorie",
@@ -307,5 +308,86 @@
   "horsLigne": {
     "avertissement": "Pas de connexion : les produits viennent de la copie de l'appareil (mise à jour le {date}).",
     "sansCopie": "Pas de connexion et aucune copie du catalogue sur cet appareil. Connectez-vous une première fois à Internet."
+  },
+  "stock": {
+    "mouvements": {
+      "titre": "Mouvements de stock",
+      "compteur": "{count, plural, =0 {Aucun mouvement} one {# mouvement} other {# mouvements}}",
+      "rechercher": "Nom du produit",
+      "aucun": "Aucun mouvement pour le moment.",
+      "annule": "annulé",
+      "duProduit": "Mouvements de : {nom}",
+      "ceProduit": "ce produit",
+      "tousLesProduits": "Tous les produits",
+      "filtre": {
+        "type": "Type de mouvement",
+        "utilisateur": "Utilisateur",
+        "periode": "Période"
+      },
+      "periode": {
+        "aujourdhui": "Aujourd'hui",
+        "7j": "7 derniers jours",
+        "30j": "30 derniers jours"
+      },
+      "tri": {
+        "recents": "Plus récents",
+        "anciens": "Plus anciens"
+      },
+      "type": {
+        "VENTE": "Vente",
+        "ANNULATION_VENTE": "Annulation de vente",
+        "RECEPTION": "Réception achat",
+        "SORTIE": "Sortie hors vente",
+        "CORRECTION": "Correction",
+        "INVENTAIRE": "Inventaire",
+        "ANNULATION_MOUVEMENT": "Annulation de mouvement"
+      },
+      "motif": {
+        "PRODUIT_ENDOMMAGE": "Produit endommagé",
+        "DATE_DEPASSEE": "Date dépassée",
+        "PRODUIT_MANQUANT": "Produit manquant",
+        "CONSOMMATION_BOUTIQUE": "Consommation de la boutique",
+        "RETOUR_FOURNISSEUR": "Retour au fournisseur",
+        "ERREUR_SAISIE": "Erreur de saisie",
+        "COMPTAGE": "Comptage",
+        "AUTRE": "Autre"
+      },
+      "ref": {
+        "stock_movement": "Mouvement d'origine",
+        "sale": "Vente",
+        "purchase": "Achat",
+        "inventory": "Inventaire"
+      },
+      "detail": {
+        "titre": "Détail du mouvement",
+        "chargement": "Chargement…",
+        "introuvable": "Ce mouvement n'existe pas.",
+        "erreur": "Impossible de charger le mouvement.",
+        "stockAvant": "Stock avant",
+        "stockApres": "Stock après",
+        "valeur": "Valeur (coût de revient)",
+        "date": "Date et heure",
+        "utilisateur": "Utilisateur",
+        "motif": "Motif",
+        "precision": "Précision",
+        "operation": "Opération liée",
+        "annuleParLui": "Ce mouvement a été annulé par un mouvement inverse.",
+        "inverseDe": "Mouvement inverse : voir le mouvement d'origine.",
+        "jamaisSupprime": "Un mouvement ne se supprime jamais.",
+        "annuler": "Annuler ce mouvement"
+      },
+      "annuler": {
+        "titre": "Annuler ce mouvement",
+        "explication": "Un mouvement inverse ({quantite}) sera créé. Les deux restent visibles et liés.",
+        "motif": "Motif *",
+        "exemple": "ex. erreur de saisie",
+        "valider": "Créer le mouvement inverse",
+        "enCours": "Enregistrement…",
+        "motifObligatoire": "Le motif est obligatoire.",
+        "dejaAnnule": "Ce mouvement a déjà été annulé.",
+        "nonAnnulable": "Ce mouvement ne peut pas être annulé.",
+        "erreur": "Impossible d'annuler ce mouvement."
+      }
+    }
   }
 }

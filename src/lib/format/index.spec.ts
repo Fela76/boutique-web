@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatGNF, formatPhone, formatQuantity } from "./index";
+import {
+  formatDate,
+  formatDateTime,
+  formatGNF,
+  formatPhone,
+  formatQuantity,
+} from "./index";
 
 /** Intl utilise des espaces insécables : on les normalise pour comparer. */
 const plain = (text: string): string => text.replace(/[  ]/g, " ");
@@ -18,6 +24,12 @@ describe("format", () => {
   it("formate une date en jj/mm/aaaa (heure de Conakry)", () => {
     expect(formatDate("2026-11-23T23:30:00Z")).toBe("23/11/2026");
     expect(formatDate("pas une date")).toBe("");
+  });
+
+  it("formate une date avec l'heure (heure de Conakry)", () => {
+    expect(formatDateTime("2026-11-23T23:30:00Z")).toBe("23/11/2026 à 23:30");
+    expect(formatDateTime("2026-12-01T00:05:00Z")).toBe("01/12/2026 à 00:05");
+    expect(formatDateTime("pas une date")).toBe("");
   });
 
   it("formate un mobile guinéen", () => {

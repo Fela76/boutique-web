@@ -1,0 +1,78 @@
+"use client";
+
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+  type UseInfiniteQueryResult,
+  type UseMutationResult,
+  type UseQueryResult,
+} from "@tanstack/react-query";
+import { api, type Page } from "@/lib/api/client";
+import { keys } from "@/lib/api/query-keys";
+import type { MovementsApiQuery } from "../lib/movements-query";
+import {
+  movementSchema,
+  stockUserSchema,
+  type Movement,
+  type StockUser,
+} from "./schemas";
+
+const PAGE_SIZE = 20;
+
+/** `GET /stock/movements` : pages de 20, la suivante s'ajoute avec « Voir plus ». */
+export function useMovements(
+  query: MovementsApiQuery,
+): UseInfiniteQueryResult<InfiniteData<Page<Movement>>> {
+  return useInfiniteQuery({
+    queryKey: keys.stock.movements(query),
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      api.getPage("/stock/movements", movementSchema, {
+        ...query,
+        page: pageParam,
+        limit: PAGE_SIZE,
+      }),
+    getNextPageParam: (last) =>
+      last.meta.page < last.meta.totalPages ? last.meta.page + 1 : undefined,
+  });
+}
+
+/** `GET /stock/movements/:id`. */
+export function useMovement(id: string): UseQueryResult<Movement> {
+  return useQuery({
+    queryKey: keys.stock.movement(id),
+    queryFn: () => api.get(`/stock/movements/${id}`, movementSchema),
+  });
+}
+
+/** Les comptes pour le filtre « Utilisateur » (`GET /users`, 100 au plus). */
+export function useMovementUsers(): UseQueryResult<StockUser[]> {
+  return useQuery({
+    queryKey: keys.stock.users(),
+    queryFn: async () =>
+      (await api.getPage("/users", stockUserSchema, { page: 1, limit: 100 })).items,
+  });
+}
+
+/** `POST /stock/movements/:id/reverse` : crée le mouvement inverse, rien n'est supprimé (RG-25). */
+export function useReverseMovement(): UseMutationResult<
+  Movement,
+  Error,
+  { id: string; motif: string }
+> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, motif }: { id: string; motif: string }) =>
+      api.post(`/stock/movements/${id}/reverse`, { motif }, movementSchema),
+    // Le stock des produits a changé : on recharge aussi leurs listes et fiches.
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: keys.stock.all }),
+        queryClient.invalidateQueries({ queryKey: keys.products.all }),
+      ]);
+    },
+  });
+}

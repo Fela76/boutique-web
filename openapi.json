@@ -1587,6 +1587,240 @@
           "stock"
         ]
       }
+    },
+    "/api/v1/stock/movements": {
+      "get": {
+        "operationId": "StockMovementsController_list_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "productId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "VENTE",
+                "ANNULATION_VENTE",
+                "RECEPTION",
+                "SORTIE",
+                "CORRECTION",
+                "INVENTAIRE",
+                "ANNULATION_MOUVEMENT"
+              ]
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Début de période (ISO 8601), inclus.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Fin de période (ISO 8601), incluse.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Nom du produit.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Les mouvements de stock, du plus récent au plus ancien. Filtres : produit, type, utilisateur, période, nom du produit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MovementDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/stock/movements/{id}": {
+      "get": {
+        "operationId": "StockMovementsController_get_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovementDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Mouvement introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "stock"
+        ]
+      }
+    },
+    "/api/v1/stock/movements/{id}/reverse": {
+      "post": {
+        "operationId": "StockMovementsController_reverse_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReverseMovementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Le mouvement inverse créé. L’original reste, lié à lui (RG-25).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovementDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Mouvement introuvable."
+          },
+          "409": {
+            "description": "MOVEMENT_ALREADY_REVERSED : déjà annulé (`details.reversedById`)."
+          },
+          "422": {
+            "description": "MOVEMENT_NOT_REVERSIBLE : mouvement de vente, d’inventaire ou déjà inverse."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "stock"
+        ]
+      }
     }
   },
   "info": {
@@ -2885,6 +3119,190 @@
           "etats",
           "bientotPerimes",
           "parCategorie"
+        ]
+      },
+      "MovementProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "unite": {
+            "type": "string",
+            "example": "pièce"
+          },
+          "decimale": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "unite",
+          "decimale"
+        ]
+      },
+      "MovementPersonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom"
+        ]
+      },
+      "MovementDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "VENTE",
+              "ANNULATION_VENTE",
+              "RECEPTION",
+              "SORTIE",
+              "CORRECTION",
+              "INVENTAIRE",
+              "ANNULATION_MOUVEMENT"
+            ]
+          },
+          "quantite": {
+            "type": "number",
+            "example": -3,
+            "description": "Signée, en unité de base : négative pour une sortie."
+          },
+          "stockAvant": {
+            "type": "number"
+          },
+          "stockApres": {
+            "type": "number"
+          },
+          "coutUnitaire": {
+            "type": "number",
+            "description": "Coût de revient unitaire du moment, GNF."
+          },
+          "valeur": {
+            "type": "number",
+            "description": "Quantité × coût de revient, GNF (signée comme la quantité)."
+          },
+          "motif": {
+            "type": "string",
+            "enum": [
+              "PRODUIT_ENDOMMAGE",
+              "DATE_DEPASSEE",
+              "PRODUIT_MANQUANT",
+              "CONSOMMATION_BOUTIQUE",
+              "RETOUR_FOURNISSEUR",
+              "ERREUR_SAISIE",
+              "COMPTAGE",
+              "AUTRE"
+            ],
+            "nullable": true
+          },
+          "precision": {
+            "type": "string",
+            "nullable": true
+          },
+          "refType": {
+            "type": "string",
+            "nullable": true,
+            "example": "sale",
+            "description": "Type de l’opération liée (vente, achat, inventaire…)."
+          },
+          "refId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "annuleMouvementId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Mouvement d’origine, pour un mouvement inverse."
+          },
+          "annuleParId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Mouvement inverse qui annule celui-ci, s’il existe."
+          },
+          "annulable": {
+            "type": "boolean",
+            "description": "Peut être annulé : sortie, correction ou réception, pas encore annulé."
+          },
+          "fournisseurId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "produit": {
+            "$ref": "#/components/schemas/MovementProductDto"
+          },
+          "utilisateur": {
+            "$ref": "#/components/schemas/MovementPersonDto"
+          },
+          "appareil": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MovementPersonDto"
+              }
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "example": "2026-12-01T10:15:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "quantite",
+          "stockAvant",
+          "stockApres",
+          "coutUnitaire",
+          "valeur",
+          "motif",
+          "precision",
+          "refType",
+          "refId",
+          "annuleMouvementId",
+          "annuleParId",
+          "annulable",
+          "fournisseurId",
+          "produit",
+          "utilisateur",
+          "appareil",
+          "occurredAt"
+        ]
+      },
+      "ReverseMovementDto": {
+        "type": "object",
+        "properties": {
+          "motif": {
+            "type": "string",
+            "example": "Erreur de saisie",
+            "description": "Motif de l’annulation, obligatoire (RG-25)."
+          }
+        },
+        "required": [
+          "motif"
         ]
       }
     }

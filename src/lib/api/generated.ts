@@ -438,6 +438,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stock/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StockMovementsController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock/movements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StockMovementsController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock/movements/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StockMovementsController_reverse_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -931,6 +979,72 @@ export interface components {
             /** @description Produits en stock bientôt périmés. */
             bientotPerimes: number;
             parCategorie: components["schemas"]["StockCategorySummaryDto"][];
+        };
+        MovementProductDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+            /** @example pièce */
+            unite: string;
+            decimale: boolean;
+        };
+        MovementPersonDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+        };
+        MovementDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "VENTE" | "ANNULATION_VENTE" | "RECEPTION" | "SORTIE" | "CORRECTION" | "INVENTAIRE" | "ANNULATION_MOUVEMENT";
+            /**
+             * @description Signée, en unité de base : négative pour une sortie.
+             * @example -3
+             */
+            quantite: number;
+            stockAvant: number;
+            stockApres: number;
+            /** @description Coût de revient unitaire du moment, GNF. */
+            coutUnitaire: number;
+            /** @description Quantité × coût de revient, GNF (signée comme la quantité). */
+            valeur: number;
+            /** @enum {string|null} */
+            motif: "PRODUIT_ENDOMMAGE" | "DATE_DEPASSEE" | "PRODUIT_MANQUANT" | "CONSOMMATION_BOUTIQUE" | "RETOUR_FOURNISSEUR" | "ERREUR_SAISIE" | "COMPTAGE" | "AUTRE" | null;
+            precision: string | null;
+            /**
+             * @description Type de l’opération liée (vente, achat, inventaire…).
+             * @example sale
+             */
+            refType: string | null;
+            /** Format: uuid */
+            refId: string | null;
+            /**
+             * Format: uuid
+             * @description Mouvement d’origine, pour un mouvement inverse.
+             */
+            annuleMouvementId: string | null;
+            /**
+             * Format: uuid
+             * @description Mouvement inverse qui annule celui-ci, s’il existe.
+             */
+            annuleParId: string | null;
+            /** @description Peut être annulé : sortie, correction ou réception, pas encore annulé. */
+            annulable: boolean;
+            /** Format: uuid */
+            fournisseurId: string | null;
+            produit: components["schemas"]["MovementProductDto"];
+            utilisateur: components["schemas"]["MovementPersonDto"];
+            appareil: components["schemas"]["MovementPersonDto"] | null;
+            /** @example 2026-12-01T10:15:00.000Z */
+            occurredAt: string;
+        };
+        ReverseMovementDto: {
+            /**
+             * @description Motif de l’annulation, obligatoire (RG-25).
+             * @example Erreur de saisie
+             */
+            motif: string;
         };
     };
     responses: never;
@@ -1902,6 +2016,115 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StockSummaryDto"];
                 };
+            };
+        };
+    };
+    StockMovementsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+                sortBy?: string;
+                sortOrder?: "asc" | "desc";
+                productId?: string;
+                type?: "VENTE" | "ANNULATION_VENTE" | "RECEPTION" | "SORTIE" | "CORRECTION" | "INVENTAIRE" | "ANNULATION_MOUVEMENT";
+                userId?: string;
+                /** @description Début de période (ISO 8601), inclus. */
+                from?: string;
+                /** @description Fin de période (ISO 8601), incluse. */
+                to?: string;
+                /** @description Nom du produit. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Les mouvements de stock, du plus récent au plus ancien. Filtres : produit, type, utilisateur, période, nom du produit. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovementDto"][];
+                };
+            };
+        };
+    };
+    StockMovementsController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovementDto"];
+                };
+            };
+            /** @description Mouvement introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StockMovementsController_reverse_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReverseMovementDto"];
+            };
+        };
+        responses: {
+            /** @description Le mouvement inverse créé. L’original reste, lié à lui (RG-25). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovementDto"];
+                };
+            };
+            /** @description Mouvement introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MOVEMENT_ALREADY_REVERSED : déjà annulé (`details.reversedById`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MOVEMENT_NOT_REVERSIBLE : mouvement de vente, d’inventaire ou déjà inverse. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
