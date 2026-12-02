@@ -41,6 +41,7 @@ const created = {
   creePar: "Fodé",
   lignes: [],
   paiements: [],
+  receptions: [],
 };
 
 function setup(extra: Record<string, unknown> = {}, initial = false) {

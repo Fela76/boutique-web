@@ -694,6 +694,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/purchases/{id}/receptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReceptionsController_receive_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1611,6 +1627,32 @@ export interface components {
             /** @example 2026-12-02T09:00:00.000Z */
             occurredAt: string;
         };
+        ReceptionLineDto: {
+            /** Format: uuid */
+            productId: string;
+            nom: string;
+            /**
+             * @description Reçu, en unité de base.
+             * @example 144
+             */
+            quantite: number;
+            /** @example 2027-03-31 */
+            datePeremption: string | null;
+            /**
+             * @description Coût de revient d’une unité de base, frais compris, GNF.
+             * @example 10600
+             */
+            coutRevientUnitaire: number;
+        };
+        ReceptionDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 2026-12-02 */
+            date: string;
+            /** @description Frais de cette réception, GNF. */
+            frais: number;
+            lignes: components["schemas"]["ReceptionLineDto"][];
+        };
         PurchaseDetailDto: {
             /** Format: uuid */
             id: string;
@@ -1639,6 +1681,38 @@ export interface components {
             creePar: string;
             lignes: components["schemas"]["PurchaseLineDto"][];
             paiements: components["schemas"]["PurchasePaymentDto"][];
+            receptions: components["schemas"]["ReceptionDto"][];
+        };
+        ReceptionLineInputDto: {
+            /**
+             * Format: uuid
+             * @description La ligne de l’achat qui arrive.
+             */
+            purchaseItemId: string;
+            /**
+             * @description Quantité reçue maintenant, en unité de base : jamais plus que ce qui reste à recevoir (RG-14).
+             * @example 144
+             */
+            quantite: number;
+            /**
+             * @description Date de péremption de ce qui arrive (facultatif).
+             * @example 2027-03-31
+             */
+            datePeremption?: string;
+        };
+        CreateReceptionDto: {
+            /**
+             * @description Date d’arrivée ; défaut : aujourd’hui.
+             * @example 2026-12-02
+             */
+            date?: string;
+            /**
+             * @description Frais de cette réception (transport, manutention), GNF, répartis sur ses lignes au prorata de leur valeur (RG-22).
+             * @default 0
+             * @example 14400
+             */
+            frais: number;
+            lignes: components["schemas"]["ReceptionLineInputDto"][];
         };
     };
     responses: never;
@@ -3301,6 +3375,53 @@ export interface operations {
             };
             /** @description Achat introuvable. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReceptionsController_receive_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReceptionDto"];
+            };
+        };
+        responses: {
+            /** @description Reçoit tout ou partie de la marchandise : le stock augmente de ce qui est reçu, les frais sont répartis sur les lignes au prorata de leur valeur, le coût de revient des produits est mis à jour. Rend l’achat avec son état de réception. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseDetailDto"];
+                };
+            };
+            /** @description Ligne étrangère à l’achat, ou répétée. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Achat introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RECEPTION_EXCEEDS_ORDERED : plus que ce qui reste à recevoir (`details.restant`). DECIMAL_NOT_ALLOWED : l’unité se compte en entiers (`details.unit`). */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

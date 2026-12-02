@@ -2801,6 +2801,60 @@
           "purchases"
         ]
       }
+    },
+    "/api/v1/purchases/{id}/receptions": {
+      "post": {
+        "operationId": "ReceptionsController_receive_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReceptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reçoit tout ou partie de la marchandise : le stock augmente de ce qui est reçu, les frais sont répartis sur les lignes au prorata de leur valeur, le coût de revient des produits est mis à jour. Rend l’achat avec son état de réception.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ligne étrangère à l’achat, ou répétée."
+          },
+          "404": {
+            "description": "Achat introuvable."
+          },
+          "422": {
+            "description": "RECEPTION_EXCEEDS_ORDERED : plus que ce qui reste à recevoir (`details.restant`). DECIMAL_NOT_ALLOWED : l’unité se compte en entiers (`details.unit`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "purchases"
+        ]
+      }
     }
   },
   "info": {
@@ -5207,6 +5261,69 @@
           "occurredAt"
         ]
       },
+      "ReceptionLineDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "quantite": {
+            "type": "number",
+            "example": 144,
+            "description": "Reçu, en unité de base."
+          },
+          "datePeremption": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-03-31"
+          },
+          "coutRevientUnitaire": {
+            "type": "number",
+            "example": 10600,
+            "description": "Coût de revient d’une unité de base, frais compris, GNF."
+          }
+        },
+        "required": [
+          "productId",
+          "nom",
+          "quantite",
+          "datePeremption",
+          "coutRevientUnitaire"
+        ]
+      },
+      "ReceptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-02"
+          },
+          "frais": {
+            "type": "number",
+            "description": "Frais de cette réception, GNF."
+          },
+          "lignes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceptionLineDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "frais",
+          "lignes"
+        ]
+      },
       "PurchaseDetailDto": {
         "type": "object",
         "properties": {
@@ -5290,6 +5407,12 @@
             "items": {
               "$ref": "#/components/schemas/PurchasePaymentDto"
             }
+          },
+          "receptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceptionDto"
+            }
           }
         },
         "required": [
@@ -5308,7 +5431,57 @@
           "notes",
           "creePar",
           "lignes",
-          "paiements"
+          "paiements",
+          "receptions"
+        ]
+      },
+      "ReceptionLineInputDto": {
+        "type": "object",
+        "properties": {
+          "purchaseItemId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "La ligne de l’achat qui arrive."
+          },
+          "quantite": {
+            "type": "number",
+            "example": 144,
+            "description": "Quantité reçue maintenant, en unité de base : jamais plus que ce qui reste à recevoir (RG-14)."
+          },
+          "datePeremption": {
+            "type": "string",
+            "example": "2027-03-31",
+            "description": "Date de péremption de ce qui arrive (facultatif)."
+          }
+        },
+        "required": [
+          "purchaseItemId",
+          "quantite"
+        ]
+      },
+      "CreateReceptionDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-02",
+            "description": "Date d’arrivée ; défaut : aujourd’hui."
+          },
+          "frais": {
+            "type": "number",
+            "example": 14400,
+            "default": 0,
+            "description": "Frais de cette réception (transport, manutention), GNF, répartis sur ses lignes au prorata de leur valeur (RG-22)."
+          },
+          "lignes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceptionLineInputDto"
+            }
+          }
+        },
+        "required": [
+          "lignes"
         ]
       }
     }

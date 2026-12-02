@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -123,6 +124,55 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
             ))}
           </ul>
         </section>
+
+        {purchase.statutReception !== "RECU" ? (
+          <Link
+            href={`/achats/${purchase.id}/receptionner`}
+            className="flex min-h-12 items-center justify-center rounded-full bg-primary px-4 font-semibold text-primary-foreground"
+          >
+            {tt("receptionner")}
+          </Link>
+        ) : null}
+
+        {purchase.receptions.length > 0 ? (
+          <section aria-label={tt("receptions")}>
+            <h2 className="mb-2 text-sm text-muted-foreground">{tt("receptions")}</h2>
+            <ul className="flex flex-col gap-3">
+              {purchase.receptions.map((reception) => (
+                <li
+                  key={reception.id}
+                  className="rounded-card border border-border bg-card p-3 shadow-sm"
+                >
+                  <p className="flex items-baseline justify-between gap-3 font-semibold">
+                    <span>{formatDate(reception.date)}</span>
+                    {reception.frais > 0 ? (
+                      <span className="text-sm text-muted-foreground tabular-nums">
+                        {tt("frais", { montant: formatGNF(reception.frais) })}
+                      </span>
+                    ) : null}
+                  </p>
+                  <ul className="mt-1 divide-y divide-border text-sm">
+                    {reception.lignes.map((line) => (
+                      <li
+                        key={`${reception.id}-${line.productId}`}
+                        className="flex items-baseline justify-between gap-3 py-1.5"
+                      >
+                        <span className="min-w-0 truncate">
+                          {line.nom} · {formatQuantity(line.quantite)}
+                        </span>
+                        <span className="shrink-0 text-muted-foreground tabular-nums">
+                          {tt("coutRevient", {
+                            montant: formatGNF(line.coutRevientUnitaire),
+                          })}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         {purchase.paiements.length > 0 ? (
           <section aria-label={tt("paiements")}>
