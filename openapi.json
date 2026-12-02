@@ -2957,6 +2957,92 @@
           "purchases"
         ]
       }
+    },
+    "/api/v1/sales": {
+      "post": {
+        "operationId": "SalesController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSaleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Enregistre la vente : prix et coût figés (RG-05), stock réduit par un mouvement VENTE par ligne, numéro de reçu de l’appareil (A1-000042). Rejouer la même vente (`id`) la renvoie sans la dupliquer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Produit, conditionnement ou client introuvable ou désactivé."
+          },
+          "403": {
+            "description": "DISCOUNT_ABOVE_LIMIT : remise au-dessus du plafond du vendeur (`details.plafondPct`)."
+          },
+          "422": {
+            "description": "Paiements au-dessus du total, vente à crédit sans client, DECIMAL_NOT_ALLOWED (`details.unit`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sales"
+        ]
+      }
+    },
+    "/api/v1/sales/{id}": {
+      "get": {
+        "operationId": "SalesController_get_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Une vente. Le vendeur ne voit que les siennes ; l’admin les voit toutes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Ce n’est pas la vente de ce vendeur."
+          },
+          "404": {
+            "description": "Vente introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sales"
+        ]
+      }
     }
   },
   "info": {
@@ -5654,6 +5740,281 @@
         "required": [
           "fournisseur",
           "repartition"
+        ]
+      },
+      "SaleLineInputDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "packagingId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Conditionnement vendu (carton…) ; absent : l’unité de base."
+          },
+          "quantiteSaisie": {
+            "type": "number",
+            "example": 2,
+            "description": "Quantité dans l’unité choisie (2 cartons, ou 1,5 kg). Le prix n’est jamais envoyé : il vient du produit (RG-04)."
+          }
+        },
+        "required": [
+          "productId",
+          "quantiteSaisie"
+        ]
+      },
+      "SalePaymentInputDto": {
+        "type": "object",
+        "properties": {
+          "moyen": {
+            "type": "string",
+            "enum": [
+              "ESPECES",
+              "ORANGE_MONEY",
+              "MTN_MOMO"
+            ]
+          },
+          "montant": {
+            "type": "number",
+            "example": 25000,
+            "description": "Montant réglé par ce moyen, GNF."
+          },
+          "reference": {
+            "type": "string",
+            "description": "Référence de la transaction mobile (facultatif)."
+          }
+        },
+        "required": [
+          "moyen",
+          "montant"
+        ]
+      },
+      "CreateSaleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifiant choisi par l’appareil : rejouer la même vente la renvoie sans la dupliquer (synchronisation)."
+          },
+          "numero": {
+            "type": "string",
+            "example": "A1-000042",
+            "description": "Numéro de reçu déjà attribué par un appareil hors ligne ; absent : le serveur le donne (RG-18)."
+          },
+          "customerId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Obligatoire quand la vente est à crédit (RG-08)."
+          },
+          "remise": {
+            "type": "number",
+            "example": 500,
+            "default": 0,
+            "description": "Remise sur la vente, GNF. Le vendeur est limité par le plafond de la boutique ; l’admin peut le dépasser (RG-04)."
+          },
+          "lignes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleLineInputDto"
+            }
+          },
+          "paiements": {
+            "description": "Vide : tout à crédit. Le total réglé ne dépasse jamais le total.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SalePaymentInputDto"
+            }
+          },
+          "especesDonnees": {
+            "type": "number",
+            "description": "Billets donnés par le client, pour calculer la monnaie rendue (RG-07)."
+          },
+          "occurredAt": {
+            "type": "string",
+            "description": "Heure réelle de la vente, pour une vente faite hors ligne ; défaut : maintenant."
+          }
+        },
+        "required": [
+          "lignes"
+        ]
+      },
+      "SaleCustomerDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom"
+        ]
+      },
+      "SaleLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string",
+            "description": "Nom du produit au moment de la vente."
+          },
+          "libelle": {
+            "type": "string",
+            "example": "Carton de 24"
+          },
+          "quantiteSaisie": {
+            "type": "number",
+            "example": 2
+          },
+          "quantite": {
+            "type": "number",
+            "example": 48,
+            "description": "En unité de base : c’est ce qui est sorti du stock."
+          },
+          "prixUnitaire": {
+            "type": "number",
+            "example": 58000,
+            "description": "Prix d’une unité choisie, figé à la vente (RG-05)."
+          },
+          "totalLigne": {
+            "type": "number",
+            "example": 116000
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "nom",
+          "libelle",
+          "quantiteSaisie",
+          "quantite",
+          "prixUnitaire",
+          "totalLigne"
+        ]
+      },
+      "SalePaymentDto": {
+        "type": "object",
+        "properties": {
+          "moyen": {
+            "type": "string",
+            "enum": [
+              "ESPECES",
+              "ORANGE_MONEY",
+              "MTN_MOMO"
+            ]
+          },
+          "montant": {
+            "type": "number"
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "moyen",
+          "montant",
+          "reference"
+        ]
+      },
+      "SaleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numero": {
+            "type": "string",
+            "example": "A1-000042"
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "VALIDEE",
+              "ANNULEE"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "example": "2026-12-02T09:15:00.000Z"
+          },
+          "vendeur": {
+            "type": "string",
+            "example": "Fodé"
+          },
+          "client": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaleCustomerDto"
+              }
+            ]
+          },
+          "lignes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleLineDto"
+            }
+          },
+          "paiements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SalePaymentDto"
+            }
+          },
+          "sousTotal": {
+            "type": "number"
+          },
+          "remise": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "montantRegle": {
+            "type": "number",
+            "description": "Seul ce montant compte dans les encaissements (RG-07)."
+          },
+          "monnaieRendue": {
+            "type": "number"
+          },
+          "resteDu": {
+            "type": "number",
+            "description": "Ajouté à la dette du client quand il est positif (RG-08)."
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "statut",
+          "occurredAt",
+          "vendeur",
+          "client",
+          "lignes",
+          "paiements",
+          "sousTotal",
+          "remise",
+          "total",
+          "montantRegle",
+          "monnaieRendue",
+          "resteDu"
         ]
       }
     }
