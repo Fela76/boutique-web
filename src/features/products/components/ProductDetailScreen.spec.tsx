@@ -101,6 +101,24 @@ describe("ProductDetailScreen", () => {
     expect(screen.getByText("6001234567890")).toBeInTheDocument();
   });
 
+  it("l'admin peut ouvrir les mouvements de stock du produit", async () => {
+    setup(savon);
+
+    expect(
+      await screen.findByRole("link", { name: /Voir les mouvements de stock/ }),
+    ).toHaveAttribute("href", "/stock/mouvements?produit=p1");
+  });
+
+  it("le vendeur n'a pas le lien vers les mouvements de stock", async () => {
+    currentUser = vendeur;
+    setup(withoutCosts(savon));
+
+    await screen.findByText("34 pièces");
+    expect(
+      screen.queryByRole("link", { name: /Voir les mouvements de stock/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it("l'admin voit le prix d'achat, le coût de revient et la marge", async () => {
     setup(savon);
 

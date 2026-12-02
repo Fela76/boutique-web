@@ -29,6 +29,25 @@ export function formatDate(iso: string): string {
   }).format(date);
 }
 
+/** ISO → « jj/mm/aaaa à hh:mm » (heure de Conakry). */
+export function formatDateTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+  const parts = new Intl.DateTimeFormat("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: "Africa/Conakry",
+  }).formatToParts(date);
+  const part = (type: string): string => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("day")}/${part("month")}/${part("year")} à ${part("hour")}:${part("minute")}`;
+}
+
 /**
  * Numéro guinéen → « +224 622 00 00 00 ». Un numéro qui ne ressemble pas à un
  * mobile guinéen (9 chiffres commençant par 6) est rendu tel quel.
