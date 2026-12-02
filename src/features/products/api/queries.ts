@@ -21,6 +21,7 @@ import {
   categorySchema,
   packagingListSchema,
   productSchema,
+  supplierChoiceSchema,
   unitListSchema,
   unitSchema,
   type Category,
@@ -29,6 +30,7 @@ import {
   type PackagingPayload,
   type Product,
   type ProductPayload,
+  type SupplierChoice,
   type Unit,
 } from "./schemas";
 
@@ -207,5 +209,35 @@ export function useImportProducts(): UseMutationResult<
       report.simulation
         ? undefined
         : queryClient.invalidateQueries({ queryKey: keys.products.all }),
+  });
+}
+
+/** Les fournisseurs pour la liste déroulante du formulaire (admin : `suppliers.manage`). */
+export function useSupplierChoices(enabled: boolean): UseQueryResult<SupplierChoice[]> {
+  return useQuery({
+    queryKey: keys.suppliers.choices(),
+    queryFn: async () =>
+      (
+        await api.getPage("/suppliers", supplierChoiceSchema, {
+          sortBy: "nom",
+          sortOrder: "asc",
+          page: 1,
+          limit: 100,
+        })
+      ).items,
+    enabled,
+  });
+}
+
+/** « + Créer » depuis le formulaire produit : une fiche avec le seul nom (FRN-01). */
+export function useCreateSupplierChoice(): UseMutationResult<
+  SupplierChoice,
+  Error,
+  string
+> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (nom: string) => api.post("/suppliers", { nom }, supplierChoiceSchema),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.suppliers.all }),
   });
 }

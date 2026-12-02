@@ -13,6 +13,7 @@ export interface ProductFormValues {
   nom: string;
   unitId: string;
   categoryId: string | null;
+  supplierId: string | null;
   prixVente: string;
   prixAchat: string;
   seuilAlerte: string;
@@ -24,6 +25,7 @@ export const EMPTY_VALUES: ProductFormValues = {
   nom: "",
   unitId: "",
   categoryId: null,
+  supplierId: null,
   prixVente: "",
   prixAchat: "",
   seuilAlerte: "",
@@ -36,6 +38,7 @@ export function valuesFromProduct(product: Product): ProductFormValues {
     nom: product.nom,
     unitId: product.unite.id,
     categoryId: product.categorie?.id ?? null,
+    supplierId: product.fournisseurId,
     prixVente: String(product.prixVente),
     prixAchat: product.prixAchat === undefined ? "" : String(product.prixAchat),
     seuilAlerte:
@@ -97,6 +100,7 @@ function sharedPayload(values: ProductFormValues): ProductPayload {
   return {
     nom: values.nom.trim(),
     categoryId: values.categoryId,
+    supplierId: values.supplierId,
     ...(prixVente !== null ? { prixVente } : {}),
     ...(prixAchat !== null ? { prixAchat } : {}),
     seuilAlerte: seuil ?? 0,

@@ -228,7 +228,10 @@
         "codeInterne": "Le produit est enregistré, mais son code interne n'a pas pu être créé : vous pouvez le générer depuis sa fiche."
       },
       "genererCode": "Générer un code interne",
-      "genererCodeApres": "Générer un code interne à l'enregistrement"
+      "genererCodeApres": "Générer un code interne à l'enregistrement",
+      "fournisseur": "Fournisseur principal",
+      "fournisseurPlaceholder": "Aucun fournisseur",
+      "fournisseurRetirer": "Retirer le fournisseur"
     },
     "conditionnements": {
       "titre": "Conditionnements",
@@ -554,6 +557,66 @@
         "termine": "Cet inventaire est terminé : il ne se modifie plus.",
         "entier": "Ce produit se compte en entiers.",
         "generale": "Impossible d'enregistrer. Réessayez."
+      }
+    }
+  },
+  "fournisseurs": {
+    "titre": "Fournisseurs",
+    "sousTitre": "Ce que vous devez à chacun",
+    "ajouter": "Nouveau fournisseur",
+    "rechercher": "Nom, contact, quartier ou téléphone",
+    "aucun": "Aucun fournisseur pour le moment.",
+    "sansContact": "Pas de coordonnées",
+    "aJour": "À jour",
+    "desactive": "Désactivé",
+    "totalDu": "Total dû aux fournisseurs",
+    "aPayer": "{count, plural, =0 {Aucun fournisseur à payer} one {# fournisseur à payer} other {# fournisseurs à payer}}",
+    "filtre": {
+      "dette": "Dette",
+      "avecDette": "Avec dette",
+      "statut": "Statut",
+      "actifs": "Actifs",
+      "desactives": "Désactivés"
+    },
+    "tri": {
+      "nom": "Nom A → Z",
+      "dette": "Dette la plus haute"
+    },
+    "fiche": {
+      "titre": "Fiche fournisseur",
+      "chargement": "Chargement…",
+      "introuvable": "Ce fournisseur n'existe pas.",
+      "erreur": "Impossible de charger le fournisseur.",
+      "modifier": "Modifier",
+      "desactive": "Désactivé",
+      "resteDu": "Reste à payer",
+      "aJour": "À jour",
+      "achats": "{count, plural, =0 {Aucun achat} one {# achat} other {# achats}}",
+      "desactiver": "Désactiver ce fournisseur",
+      "reactiver": "Réactiver ce fournisseur",
+      "erreurStatut": "Impossible de changer le statut.",
+      "jamaisSupprime": "Une fiche ne se supprime jamais : ses achats et sa dette restent."
+    },
+    "formulaire": {
+      "titreNouveau": "Nouveau fournisseur",
+      "titreModifier": "Modifier le fournisseur",
+      "chargement": "Chargement…",
+      "introuvable": "Ce fournisseur n'existe pas.",
+      "erreurChargement": "Impossible de charger le fournisseur.",
+      "nom": "Nom de l'entreprise *",
+      "contact": "Personne à contacter",
+      "telephone": "Téléphone",
+      "quartier": "Quartier",
+      "adresse": "Adresse",
+      "email": "E-mail",
+      "doublonTelephone": "Ce numéro est déjà celui de {nom}.",
+      "creer": "Créer le fournisseur",
+      "enregistrer": "Enregistrer",
+      "enCours": "Enregistrement…",
+      "erreurs": {
+        "nom": "Indiquez le nom de l'entreprise (2 lettres au moins).",
+        "email": "Cette adresse e-mail n'est pas valide.",
+        "generale": "Impossible d'enregistrer le fournisseur."
       }
     }
   }

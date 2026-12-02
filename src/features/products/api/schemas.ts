@@ -60,6 +60,8 @@ export interface ProductPayload {
   nom?: string;
   unitId?: string;
   categoryId?: string | null;
+  /** Fournisseur principal (facultatif, RG-23) ; `null` le retire. */
+  supplierId?: string | null;
   prixVente?: number;
   prixAchat?: number;
   seuilAlerte?: number;
@@ -99,3 +101,11 @@ export const scanResultSchema = z.object({
   conditionnement: z.object({ nom: z.string() }).nullable(),
 });
 export type ScanResult = z.infer<typeof scanResultSchema>;
+
+/** Un fournisseur proposé dans le formulaire produit : son nom suffit. */
+export const supplierChoiceSchema = z.object({
+  id: z.string(),
+  nom: z.string(),
+  actif: z.boolean(),
+});
+export type SupplierChoice = z.infer<typeof supplierChoiceSchema>;

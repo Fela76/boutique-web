@@ -2323,6 +2323,262 @@
           "inventories"
         ]
       }
+    },
+    "/api/v1/suppliers": {
+      "get": {
+        "operationId": "SuppliersController_list_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "nom",
+              "type": "string",
+              "enum": [
+                "nom",
+                "dette"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Nom, contact, quartier ou téléphone (chiffres seulement).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actif",
+            "required": false,
+            "in": "query",
+            "description": "Absent : actifs et désactivés.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "avecDette",
+            "required": false,
+            "in": "query",
+            "description": "Seulement les fournisseurs à qui on doit de l’argent.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste paginée avec ce qu’on doit à chacun. Recherche (nom, contact, quartier, téléphone), filtre « avec dette », tri par nom ou par dette.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SupplierDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "suppliers"
+        ]
+      },
+      "post": {
+        "operationId": "SuppliersController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSupplierDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "suppliers"
+        ]
+      }
+    },
+    "/api/v1/suppliers/summary": {
+      "get": {
+        "operationId": "SuppliersController_summary_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Le total dû à tous les fournisseurs, et à combien d’entre eux.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppliersSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "suppliers"
+        ]
+      }
+    },
+    "/api/v1/suppliers/{id}": {
+      "get": {
+        "operationId": "SuppliersController_get_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fournisseur introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "suppliers"
+        ]
+      },
+      "patch": {
+        "operationId": "SuppliersController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSupplierDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Modifie la fiche ou la désactive (`actif: false`). Une fiche ne se supprime jamais.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fournisseur introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "suppliers"
+        ]
+      }
     }
   },
   "info": {
@@ -4296,6 +4552,154 @@
         "required": [
           "quantiteComptee"
         ]
+      },
+      "SupplierDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "contact": {
+            "type": "string",
+            "nullable": true
+          },
+          "telephone": {
+            "type": "string",
+            "nullable": true
+          },
+          "quartier": {
+            "type": "string",
+            "nullable": true
+          },
+          "adresse": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "actif": {
+            "type": "boolean"
+          },
+          "dette": {
+            "type": "number",
+            "example": 150000,
+            "description": "Ce qu’on lui doit : achats − paiements, GNF. Jamais négatif."
+          },
+          "achats": {
+            "type": "number",
+            "description": "Nombre d’achats faits chez lui."
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-02T09:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "contact",
+          "telephone",
+          "quartier",
+          "adresse",
+          "email",
+          "actif",
+          "dette",
+          "achats",
+          "createdAt"
+        ]
+      },
+      "SuppliersSummaryDto": {
+        "type": "object",
+        "properties": {
+          "totalDette": {
+            "type": "number",
+            "description": "Total dû à tous les fournisseurs, GNF."
+          },
+          "avecDette": {
+            "type": "number",
+            "description": "Nombre de fournisseurs à qui on doit de l’argent."
+          }
+        },
+        "required": [
+          "totalDette",
+          "avecDette"
+        ]
+      },
+      "CreateSupplierDto": {
+        "type": "object",
+        "properties": {
+          "nom": {
+            "type": "string",
+            "example": "Grossiste Diallo",
+            "description": "Nom de l’entreprise."
+          },
+          "contact": {
+            "type": "string",
+            "example": "Mamadou Diallo",
+            "nullable": true
+          },
+          "telephone": {
+            "type": "string",
+            "example": "622 00 00 00",
+            "nullable": true
+          },
+          "quartier": {
+            "type": "string",
+            "example": "Madina",
+            "nullable": true
+          },
+          "adresse": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "nom"
+        ]
+      },
+      "UpdateSupplierDto": {
+        "type": "object",
+        "properties": {
+          "nom": {
+            "type": "string",
+            "example": "Grossiste Diallo"
+          },
+          "contact": {
+            "type": "string",
+            "nullable": true,
+            "description": "`null` ou vide efface la valeur."
+          },
+          "telephone": {
+            "type": "string",
+            "nullable": true
+          },
+          "quartier": {
+            "type": "string",
+            "nullable": true
+          },
+          "adresse": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "actif": {
+            "type": "boolean",
+            "description": "Désactiver une fiche ne l’efface jamais : ses achats restent."
+          }
+        }
       }
     }
   }

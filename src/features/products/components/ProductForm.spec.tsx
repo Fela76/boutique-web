@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PERMISSION_KEYS } from "@/lib/auth/permissions";
 import type { SessionUser } from "@/lib/auth/session-user";
-import { apiError, stubApi, type Call } from "@/test/fake-api";
+import { apiError, pageOf, stubApi, type Call } from "@/test/fake-api";
 import { renderWithProviders } from "@/test/render";
 import type { Packaging, Product } from "../api/schemas";
 import { ProductForm } from "./ProductForm";
@@ -29,6 +29,10 @@ const units = [
   { id: "u-kg", code: "KG", nom: "kg", decimale: true, actif: true },
 ];
 const categories = [{ id: "c1", nom: "Hygiène", actif: true, produits: 2 }];
+const suppliers = [
+  { id: "s1", nom: "Grossiste Diallo", actif: true },
+  { id: "s2", nom: "Ancien fournisseur", actif: false },
+];
 
 const created = {
   id: "p-new",
@@ -70,6 +74,11 @@ function baseApi(extra: Record<string, unknown> = {}) {
   return stubApi({
     "GET /api/units": units,
     "GET /api/categories": categories,
+    "GET /api/suppliers": pageOf(suppliers, {
+      page: 1,
+      total: suppliers.length,
+      limit: 100,
+    }),
     "POST /api/products": created,
     "PATCH /api/products/p1": existing,
     "PUT /api/products/p-new/packagings": [],
@@ -113,6 +122,7 @@ describe("ProductForm — création", () => {
           nom: "Savon",
           unitId: "u-piece",
           categoryId: null,
+          supplierId: null,
           prixVente: 2500,
           prixAchat: 1800,
           seuilAlerte: 5,
@@ -262,6 +272,55 @@ describe("ProductForm — création", () => {
       writes(calls).find((call) => call.url === "/api/products")?.body,
     ).toMatchObject({
       categoryId: "c9",
+    });
+  });
+
+  it("choisit un fournisseur actif, sans proposer les désactivés", async () => {
+    const { calls } = baseApi();
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+
+    await userEvent.click(screen.getByRole("button", { name: /Fournisseur principal/ }));
+    const sheet = await screen.findByRole("dialog", { name: "Fournisseur principal" });
+    expect(
+      within(sheet).queryByRole("button", { name: "Ancien fournisseur" }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(
+      await within(sheet).findByRole("button", { name: "Grossiste Diallo" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+    expect(
+      writes(calls).find((call) => call.url === "/api/products")?.body,
+    ).toMatchObject({
+      supplierId: "s1",
+    });
+  });
+
+  it("crée un fournisseur sans quitter le formulaire", async () => {
+    const { calls } = baseApi({
+      "POST /api/suppliers": { id: "s9", nom: "Marché de Madina", actif: true },
+    });
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+    await userEvent.click(screen.getByRole("button", { name: /Fournisseur principal/ }));
+    const sheet = await screen.findByRole("dialog", { name: "Fournisseur principal" });
+    await userEvent.type(within(sheet).getByRole("searchbox"), "Marché de Madina");
+    await userEvent.click(
+      within(sheet).getByRole("button", { name: "Créer « Marché de Madina »" }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+    expect(
+      calls.find((call) => call.url === "/api/suppliers" && call.method === "POST")?.body,
+    ).toEqual({ nom: "Marché de Madina" });
+    expect(
+      writes(calls).find((call) => call.url === "/api/products")?.body,
+    ).toMatchObject({
+      supplierId: "s9",
     });
   });
 

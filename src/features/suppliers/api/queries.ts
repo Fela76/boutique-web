@@ -1,0 +1,105 @@
+"use client";
+
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+  type UseInfiniteQueryResult,
+  type UseMutationResult,
+  type UseQueryResult,
+} from "@tanstack/react-query";
+import { api, type Page } from "@/lib/api/client";
+import { keys } from "@/lib/api/query-keys";
+import { MIN_PHONE_DIGITS, phoneDigits } from "../lib/supplier-form";
+import type { SuppliersApiQuery } from "../lib/suppliers-query";
+import {
+  supplierSchema,
+  suppliersSummarySchema,
+  type Supplier,
+  type SupplierPayload,
+  type SuppliersSummary,
+} from "./schemas";
+
+const PAGE_SIZE = 20;
+
+/** `GET /suppliers` : pages de 20, la suivante s'ajoute avec « Voir plus ». */
+export function useSuppliers(
+  query: SuppliersApiQuery,
+): UseInfiniteQueryResult<InfiniteData<Page<Supplier>>> {
+  return useInfiniteQuery({
+    queryKey: keys.suppliers.list(query),
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      api.getPage("/suppliers", supplierSchema, {
+        ...query,
+        page: pageParam,
+        limit: PAGE_SIZE,
+      }),
+    getNextPageParam: (last) =>
+      last.meta.page < last.meta.totalPages ? last.meta.page + 1 : undefined,
+  });
+}
+
+/** `GET /suppliers/summary` : le total dû à tous les fournisseurs. */
+export function useSuppliersSummary(): UseQueryResult<SuppliersSummary> {
+  return useQuery({
+    queryKey: keys.suppliers.summary(),
+    queryFn: () => api.get("/suppliers/summary", suppliersSummarySchema),
+  });
+}
+
+/** `GET /suppliers/:id`. */
+export function useSupplier(id: string | undefined): UseQueryResult<Supplier> {
+  return useQuery({
+    queryKey: keys.suppliers.detail(id ?? ""),
+    queryFn: () => api.get(`/suppliers/${id ?? ""}`, supplierSchema),
+    enabled: id !== undefined,
+  });
+}
+
+/**
+ * Les fiches qui portent déjà ce numéro (quel que soit son format), pour prévenir d'un
+ * doublon. Un doublon ne bloque rien (FRN-01). Rien n'est demandé tant que le
+ * numéro est trop court pour être comparé.
+ */
+export function usePhoneMatches(phone: string): UseQueryResult<Supplier[]> {
+  const digits = phoneDigits(phone);
+  return useQuery({
+    queryKey: keys.suppliers.phone(digits),
+    queryFn: async () =>
+      (await api.getPage("/suppliers", supplierSchema, { search: digits, limit: 5 }))
+        .items,
+    enabled: digits.length >= MIN_PHONE_DIGITS,
+  });
+}
+
+function useInvalidateSuppliers(): () => Promise<void> {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries({ queryKey: keys.suppliers.all });
+}
+
+/** `POST /suppliers`. */
+export function useCreateSupplier(): UseMutationResult<Supplier, Error, SupplierPayload> {
+  const invalidate = useInvalidateSuppliers();
+  return useMutation({
+    mutationFn: (payload: SupplierPayload) =>
+      api.post("/suppliers", payload, supplierSchema),
+    onSuccess: invalidate,
+  });
+}
+
+/** `PATCH /suppliers/:id` : modifier la fiche, ou la désactiver (`actif: false`). */
+export function useUpdateSupplier(): UseMutationResult<
+  Supplier,
+  Error,
+  { id: string; payload: SupplierPayload }
+> {
+  const invalidate = useInvalidateSuppliers();
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: SupplierPayload }) =>
+      api.patch(`/suppliers/${id}`, payload, supplierSchema),
+    onSuccess: invalidate,
+  });
+}

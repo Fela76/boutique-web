@@ -17,6 +17,8 @@ import type { Packaging, Product } from "../api/schemas";
 import {
   useCategories,
   useCreateCategory,
+  useCreateSupplierChoice,
+  useSupplierChoices,
   useCreateProduct,
   useCreateUnit,
   useGenerateInternalCode,
@@ -77,12 +79,16 @@ export function ProductForm({
   const categories = useCategories();
   const createUnit = useCreateUnit();
   const createCategory = useCreateCategory();
+  const canManageSuppliers = can(user, "suppliers.manage");
+  const suppliers = useSupplierChoices(canManageSuppliers);
+  const createSupplier = useCreateSupplierChoice();
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
   const replacePackagings = useReplacePackagings();
 
   const unitId = useWatch({ control: form.control, name: "unitId" });
   const categoryId = useWatch({ control: form.control, name: "categoryId" });
+  const supplierId = useWatch({ control: form.control, name: "supplierId" });
   const prixVente = useWatch({ control: form.control, name: "prixVente" });
   const prixAchat = useWatch({ control: form.control, name: "prixAchat" });
   const codeBarres = useWatch({ control: form.control, name: "codeBarres" });
@@ -251,6 +257,23 @@ export function ProductForm({
           return { id: created.id, label: created.nom };
         }}
       />
+
+      {canManageSuppliers ? (
+        <SearchSelect
+          label={t("fournisseur")}
+          placeholder={t("fournisseurPlaceholder")}
+          clearLabel={t("fournisseurRetirer")}
+          options={(suppliers.data ?? [])
+            .filter((s) => s.actif || s.id === supplierId)
+            .map((s) => ({ id: s.id, label: s.nom }))}
+          value={supplierId}
+          onChange={(id) => form.setValue("supplierId", id, { shouldDirty: true })}
+          onCreate={async (nom) => {
+            const created = await createSupplier.mutateAsync(nom);
+            return { id: created.id, label: created.nom };
+          }}
+        />
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("prixVente")} id="prixVente" error={fieldMessage("prixVente")}>
