@@ -2579,6 +2579,228 @@
           "suppliers"
         ]
       }
+    },
+    "/api/v1/purchases": {
+      "get": {
+        "operationId": "PurchasesController_list_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Numéro (ACH-0012), fournisseur, nom libre ou produit acheté.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "supplierId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "statutPaiement",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PAYE",
+                "PARTIEL",
+                "NON_PAYE"
+              ]
+            }
+          },
+          {
+            "name": "statutReception",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "EN_ATTENTE",
+                "PARTIEL",
+                "RECU"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Date d’achat, début inclus.",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Date d’achat, fin incluse.",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Les achats, du plus récent au plus ancien, avec ce qui est payé et reçu. Filtres : période, fournisseur, état de paiement, état de réception, recherche.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PurchaseSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "purchases"
+        ]
+      },
+      "post": {
+        "operationId": "PurchasesController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePurchaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Crée l’achat (ACH-0001…), ses lignes saisies en conditionnements, et son paiement initial. Le stock n’augmente qu’à la réception.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fournisseur, produit ou conditionnement introuvable ou désactivé."
+          },
+          "422": {
+            "description": "DECIMAL_NOT_ALLOWED : quantité décimale refusée (`details.unit`). PAYMENT_EXCEEDS_DEBT : le paiement dépasse le total (`details.resteDu`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "purchases"
+        ]
+      }
+    },
+    "/api/v1/purchases/{id}": {
+      "get": {
+        "operationId": "PurchasesController_get_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Achat introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "purchases"
+        ]
+      }
     }
   },
   "info": {
@@ -4700,6 +4922,394 @@
             "description": "Désactiver une fiche ne l’efface jamais : ses achats restent."
           }
         }
+      },
+      "PurchaseSupplierDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom"
+        ]
+      },
+      "PurchaseSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numero": {
+            "type": "string",
+            "example": "ACH-0012"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-02"
+          },
+          "fournisseur": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseSupplierDto"
+              }
+            ]
+          },
+          "fournisseurLibre": {
+            "type": "string",
+            "nullable": true
+          },
+          "totalMarchandise": {
+            "type": "number",
+            "description": "Valeur de la marchandise commandée, GNF (sans frais de réception)."
+          },
+          "paye": {
+            "type": "number",
+            "description": "Déjà payé, GNF."
+          },
+          "resteDu": {
+            "type": "number",
+            "description": "Reste à payer, GNF ; jamais négatif."
+          },
+          "statutPaiement": {
+            "type": "string",
+            "enum": [
+              "PAYE",
+              "PARTIEL",
+              "NON_PAYE"
+            ]
+          },
+          "statutReception": {
+            "type": "string",
+            "enum": [
+              "EN_ATTENTE",
+              "PARTIEL",
+              "RECU"
+            ]
+          },
+          "produits": {
+            "type": "number",
+            "description": "Nombre de lignes."
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-02T09:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "date",
+          "fournisseur",
+          "fournisseurLibre",
+          "totalMarchandise",
+          "paye",
+          "resteDu",
+          "statutPaiement",
+          "statutReception",
+          "produits",
+          "createdAt"
+        ]
+      },
+      "PurchaseLineInputDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "packagingId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Conditionnement acheté (carton…) ; absent : l’unité de base."
+          },
+          "nbConditionnements": {
+            "type": "number",
+            "example": 10,
+            "description": "Nombre de conditionnements (entier), ou de l’unité de base (décimal permis si l’unité se divise)."
+          },
+          "coutConditionnement": {
+            "type": "number",
+            "example": 252000,
+            "description": "Prix d’un conditionnement (ou d’une unité de base), en GNF."
+          }
+        },
+        "required": [
+          "productId",
+          "nbConditionnements",
+          "coutConditionnement"
+        ]
+      },
+      "InitialPaymentDto": {
+        "type": "object",
+        "properties": {
+          "montant": {
+            "type": "number",
+            "example": 500000,
+            "description": "Montant payé à l’achat, GNF, au plus le total."
+          },
+          "moyen": {
+            "type": "string",
+            "enum": [
+              "ESPECES",
+              "ORANGE_MONEY",
+              "MTN_MOMO"
+            ]
+          }
+        },
+        "required": [
+          "montant",
+          "moyen"
+        ]
+      },
+      "CreatePurchaseDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-02",
+            "description": "Date de l’achat ; défaut : aujourd’hui."
+          },
+          "supplierId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Fiche fournisseur (facultatif, RG-23). Sans elle, le reste dû ne peut pas être suivi."
+          },
+          "fournisseurLibre": {
+            "type": "string",
+            "description": "Nom libre du fournisseur (« Marché de Madina »), sans fiche. Ignoré si `supplierId` est donné."
+          },
+          "notes": {
+            "type": "string"
+          },
+          "lignes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseLineInputDto"
+            }
+          },
+          "paiement": {
+            "description": "Paiement fait à l’achat (ACH-02).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InitialPaymentDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "lignes"
+        ]
+      },
+      "PurchaseLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "unite": {
+            "type": "string",
+            "example": "pièce"
+          },
+          "conditionnement": {
+            "type": "string",
+            "nullable": true,
+            "example": "Carton"
+          },
+          "nbConditionnements": {
+            "type": "number",
+            "example": 10
+          },
+          "quantiteBaseParCond": {
+            "type": "number",
+            "example": 24,
+            "description": "1 pour l’unité de base."
+          },
+          "quantite": {
+            "type": "number",
+            "example": 240,
+            "description": "Commandé, en unité de base."
+          },
+          "quantiteRecue": {
+            "type": "number",
+            "example": 0,
+            "description": "Déjà reçu, en unité de base."
+          },
+          "coutTotal": {
+            "type": "number",
+            "example": 2520000,
+            "description": "Total de la ligne, GNF."
+          },
+          "coutUnitaire": {
+            "type": "number",
+            "example": 10500,
+            "description": "Coût d’une unité de base, GNF, hors frais."
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "nom",
+          "unite",
+          "conditionnement",
+          "nbConditionnements",
+          "quantiteBaseParCond",
+          "quantite",
+          "quantiteRecue",
+          "coutTotal",
+          "coutUnitaire"
+        ]
+      },
+      "PurchasePaymentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "montant": {
+            "type": "number"
+          },
+          "moyen": {
+            "type": "string",
+            "enum": [
+              "ESPECES",
+              "ORANGE_MONEY",
+              "MTN_MOMO"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "example": "2026-12-02T09:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "montant",
+          "moyen",
+          "occurredAt"
+        ]
+      },
+      "PurchaseDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numero": {
+            "type": "string",
+            "example": "ACH-0012"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-02"
+          },
+          "fournisseur": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseSupplierDto"
+              }
+            ]
+          },
+          "fournisseurLibre": {
+            "type": "string",
+            "nullable": true
+          },
+          "totalMarchandise": {
+            "type": "number",
+            "description": "Valeur de la marchandise commandée, GNF (sans frais de réception)."
+          },
+          "paye": {
+            "type": "number",
+            "description": "Déjà payé, GNF."
+          },
+          "resteDu": {
+            "type": "number",
+            "description": "Reste à payer, GNF ; jamais négatif."
+          },
+          "statutPaiement": {
+            "type": "string",
+            "enum": [
+              "PAYE",
+              "PARTIEL",
+              "NON_PAYE"
+            ]
+          },
+          "statutReception": {
+            "type": "string",
+            "enum": [
+              "EN_ATTENTE",
+              "PARTIEL",
+              "RECU"
+            ]
+          },
+          "produits": {
+            "type": "number",
+            "description": "Nombre de lignes."
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-02T09:00:00.000Z"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "creePar": {
+            "type": "string",
+            "example": "Fodé"
+          },
+          "lignes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseLineDto"
+            }
+          },
+          "paiements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchasePaymentDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "date",
+          "fournisseur",
+          "fournisseurLibre",
+          "totalMarchandise",
+          "paye",
+          "resteDu",
+          "statutPaiement",
+          "statutReception",
+          "produits",
+          "createdAt",
+          "notes",
+          "creePar",
+          "lignes",
+          "paiements"
+        ]
       }
     }
   }
