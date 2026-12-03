@@ -790,6 +790,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CustomersController_list_v1"];
+        put?: never;
+        post: operations["CustomersController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CustomersController_summary_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CustomersController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["CustomersController_update_v1"];
+        trace?: never;
+    };
+    "/api/v1/customers/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CustomersController_pay_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1929,6 +1993,131 @@ export interface components {
             monnaieRendue: number;
             /** @description Ajouté à la dette du client quand il est positif (RG-08). */
             resteDu: number;
+        };
+        DuplicateOfDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+        };
+        CustomerDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+            telephone: string | null;
+            quartier: string | null;
+            adresse: string | null;
+            observations: string | null;
+            actif: boolean;
+            /**
+             * @description Ce qu’il doit : restes dus de ses ventes validées − remboursements, GNF. Jamais négatif.
+             * @example 15000
+             */
+            dette: number;
+            /** @description Nombre de ventes validées. */
+            ventes: number;
+            /** @example 2026-12-02T09:00:00.000Z */
+            createdAt: string;
+            /** @description Seulement à la création : un autre client a déjà ce téléphone (CLI-01). Le client est créé quand même. */
+            doublon: components["schemas"]["DuplicateOfDto"] | null;
+        };
+        CustomersSummaryDto: {
+            /** @description Total dû par tous les clients, GNF. */
+            totalDette: number;
+            /** @description Nombre de clients qui doivent de l’argent. */
+            avecDette: number;
+        };
+        CustomerSaleDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example W-000012 */
+            numero: string;
+            /** @enum {string} */
+            statut: "VALIDEE" | "ANNULEE";
+            total: number;
+            resteDu: number;
+            /** @example 2026-12-02T09:00:00.000Z */
+            occurredAt: string;
+        };
+        CustomerPaymentDto: {
+            /** Format: uuid */
+            id: string;
+            montant: number;
+            /** @enum {string} */
+            moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+            reference: string | null;
+            /** @example 2026-12-02T09:00:00.000Z */
+            occurredAt: string;
+        };
+        CustomerDetailDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+            telephone: string | null;
+            quartier: string | null;
+            adresse: string | null;
+            observations: string | null;
+            actif: boolean;
+            /**
+             * @description Ce qu’il doit : restes dus de ses ventes validées − remboursements, GNF. Jamais négatif.
+             * @example 15000
+             */
+            dette: number;
+            /** @description Nombre de ventes validées. */
+            ventes: number;
+            /** @example 2026-12-02T09:00:00.000Z */
+            createdAt: string;
+            /** @description Seulement à la création : un autre client a déjà ce téléphone (CLI-01). Le client est créé quand même. */
+            doublon: components["schemas"]["DuplicateOfDto"] | null;
+            ventesRecentes: components["schemas"]["CustomerSaleDto"][];
+            paiements: components["schemas"]["CustomerPaymentDto"][];
+        };
+        CreateCustomerDto: {
+            /**
+             * Format: uuid
+             * @description Identifiant créé sur l’appareil (hors ligne) : rejouer la création ne duplique pas le client.
+             */
+            id?: string;
+            /** @example Mariam Camara */
+            nom: string;
+            /** @example 622 11 22 33 */
+            telephone?: string | null;
+            quartier?: string | null;
+            adresse?: string | null;
+            observations?: string | null;
+        };
+        UpdateCustomerDto: {
+            nom?: string;
+            telephone?: string | null;
+            quartier?: string | null;
+            adresse?: string | null;
+            observations?: string | null;
+            /** @description Désactiver une fiche ne l’efface jamais : ses ventes restent. */
+            actif?: boolean;
+        };
+        CreateCustomerPaymentDto: {
+            /**
+             * Format: uuid
+             * @description Identifiant créé sur l’appareil : rejouer le remboursement ne l’enregistre pas deux fois.
+             */
+            id?: string;
+            /**
+             * @description GNF, au plus la dette (RG-19).
+             * @example 50000
+             */
+            montant: number;
+            /** @enum {string} */
+            moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+            reference?: string | null;
+            /**
+             * @description Heure réelle du remboursement (appareil hors ligne).
+             * @example 2026-12-02T09:00:00.000Z
+             */
+            occurredAt?: string;
+        };
+        CustomerPaymentResultDto: {
+            /** @description Le client avec sa dette mise à jour. */
+            client: components["schemas"]["CustomerDto"];
+            paiement: components["schemas"]["CustomerPaymentDto"];
         };
     };
     responses: never;
@@ -3835,6 +4024,183 @@ export interface operations {
             };
             /** @description Vente introuvable. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CustomersController_list_v1: {
+        parameters: {
+            query?: {
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+                sortBy?: "nom" | "dette";
+                sortOrder?: "asc" | "desc";
+                /** @description Nom, quartier ou téléphone. */
+                search?: string;
+                /** @description Absent : actifs et désactivés. */
+                actif?: boolean;
+                /** @description Seulement ceux qui doivent de l’argent. */
+                avecDette?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Liste paginée avec la dette de chacun (CLI-02). Recherche (nom, quartier, téléphone), filtre « avec dette », tri par nom ou par dette. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDto"][];
+                };
+            };
+        };
+    };
+    CustomersController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCustomerDto"];
+            };
+        };
+        responses: {
+            /** @description Crée le client (CLI-01), aussi pour un vendeur. `doublon` signale un autre client avec le même téléphone ; rejouer le même `id` renvoie le client sans le dupliquer. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDto"];
+                };
+            };
+        };
+    };
+    CustomersController_summary_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Le total dû par tous les clients, et par combien d’entre eux. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomersSummaryDto"];
+                };
+            };
+        };
+    };
+    CustomersController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La fiche : dette, ventes récentes, remboursements (CLI-04). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetailDto"];
+                };
+            };
+            /** @description Client introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CustomersController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCustomerDto"];
+            };
+        };
+        responses: {
+            /** @description Modifie la fiche ou la désactive (`actif: false`). Une fiche ne se supprime jamais. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDto"];
+                };
+            };
+            /** @description Client introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CustomersController_pay_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCustomerPaymentDto"];
+            };
+        };
+        responses: {
+            /** @description Enregistre un remboursement de dette (CLI-03). Rejouer le même `id` ne l’enregistre pas deux fois. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerPaymentResultDto"];
+                };
+            };
+            /** @description Client introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description PAYMENT_EXCEEDS_DEBT : au-dessus de la dette (`details.resteDu`, RG-19). */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

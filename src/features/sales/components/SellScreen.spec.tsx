@@ -221,6 +221,37 @@ describe("SellScreen", () => {
     });
   });
 
+  it("crée un client pendant la vente, sans réseau, et le vend à crédit", async () => {
+    setup();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
+    const dialog = await screen.findByRole("dialog");
+    const montant = within(dialog).getByLabelText("Montant 1 (GNF)");
+    await userEvent.clear(montant);
+    await userEvent.type(montant, "500");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: /Choisir un client/ }),
+    );
+    await userEvent.type(await screen.findByRole("searchbox"), "Fodé Bah");
+    await userEvent.click(
+      await screen.findByRole("button", { name: /Créer « Fodé Bah »/ }),
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Valider la vente" }),
+    );
+
+    expect(await screen.findByText("Vente enregistrée")).toBeInTheDocument();
+    const db = getDb();
+    const customer = (await db.customers.toArray()).find((c) => c.nom === "Fodé Bah");
+    expect(customer).toBeDefined();
+    const ops = await db.outbox.toArray();
+    expect(ops.map((o) => o.type)).toEqual(["customer.create", "sale.create"]);
+    expect(ops[1]?.payload).toMatchObject({ customerId: customer?.id });
+  });
+
   it("paiement partagé : espèces et Orange Money", async () => {
     setup();
 
