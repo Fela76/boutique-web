@@ -72,7 +72,7 @@ describe("barre du bas du téléphone", () => {
 
 describe("écran Plus", () => {
   it("propose les 16 modules de l'administrateur et aucun au vendeur sauf ses droits", () => {
-    expect(visibleItems(admin, MORE_TILES)).toHaveLength(16);
+    expect(visibleItems(admin, MORE_TILES)).toHaveLength(17);
     expect(labels(visibleItems(vendeur, MORE_TILES))).toEqual([
       "produits",
       "synchronisation",

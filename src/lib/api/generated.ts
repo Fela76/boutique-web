@@ -902,6 +902,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/anomalies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AnomaliesController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/anomalies/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AnomaliesController_summary_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/anomalies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AnomaliesController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/anomalies/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AnomaliesController_resolve_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2216,6 +2280,70 @@ export interface components {
             /** @description Le client avec sa dette mise à jour. */
             client: components["schemas"]["CustomerDto"];
             paiement: components["schemas"]["CustomerPaymentDto"];
+        };
+        AnomalySaleDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example A1-000042 */
+            numero: string;
+            /** @enum {string} */
+            statut: "VALIDEE" | "ANNULEE";
+            total: number;
+            /** @example Fodé */
+            vendeur: string;
+            client: string | null;
+            /** @example 2026-12-02T09:15:00.000Z */
+            occurredAt: string;
+        };
+        AnomalyProductDto: {
+            /** Format: uuid */
+            productId: string;
+            nom: string;
+            /** @description Stock actuel, unité de base (peut être négatif). */
+            stock: number;
+        };
+        AnomalyDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "STOCK_NEGATIF" | "PRIX_DIFFERENT" | "PRODUIT_DESACTIVE" | "DETTE_NEGATIVE" | "CODE_BARRES_EN_DOUBLE" | "MODIFICATION_CONCURRENTE" | "TELEPHONE_EN_DOUBLE" | "HORLOGE_DECALEE";
+            /** @description La raison, en français. */
+            message: string;
+            /** @example sale */
+            entityType: string;
+            /** Format: uuid */
+            entityId: string;
+            resolu: boolean;
+            resoluLe: string | null;
+            /** @example 2026-12-02T09:15:00.000Z */
+            createdAt: string;
+            /** @description La vente concernée, quand l’anomalie en est une. */
+            vente: components["schemas"]["AnomalySaleDto"] | null;
+            /** @description Les produits de la vente avec leur stock actuel (pour recompter). */
+            produits: components["schemas"]["AnomalyProductDto"][];
+        };
+        AnomaliesSummaryDto: {
+            /** @description Nombre d’anomalies à vérifier. */
+            aVerifier: number;
+        };
+        ResolveAnomalyDto: {
+            /**
+             * @description ACCEPTER : marquer comme vérifié. CORRIGER_STOCK : compter un produit de la vente puis marquer vérifié. ANNULER_VENTE : annuler la vente concernée.
+             * @enum {string}
+             */
+            action: "ACCEPTER" | "CORRIGER_STOCK" | "ANNULER_VENTE";
+            /**
+             * Format: uuid
+             * @description CORRIGER_STOCK : le produit de la vente à recompter.
+             */
+            productId?: string;
+            /**
+             * @description CORRIGER_STOCK : la quantité réellement comptée, unité de base.
+             * @example 12
+             */
+            quantiteComptee?: number;
+            /** @description ANNULER_VENTE : le motif de l’annulation (par défaut un motif standard). */
+            note?: string;
         };
     };
     responses: never;
@@ -4488,6 +4616,129 @@ export interface operations {
             };
             /** @description PAYMENT_EXCEEDS_DEBT : au-dessus de la dette (`details.resteDu`, RG-19). */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AnomaliesController_list_v1: {
+        parameters: {
+            query?: {
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+                sortBy?: string;
+                sortOrder?: "asc" | "desc";
+                /** @description true : déjà traitées ; false : à vérifier. Absent : toutes. */
+                resolu?: boolean;
+                type?: "STOCK_NEGATIF" | "PRIX_DIFFERENT" | "PRODUIT_DESACTIVE" | "DETTE_NEGATIVE" | "CODE_BARRES_EN_DOUBLE" | "MODIFICATION_CONCURRENTE" | "TELEPHONE_EN_DOUBLE" | "HORLOGE_DECALEE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Les ventes « à vérifier » (OFF-03), la plus récente d’abord, avec leur raison, la vente et le stock actuel de ses produits. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnomalyDto"][];
+                };
+            };
+        };
+    };
+    AnomaliesController_summary_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Combien de ventes sont à vérifier (pastille de l’accueil). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnomaliesSummaryDto"];
+                };
+            };
+        };
+    };
+    AnomaliesController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnomalyDto"];
+                };
+            };
+            /** @description Anomalie introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AnomaliesController_resolve_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveAnomalyDto"];
+            };
+        };
+        responses: {
+            /** @description Traite l’anomalie : ACCEPTER (vérifiée), CORRIGER_STOCK (recompte un produit de la vente) ou ANNULER_VENTE. Rien n’est supprimé. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnomalyDto"];
+                };
+            };
+            /** @description Produit ou quantité manquants, produit hors de la vente. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Anomalie introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ANOMALY_ALREADY_RESOLVED : déjà traitée. SALE_ALREADY_CANCELLED : la vente est déjà annulée. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

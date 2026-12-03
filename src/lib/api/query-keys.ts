@@ -55,6 +55,11 @@ export const keys = {
     detail: (id: string) => [...keys.sales.all, "detail", id] as const,
     sellers: () => [...keys.sales.all, "sellers"] as const,
   },
+  anomalies: {
+    all: ["anomalies"] as const,
+    list: (filters: Filters) => [...keys.anomalies.all, "list", filters] as const,
+    summary: () => [...keys.anomalies.all, "summary"] as const,
+  },
   customers: {
     all: ["customers"] as const,
     list: (filters: Filters) => [...keys.customers.all, "list", filters] as const,

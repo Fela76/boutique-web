@@ -20,6 +20,7 @@ export const API_ERROR_CODES = [
   "DISCOUNT_ABOVE_LIMIT",
   "SALE_ALREADY_CANCELLED",
   "PAYMENT_EXCEEDS_DEBT",
+  "ANOMALY_ALREADY_RESOLVED",
   // Posé par le proxy Next.js quand l'API ne répond pas.
   "BACKEND_UNREACHABLE",
   // Posé par le client quand le réseau est coupé.
