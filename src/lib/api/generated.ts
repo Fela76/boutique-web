@@ -902,6 +902,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sync/push": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SyncController_push_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/anomalies": {
         parameters: {
             query?: never;
@@ -2280,6 +2296,53 @@ export interface components {
             /** @description Le client avec sa dette mise à jour. */
             client: components["schemas"]["CustomerDto"];
             paiement: components["schemas"]["CustomerPaymentDto"];
+        };
+        PushOperationDto: {
+            /**
+             * Format: uuid
+             * @description Identifiant de l’opération créé sur l’appareil : un envoi déjà reçu n’est jamais appliqué deux fois (SYN-02).
+             */
+            opId: string;
+            /** @enum {string} */
+            type: "sale.create" | "sale.cancel" | "customer.create" | "customer.payment" | "product.create" | "product.update" | "stock.correction" | "stock.exit" | "expense.create" | "purchase.create" | "purchase.receive" | "supplier.payment";
+            /**
+             * Format: uuid
+             * @description L’objet concerné : la vente, le client, le produit…
+             */
+            entityId: string;
+            /**
+             * @description L’heure réelle de l’opération sur l’appareil.
+             * @example 2026-12-02T09:15:00.000Z
+             */
+            occurredAt: string;
+            /** @description Le corps de l’opération, comme celui de la route HTTP équivalente. */
+            payload: {
+                [key: string]: unknown;
+            };
+            /**
+             * Format: uuid
+             * @description Celui qui a fait l’opération. Un vendeur n’envoie que les siennes ; l’admin peut envoyer celles des autres.
+             */
+            userId?: string;
+        };
+        PushDto: {
+            operations: components["schemas"]["PushOperationDto"][];
+        };
+        PushResultDto: {
+            /** Format: uuid */
+            opId: string;
+            /**
+             * @description APPLIQUEE : faite. A_VERIFIER : faite, mais l’admin doit jeter un œil (SYN-07). REJETEE : refusée pour de bon (voir `erreur`). EN_ATTENTE : à renvoyer plus tard.
+             * @enum {string}
+             */
+            statut: "APPLIQUEE" | "A_VERIFIER" | "REJETEE" | "EN_ATTENTE";
+            erreur: string | null;
+            /** @description Code d’erreur métier, s’il y en a un. */
+            code: string | null;
+        };
+        PushResponseDto: {
+            /** @description Dans l’ordre de l’envoi. */
+            resultats: components["schemas"]["PushResultDto"][];
         };
         AnomalySaleDto: {
             /** Format: uuid */
@@ -4616,6 +4679,37 @@ export interface operations {
             };
             /** @description PAYMENT_EXCEEDS_DEBT : au-dessus de la dette (`details.resteDu`, RG-19). */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SyncController_push_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushDto"];
+            };
+        };
+        responses: {
+            /** @description Applique jusqu’à 100 opérations dans l’ordre. Chaque opération reçoit son résultat ; une opération déjà reçue renvoie le même résultat sans être refaite (SYN-02). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushResponseDto"];
+                };
+            };
+            /** @description Enveloppe mal formée (pas de liste, trop d’opérations). */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
