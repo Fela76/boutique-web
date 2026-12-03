@@ -37,6 +37,7 @@
     "reglages": "Réglages",
     "plus": "Plus",
     "historique": "Historique des ventes",
+    "aVerifier": "Ventes à vérifier",
     "fournisseurs": "Fournisseurs",
     "aCommander": "À commander",
     "inventaires": "Inventaires",
@@ -618,6 +619,61 @@
         "nom": "Indiquez le nom de l'entreprise (2 lettres au moins).",
         "email": "Cette adresse e-mail n'est pas valide.",
         "generale": "Impossible d'enregistrer le fournisseur."
+      }
+    }
+  },
+  "anomalies": {
+    "titre": "Ventes à vérifier",
+    "sousTitre": "Les ventes qui demandent un coup d'œil",
+    "chargement": "Chargement…",
+    "erreur": "Impossible de charger les ventes à vérifier.",
+    "reessayer": "Réessayer",
+    "rienAVerifier": "Rien à vérifier : tout est en ordre.",
+    "rienTraite": "Aucune vente traitée pour le moment.",
+    "voirPlus": "Voir plus",
+    "aVerifier": "À vérifier",
+    "traitee": "Traitée",
+    "venteAnnulee": "Vente annulée",
+    "traiter": "Traiter",
+    "stockProduit": "{nom} : stock actuel {stock}",
+    "onglets": {
+      "titre": "Affichage",
+      "aVerifier": "À vérifier",
+      "traitees": "Traitées"
+    },
+    "types": {
+      "STOCK_NEGATIF": "Stock négatif",
+      "PRIX_DIFFERENT": "Prix différent",
+      "PRODUIT_DESACTIVE": "Produit désactivé",
+      "DETTE_NEGATIVE": "Dette négative",
+      "CODE_BARRES_EN_DOUBLE": "Code-barres en double",
+      "MODIFICATION_CONCURRENTE": "Modification concurrente",
+      "TELEPHONE_EN_DOUBLE": "Téléphone en double",
+      "HORLOGE_DECALEE": "Horloge décalée"
+    },
+    "traiterFeuille": {
+      "titre": "Traiter la vente",
+      "accepter": {
+        "titre": "Tout est normal",
+        "explication": "La vente reste telle quelle : elle est marquée comme vérifiée.",
+        "bouton": "Marquer comme vérifiée"
+      },
+      "corriger": {
+        "titre": "Recompter un produit",
+        "explication": "Comptez le produit en rayon : le stock est corrigé et la vente marquée vérifiée.",
+        "compte": "{nom} : quantité comptée (stock actuel {stock})",
+        "valider": "Corriger le stock de {nom}",
+        "bouton": "Corriger"
+      },
+      "annuler": {
+        "titre": "Annuler la vente",
+        "explication": "La vente est annulée, le stock remis et la dette éventuelle effacée.",
+        "bouton": "Annuler la vente"
+      },
+      "erreurs": {
+        "deja": "Cette vente est déjà traitée.",
+        "venteAnnulee": "Cette vente est déjà annulée.",
+        "generale": "Impossible de traiter cette vente."
       }
     }
   },

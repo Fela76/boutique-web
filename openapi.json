@@ -4113,6 +4113,231 @@
           "customers"
         ]
       }
+    },
+    "/api/v1/anomalies": {
+      "get": {
+        "operationId": "AnomaliesController_list_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "resolu",
+            "required": false,
+            "in": "query",
+            "description": "true : déjà traitées ; false : à vérifier. Absent : toutes.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "STOCK_NEGATIF",
+                "PRIX_DIFFERENT",
+                "PRODUIT_DESACTIVE",
+                "DETTE_NEGATIVE",
+                "CODE_BARRES_EN_DOUBLE",
+                "MODIFICATION_CONCURRENTE",
+                "TELEPHONE_EN_DOUBLE",
+                "HORLOGE_DECALEE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Les ventes « à vérifier » (OFF-03), la plus récente d’abord, avec leur raison, la vente et le stock actuel de ses produits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AnomalyDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "anomalies"
+        ]
+      }
+    },
+    "/api/v1/anomalies/summary": {
+      "get": {
+        "operationId": "AnomaliesController_summary_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Combien de ventes sont à vérifier (pastille de l’accueil).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnomaliesSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "anomalies"
+        ]
+      }
+    },
+    "/api/v1/anomalies/{id}": {
+      "get": {
+        "operationId": "AnomaliesController_get_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnomalyDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Anomalie introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "anomalies"
+        ]
+      }
+    },
+    "/api/v1/anomalies/{id}/resolve": {
+      "post": {
+        "operationId": "AnomaliesController_resolve_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveAnomalyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Traite l’anomalie : ACCEPTER (vérifiée), CORRIGER_STOCK (recompte un produit de la vente) ou ANNULER_VENTE. Rien n’est supprimé.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnomalyDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Produit ou quantité manquants, produit hors de la vente."
+          },
+          "404": {
+            "description": "Anomalie introuvable."
+          },
+          "409": {
+            "description": "ANOMALY_ALREADY_RESOLVED : déjà traitée. SALE_ALREADY_CANCELLED : la vente est déjà annulée."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "anomalies"
+        ]
+      }
     }
   },
   "info": {
@@ -7593,6 +7818,188 @@
         "required": [
           "client",
           "paiement"
+        ]
+      },
+      "AnomalySaleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numero": {
+            "type": "string",
+            "example": "A1-000042"
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "VALIDEE",
+              "ANNULEE"
+            ]
+          },
+          "total": {
+            "type": "number"
+          },
+          "vendeur": {
+            "type": "string",
+            "example": "Fodé"
+          },
+          "client": {
+            "type": "string",
+            "nullable": true
+          },
+          "occurredAt": {
+            "type": "string",
+            "example": "2026-12-02T09:15:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "statut",
+          "total",
+          "vendeur",
+          "client",
+          "occurredAt"
+        ]
+      },
+      "AnomalyProductDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "stock": {
+            "type": "number",
+            "description": "Stock actuel, unité de base (peut être négatif)."
+          }
+        },
+        "required": [
+          "productId",
+          "nom",
+          "stock"
+        ]
+      },
+      "AnomalyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "STOCK_NEGATIF",
+              "PRIX_DIFFERENT",
+              "PRODUIT_DESACTIVE",
+              "DETTE_NEGATIVE",
+              "CODE_BARRES_EN_DOUBLE",
+              "MODIFICATION_CONCURRENTE",
+              "TELEPHONE_EN_DOUBLE",
+              "HORLOGE_DECALEE"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "La raison, en français."
+          },
+          "entityType": {
+            "type": "string",
+            "example": "sale"
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resolu": {
+            "type": "boolean"
+          },
+          "resoluLe": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-02T09:15:00.000Z"
+          },
+          "vente": {
+            "nullable": true,
+            "description": "La vente concernée, quand l’anomalie en est une.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnomalySaleDto"
+              }
+            ]
+          },
+          "produits": {
+            "description": "Les produits de la vente avec leur stock actuel (pour recompter).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnomalyProductDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "message",
+          "entityType",
+          "entityId",
+          "resolu",
+          "resoluLe",
+          "createdAt",
+          "vente",
+          "produits"
+        ]
+      },
+      "AnomaliesSummaryDto": {
+        "type": "object",
+        "properties": {
+          "aVerifier": {
+            "type": "number",
+            "description": "Nombre d’anomalies à vérifier."
+          }
+        },
+        "required": [
+          "aVerifier"
+        ]
+      },
+      "ResolveAnomalyDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "ACCEPTER",
+              "CORRIGER_STOCK",
+              "ANNULER_VENTE"
+            ],
+            "description": "ACCEPTER : marquer comme vérifié. CORRIGER_STOCK : compter un produit de la vente puis marquer vérifié. ANNULER_VENTE : annuler la vente concernée."
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "CORRIGER_STOCK : le produit de la vente à recompter."
+          },
+          "quantiteComptee": {
+            "type": "number",
+            "example": 12,
+            "description": "CORRIGER_STOCK : la quantité réellement comptée, unité de base."
+          },
+          "note": {
+            "type": "string",
+            "description": "ANNULER_VENTE : le motif de l’annulation (par défaut un motif standard)."
+          }
+        },
+        "required": [
+          "action"
         ]
       }
     }
