@@ -25,7 +25,7 @@ const user = {
 };
 
 async function fillAndSubmit(): Promise<void> {
-  await userEvent.type(screen.getByLabelText("Identifiant (téléphone)"), "622000000");
+  await userEvent.type(screen.getByLabelText("Téléphone ou nom"), "622000000");
   await userEvent.type(screen.getByLabelText("Mot de passe"), "secret1");
   await userEvent.click(screen.getByRole("button", { name: "Se connecter" }));
 }

@@ -28,6 +28,9 @@
   --sidebar-foreground: #c9cbe0;
   --sidebar-active: #f5c842;
   --sidebar-active-foreground: #262a4f;
+  --hero-start: #262a4f; /* dégradé des cartes héros (README) */
+  --hero-mid: #30355f;
+  --hero-end: #3b4072;
   --hero-from: #3b4072; /* fond dégradé de la connexion sur grand écran */
   --hero-to: #1b1e3a;
   --destructive: #b91c1c;
@@ -69,6 +72,9 @@
   --sidebar-foreground: #c9cbe0;
   --sidebar-active: #f5c842;
   --sidebar-active-foreground: #22253e;
+  --hero-start: #292d49;
+  --hero-mid: #2f3457;
+  --hero-end: #353a66;
   --hero-from: #25324f;
   --hero-to: #0b1220;
   --destructive: #f87171;
@@ -211,7 +217,12 @@ body {
 @utility hero-surface {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(120deg, var(--sidebar) 0%, var(--hero-from) 100%);
+  background: linear-gradient(
+    120deg,
+    var(--hero-start) 0%,
+    var(--hero-mid) 60%,
+    var(--hero-end) 100%
+  );
   color: var(--sidebar-foreground);
   &::before {
     content: "";

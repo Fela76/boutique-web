@@ -4,7 +4,9 @@
   },
   "connexion": {
     "titre": "Connexion",
-    "identifiant": "Identifiant (téléphone)",
+    "identifiant": "Téléphone ou nom",
+    "bienvenue": "Bienvenue",
+    "accroche": "Gestion de votre boutique",
     "motDePasse": "Mot de passe",
     "valider": "Se connecter",
     "enCours": "Connexion…",
