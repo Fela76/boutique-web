@@ -1,5 +1,6 @@
 "use client";
 
+import { Download } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useState } from "react";
@@ -18,6 +19,50 @@ const PARAMS = {
   periode: parseAsString.withDefault(DEFAULT_PERIOD),
   rapport: parseAsString.withDefault("ventes"),
 };
+
+/** Le rapport de chaque onglet côté serveur. */
+const ENDPOINTS: Record<Section, string> = {
+  ventes: "sales",
+  stock: "stock",
+  depenses: "expenses",
+  dettes: "debts",
+};
+
+/**
+ * Export PDF ou Excel du rapport affiché (RAP-05) : un simple lien de téléchargement (le navigateur
+ * envoie sa session au proxy, qui ajoute le jeton). Les dettes n'ont pas de période.
+ */
+function ExportLinks({
+  section,
+  period,
+}: {
+  section: Section;
+  period: { from: string; to: string };
+}) {
+  const t = useTranslations("rapports.export");
+  const href = (format: "pdf" | "xlsx"): string => {
+    const params = new URLSearchParams({ format });
+    if (section !== "dettes") {
+      params.set("from", period.from);
+      params.set("to", period.to);
+    }
+    return `/api/reports/${ENDPOINTS[section]}?${params.toString()}`;
+  };
+  const className =
+    "inline-flex min-h-11 items-center gap-2 rounded-md border border-border bg-background px-4 text-sm font-medium hover:bg-muted";
+  return (
+    <div className="mb-4 flex flex-wrap gap-2">
+      <a className={className} href={href("pdf")} download={`rapport-${section}.pdf`}>
+        <Download className="size-4" aria-hidden />
+        {t("pdf")}
+      </a>
+      <a className={className} href={href("xlsx")} download={`rapport-${section}.xlsx`}>
+        <Download className="size-4" aria-hidden />
+        {t("excel")}
+      </a>
+    </div>
+  );
+}
 
 /**
  * Rapports de l'administrateur (RAP-02 à RAP-04) : ventes et encaissements, meilleures ventes, stock
@@ -52,6 +97,7 @@ export function ReportsScreen() {
           />
         ) : null}
       </div>
+      <ExportLinks section={section} period={days} />
       {section === "ventes" ? <SalesSection period={days} /> : null}
       {section === "stock" ? <StockSection period={days} /> : null}
       {section === "depenses" ? <ExpensesSection period={days} /> : null}

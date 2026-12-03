@@ -4724,13 +4724,36 @@
               "example": "2026-12-31",
               "type": "string"
             }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "Absent : les chiffres en JSON. `pdf` ou `xlsx` : le même rapport en fichier à télécharger, avec l’en-tête de la boutique, la période et la date d’export (RAP-05).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pdf",
+                "xlsx"
+              ]
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Ventes et encaissements d’une période (RAP-02), par moyen de paiement, par vendeur et par jour.",
+            "description": "Ventes et encaissements d’une période (RAP-02), par moyen de paiement, par vendeur et par jour. Avec `format=pdf` ou `xlsx` : le rapport en fichier, meilleures ventes comprises (RAP-05).",
             "content": {
               "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesReportDto"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesReportDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
                 "schema": {
                   "$ref": "#/components/schemas/SalesReportDto"
                 }
@@ -4738,7 +4761,7 @@
             }
           },
           "400": {
-            "description": "Dates mal écrites ou période à l’envers."
+            "description": "Dates mal écrites, période à l’envers ou format inconnu."
           }
         },
         "security": [
@@ -4776,6 +4799,19 @@
             }
           },
           {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "Absent : les chiffres en JSON. `pdf` ou `xlsx` : le même rapport en fichier à télécharger, avec l’en-tête de la boutique, la période et la date d’export (RAP-05).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pdf",
+                "xlsx"
+              ]
+            }
+          },
+          {
             "name": "par",
             "required": false,
             "in": "query",
@@ -4803,9 +4839,19 @@
         ],
         "responses": {
           "200": {
-            "description": "Les produits les plus vendus (RAP-03).",
+            "description": "Les produits les plus vendus (RAP-03). Avec `format=pdf` ou `xlsx` : en fichier.",
             "content": {
               "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopProductsDto"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopProductsDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
                 "schema": {
                   "$ref": "#/components/schemas/TopProductsDto"
                 }
@@ -4848,6 +4894,19 @@
             }
           },
           {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "Absent : les chiffres en JSON. `pdf` ou `xlsx` : le même rapport en fichier à télécharger, avec l’en-tête de la boutique, la période et la date d’export (RAP-05).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pdf",
+                "xlsx"
+              ]
+            }
+          },
+          {
             "name": "jours",
             "required": false,
             "in": "query",
@@ -4862,9 +4921,19 @@
         ],
         "responses": {
           "200": {
-            "description": "Valeur du stock, pertes par motif sur la période, produits qui dorment.",
+            "description": "Valeur du stock, pertes par motif sur la période, produits qui dorment. Avec `format=pdf` ou `xlsx` : en fichier.",
             "content": {
               "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockReportDto"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockReportDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
                 "schema": {
                   "$ref": "#/components/schemas/StockReportDto"
                 }
@@ -4905,13 +4974,36 @@
               "example": "2026-12-31",
               "type": "string"
             }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "Absent : les chiffres en JSON. `pdf` ou `xlsx` : le même rapport en fichier à télécharger, avec l’en-tête de la boutique, la période et la date d’export (RAP-05).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pdf",
+                "xlsx"
+              ]
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Dépenses actives de la période, totaux par catégorie (RAP-04).",
+            "description": "Dépenses actives de la période, totaux par catégorie (RAP-04). Avec `format=pdf` ou `xlsx` : en fichier.",
             "content": {
               "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpensesSummaryDto"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpensesSummaryDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
                 "schema": {
                   "$ref": "#/components/schemas/ExpensesSummaryDto"
                 }
@@ -4932,12 +5024,36 @@
     "/api/v1/reports/debts": {
       "get": {
         "operationId": "ReportsController_debts_v1",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "`pdf` ou `xlsx` : le rapport en fichier.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pdf",
+                "xlsx"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Total dû par les clients et les 20 plus gros débiteurs (RAP-04).",
+            "description": "Total dû par les clients et les 20 plus gros débiteurs (RAP-04). Avec `format=pdf` ou `xlsx` : en fichier.",
             "content": {
               "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtsReportDto"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtsReportDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
                 "schema": {
                   "$ref": "#/components/schemas/DebtsReportDto"
                 }

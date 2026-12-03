@@ -178,6 +178,30 @@ describe("ReportsScreen", () => {
     expect(screen.queryByRole("radio", { name: "Cette année" })).not.toBeInTheDocument();
   });
 
+  it("exporte le rapport affiché en PDF ou Excel, avec la période choisie", async () => {
+    setup("?rapport=stock&periode=jour");
+
+    const pdf = await screen.findByRole("link", { name: "Exporter en PDF" });
+    const url = new URL(pdf.getAttribute("href") ?? "", "http://x");
+    expect(url.pathname).toBe("/api/reports/stock");
+    expect(url.searchParams.get("format")).toBe("pdf");
+    expect(url.searchParams.get("from")).toBe(url.searchParams.get("to"));
+    expect(pdf).toHaveAttribute("download", "rapport-stock.pdf");
+    const excel = screen.getByRole("link", { name: "Exporter en Excel" });
+    expect(
+      new URL(excel.getAttribute("href") ?? "", "http://x").searchParams.get("format"),
+    ).toBe("xlsx");
+  });
+
+  it("l'export des dettes n'envoie pas de période (l'API la refuserait)", async () => {
+    setup("?rapport=dettes");
+
+    const pdf = await screen.findByRole("link", { name: "Exporter en PDF" });
+    const url = new URL(pdf.getAttribute("href") ?? "", "http://x");
+    expect(url.pathname).toBe("/api/reports/debts");
+    expect([...url.searchParams.keys()]).toEqual(["format"]);
+  });
+
   it("une erreur de chargement est dite", async () => {
     setup("", { "GET /api/reports/sales": apiError(500, "INTERNAL", "Erreur") });
 

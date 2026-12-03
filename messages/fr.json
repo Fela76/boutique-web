@@ -243,6 +243,10 @@
     "titre": "Rapports",
     "sousTitre": "Ventes, stock, dépenses et dettes",
     "rapport": "Rapport",
+    "export": {
+      "pdf": "Exporter en PDF",
+      "excel": "Exporter en Excel"
+    },
     "sections": {
       "ventes": "Ventes",
       "stock": "Stock",
