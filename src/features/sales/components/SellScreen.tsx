@@ -21,6 +21,7 @@ import {
 import { CartList } from "./CartList";
 import { CheckoutSheet } from "./CheckoutSheet";
 import { ProductPicker } from "./ProductPicker";
+import { ReceiptView } from "./ReceiptView";
 
 /** Écran « Vendre » : chercher ou scanner, remplir le panier, encaisser. Tout marche sans réseau. */
 export function SellScreen() {
@@ -44,6 +45,7 @@ export function SellScreen() {
     return (
       <SaleDone
         sale={done}
+        seller={user?.nom ?? null}
         onNew={() => {
           setDone(null);
           setLines([]);
@@ -107,7 +109,15 @@ export function SellScreen() {
   );
 }
 
-function SaleDone({ sale, onNew }: { sale: LocalSale; onNew: () => void }) {
+function SaleDone({
+  sale,
+  seller,
+  onNew,
+}: {
+  sale: LocalSale;
+  seller: string | null;
+  onNew: () => void;
+}) {
   const t = useTranslations("vente.fait");
   return (
     <div className="flex flex-col items-center gap-4 py-10 text-center">
@@ -123,6 +133,9 @@ function SaleDone({ sale, onNew }: { sale: LocalSale; onNew: () => void }) {
         <p>{t("resteDu", { montant: formatGNF(sale.resteDu) })}</p>
       ) : null}
       <p className="text-sm text-muted-foreground">{t("enAttente")}</p>
+      <div className="w-full max-w-sm text-left">
+        <ReceiptView sale={sale} seller={seller} />
+      </div>
       <Button className="h-12 px-8" onClick={onNew}>
         {t("nouvelle")}
       </Button>
