@@ -17,6 +17,18 @@ const config: NextConfig = {
   },
   turbopack: { root: import.meta.dirname },
   images: { remotePatterns: [] },
+  async headers() {
+    return [
+      {
+        // Le navigateur doit toujours revoir sw.js : c’est lui qui annonce les mises à jour.
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
+    ];
+  },
 };
 
 export default withNextIntl(config);
