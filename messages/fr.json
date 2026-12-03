@@ -47,6 +47,20 @@
     "utilisateurs": "Utilisateurs",
     "deconnexion": "Se déconnecter"
   },
+  "menuCourt": {
+    "accueil": "Accueil",
+    "vendre": "Vendre",
+    "ventesDuJour": "Ventes",
+    "mesVentes": "Ventes",
+    "stock": "Stock",
+    "produits": "Produits",
+    "clients": "Clients",
+    "achats": "Achats",
+    "depenses": "Dépenses",
+    "rapports": "Rapports",
+    "synchro": "Synchro",
+    "reglages": "Réglages"
+  },
   "navigation": {
     "principale": "Menu principal",
     "scanner": "Scanner un produit",

@@ -57,10 +57,10 @@ describe("menu tablette et ordinateur", () => {
 });
 
 describe("barre du bas du téléphone", () => {
-  it("administrateur : Accueil, Vendre | Ventes du jour, Plus", () => {
+  it("administrateur : Accueil, Ventes du jour | Vendre, Plus", () => {
     const { left, right } = phoneTabs(admin);
-    expect(labels(left)).toEqual(["accueil", "vendre"]);
-    expect(labels(right)).toEqual(["ventesDuJour", "plus"]);
+    expect(labels(left)).toEqual(["accueil", "ventesDuJour"]);
+    expect(labels(right)).toEqual(["vendre", "plus"]);
   });
 
   it("vendeur : Vendre, Mes ventes | Produits", () => {

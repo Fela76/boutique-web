@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Store } from "lucide-react";
+import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -8,8 +8,10 @@ import { ConnectionIndicator } from "@/components/shared/ConnectionIndicator";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { isActive, MAIN_NAV, visibleItems } from "@/config/navigation";
+import { useBoutiqueInfo } from "@/features/sales/api/useBoutiqueInfo";
 import type { SessionUser } from "@/lib/auth/session-user";
 import { cn } from "@/lib/utils";
+import { BrandMark } from "./BrandMark";
 import { useLogout } from "./use-logout";
 
 const ON_DARK = "text-sidebar-foreground hover:bg-sidebar-foreground/10";
@@ -19,14 +21,20 @@ export function Sidebar({ user }: { user: SessionUser }) {
   const t = useTranslations();
   const pathname = usePathname();
   const logout = useLogout();
+  const boutique = useBoutiqueInfo();
 
   return (
     <aside className="sticky top-0 hidden h-dvh w-[236px] shrink-0 flex-col gap-4 overflow-y-auto bg-sidebar p-4 xl:flex">
       <div className="flex items-center gap-3">
-        <span className="flex size-10 items-center justify-center rounded-md bg-accent text-accent-foreground">
-          <Store className="size-5" aria-hidden />
-        </span>
-        <span className="text-lg font-bold text-sidebar-foreground">{t("app.nom")}</span>
+        <BrandMark />
+        <div className="min-w-0">
+          <p className="text-lg font-extrabold leading-tight text-sidebar-foreground">
+            {t("app.nom")}
+          </p>
+          {boutique !== undefined ? (
+            <p className="truncate text-xs text-sidebar-foreground/80">{boutique.nom}</p>
+          ) : null}
+        </div>
       </div>
       {/* Pastille sur fond de carte : lisible sur le bleu nuit, en clair comme en sombre. */}
       <div className="self-start rounded-full bg-card">
@@ -42,9 +50,9 @@ export function Sidebar({ user }: { user: SessionUser }) {
                   href={item.href}
                   aria-current={on ? "page" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-md px-3 text-base",
+                    "press flex min-h-11 items-center gap-3 rounded-[14px] px-3 text-[15px] transition-colors duration-200",
                     on
-                      ? "bg-sidebar-active font-bold text-sidebar-active-foreground"
+                      ? "bg-sidebar-active font-extrabold text-sidebar-active-foreground"
                       : "font-medium text-sidebar-foreground hover:bg-sidebar-foreground/10",
                   )}
                 >
