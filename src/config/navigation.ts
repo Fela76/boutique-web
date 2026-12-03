@@ -178,6 +178,7 @@ const IMPLEMENTED_HREFS: readonly string[] = [
   "/accueil",
   "/vente",
   "/ventes",
+  "/ventes/historique",
   "/produits",
   "/clients",
   "/plus",

@@ -790,6 +790,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sales/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SalesController_export_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sales/{id}/cancel": {
         parameters: {
             query?: never;
@@ -4001,7 +4017,7 @@ export interface operations {
             query?: {
                 page?: components["schemas"]["Object"];
                 limit?: components["schemas"]["Object"];
-                sortBy?: string;
+                sortBy?: "date" | "total";
                 sortOrder?: "asc" | "desc";
                 /** @description Début de la période (inclus). */
                 from?: string;
@@ -4012,6 +4028,21 @@ export interface operations {
                 /** @description Les ventes qui contiennent ce produit (scan d’un code-barres). */
                 productId?: string;
                 statut?: "VALIDEE" | "ANNULEE";
+                /** @description Les ventes de ce vendeur (admin ; un vendeur ne voit que les siennes). */
+                vendeurId?: string;
+                /** @description Les ventes faites sur cet appareil. */
+                deviceId?: string;
+                /** @description Les ventes payées, en tout ou en partie, avec ce moyen. */
+                moyen?: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+                /** @description Comptant : rien n’est dû ; crédit : il reste un montant dû. */
+                type?: "COMPTANT" | "CREDIT";
+                customerId?: string;
+                /** @description Les ventes qui contiennent un produit de cette catégorie. */
+                categoryId?: string;
+                /** @description Total minimum, GNF. */
+                minTotal?: number;
+                /** @description Total maximum, GNF. */
+                maxTotal?: number;
             };
             header?: never;
             path?: never;
@@ -4080,7 +4111,7 @@ export interface operations {
             query?: {
                 page?: components["schemas"]["Object"];
                 limit?: components["schemas"]["Object"];
-                sortBy?: string;
+                sortBy?: "date" | "total";
                 sortOrder?: "asc" | "desc";
                 /** @description Début de la période (inclus). */
                 from?: string;
@@ -4091,6 +4122,21 @@ export interface operations {
                 /** @description Les ventes qui contiennent ce produit (scan d’un code-barres). */
                 productId?: string;
                 statut?: "VALIDEE" | "ANNULEE";
+                /** @description Les ventes de ce vendeur (admin ; un vendeur ne voit que les siennes). */
+                vendeurId?: string;
+                /** @description Les ventes faites sur cet appareil. */
+                deviceId?: string;
+                /** @description Les ventes payées, en tout ou en partie, avec ce moyen. */
+                moyen?: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+                /** @description Comptant : rien n’est dû ; crédit : il reste un montant dû. */
+                type?: "COMPTANT" | "CREDIT";
+                customerId?: string;
+                /** @description Les ventes qui contiennent un produit de cette catégorie. */
+                categoryId?: string;
+                /** @description Total minimum, GNF. */
+                minTotal?: number;
+                /** @description Total maximum, GNF. */
+                maxTotal?: number;
             };
             header?: never;
             path?: never;
@@ -4142,6 +4188,57 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    SalesController_export_v1: {
+        parameters: {
+            query: {
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+                sortBy?: "date" | "total";
+                sortOrder?: "asc" | "desc";
+                /** @description Début de la période (inclus). */
+                from?: string;
+                /** @description Fin de la période (incluse). */
+                to?: string;
+                /** @description Numéro du reçu, nom du client ou nom d’un produit vendu. */
+                search?: string;
+                /** @description Les ventes qui contiennent ce produit (scan d’un code-barres). */
+                productId?: string;
+                statut?: "VALIDEE" | "ANNULEE";
+                /** @description Les ventes de ce vendeur (admin ; un vendeur ne voit que les siennes). */
+                vendeurId?: string;
+                /** @description Les ventes faites sur cet appareil. */
+                deviceId?: string;
+                /** @description Les ventes payées, en tout ou en partie, avec ce moyen. */
+                moyen?: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+                /** @description Comptant : rien n’est dû ; crédit : il reste un montant dû. */
+                type?: "COMPTANT" | "CREDIT";
+                customerId?: string;
+                /** @description Les ventes qui contiennent un produit de cette catégorie. */
+                categoryId?: string;
+                /** @description Total minimum, GNF. */
+                minTotal?: number;
+                /** @description Total maximum, GNF. */
+                maxTotal?: number;
+                format: "pdf" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La liste filtrée (mêmes filtres et tri que `GET /sales`) en PDF ou en Excel, 5 000 lignes au plus (HIS-03). Admin seulement. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
             };
         };
     };

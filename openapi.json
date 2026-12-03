@@ -2996,7 +2996,12 @@
             "required": false,
             "in": "query",
             "schema": {
-              "type": "string"
+              "default": "date",
+              "type": "string",
+              "enum": [
+                "date",
+                "total"
+              ]
             }
           },
           {
@@ -3061,6 +3066,90 @@
                 "VALIDEE",
                 "ANNULEE"
               ]
+            }
+          },
+          {
+            "name": "vendeurId",
+            "required": false,
+            "in": "query",
+            "description": "Les ventes de ce vendeur (admin ; un vendeur ne voit que les siennes).",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "deviceId",
+            "required": false,
+            "in": "query",
+            "description": "Les ventes faites sur cet appareil.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "moyen",
+            "required": false,
+            "in": "query",
+            "description": "Les ventes payées, en tout ou en partie, avec ce moyen.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ESPECES",
+                "ORANGE_MONEY",
+                "MTN_MOMO"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Comptant : rien n’est dû ; crédit : il reste un montant dû.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "COMPTANT",
+                "CREDIT"
+              ]
+            }
+          },
+          {
+            "name": "customerId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "description": "Les ventes qui contiennent un produit de cette catégorie.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "minTotal",
+            "required": false,
+            "in": "query",
+            "description": "Total minimum, GNF.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "maxTotal",
+            "required": false,
+            "in": "query",
+            "description": "Total maximum, GNF.",
+            "schema": {
+              "type": "number"
             }
           }
         ],
@@ -3170,7 +3259,12 @@
             "required": false,
             "in": "query",
             "schema": {
-              "type": "string"
+              "default": "date",
+              "type": "string",
+              "enum": [
+                "date",
+                "total"
+              ]
             }
           },
           {
@@ -3236,6 +3330,90 @@
                 "ANNULEE"
               ]
             }
+          },
+          {
+            "name": "vendeurId",
+            "required": false,
+            "in": "query",
+            "description": "Les ventes de ce vendeur (admin ; un vendeur ne voit que les siennes).",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "deviceId",
+            "required": false,
+            "in": "query",
+            "description": "Les ventes faites sur cet appareil.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "moyen",
+            "required": false,
+            "in": "query",
+            "description": "Les ventes payées, en tout ou en partie, avec ce moyen.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ESPECES",
+                "ORANGE_MONEY",
+                "MTN_MOMO"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Comptant : rien n’est dû ; crédit : il reste un montant dû.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "COMPTANT",
+                "CREDIT"
+              ]
+            }
+          },
+          {
+            "name": "customerId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "description": "Les ventes qui contiennent un produit de cette catégorie.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "minTotal",
+            "required": false,
+            "in": "query",
+            "description": "Total minimum, GNF.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "maxTotal",
+            "required": false,
+            "in": "query",
+            "description": "Total maximum, GNF.",
+            "schema": {
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -3289,6 +3467,242 @@
           },
           "404": {
             "description": "Aucune vente avec ce numéro."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sales"
+        ]
+      }
+    },
+    "/api/v1/sales/export": {
+      "get": {
+        "operationId": "SalesController_export_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "date",
+              "type": "string",
+              "enum": [
+                "date",
+                "total"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Début de la période (inclus).",
+            "schema": {
+              "example": "2026-12-02T00:00:00.000Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Fin de la période (incluse).",
+            "schema": {
+              "example": "2026-12-02T23:59:59.999Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Numéro du reçu, nom du client ou nom d’un produit vendu.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "productId",
+            "required": false,
+            "in": "query",
+            "description": "Les ventes qui contiennent ce produit (scan d’un code-barres).",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "statut",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "VALIDEE",
+                "ANNULEE"
+              ]
+            }
+          },
+          {
+            "name": "vendeurId",
+            "required": false,
+            "in": "query",
+            "description": "Les ventes de ce vendeur (admin ; un vendeur ne voit que les siennes).",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "deviceId",
+            "required": false,
+            "in": "query",
+            "description": "Les ventes faites sur cet appareil.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "moyen",
+            "required": false,
+            "in": "query",
+            "description": "Les ventes payées, en tout ou en partie, avec ce moyen.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ESPECES",
+                "ORANGE_MONEY",
+                "MTN_MOMO"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Comptant : rien n’est dû ; crédit : il reste un montant dû.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "COMPTANT",
+                "CREDIT"
+              ]
+            }
+          },
+          {
+            "name": "customerId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "description": "Les ventes qui contiennent un produit de cette catégorie.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "minTotal",
+            "required": false,
+            "in": "query",
+            "description": "Total minimum, GNF.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "maxTotal",
+            "required": false,
+            "in": "query",
+            "description": "Total maximum, GNF.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "format",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pdf",
+                "xlsx"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La liste filtrée (mêmes filtres et tri que `GET /sales`) en PDF ou en Excel, 5 000 lignes au plus (HIS-03). Admin seulement.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           }
         },
         "security": [

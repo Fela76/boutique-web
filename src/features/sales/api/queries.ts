@@ -10,6 +10,7 @@ import {
   type UseMutationResult,
   type UseQueryResult,
 } from "@tanstack/react-query";
+import * as z from "zod";
 import { api, type Page } from "@/lib/api/client";
 import { keys } from "@/lib/api/query-keys";
 import {
@@ -23,6 +24,8 @@ import {
 } from "./schemas";
 
 const PAGE_SIZE = 20;
+
+const sellerSchema = z.object({ id: z.string(), nom: z.string() });
 
 /** `GET /sales` : les ventes de la période, 20 par page ; la suivante s'ajoute avec « Voir plus ». */
 export function useSales(
@@ -72,5 +75,15 @@ export function useCancelSale(
       // Le stock a changé : les écrans de stock et de produits se relisent.
       await queryClient.invalidateQueries({ queryKey: keys.stock.all });
     },
+  });
+}
+
+/** Les vendeurs proposés dans le filtre de l'historique (admin). */
+export function useSellerChoices(): UseQueryResult<{ id: string; nom: string }[]> {
+  return useQuery({
+    queryKey: keys.sales.sellers(),
+    queryFn: async () =>
+      (await api.getPage("/users", sellerSchema, { limit: 100 })).items,
+    staleTime: 10 * 60 * 1000,
   });
 }
