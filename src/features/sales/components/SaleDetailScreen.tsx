@@ -15,6 +15,7 @@ import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { formatDateTime } from "@/lib/format";
 import { getDb, type LocalSale } from "@/lib/offline/db";
+import { cancelSaleLocally } from "@/lib/offline/offline-ops";
 import { useCancelSale, useSale } from "../api/queries";
 import type { Sale } from "../api/schemas";
 import { ReceiptView } from "./ReceiptView";
@@ -70,15 +71,7 @@ export function SaleDetailScreen({ id }: { id: string }) {
   if (sale.isError) {
     // Pas (encore) sur le serveur, ou hors ligne : la vente de cet appareil, si elle y est.
     if (local !== undefined) {
-      return (
-        <>
-          <ScreenHeader title={t("titre")} backHref="/ventes" />
-          <p className="mb-3">
-            <StatusBadge tone="warning">{t("enAttente")}</StatusBadge>
-          </p>
-          <ReceiptView sale={local} seller={null} />
-        </>
-      );
+      return <LocalDetail sale={local} />;
     }
     const notFound = isApiError(sale.error) && sale.error.status === 404;
     return (
@@ -149,14 +142,19 @@ function CancelSheet({
   numero,
   open,
   onClose,
+  local = false,
 }: {
   id: string;
   numero: string;
   open: boolean;
   onClose: () => void;
+  /** Vente présente seulement sur cet appareil : l'annulation est faite ici et part plus tard (SYN-11). */
+  local?: boolean;
 }) {
   const t = useTranslations("ventesJour.annulation");
   const cancel = useCancelSale(id);
+  const user = useCurrentUser().data;
+  const [localPending, setLocalPending] = useState(false);
   const [motif, setMotif] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -167,6 +165,22 @@ function CancelSheet({
       return;
     }
     setError(null);
+    if (local && user !== undefined) {
+      setLocalPending(true);
+      void cancelSaleLocally(getDb(), {
+        saleId: id,
+        motif: motif.trim(),
+        actor: { userId: user.id, deviceId: user.deviceId },
+      }).then((outcome) => {
+        setLocalPending(false);
+        if (outcome === "cancelled") onClose();
+        else
+          setError(
+            outcome === "alreadyCancelled" ? t("erreurs.deja") : t("erreurs.generale"),
+          );
+      });
+      return;
+    }
     cancel.mutate(
       { motif: motif.trim() },
       {
@@ -196,10 +210,60 @@ function CancelSheet({
           />
         </div>
         <FormError message={error} />
-        <Button type="submit" size="lg" variant="destructive" disabled={cancel.isPending}>
-          {cancel.isPending ? t("enCours") : t("valider")}
+        <Button
+          type="submit"
+          size="lg"
+          variant="destructive"
+          disabled={cancel.isPending || localPending}
+        >
+          {cancel.isPending || localPending ? t("enCours") : t("valider")}
         </Button>
       </form>
     </FullScreenSheet>
+  );
+}
+
+/** Une vente qui n'est (encore) que sur cet appareil : reçu provisoire, et annulation par l'admin même sans réseau. */
+function LocalDetail({ sale }: { sale: LocalSale }) {
+  const t = useTranslations("ventesJour.detail");
+  const user = useCurrentUser().data;
+  const [cancelling, setCancelling] = useState(false);
+  return (
+    <>
+      <ScreenHeader title={t("titre")} backHref="/ventes" />
+      <p className="mb-3">
+        <StatusBadge tone="warning">{t("enAttente")}</StatusBadge>
+      </p>
+      {sale.annulee !== undefined ? (
+        <p
+          role="status"
+          className="mb-4 rounded-md bg-destructive-muted p-3 text-sm text-destructive"
+        >
+          <span className="font-semibold">{t("annulee")}</span>{" "}
+          {t("annulationLocale", {
+            date: formatDateTime(sale.annulee.le),
+            motif: sale.annulee.motif,
+          })}
+        </p>
+      ) : null}
+      <ReceiptView sale={sale} seller={null} />
+      {sale.annulee === undefined && can(user, "sales.cancel") ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-4 h-12 w-full text-destructive"
+          onClick={() => setCancelling(true)}
+        >
+          {t("annuler")}
+        </Button>
+      ) : null}
+      <CancelSheet
+        id={sale.id}
+        numero={sale.id.slice(0, 8).toUpperCase()}
+        open={cancelling}
+        onClose={() => setCancelling(false)}
+        local
+      />
+    </>
   );
 }

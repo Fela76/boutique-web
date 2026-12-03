@@ -7,7 +7,11 @@ import {
 } from "@tanstack/react-query";
 import * as z from "zod";
 import { api } from "@/lib/api/client";
+import { isOfflineError } from "@/lib/api/errors";
 import { keys } from "@/lib/api/query-keys";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { getDb } from "@/lib/offline/db";
+import { queueStockCorrection } from "@/lib/offline/offline-ops";
 
 export const CORRECTION_REASONS = [
   "PRODUIT_ENDOMMAGE",
@@ -41,9 +45,21 @@ export function useCorrectStock(): UseMutationResult<
   CorrectionPayload
 > {
   const queryClient = useQueryClient();
+  const user = useCurrentUser().data;
   return useMutation({
-    mutationFn: (payload: CorrectionPayload) =>
-      api.post("/stock/corrections", payload, correctionSchema),
+    mutationFn: async (payload: CorrectionPayload) => {
+      try {
+        return await api.post("/stock/corrections", payload, correctionSchema);
+      } catch (error) {
+        // Sans réseau, la correction est gardée sur l'appareil et part au retour d'Internet (SYN-15).
+        if (!isOfflineError(error) || user === undefined) throw error;
+        const { ecart } = await queueStockCorrection(getDb(), {
+          ...payload,
+          actor: { userId: user.id, deviceId: user.deviceId },
+        });
+        return { ecart, valeurEcart: 0, mouvement: null };
+      }
+    },
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: keys.products.all }),

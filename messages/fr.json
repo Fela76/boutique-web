@@ -72,7 +72,49 @@
   },
   "connexionReseau": {
     "enLigne": "En ligne",
-    "horsLigne": "Hors ligne"
+    "horsLigne": "Hors ligne",
+    "erreur": "Erreur de synchronisation"
+  },
+  "synchro": {
+    "titre": "Synchronisation",
+    "sousTitre": "Vos opérations et le serveur",
+    "alerte24h": "Des opérations attendent d'être envoyées depuis plus de 24 heures. Connectez cet appareil à Internet dès que possible : tant qu'elles ne sont pas envoyées, elles n'existent que sur cet appareil.",
+    "jamais": "Pas encore synchronisé sur cet appareil.",
+    "derniere": "Dernière synchronisation : {date}",
+    "synchroniser": "Synchroniser maintenant",
+    "reessayer": "Réessayer les opérations en erreur",
+    "aVerifier": "Ventes à vérifier",
+    "phase": {
+      "idle": "Tout est à jour",
+      "syncing": "Synchronisation en cours…",
+      "offline": "Hors ligne : les opérations partiront au retour d'Internet",
+      "error": "Le serveur n'a pas répondu : nouvelle tentative automatique"
+    },
+    "file": {
+      "titre": "{count, plural, =0 {Aucune opération en attente} one {# opération en attente} other {# opérations en attente}}",
+      "vide": "Tout a été envoyé."
+    },
+    "statut": {
+      "pending": "En attente",
+      "sending": "Envoi…",
+      "error": "À renvoyer",
+      "rejected": "Refusée"
+    },
+    "types": {
+      "sale_create": "Vente",
+      "sale_cancel": "Annulation de vente",
+      "customer_create": "Nouveau client",
+      "customer_payment": "Remboursement de dette",
+      "product_create": "Nouveau produit",
+      "product_update": "Modification de produit",
+      "stock_correction": "Correction de stock",
+      "stock_exit": "Sortie de stock",
+      "expense_create": "Dépense",
+      "purchase_create": "Achat",
+      "purchase_receive": "Réception",
+      "supplier_payment": "Paiement fournisseur"
+    },
+    "deconnexionBloquee": "Des opérations attendent d'être envoyées : la déconnexion est impossible tant qu'elles ne sont pas parties. Connectez-vous à Internet puis réessayez."
   },
   "accueil": {
     "bonjour": "Bonjour {nom}",
@@ -763,6 +805,7 @@
       "enAttente": "En attente d'envoi : le reçu est provisoire",
       "annulee": "Vente annulée.",
       "annulation": "Le {date} par {par} : {motif}",
+      "annulationLocale": "Le {date} : {motif}. L'annulation partira vers le serveur avec la vente.",
       "annuler": "Annuler la vente"
     },
     "annulation": {

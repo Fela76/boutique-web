@@ -24,7 +24,8 @@ interface CheckoutSheetProps {
   lines: readonly CartLine[];
   user: { id: string; deviceId: string | null };
   /** Seul l'admin saisit une remise : le plafond du vendeur est contrôlé par le serveur (RG-04). */
-  canDiscount: boolean;
+  /** Plafond de remise en % : 100 pour l'admin, celui de la boutique pour un vendeur, 0 : pas de remise (RG-04). */
+  discountPct: number;
   onClose: () => void;
   onDone: (sale: LocalSale) => void;
 }
@@ -49,7 +50,7 @@ export function CheckoutSheet(props: CheckoutSheetProps) {
   );
 }
 
-function CheckoutBody({ lines, user, canDiscount, onDone }: CheckoutSheetProps) {
+function CheckoutBody({ lines, user, discountPct, onDone }: CheckoutSheetProps) {
   const t = useTranslations("vente");
   const [state, setState] = useState<CheckoutState>(INITIAL);
   const [customerId, setCustomerId] = useState<string | null>(null);
@@ -60,7 +61,7 @@ function CheckoutBody({ lines, user, canDiscount, onDone }: CheckoutSheetProps) 
     [],
     [],
   );
-  const view = viewCheckout(lines, state, canDiscount);
+  const view = viewCheckout(lines, state, discountPct > 0, discountPct);
   const customer = customers.find((c) => c.id === customerId) ?? null;
 
   async function submit(event: FormEvent): Promise<void> {
@@ -96,7 +97,7 @@ function CheckoutBody({ lines, user, canDiscount, onDone }: CheckoutSheetProps) 
         <span className="text-3xl font-bold">{formatGNF(view.total)}</span>
       </p>
 
-      {canDiscount ? (
+      {discountPct > 0 ? (
         <MoneyField
           label={t("paiement.remise")}
           value={state.remiseText}

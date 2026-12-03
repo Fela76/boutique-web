@@ -72,3 +72,21 @@ describe("viewCheckout", () => {
     expect(viewCheckout([savon(4)], state({ remiseText: "99999" }), true).total).toBe(0);
   });
 });
+
+describe("viewCheckout — plafond de remise du vendeur (RG-04)", () => {
+  it("la remise est limitée à un pourcentage du sous-total", () => {
+    // 10 000 GNF de sous-total, plafond 10 % : 1 000 au plus.
+    expect(viewCheckout([savon(4)], state({ remiseText: "5000" }), true, 10).total).toBe(
+      9_000,
+    );
+    expect(viewCheckout([savon(4)], state({ remiseText: "500" }), true, 10).total).toBe(
+      9_500,
+    );
+  });
+
+  it("plafond à 0 : aucune remise, même demandée", () => {
+    expect(viewCheckout([savon(4)], state({ remiseText: "500" }), false, 0).total).toBe(
+      10_000,
+    );
+  });
+});
