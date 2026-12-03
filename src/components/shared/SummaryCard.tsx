@@ -9,18 +9,15 @@ interface SummaryCardProps {
   className?: string;
 }
 
-/** Carte de résumé bleu nuit en haut des listes (total des dettes, valeur du stock…). */
+/** Carte héros bleu nuit en haut des listes (total des dettes, valeur du stock…). */
 export function SummaryCard({ label, value, hint, className }: SummaryCardProps) {
   return (
-    <section
-      className={cn(
-        "rounded-card bg-linear-to-br from-sidebar to-hero-from p-5 text-sidebar-foreground shadow-sm",
-        className,
-      )}
-    >
-      <p className="text-sm font-medium">{label}</p>
-      <p className="mt-1 text-3xl font-extrabold text-sidebar-active">{value}</p>
-      {hint !== undefined ? <p className="mt-1 text-sm">{hint}</p> : null}
+    <section className={cn("hero-surface rounded-card p-5 shadow-card", className)}>
+      <div className="relative">
+        <p className="text-sm font-medium">{label}</p>
+        <p className="mt-1 text-3xl font-extrabold tabular-nums text-white">{value}</p>
+        {hint !== undefined ? <p className="mt-1 text-sm">{hint}</p> : null}
+      </div>
     </section>
   );
 }

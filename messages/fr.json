@@ -50,6 +50,7 @@
   "navigation": {
     "principale": "Menu principal",
     "scanner": "Scanner un produit",
+    "scannerCourt": "Scanner",
     "retour": "Retour",
     "fermer": "Fermer"
   },
