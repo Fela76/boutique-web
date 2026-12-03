@@ -14,10 +14,11 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * Barre du bas du téléphone : deux onglets, le bouton rond de scan au centre,
- * puis les autres onglets. Le scan ouvre l'écran de vente (étape 3).
+ * Barre du bas du téléphone : deux onglets, le bouton rond jaune du Scanner au
+ * centre (il ouvre la fenêtre de scan), puis les autres onglets. L'onglet
+ * actif est une pastille jaune.
  */
-export function BottomBar({ user }: { user: NavUser }) {
+export function BottomBar({ user, onScan }: { user: NavUser; onScan: () => void }) {
   const t = useTranslations();
   const pathname = usePathname();
   const { left, right } = phoneTabs(user);
@@ -41,13 +42,19 @@ export function BottomBar({ user }: { user: NavUser }) {
         key={tab.label}
         href={tab.href}
         aria-current={on ? "page" : undefined}
-        className={cn(
-          "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-xs",
-          on ? "font-bold text-sidebar-active" : "font-semibold text-sidebar-foreground",
-        )}
+        className="press flex min-h-14 flex-1 items-center justify-center px-0.5"
       >
-        <tab.icon className="size-[22px]" aria-hidden />
-        {t(`menu.${tab.label}`)}
+        <span
+          className={cn(
+            "flex w-full flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[11px] leading-tight transition-colors duration-200",
+            on
+              ? "bg-sidebar-active font-extrabold text-sidebar-active-foreground"
+              : "font-semibold text-sidebar-foreground",
+          )}
+        >
+          <tab.icon className="size-[22px]" aria-hidden />
+          {t(`menu.${tab.label}`)}
+        </span>
       </Link>
     );
   }
@@ -55,16 +62,17 @@ export function BottomBar({ user }: { user: NavUser }) {
   return (
     <nav
       aria-label={t("navigation.principale")}
-      className="fixed inset-x-0 bottom-0 z-40 flex items-end bg-sidebar px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex items-end rounded-t-[26px] bg-sidebar px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:hidden"
     >
       {left.map(renderTab)}
-      <Link
-        href="/vente"
-        className="-mt-5 mb-2 flex size-14 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg"
+      <button
+        type="button"
+        onClick={onScan}
+        className="press -mt-7 mb-1.5 flex size-16 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-modal transition-colors hover:bg-accent-hover"
       >
         <ScanBarcode className="size-7" aria-hidden />
         <span className="sr-only">{t("navigation.scanner")}</span>
-      </Link>
+      </button>
       {right.map(renderTab)}
     </nav>
   );

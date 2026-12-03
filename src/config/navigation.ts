@@ -235,7 +235,7 @@ function find(label: NavLabel): NavItem {
 export function phoneTabs(user: NavUser): { left: NavItem[]; right: NavItem[] } {
   const tabs =
     user.role === "ADMIN"
-      ? [find("accueil"), find("vendre"), find("ventesDuJour"), MORE_TAB]
+      ? [find("accueil"), find("ventesDuJour"), find("vendre"), MORE_TAB]
       : [find("vendre"), find("mesVentes"), find("produits")];
   const visible = visibleItems(user, tabs);
   return { left: visible.slice(0, 2), right: visible.slice(2) };
@@ -244,4 +244,23 @@ export function phoneTabs(user: NavUser): { left: NavItem[]; right: NavItem[] } 
 /** Un lien est actif sur sa page et sous elle (`/ventes` n'active pas `/vente`). */
 export function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/**
+ * Écrans où le bouton Scanner flottant n'apparaît pas : Encaisser, Reçu,
+ * formulaires et changement de mot de passe (la Connexion est hors du cadre).
+ */
+const NO_SCAN_PATTERNS: readonly RegExp[] = [
+  /\/encaisser$/,
+  /\/recu$/,
+  /\/nouveau$/,
+  /\/modifier$/,
+  /\/importer$/,
+  /\/receptionner$/,
+  /\/sortie$/,
+  /^\/changer-mot-de-passe$/,
+];
+
+export function showsFloatingScan(pathname: string): boolean {
+  return !NO_SCAN_PATTERNS.some((pattern) => pattern.test(pathname));
 }

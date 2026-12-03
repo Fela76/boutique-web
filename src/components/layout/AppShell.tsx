@@ -3,10 +3,13 @@
 import { LogOut } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ConnectionIndicator } from "@/components/shared/ConnectionIndicator";
+import { FloatingScanButton } from "@/components/shared/FloatingScanButton";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Button } from "@/components/ui/button";
+import { showsFloatingScan } from "@/config/navigation";
+import { ScanSheet } from "@/features/products/components/ScanSheet";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useSyncRuntime } from "@/lib/offline/use-sync-runtime";
 import { cn } from "@/lib/utils";
@@ -40,6 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }, [user, pathname, router]);
 
+  const [scanOpen, setScanOpen] = useState(false);
   const fullWidth = FULL_WIDTH_PATHS.includes(pathname);
 
   return (
@@ -47,11 +51,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       {user !== undefined ? <SideRail user={user} /> : null}
       {user !== undefined ? <Sidebar user={user} /> : null}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 xl:hidden">
+        <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 md:hidden">
           <span className="text-lg font-semibold">{t("app.nom")}</span>
           <div className="flex items-center gap-2">
             <ConnectionIndicator />
-            <span className="flex items-center gap-1 md:hidden">
+            <span className="flex items-center gap-1">
               <ThemeToggle />
               <Button variant="ghost" size="icon" onClick={() => void logout()}>
                 <LogOut className="size-5" aria-hidden />
@@ -62,14 +66,28 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
         <main
           className={cn(
-            "mx-auto w-full flex-1 p-4 pb-28 md:max-w-[760px] md:pb-6 xl:max-w-[820px]",
+            "animate-screen mx-auto w-full flex-1 p-4 pb-28 md:max-w-[760px] md:px-8 md:pb-24 xl:max-w-[1040px] xl:px-10 xl:py-8",
             fullWidth && "xl:max-w-none",
           )}
         >
           {children}
         </main>
       </div>
-      {user !== undefined ? <BottomBar user={user} /> : null}
+      {user !== undefined ? (
+        <BottomBar user={user} onScan={() => setScanOpen(true)} />
+      ) : null}
+      {user !== undefined && showsFloatingScan(pathname) ? (
+        <FloatingScanButton
+          onClick={() => setScanOpen(true)}
+          className={cn(
+            "max-md:hidden",
+            // Sur Vendre, le bouton se place à gauche du panier fixe.
+            pathname === "/vente" &&
+              "xl:right-[calc(clamp(280px,(100vw-236px)*0.34,380px)+24px)]",
+          )}
+        />
+      ) : null}
+      <ScanSheet open={scanOpen} onClose={() => setScanOpen(false)} />
     </div>
   );
 }
