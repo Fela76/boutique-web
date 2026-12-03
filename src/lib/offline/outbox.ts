@@ -55,6 +55,45 @@ export async function markDone(db: BoutiqueDb, opIds: readonly string[]): Promis
     .delete();
 }
 
+/** Le serveur a refusé l'opération pour de bon : elle reste visible, avec son motif, et n'est plus renvoyée seule. */
+export async function markRejected(
+  db: BoutiqueDb,
+  opId: string,
+  error: string,
+): Promise<void> {
+  const op = await db.outbox.where("opId").equals(opId).first();
+  if (op?.seq === undefined) {
+    return;
+  }
+  await db.outbox.update(op.seq, {
+    status: "rejected",
+    attempts: op.attempts + 1,
+    lastError: error,
+  });
+}
+
+/** « Réessayer » : les opérations en erreur ou refusées repartent au prochain envoi. */
+export async function retryAll(db: BoutiqueDb): Promise<void> {
+  await db.outbox
+    .where("status")
+    .anyOf("error", "rejected", "sending")
+    .modify({ status: "pending" });
+}
+
+/** Une opération restée « en cours d'envoi » (fermeture brutale) repart au démarrage. */
+export async function resetSending(db: BoutiqueDb): Promise<void> {
+  await db.outbox.where("status").equals("sending").modify({ status: "pending" });
+}
+
+/** Date de la plus ancienne opération pas encore acceptée, ou `null` (SYN-08 : alerte après 24 h). */
+export async function oldestWaitingAt(db: BoutiqueDb): Promise<string | null> {
+  const ops = await db.outbox.toArray();
+  if (ops.length === 0) {
+    return null;
+  }
+  return ops.map((op) => op.occurredAt).sort()[0] ?? null;
+}
+
 /** Garde l'opération avec son erreur : elle n'est jamais perdue en silence. */
 export async function markFailed(
   db: BoutiqueDb,

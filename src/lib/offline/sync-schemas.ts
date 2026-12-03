@@ -1,0 +1,72 @@
+import * as z from "zod";
+
+/** `POST /sync/push` : le résultat de chaque opération, dans l'ordre de l'envoi. */
+export const pushResponseSchema = z.object({
+  resultats: z.array(
+    z.object({
+      opId: z.string(),
+      statut: z.enum(["APPLIQUEE", "A_VERIFIER", "REJETEE", "EN_ATTENTE"]),
+      erreur: z.string().nullable(),
+      code: z.string().nullable(),
+    }),
+  ),
+});
+export type PushResponse = z.infer<typeof pushResponseSchema>;
+
+/** `GET /sync/pull` : ce qui a changé depuis le curseur. */
+export const pullSchema = z.object({
+  cursor: z.string(),
+  hasMore: z.boolean(),
+  boutique: z.object({
+    nom: z.string(),
+    adresse: z.string().nullable(),
+    telephone: z.string().nullable(),
+    plafondRemisePct: z.number(),
+  }),
+  produits: z.array(
+    z.object({
+      id: z.string(),
+      nom: z.string(),
+      categoryId: z.string().nullable(),
+      unitId: z.string(),
+      supplierId: z.string().nullable(),
+      prixVente: z.number(),
+      // Absents pour un vendeur : on ne copie jamais ce que l'API ne lui a pas donné (SYN-04).
+      prixAchat: z.number().optional(),
+      coutRevient: z.number().optional(),
+      seuilAlerte: z.number(),
+      codeBarres: z.string().nullable(),
+      actif: z.boolean(),
+    }),
+  ),
+  conditionnements: z.array(
+    z.object({
+      id: z.string(),
+      productId: z.string(),
+      nom: z.string(),
+      quantiteBase: z.number(),
+      prixVente: z.number().nullable(),
+      codeBarres: z.string().nullable(),
+      actif: z.boolean(),
+    }),
+  ),
+  categories: z.array(z.object({ id: z.string(), nom: z.string(), actif: z.boolean() })),
+  unites: z.array(
+    z.object({
+      id: z.string(),
+      nom: z.string(),
+      decimale: z.boolean(),
+      actif: z.boolean(),
+    }),
+  ),
+  clients: z.array(
+    z.object({
+      id: z.string(),
+      nom: z.string(),
+      telephone: z.string().nullable(),
+      actif: z.boolean(),
+    }),
+  ),
+  stocks: z.array(z.object({ productId: z.string(), quantite: z.number() })),
+});
+export type Pull = z.infer<typeof pullSchema>;

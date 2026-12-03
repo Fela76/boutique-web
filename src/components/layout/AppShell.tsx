@@ -8,7 +8,7 @@ import { ConnectionIndicator } from "@/components/shared/ConnectionIndicator";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
-import { useCatalogSync } from "@/lib/offline/use-catalog-sync";
+import { useSyncRuntime } from "@/lib/offline/use-sync-runtime";
 import { cn } from "@/lib/utils";
 import { BottomBar } from "./BottomBar";
 import { Sidebar } from "./Sidebar";
@@ -30,8 +30,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const logout = useLogout();
   const { data: user } = useCurrentUser();
-  // Copie du catalogue sur l'appareil (SYN-03), dès que la session est utilisable.
-  useCatalogSync(user !== undefined && !user.mustChangePassword);
+  // Envoi des opérations et copie du catalogue (SYN-03, SYN-06), dès que la session est utilisable.
+  useSyncRuntime(user !== undefined && !user.mustChangePassword);
 
   // Mot de passe provisoire : tout le reste est bloqué par l'API.
   useEffect(() => {

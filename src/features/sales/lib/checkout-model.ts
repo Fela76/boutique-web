@@ -36,10 +36,13 @@ export function viewCheckout(
   lines: readonly CartLine[],
   state: CheckoutState,
   discountAllowed: boolean,
+  /** Plafond de la remise en % du sous-total : 100 pour l'admin, le plafond de la boutique pour un vendeur (RG-04). */
+  maxPct = 100,
 ): CheckoutView {
   const sousTotal = cartSubtotal(lines);
+  const ceiling = Math.floor((sousTotal * maxPct) / 100);
   const remise = discountAllowed
-    ? Math.min(parsePaymentAmount(state.remiseText) ?? 0, sousTotal)
+    ? Math.min(parsePaymentAmount(state.remiseText) ?? 0, sousTotal, ceiling)
     : 0;
   const total = sousTotal - remise;
 

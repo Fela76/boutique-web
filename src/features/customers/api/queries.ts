@@ -11,7 +11,11 @@ import {
   type UseQueryResult,
 } from "@tanstack/react-query";
 import { api, type Page } from "@/lib/api/client";
+import { isOfflineError } from "@/lib/api/errors";
 import { keys } from "@/lib/api/query-keys";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { getDb } from "@/lib/offline/db";
+import { queueCustomerPayment } from "@/lib/offline/offline-ops";
 import { MIN_PHONE_DIGITS, phoneDigits } from "../lib/customer-form";
 import type { CustomersApiQuery } from "../lib/customers-query";
 import {
@@ -120,13 +124,45 @@ export function usePayCustomer(
   { id: string; montant: number; moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO" }
 > {
   const queryClient = useQueryClient();
+  const user = useCurrentUser().data;
   return useMutation({
-    mutationFn: (payload: {
+    mutationFn: async (payload: {
       id: string;
       montant: number;
       moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
-    }) =>
-      api.post(`/customers/${customerId}/payments`, payload, customerPaymentResultSchema),
+    }) => {
+      try {
+        return await api.post(
+          `/customers/${customerId}/payments`,
+          payload,
+          customerPaymentResultSchema,
+        );
+      } catch (error) {
+        // Sans réseau, le remboursement est toujours accepté et part au retour d'Internet (SYN-12).
+        const cached = queryClient.getQueryData<CustomerDetail>(
+          keys.customers.detail(customerId),
+        );
+        if (!isOfflineError(error) || user === undefined || cached === undefined)
+          throw error;
+        const now = new Date();
+        await queueCustomerPayment(getDb(), {
+          customerId,
+          ...payload,
+          actor: { userId: user.id, deviceId: user.deviceId },
+          now,
+        });
+        return {
+          client: { ...cached, dette: Math.max(0, cached.dette - payload.montant) },
+          paiement: {
+            id: payload.id,
+            montant: payload.montant,
+            moyen: payload.moyen,
+            reference: null,
+            occurredAt: now.toISOString(),
+          },
+        };
+      }
+    },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: keys.customers.all });
     },

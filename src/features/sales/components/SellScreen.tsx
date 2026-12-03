@@ -10,6 +10,7 @@ import { formatGNF } from "@/lib/format";
 import type { CatalogEntry } from "@/lib/offline/catalog-index";
 import type { LocalPackaging, LocalSale } from "@/lib/offline/db";
 import { loadCatalogIndex } from "@/lib/offline/local-catalog";
+import { useShopSettings } from "@/lib/offline/use-shop-settings";
 import {
   addToCart,
   cartSubtotal,
@@ -27,6 +28,7 @@ import { ReceiptView } from "./ReceiptView";
 export function SellScreen() {
   const t = useTranslations("vente");
   const user = useCurrentUser().data;
+  const shop = useShopSettings();
   const [lines, setLines] = useState<CartLine[]>([]);
   const [paying, setPaying] = useState(false);
   const [done, setDone] = useState<LocalSale | null>(null);
@@ -97,7 +99,7 @@ export function SellScreen() {
           open={paying}
           lines={lines}
           user={{ id: user.id, deviceId: user.deviceId }}
-          canDiscount={user.role === "ADMIN"}
+          discountPct={user.role === "ADMIN" ? 100 : (shop?.plafondRemisePct ?? 0)}
           onClose={() => setPaying(false)}
           onDone={(sale) => {
             setPaying(false);

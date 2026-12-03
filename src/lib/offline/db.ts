@@ -88,6 +88,8 @@ export interface LocalSale {
   montantRegle: number;
   monnaieRendue: number;
   resteDu: number;
+  /** Posé quand l'admin annule la vente sur cet appareil (SYN-11). */
+  annulee?: { motif: string; le: string };
 }
 
 export type OperationType =
@@ -104,7 +106,11 @@ export type OperationType =
   | "purchase.receive"
   | "supplier.payment";
 
-export type OperationStatus = "pending" | "sending" | "error";
+/**
+ * `error` : l'envoi a échoué (réseau, serveur) et sera retenté. `rejected` : le serveur a refusé
+ * l'opération pour de bon ; elle reste ici, avec son motif, jusqu'à ce que l'admin la traite.
+ */
+export type OperationStatus = "pending" | "sending" | "error" | "rejected";
 
 /** Une opération en attente d'envoi (format de `POST /sync/push`). */
 export interface OutboxOperation {
