@@ -749,9 +749,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["SalesController_list_v1"];
         put?: never;
         post: operations["SalesController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SalesController_summary_v1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -768,6 +784,22 @@ export interface paths {
         get: operations["SalesController_getByNumero_v1"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SalesController_cancel_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1881,6 +1913,36 @@ export interface components {
             /** @description Comment le paiement a été réparti : d’abord les achats les plus anciens. */
             repartition: components["schemas"]["PaymentShareDto"][];
         };
+        SaleListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example A1-000042 */
+            numero: string;
+            /** @enum {string} */
+            statut: "VALIDEE" | "ANNULEE";
+            /** @example 2026-12-02T09:15:00.000Z */
+            occurredAt: string;
+            /** @example Fodé */
+            vendeur: string;
+            client: string | null;
+            /** @description Nombre de lignes. */
+            articles: number;
+            total: number;
+            montantRegle: number;
+            resteDu: number;
+        };
+        SalesSummaryDto: {
+            /** @description Nombre de ventes validées (hors annulées). */
+            nombre: number;
+            /** @description Total des ventes validées, payées ou à crédit, hors annulées (RG-10). */
+            total: number;
+            /** @description Ce qui a été encaissé sur ces ventes. */
+            encaisse: number;
+            /** @description Ce qui reste dû sur ces ventes (à crédit). */
+            credit: number;
+            /** @description Total des remises accordées. */
+            remises: number;
+        };
         SaleLineInputDto: {
             /** Format: uuid */
             productId: string;
@@ -1971,6 +2033,17 @@ export interface components {
             montant: number;
             reference: string | null;
         };
+        SaleCancellationDto: {
+            /** @example 2026-12-02T10:00:00.000Z */
+            le: string;
+            /** @example Erreur de saisie */
+            motif: string;
+            /**
+             * @description Qui a annulé.
+             * @example Admin
+             */
+            par: string;
+        };
         SaleDto: {
             /** Format: uuid */
             id: string;
@@ -1993,6 +2066,15 @@ export interface components {
             monnaieRendue: number;
             /** @description Ajouté à la dette du client quand il est positif (RG-08). */
             resteDu: number;
+            /** @description Quand, pourquoi et par qui, si la vente est annulée. */
+            annulation: components["schemas"]["SaleCancellationDto"] | null;
+        };
+        CancelSaleDto: {
+            /**
+             * @description Le motif est obligatoire (RG-11).
+             * @example Erreur de saisie : mauvais article
+             */
+            motif: string;
         };
         DuplicateOfDto: {
             /** Format: uuid */
@@ -3914,6 +3996,40 @@ export interface operations {
             };
         };
     };
+    SalesController_list_v1: {
+        parameters: {
+            query?: {
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+                sortBy?: string;
+                sortOrder?: "asc" | "desc";
+                /** @description Début de la période (inclus). */
+                from?: string;
+                /** @description Fin de la période (incluse). */
+                to?: string;
+                /** @description Numéro du reçu, nom du client ou nom d’un produit vendu. */
+                search?: string;
+                /** @description Les ventes qui contiennent ce produit (scan d’un code-barres). */
+                productId?: string;
+                statut?: "VALIDEE" | "ANNULEE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Les ventes, la plus récente d’abord, avec période, recherche (numéro, client, produit), produit scanné et statut. Le vendeur ne voit que les siennes (VTE-10, HIS-01). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaleListItemDto"][];
+                };
+            };
+        };
+    };
     SalesController_create_v1: {
         parameters: {
             query?: never;
@@ -3959,6 +4075,40 @@ export interface operations {
             };
         };
     };
+    SalesController_summary_v1: {
+        parameters: {
+            query?: {
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+                sortBy?: string;
+                sortOrder?: "asc" | "desc";
+                /** @description Début de la période (inclus). */
+                from?: string;
+                /** @description Fin de la période (incluse). */
+                to?: string;
+                /** @description Numéro du reçu, nom du client ou nom d’un produit vendu. */
+                search?: string;
+                /** @description Les ventes qui contiennent ce produit (scan d’un code-barres). */
+                productId?: string;
+                statut?: "VALIDEE" | "ANNULEE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Nombre, total, encaissé, crédit et remises des ventes validées qui correspondent aux mêmes filtres que la liste (RG-10 : hors annulées). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesSummaryDto"];
+                };
+            };
+        };
+    };
     SalesController_getByNumero_v1: {
         parameters: {
             query?: never;
@@ -3988,6 +4138,46 @@ export interface operations {
             };
             /** @description Aucune vente avec ce numéro. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SalesController_cancel_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelSaleDto"];
+            };
+        };
+        responses: {
+            /** @description Annule la vente avec un motif (RG-11) : elle reste visible, le stock est remis par un mouvement par ligne, la dette éventuelle disparaît. Admin seulement. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaleDto"];
+                };
+            };
+            /** @description Vente introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description SALE_ALREADY_CANCELLED : la vente est déjà annulée. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -2959,6 +2959,135 @@
       }
     },
     "/api/v1/sales": {
+      "get": {
+        "operationId": "SalesController_list_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Début de la période (inclus).",
+            "schema": {
+              "example": "2026-12-02T00:00:00.000Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Fin de la période (incluse).",
+            "schema": {
+              "example": "2026-12-02T23:59:59.999Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Numéro du reçu, nom du client ou nom d’un produit vendu.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "productId",
+            "required": false,
+            "in": "query",
+            "description": "Les ventes qui contiennent ce produit (scan d’un code-barres).",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "statut",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "VALIDEE",
+                "ANNULEE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Les ventes, la plus récente d’abord, avec période, recherche (numéro, client, produit), produit scanné et statut. Le vendeur ne voit que les siennes (VTE-10, HIS-01).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SaleListItemDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sales"
+        ]
+      },
       "post": {
         "operationId": "SalesController_create_v1",
         "parameters": [],
@@ -3003,6 +3132,134 @@
         ]
       }
     },
+    "/api/v1/sales/summary": {
+      "get": {
+        "operationId": "SalesController_summary_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Début de la période (inclus).",
+            "schema": {
+              "example": "2026-12-02T00:00:00.000Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Fin de la période (incluse).",
+            "schema": {
+              "example": "2026-12-02T23:59:59.999Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Numéro du reçu, nom du client ou nom d’un produit vendu.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "productId",
+            "required": false,
+            "in": "query",
+            "description": "Les ventes qui contiennent ce produit (scan d’un code-barres).",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "statut",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "VALIDEE",
+                "ANNULEE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nombre, total, encaissé, crédit et remises des ventes validées qui correspondent aux mêmes filtres que la liste (RG-10 : hors annulées).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sales"
+        ]
+      }
+    },
     "/api/v1/sales/by-number/{numero}": {
       "get": {
         "operationId": "SalesController_getByNumero_v1",
@@ -3032,6 +3289,57 @@
           },
           "404": {
             "description": "Aucune vente avec ce numéro."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sales"
+        ]
+      }
+    },
+    "/api/v1/sales/{id}/cancel": {
+      "post": {
+        "operationId": "SalesController_cancel_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelSaleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Annule la vente avec un motif (RG-11) : elle reste visible, le stock est remis par un mouvement par ligne, la dette éventuelle disparaît. Admin seulement.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vente introuvable."
+          },
+          "409": {
+            "description": "SALE_ALREADY_CANCELLED : la vente est déjà annulée."
           }
         },
         "security": [
@@ -6090,6 +6398,95 @@
           "repartition"
         ]
       },
+      "SaleListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numero": {
+            "type": "string",
+            "example": "A1-000042"
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "VALIDEE",
+              "ANNULEE"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "example": "2026-12-02T09:15:00.000Z"
+          },
+          "vendeur": {
+            "type": "string",
+            "example": "Fodé"
+          },
+          "client": {
+            "type": "string",
+            "nullable": true
+          },
+          "articles": {
+            "type": "number",
+            "description": "Nombre de lignes."
+          },
+          "total": {
+            "type": "number"
+          },
+          "montantRegle": {
+            "type": "number"
+          },
+          "resteDu": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "statut",
+          "occurredAt",
+          "vendeur",
+          "client",
+          "articles",
+          "total",
+          "montantRegle",
+          "resteDu"
+        ]
+      },
+      "SalesSummaryDto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "number",
+            "description": "Nombre de ventes validées (hors annulées)."
+          },
+          "total": {
+            "type": "number",
+            "description": "Total des ventes validées, payées ou à crédit, hors annulées (RG-10)."
+          },
+          "encaisse": {
+            "type": "number",
+            "description": "Ce qui a été encaissé sur ces ventes."
+          },
+          "credit": {
+            "type": "number",
+            "description": "Ce qui reste dû sur ces ventes (à crédit)."
+          },
+          "remises": {
+            "type": "number",
+            "description": "Total des remises accordées."
+          }
+        },
+        "required": [
+          "nombre",
+          "total",
+          "encaisse",
+          "credit",
+          "remises"
+        ]
+      },
       "SaleLineInputDto": {
         "type": "object",
         "properties": {
@@ -6280,6 +6677,29 @@
           "reference"
         ]
       },
+      "SaleCancellationDto": {
+        "type": "object",
+        "properties": {
+          "le": {
+            "type": "string",
+            "example": "2026-12-02T10:00:00.000Z"
+          },
+          "motif": {
+            "type": "string",
+            "example": "Erreur de saisie"
+          },
+          "par": {
+            "type": "string",
+            "example": "Admin",
+            "description": "Qui a annulé."
+          }
+        },
+        "required": [
+          "le",
+          "motif",
+          "par"
+        ]
+      },
       "SaleDto": {
         "type": "object",
         "properties": {
@@ -6346,6 +6766,16 @@
           "resteDu": {
             "type": "number",
             "description": "Ajouté à la dette du client quand il est positif (RG-08)."
+          },
+          "annulation": {
+            "nullable": true,
+            "description": "Quand, pourquoi et par qui, si la vente est annulée.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaleCancellationDto"
+              }
+            ]
           }
         },
         "required": [
@@ -6362,7 +6792,21 @@
           "total",
           "montantRegle",
           "monnaieRendue",
-          "resteDu"
+          "resteDu",
+          "annulation"
+        ]
+      },
+      "CancelSaleDto": {
+        "type": "object",
+        "properties": {
+          "motif": {
+            "type": "string",
+            "example": "Erreur de saisie : mauvais article",
+            "description": "Le motif est obligatoire (RG-11)."
+          }
+        },
+        "required": [
+          "motif"
         ]
       },
       "DuplicateOfDto": {

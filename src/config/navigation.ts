@@ -177,6 +177,7 @@ export const MORE_TILES: readonly NavItem[] = [
 const IMPLEMENTED_HREFS: readonly string[] = [
   "/accueil",
   "/vente",
+  "/ventes",
   "/produits",
   "/clients",
   "/plus",

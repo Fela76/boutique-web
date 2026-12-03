@@ -15,9 +15,12 @@ import { Receipt, type ReceiptFormat } from "./Receipt";
 export function ReceiptView({
   sale,
   seller,
+  numero = null,
 }: {
   sale: LocalSale;
   seller: string | null;
+  /** Le numéro définitif donné par le serveur ; absent : reçu provisoire. */
+  numero?: string | null;
 }) {
   const t = useTranslations("vente.recu");
   const tt = useTranslations("paiement");
@@ -40,7 +43,7 @@ export function ReceiptView({
 
   return (
     <div className="flex flex-col gap-4">
-      <Receipt sale={sale} shop={shop} seller={seller} format={format} />
+      <Receipt sale={sale} shop={shop} seller={seller} format={format} numero={numero} />
       <ChoiceChips
         label={t("format")}
         options={[

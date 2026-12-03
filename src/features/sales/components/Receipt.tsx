@@ -18,15 +18,18 @@ export function Receipt({
   shop,
   seller,
   format,
+  numero = null,
 }: {
   sale: LocalSale;
   shop: ReceiptShop | undefined;
   seller: string | null;
   format: ReceiptFormat;
+  /** Le numéro définitif donné par le serveur ; absent : reçu provisoire. */
+  numero?: string | null;
 }) {
   const t = useTranslations("vente.recu");
   const tt = useTranslations("paiement");
-  const qr = useQrImage(receiptQrValue({ id: sale.id }));
+  const qr = useQrImage(receiptQrValue({ id: sale.id, numero }));
   return (
     <article
       id="recu"
@@ -39,7 +42,9 @@ export function Receipt({
         {shop?.telephone != null ? <p>{shop.telephone}</p> : null}
       </header>
       <p className="mt-3 text-center font-semibold">
-        {t("titreProvisoire", { ref: provisionalRef(sale.id) })}
+        {numero === null
+          ? t("titreProvisoire", { ref: provisionalRef(sale.id) })
+          : t("titre", { numero })}
       </p>
       <p className="text-center text-xs text-muted-foreground">
         {formatDateTime(sale.occurredAt)}

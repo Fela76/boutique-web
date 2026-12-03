@@ -48,6 +48,12 @@ export const keys = {
     phone: (digits: string) => [...keys.suppliers.all, "phone", digits] as const,
     choices: () => [...keys.suppliers.all, "choices"] as const,
   },
+  sales: {
+    all: ["sales"] as const,
+    list: (filters: Filters) => [...keys.sales.all, "list", filters] as const,
+    summary: (filters: Filters) => [...keys.sales.all, "summary", filters] as const,
+    detail: (id: string) => [...keys.sales.all, "detail", id] as const,
+  },
   customers: {
     all: ["customers"] as const,
     list: (filters: Filters) => [...keys.customers.all, "list", filters] as const,
