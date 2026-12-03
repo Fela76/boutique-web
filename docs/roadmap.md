@@ -125,12 +125,12 @@ Ce fichier est **le même dans les deux dépôts** (`boutique-api` et `boutique-
 - [x] **V-06 — Historique des ventes** · API + Web
   - `GET /sales` (périodes, filtres, tri, pagination, résumé), `GET /sales/export` (PDF, Excel) — HIS-02, HIS-03.
 
-- [ ] **V-07 — Ventes à vérifier** · API + Web
+- [x] **V-07 — Ventes à vérifier** · API + Web
   - Module `anomalies` (OFF-03) et liste des ventes à vérifier : accepter, corriger le stock, annuler.
 
 ## Étape 5 — Hors ligne
 
-- [ ] **O-01 — Envoi des opérations** · API — `POST /sync/push`, idempotent par `op_id` (SYN-01 à SYN-15), réutilise les services existants.
+- [x] **O-01 — Envoi des opérations** · API — `POST /sync/push`, idempotent par `op_id` (SYN-01 à SYN-15), réutilise les services existants.
 - [ ] **O-02 — Réception des changements** · API — `GET /sync/pull` avec `change_seq` (migration éditée à la main).
 - [ ] **O-03 — Moteur de synchronisation** · Web — envoi en arrière-plan, nouvelles tentatives, écran Synchronisation, connexion hors ligne (7 jours), opérations admin hors ligne.
 - [ ] **O-04 — Tests de coupure** · API + Web — une journée de ventes hors ligne sur deux appareils : 0 perte, 0 doublon.
