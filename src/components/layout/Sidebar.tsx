@@ -64,31 +64,35 @@ export function Sidebar({ user }: { user: SessionUser }) {
           })}
         </ul>
       </nav>
-      <div className="mt-auto flex items-center gap-3 border-t border-sidebar-foreground/20 pt-4">
-        <span
-          aria-hidden
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent font-bold text-accent-foreground"
-        >
-          {user.nom.slice(0, 1).toUpperCase()}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-sidebar-foreground">
-            {user.nom}
-          </p>
-          <p className="text-xs text-sidebar-foreground/80">
-            {t(`utilisateurs.roles.${user.role}`)}
-          </p>
+      <div className="mt-auto flex flex-col gap-3 border-t border-sidebar-foreground/20 pt-4">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent font-bold text-accent-foreground"
+          >
+            {user.nom.slice(0, 1).toUpperCase()}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-sidebar-foreground">
+              {user.nom}
+            </p>
+            <p className="text-xs text-sidebar-foreground/80">
+              {t(`utilisateurs.roles.${user.role}`)}
+            </p>
+          </div>
         </div>
-        <ThemeToggle className={ON_DARK} />
-        <Button
-          variant="ghost"
-          size="icon"
-          className={ON_DARK}
-          onClick={() => void logout()}
-        >
-          <LogOut className="size-5" aria-hidden />
-          <span className="sr-only">{t("menu.deconnexion")}</span>
-        </Button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle className={ON_DARK} />
+          <Button
+            variant="ghost"
+            size="icon"
+            className={ON_DARK}
+            onClick={() => void logout()}
+          >
+            <LogOut className="size-5" aria-hidden />
+            <span className="sr-only">{t("menu.deconnexion")}</span>
+          </Button>
+        </div>
       </div>
     </aside>
   );

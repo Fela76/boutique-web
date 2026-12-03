@@ -135,6 +135,9 @@ export function LoginScreen({ expired = false }: { expired?: boolean }) {
               {login.isPending ? t("connexion.enCours") : t("connexion.valider")}
             </Button>
           </form>
+          <p className="mt-4 text-center text-[13px] text-muted-foreground">
+            {t("connexion.noteHorsLigne")}
+          </p>
         </Card>
       </div>
     </main>

@@ -12,6 +12,8 @@ interface StatCardProps {
   tone?: "plain" | "hero" | "onNavy";
   /** Met le chiffre en jaune (Bénéfice estimé). */
   highlight?: boolean;
+  /** Petite phrase sous la valeur. */
+  hint?: string;
   className?: string;
 }
 
@@ -21,6 +23,7 @@ export function StatCard({
   value,
   tone = "plain",
   highlight = false,
+  hint,
   className,
 }: StatCardProps) {
   return (
@@ -43,12 +46,22 @@ export function StatCard({
       </p>
       <p
         className={cn(
-          "relative mt-0.5 truncate text-base font-extrabold tabular-nums",
+          "relative mt-0.5 whitespace-nowrap text-[15px] font-extrabold tabular-nums sm:text-base",
           highlight && "text-accent",
         )}
       >
         {value}
       </p>
+      {hint !== undefined ? (
+        <p
+          className={cn(
+            "relative mt-0.5 text-[11px] leading-snug",
+            tone === "plain" ? "text-muted-foreground" : "text-sidebar-foreground",
+          )}
+        >
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }

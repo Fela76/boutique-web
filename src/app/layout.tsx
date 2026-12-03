@@ -20,7 +20,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ma boutique",
+  title: "Boutik",
   description: "Gestion de boutique : ventes, stock, clients.",
 };
 

@@ -19,8 +19,8 @@ import { SideRail } from "./SideRail";
 import { useLogout } from "./use-logout";
 
 const CHANGE_PASSWORD_PATH = "/changer-mot-de-passe";
-/** L'Accueil prend toute la largeur sur ordinateur ; les autres écrans restent en colonne. */
-const FULL_WIDTH_PATHS = ["/accueil"];
+/** L'Accueil gère lui-même ses marges et son en-tête : plein cadre, sans bandeau du téléphone. */
+const FULL_BLEED_PATHS = ["/accueil"];
 
 /**
  * Cadre des écrans connectés, une seule application sur trois largeurs :
@@ -44,14 +44,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [user, pathname, router]);
 
   const [scanOpen, setScanOpen] = useState(false);
-  const fullWidth = FULL_WIDTH_PATHS.includes(pathname);
+  const fullBleed = FULL_BLEED_PATHS.includes(pathname);
 
   return (
     <div className="flex min-h-dvh">
       {user !== undefined ? <SideRail user={user} /> : null}
       {user !== undefined ? <Sidebar user={user} /> : null}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 md:hidden">
+        <header
+          className={cn(
+            "flex items-center justify-between gap-3 border-b border-border px-4 py-3 md:hidden",
+            fullBleed && "hidden",
+          )}
+        >
           <span className="text-lg font-semibold">{t("app.nom")}</span>
           <div className="flex items-center gap-2">
             <ConnectionIndicator />
@@ -67,7 +72,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main
           className={cn(
             "animate-screen mx-auto w-full flex-1 p-4 pb-28 md:max-w-[760px] md:px-8 md:pb-24 xl:max-w-[1040px] xl:px-10 xl:py-8",
-            fullWidth && "xl:max-w-none",
+            fullBleed &&
+              "max-w-none p-0 pb-0 md:max-w-none md:p-0 md:pb-0 xl:max-w-none xl:p-0",
           )}
         >
           {children}
