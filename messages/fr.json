@@ -621,6 +621,53 @@
       }
     }
   },
+  "ventesJour": {
+    "titreAdmin": "Ventes du jour",
+    "titreVendeur": "Mes ventes",
+    "sousTitre": "Les ventes d'aujourd'hui",
+    "rechercher": "Numéro, client ou produit",
+    "scanner": "Scanner un produit ou un reçu",
+    "fermerScanner": "Fermer le scanner",
+    "totalDuJour": "Total du jour",
+    "resume": "{count, plural, =0 {Aucune vente} one {# vente} other {# ventes}} · encaissé {encaisse} · à crédit {credit}",
+    "produitFiltre": "Produit : {nom}",
+    "retirerProduit": "Retirer",
+    "enAttente": "En attente d'envoi",
+    "aucune": "Aucune vente aujourd'hui.",
+    "sansClient": "Sans client",
+    "annulee": "Annulée",
+    "credit": "Reste {montant}",
+    "filtre": {
+      "statut": "Statut",
+      "validees": "Validées",
+      "annulees": "Annulées"
+    },
+    "tri": {
+      "recent": "Plus récentes d'abord"
+    },
+    "detail": {
+      "titre": "Vente",
+      "chargement": "Chargement…",
+      "introuvable": "Cette vente n'existe pas.",
+      "erreur": "Impossible de charger la vente.",
+      "enAttente": "En attente d'envoi : le reçu est provisoire",
+      "annulee": "Vente annulée.",
+      "annulation": "Le {date} par {par} : {motif}",
+      "annuler": "Annuler la vente"
+    },
+    "annulation": {
+      "titre": "Annuler la vente {numero}",
+      "explication": "La vente reste visible, marquée annulée. Le stock est remis et la dette éventuelle du client disparaît.",
+      "motif": "Motif de l'annulation *",
+      "valider": "Annuler cette vente",
+      "enCours": "Annulation…",
+      "erreurs": {
+        "motif": "Indiquez le motif (3 lettres au moins).",
+        "deja": "Cette vente est déjà annulée.",
+        "generale": "Impossible d'annuler la vente."
+      }
+    }
+  },
   "clients": {
     "titre": "Clients",
     "sousTitre": "Ce que chacun vous doit",
@@ -876,6 +923,7 @@
       "nouvelle": "Nouvelle vente"
     },
     "recu": {
+      "titre": "Reçu {numero}",
       "titreProvisoire": "Reçu provisoire {ref}",
       "titreCourt": "Reçu",
       "client": "Client : {nom}",

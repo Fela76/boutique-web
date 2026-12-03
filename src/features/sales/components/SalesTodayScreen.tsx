@@ -1,0 +1,248 @@
+"use client";
+
+import { useLiveQuery } from "dexie-react-hooks";
+import { ScanLine, X } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { parseAsString, useQueryStates } from "nuqs";
+import { useEffect, useState } from "react";
+import { CameraScanner } from "@/components/shared/CameraScanner";
+import { FilterableList } from "@/components/shared/list/FilterableList";
+import type { FilterGroup, FilterValues } from "@/components/shared/list/types";
+import { ScreenHeader } from "@/components/shared/ScreenHeader";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { SummaryCard } from "@/components/shared/SummaryCard";
+import { Button } from "@/components/ui/button";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { can } from "@/lib/auth/permissions";
+import { formatDateTime, formatGNF } from "@/lib/format";
+import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
+import { getDb } from "@/lib/offline/db";
+import { loadCatalogIndex } from "@/lib/offline/local-catalog";
+import { useSales, useSalesSummary } from "../api/queries";
+import type { SaleListItem } from "../api/schemas";
+import { dayRange, readSearch } from "../lib/day-range";
+
+const PARAMS = {
+  q: parseAsString.withDefault(""),
+  statut: parseAsString,
+};
+
+/**
+ * « Ventes du jour » (VTE-10, HIS-01) : les ventes d'aujourd'hui avec le total du jour
+ * (hors annulées, RG-10), recherche par numéro, client ou produit, et scan : un code-barres
+ * de produit montre les ventes qui le contiennent, le QR d'un reçu ouvre la vente.
+ * Les ventes faites sur cet appareil et pas encore envoyées apparaissent en tête.
+ */
+export function SalesTodayScreen() {
+  const t = useTranslations("ventesJour");
+  const router = useRouter();
+  const user = useCurrentUser().data;
+  const [state, setState] = useQueryStates(PARAMS);
+  const [product, setProduct] = useState<{ id: string; nom: string } | null>(null);
+  const [camera, setCamera] = useState(false);
+  const search = useDebouncedValue(state.q, 300);
+  const [range] = useState(() => dayRange());
+
+  // Un code-barres connu devient un filtre « produit » ; un identifiant de vente l'ouvre.
+  useEffect(() => {
+    const intent = readSearch(search);
+    if (intent.kind === "saleId") {
+      router.push(`/ventes/${intent.id}`);
+      return;
+    }
+    if (intent.text === "") return;
+    void loadCatalogIndex().then((index) => {
+      const match = index?.findByBarcode(intent.text) ?? null;
+      if (match !== null) {
+        setProduct({ id: match.product.id, nom: match.product.nom });
+        void setState({ q: "" });
+      }
+    });
+  }, [search, router, setState]);
+
+  const query = {
+    ...range,
+    ...(search.trim().length >= 2 && product === null ? { search: search.trim() } : {}),
+    ...(product !== null ? { productId: product.id } : {}),
+    ...(state.statut !== null ? { statut: state.statut } : {}),
+  };
+  const sales = useSales(query);
+  const summary = useSalesSummary(query);
+  const pending = usePendingSales(range.from);
+
+  const pages = sales.data?.pages ?? [];
+  const items = pages.flatMap((page) => page.items);
+  const total = pages.at(-1)?.meta.total ?? 0;
+  const isAdmin = user !== undefined && can(user, "sales.read-all");
+
+  const filterGroups: FilterGroup[] = [
+    {
+      id: "statut",
+      label: t("filtre.statut"),
+      options: [
+        { value: "VALIDEE", label: t("filtre.validees") },
+        { value: "ANNULEE", label: t("filtre.annulees") },
+      ],
+    },
+  ];
+
+  return (
+    <>
+      <ScreenHeader
+        title={isAdmin ? t("titreAdmin") : t("titreVendeur")}
+        subtitle={t("sousTitre")}
+        action={
+          <Button
+            type="button"
+            variant="outline"
+            className="size-11 shrink-0 rounded-full p-0"
+            onClick={() => setCamera((open) => !open)}
+          >
+            {camera ? (
+              <X className="size-5" aria-hidden />
+            ) : (
+              <ScanLine className="size-5" aria-hidden />
+            )}
+            <span className="sr-only">{camera ? t("fermerScanner") : t("scanner")}</span>
+          </Button>
+        }
+      />
+      {summary.data !== undefined ? (
+        <SummaryCard
+          className="mb-4"
+          label={t("totalDuJour")}
+          value={formatGNF(summary.data.total)}
+          hint={t("resume", {
+            count: summary.data.nombre,
+            encaisse: formatGNF(summary.data.encaisse),
+            credit: formatGNF(summary.data.credit),
+          })}
+        />
+      ) : null}
+      {camera ? (
+        <div className="mb-4">
+          <CameraScanner
+            onDetect={(code) => {
+              setCamera(false);
+              void setState({ q: code });
+            }}
+          />
+        </div>
+      ) : null}
+      {product !== null ? (
+        <p className="mb-3 flex items-center gap-2 text-sm">
+          <StatusBadge tone="neutral">
+            {t("produitFiltre", { nom: product.nom })}
+          </StatusBadge>
+          <button
+            type="button"
+            className="min-h-11 px-2 underline"
+            onClick={() => setProduct(null)}
+          >
+            {t("retirerProduit")}
+          </button>
+        </p>
+      ) : null}
+      {pending.length > 0 ? (
+        <ul aria-label={t("enAttente")} className="mb-3 divide-y divide-border">
+          {pending.map((sale) => (
+            <li key={sale.id}>
+              <Link
+                href={`/ventes/${sale.id}`}
+                className="flex min-h-16 items-center gap-3 py-3"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{formatGNF(sale.total)}</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {formatDateTime(sale.occurredAt)}
+                  </span>
+                </span>
+                <StatusBadge tone="warning">{t("enAttente")}</StatusBadge>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <FilterableList
+        items={items}
+        total={total}
+        status={sales.isPending ? "loading" : sales.isError ? "error" : "ready"}
+        getKey={(sale) => sale.id}
+        renderItem={(sale) => <SaleRow sale={sale} />}
+        searchValue={state.q}
+        onSearchChange={(value) => void setState({ q: value })}
+        searchPlaceholder={t("rechercher")}
+        filterGroups={filterGroups}
+        filterValues={{ statut: state.statut }}
+        onFiltersChange={(values: FilterValues) =>
+          void setState({ statut: values.statut ?? null })
+        }
+        sortValue="recent"
+        sortOptions={[{ value: "recent", label: t("tri.recent") }]}
+        onSortChange={() => undefined}
+        onClear={() => {
+          setProduct(null);
+          void setState({ q: "", statut: null });
+        }}
+        hasMore={sales.hasNextPage}
+        loadingMore={sales.isFetchingNextPage}
+        onLoadMore={() => void sales.fetchNextPage()}
+        onRetry={() => void sales.refetch()}
+        emptyMessage={t("aucune")}
+      />
+    </>
+  );
+}
+
+/** Les ventes de cet appareil faites aujourd'hui qui n'ont pas encore été envoyées au serveur. */
+function usePendingSales(from: string) {
+  return useLiveQuery(
+    async () => {
+      const db = getDb();
+      const waiting = new Set(
+        (await db.outbox.filter((op) => op.type === "sale.create").toArray()).map(
+          (op) => op.entityId,
+        ),
+      );
+      const sales = await db.sales.where("occurredAt").aboveOrEqual(from).toArray();
+      return sales
+        .filter((sale) => waiting.has(sale.id))
+        .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt));
+    },
+    [from],
+    [],
+  );
+}
+
+function SaleRow({ sale }: { sale: SaleListItem }) {
+  const t = useTranslations("ventesJour");
+  return (
+    <Link
+      href={`/ventes/${sale.id}`}
+      className={`flex min-h-16 items-center gap-3 py-3 ${sale.statut === "ANNULEE" ? "opacity-60" : ""}`}
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-semibold">{sale.numero}</span>
+        <span className="block truncate text-sm text-muted-foreground">
+          {[
+            formatDateTime(sale.occurredAt),
+            sale.client ?? t("sansClient"),
+            sale.vendeur,
+          ].join(" · ")}
+        </span>
+      </span>
+      <span className="flex shrink-0 flex-col items-end gap-1">
+        <span className="font-bold tabular-nums">{formatGNF(sale.total)}</span>
+        {sale.statut === "ANNULEE" ? (
+          <StatusBadge tone="danger">{t("annulee")}</StatusBadge>
+        ) : sale.resteDu > 0 ? (
+          <StatusBadge tone="warning">
+            {t("credit", { montant: formatGNF(sale.resteDu) })}
+          </StatusBadge>
+        ) : null}
+      </span>
+    </Link>
+  );
+}
