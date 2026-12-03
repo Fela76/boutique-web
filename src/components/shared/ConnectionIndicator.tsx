@@ -20,12 +20,12 @@ export function ConnectionIndicator() {
       <span
         role="status"
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium",
+          "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold",
           failed
             ? "bg-destructive-muted text-destructive"
             : online
-              ? "bg-success/10 text-success"
-              : "bg-warning/10 text-warning",
+              ? "bg-success-muted text-success"
+              : "bg-warning-muted text-warning",
         )}
       >
         {failed ? (

@@ -39,7 +39,7 @@ export function FullScreenSheet({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-center bg-foreground/40">
+    <div className="fixed inset-0 z-50 flex justify-center animate-modal bg-overlay backdrop-blur-[4px]">
       <div
         role="dialog"
         aria-modal="true"
@@ -54,7 +54,7 @@ export function FullScreenSheet({
             type="button"
             onClick={onClose}
             autoFocus
-            className="flex size-11 items-center justify-center rounded-full bg-muted"
+            className="press flex size-11 items-center justify-center rounded-full border border-border-strong bg-card"
           >
             <X className="size-5" aria-hidden />
             <span className="sr-only">{t("fermer")}</span>

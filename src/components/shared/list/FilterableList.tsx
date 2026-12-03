@@ -54,7 +54,7 @@ export function FilterableList<T>(props: FilterableListProps<T>) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-2">
-        <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-card px-3">
+        <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-[15px] bg-muted px-4">
           <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <input
             type="search"
@@ -62,14 +62,14 @@ export function FilterableList<T>(props: FilterableListProps<T>) {
             onChange={(event) => props.onSearchChange(event.target.value)}
             placeholder={props.searchPlaceholder}
             aria-label={props.searchPlaceholder}
-            className="min-w-0 flex-1 bg-transparent text-base outline-none"
+            className="min-w-0 flex-1 bg-transparent text-base font-medium outline-none placeholder:text-subtle"
           />
         </label>
         {props.filterGroups.length > 0 ? (
           <Button
             type="button"
             variant="outline"
-            className="min-h-12 shrink-0 rounded-full"
+            className="min-h-12 shrink-0"
             onClick={() => setFiltersOpen(true)}
           >
             <SlidersHorizontal className="size-4" aria-hidden />
@@ -107,7 +107,7 @@ export function FilterableList<T>(props: FilterableListProps<T>) {
           <select
             value={props.sortValue}
             onChange={(event) => props.onSortChange(event.target.value)}
-            className="min-h-11 max-w-44 rounded-md border border-border bg-card px-2 text-sm text-foreground"
+            className="min-h-11 max-w-44 rounded-full border border-border-strong bg-card px-3 text-sm text-foreground"
           >
             {props.sortOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -145,7 +145,7 @@ export function FilterableList<T>(props: FilterableListProps<T>) {
         </Card>
       ) : null}
       {props.status === "ready" && props.items.length > 0 ? (
-        <ul className="divide-y divide-border rounded-card border border-border bg-card px-3 shadow-sm">
+        <ul className="divide-y divide-border rounded-card border border-border bg-card px-3 shadow-card">
           {props.items.map((item) => (
             <li key={props.getKey(item)}>{props.renderItem(item)}</li>
           ))}
@@ -155,7 +155,6 @@ export function FilterableList<T>(props: FilterableListProps<T>) {
         <Button
           type="button"
           variant="outline"
-          className="rounded-full"
           disabled={props.loadingMore}
           onClick={props.onLoadMore}
         >
