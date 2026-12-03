@@ -5386,6 +5386,148 @@
           "anomalies"
         ]
       }
+    },
+    "/api/v1/audit-logs": {
+      "get": {
+        "operationId": "AuditLogsController_list_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Premier jour (inclus).",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Dernier jour (inclus).",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "description": "Un type d’action : `sale.create`, `sale.cancel`, `stock.correction`, `product.price`, `user.create`…",
+            "schema": {
+              "example": "sale.cancel",
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "sale",
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "required": false,
+            "in": "query",
+            "description": "Les traces qui concernent cet objet (une vente, un produit…).",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "description": "Les traces laissées par cet utilisateur.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Le journal d’audit, le plus récent d’abord : qui a fait quoi, quand, sur quel appareil, avec l’état avant et après. Filtres : période, action, objet, auteur. Lecture seule, admin seulement.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditLogDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Date mal écrite ou période à l’envers."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "audit-logs"
+        ]
+      }
     }
   },
   "info": {
@@ -10187,6 +10329,66 @@
         },
         "required": [
           "action"
+        ]
+      },
+      "AuditLogDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-02T09:15:00.000Z"
+          },
+          "action": {
+            "type": "string",
+            "example": "sale.cancel"
+          },
+          "entityType": {
+            "type": "string",
+            "example": "sale"
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "auteur": {
+            "type": "string",
+            "nullable": true,
+            "example": "Admin",
+            "description": "Qui l’a fait."
+          },
+          "appareil": {
+            "type": "string",
+            "nullable": true,
+            "example": "A1",
+            "description": "Le code de l’appareil, quand on le sait."
+          },
+          "avant": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "L’état avant l’opération."
+          },
+          "apres": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "L’état après l’opération."
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "action",
+          "entityType",
+          "entityId",
+          "auteur",
+          "appareil",
+          "avant",
+          "apres"
         ]
       }
     }

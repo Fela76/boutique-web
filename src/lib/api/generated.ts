@@ -1190,6 +1190,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AuditLogsController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2961,6 +2977,36 @@ export interface components {
             quantiteComptee?: number;
             /** @description ANNULER_VENTE : le motif de l’annulation (par défaut un motif standard). */
             note?: string;
+        };
+        AuditLogDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 2026-12-02T09:15:00.000Z */
+            createdAt: string;
+            /** @example sale.cancel */
+            action: string;
+            /** @example sale */
+            entityType: string;
+            /** Format: uuid */
+            entityId: string;
+            /**
+             * @description Qui l’a fait.
+             * @example Admin
+             */
+            auteur: string | null;
+            /**
+             * @description Le code de l’appareil, quand on le sait.
+             * @example A1
+             */
+            appareil: string | null;
+            /** @description L’état avant l’opération. */
+            avant: {
+                [key: string]: unknown;
+            } | null;
+            /** @description L’état après l’opération. */
+            apres: {
+                [key: string]: unknown;
+            } | null;
         };
     };
     responses: never;
@@ -5886,6 +5932,49 @@ export interface operations {
             };
             /** @description ANOMALY_ALREADY_RESOLVED : déjà traitée. SALE_ALREADY_CANCELLED : la vente est déjà annulée. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuditLogsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+                sortBy?: string;
+                sortOrder?: "asc" | "desc";
+                /** @description Premier jour (inclus). */
+                from?: string;
+                /** @description Dernier jour (inclus). */
+                to?: string;
+                /** @description Un type d’action : `sale.create`, `sale.cancel`, `stock.correction`, `product.price`, `user.create`… */
+                action?: string;
+                entityType?: string;
+                /** @description Les traces qui concernent cet objet (une vente, un produit…). */
+                entityId?: string;
+                /** @description Les traces laissées par cet utilisateur. */
+                userId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Le journal d’audit, le plus récent d’abord : qui a fait quoi, quand, sur quel appareil, avec l’état avant et après. Filtres : période, action, objet, auteur. Lecture seule, admin seulement. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogDto"][];
+                };
+            };
+            /** @description Date mal écrite ou période à l’envers. */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
