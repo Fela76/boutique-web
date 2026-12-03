@@ -3,8 +3,9 @@
 /*
  * Jetons de couleur repris du design Boutik v18 (clair), v18 sombre et
  * v19 desktop — voir docs/design/README.md. Convention shadcn/ui.
- * Une couleur du design est foncée ici pour passer le contraste AA en plein
- * soleil : texte secondaire clair (#8A8597 → #6B6678).
+ * Refonte du design (design_handoff_boutik) : le texte secondaire clair reprend
+ * le gris du design (#8A8597), choix validé. Il ne sert qu'à du texte
+ * secondaire, jamais à une information essentielle.
  */
 :root {
   color-scheme: light;
@@ -12,7 +13,12 @@
   --foreground: #1f2241; /* bleu nuit */
   --card: #ffffff;
   --muted: #f3efe8; /* fond des champs et des puces */
-  --muted-foreground: #6b6678;
+  --muted-foreground: #8a8597; /* texte secondaire (text-2) */
+  --subtle: #b3adb9; /* placeholder, aide (text-3) */
+  --border-strong: #e6dfd3; /* bouton fantôme, bouton retour rond */
+  --disabled: #cbd5e1;
+  --primary-hover: #1b1e3a;
+  --accent-hover: #ffd970;
   --border: #ece7df;
   --primary: #262a4f; /* boutons, en-têtes, menu latéral */
   --primary-foreground: #ffffff;
@@ -29,7 +35,13 @@
   --success: #047857;
   --success-muted: #d1fae5;
   --warning: #b45309;
-  --warning-muted: #fef3c7;
+  --warning-muted: #ffedd5;
+  --brand-orange-money: #ff7900;
+  --brand-mtn: #ffcc00;
+  --brand-whatsapp: #25d366;
+  --overlay: rgb(23 23 43 / 0.45); /* voile des fenêtres */
+  --card-shadow: 0 2px 10px -6px rgb(38 42 79 / 0.1);
+  --modal-shadow: 0 30px 70px -20px rgb(15 23 42 / 0.4);
   --radius: 0.875rem; /* 14 px ; cartes 22 px, puces et boutons en pilule */
 }
 
@@ -43,6 +55,11 @@
   --card: #2d3150;
   --muted: #373b5b;
   --muted-foreground: #aeabc2;
+  --subtle: #88859c;
+  --border-strong: #444868;
+  --disabled: #4a4e6e;
+  --primary-hover: #ffd970;
+  --accent-hover: #ffd970;
   --border: #444868;
   --primary: #f5c842; /* en sombre, l'action principale passe au jaune */
   --primary-foreground: #22253e;
@@ -60,6 +77,8 @@
   --success-muted: #23423f;
   --warning: #fbbf24;
   --warning-muted: #3f3a35;
+  --card-shadow: 0 2px 10px -6px rgb(0 0 0 / 0.4);
+  --modal-shadow: 0 30px 70px -20px rgb(0 0 0 / 0.6);
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -81,6 +100,20 @@
   --color-success-muted: var(--success-muted);
   --color-warning: var(--warning);
   --color-warning-muted: var(--warning-muted);
+  --color-subtle: var(--subtle);
+  --color-border-strong: var(--border-strong);
+  --color-disabled: var(--disabled);
+  --color-primary-hover: var(--primary-hover);
+  --color-accent-hover: var(--accent-hover);
+  --color-brand-orange-money: var(--brand-orange-money);
+  --color-brand-mtn: var(--brand-mtn);
+  --color-brand-whatsapp: var(--brand-whatsapp);
+  --color-overlay: var(--overlay);
+  --shadow-card: var(--card-shadow);
+  --shadow-modal: var(--modal-shadow);
+  --radius-pill: 999px;
+  --radius-field: 1rem;
+  --radius-modal: 1.75rem;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-active: var(--sidebar-active);
@@ -104,6 +137,51 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+/* Animations sobres du design : fondu d'écran 180 ms, fenêtre 160 ms. */
+@keyframes boutik-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes boutik-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@utility animate-screen {
+  animation: boutik-fade 180ms ease-out;
+}
+@utility animate-modal {
+  animation: boutik-fade 160ms ease-out;
+}
+@utility animate-sheet {
+  animation: boutik-sheet-up 220ms ease-out;
+}
+/* Appui : léger rétrécissement. */
+@utility press {
+  transition: transform 120ms ease-out;
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Impression du reçu : seul le reçu sort, en ticket (80 mm) ou en page A4. */
