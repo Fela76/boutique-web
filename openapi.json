@@ -3084,6 +3084,313 @@
           "sales"
         ]
       }
+    },
+    "/api/v1/customers": {
+      "get": {
+        "operationId": "CustomersController_list_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "nom",
+              "type": "string",
+              "enum": [
+                "nom",
+                "dette"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Nom, quartier ou téléphone.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actif",
+            "required": false,
+            "in": "query",
+            "description": "Absent : actifs et désactivés.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "avecDette",
+            "required": false,
+            "in": "query",
+            "description": "Seulement ceux qui doivent de l’argent.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste paginée avec la dette de chacun (CLI-02). Recherche (nom, quartier, téléphone), filtre « avec dette », tri par nom ou par dette.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CustomerDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "customers"
+        ]
+      },
+      "post": {
+        "operationId": "CustomersController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Crée le client (CLI-01), aussi pour un vendeur. `doublon` signale un autre client avec le même téléphone ; rejouer le même `id` renvoie le client sans le dupliquer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "customers"
+        ]
+      }
+    },
+    "/api/v1/customers/summary": {
+      "get": {
+        "operationId": "CustomersController_summary_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Le total dû par tous les clients, et par combien d’entre eux.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomersSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "customers"
+        ]
+      }
+    },
+    "/api/v1/customers/{id}": {
+      "get": {
+        "operationId": "CustomersController_get_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La fiche : dette, ventes récentes, remboursements (CLI-04).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Client introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "customers"
+        ]
+      },
+      "patch": {
+        "operationId": "CustomersController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCustomerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Modifie la fiche ou la désactive (`actif: false`). Une fiche ne se supprime jamais.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Client introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "customers"
+        ]
+      }
+    },
+    "/api/v1/customers/{id}/payments": {
+      "post": {
+        "operationId": "CustomersController_pay_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomerPaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Enregistre un remboursement de dette (CLI-03). Rejouer le même `id` ne l’enregistre pas deux fois.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerPaymentResultDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Client introuvable."
+          },
+          "422": {
+            "description": "PAYMENT_EXCEEDS_DEBT : au-dessus de la dette (`details.resteDu`, RG-19)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "customers"
+        ]
+      }
     }
   },
   "info": {
@@ -6056,6 +6363,378 @@
           "montantRegle",
           "monnaieRendue",
           "resteDu"
+        ]
+      },
+      "DuplicateOfDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom"
+        ]
+      },
+      "CustomerDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "telephone": {
+            "type": "string",
+            "nullable": true
+          },
+          "quartier": {
+            "type": "string",
+            "nullable": true
+          },
+          "adresse": {
+            "type": "string",
+            "nullable": true
+          },
+          "observations": {
+            "type": "string",
+            "nullable": true
+          },
+          "actif": {
+            "type": "boolean"
+          },
+          "dette": {
+            "type": "number",
+            "example": 15000,
+            "description": "Ce qu’il doit : restes dus de ses ventes validées − remboursements, GNF. Jamais négatif."
+          },
+          "ventes": {
+            "type": "number",
+            "description": "Nombre de ventes validées."
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-02T09:00:00.000Z"
+          },
+          "doublon": {
+            "nullable": true,
+            "description": "Seulement à la création : un autre client a déjà ce téléphone (CLI-01). Le client est créé quand même.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DuplicateOfDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "telephone",
+          "quartier",
+          "adresse",
+          "observations",
+          "actif",
+          "dette",
+          "ventes",
+          "createdAt",
+          "doublon"
+        ]
+      },
+      "CustomersSummaryDto": {
+        "type": "object",
+        "properties": {
+          "totalDette": {
+            "type": "number",
+            "description": "Total dû par tous les clients, GNF."
+          },
+          "avecDette": {
+            "type": "number",
+            "description": "Nombre de clients qui doivent de l’argent."
+          }
+        },
+        "required": [
+          "totalDette",
+          "avecDette"
+        ]
+      },
+      "CustomerSaleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numero": {
+            "type": "string",
+            "example": "W-000012"
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "VALIDEE",
+              "ANNULEE"
+            ]
+          },
+          "total": {
+            "type": "number"
+          },
+          "resteDu": {
+            "type": "number"
+          },
+          "occurredAt": {
+            "type": "string",
+            "example": "2026-12-02T09:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "statut",
+          "total",
+          "resteDu",
+          "occurredAt"
+        ]
+      },
+      "CustomerPaymentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "montant": {
+            "type": "number"
+          },
+          "moyen": {
+            "type": "string",
+            "enum": [
+              "ESPECES",
+              "ORANGE_MONEY",
+              "MTN_MOMO"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "occurredAt": {
+            "type": "string",
+            "example": "2026-12-02T09:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "montant",
+          "moyen",
+          "reference",
+          "occurredAt"
+        ]
+      },
+      "CustomerDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "telephone": {
+            "type": "string",
+            "nullable": true
+          },
+          "quartier": {
+            "type": "string",
+            "nullable": true
+          },
+          "adresse": {
+            "type": "string",
+            "nullable": true
+          },
+          "observations": {
+            "type": "string",
+            "nullable": true
+          },
+          "actif": {
+            "type": "boolean"
+          },
+          "dette": {
+            "type": "number",
+            "example": 15000,
+            "description": "Ce qu’il doit : restes dus de ses ventes validées − remboursements, GNF. Jamais négatif."
+          },
+          "ventes": {
+            "type": "number",
+            "description": "Nombre de ventes validées."
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-02T09:00:00.000Z"
+          },
+          "doublon": {
+            "nullable": true,
+            "description": "Seulement à la création : un autre client a déjà ce téléphone (CLI-01). Le client est créé quand même.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DuplicateOfDto"
+              }
+            ]
+          },
+          "ventesRecentes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerSaleDto"
+            }
+          },
+          "paiements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerPaymentDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "telephone",
+          "quartier",
+          "adresse",
+          "observations",
+          "actif",
+          "dette",
+          "ventes",
+          "createdAt",
+          "doublon",
+          "ventesRecentes",
+          "paiements"
+        ]
+      },
+      "CreateCustomerDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifiant créé sur l’appareil (hors ligne) : rejouer la création ne duplique pas le client."
+          },
+          "nom": {
+            "type": "string",
+            "example": "Mariam Camara"
+          },
+          "telephone": {
+            "type": "string",
+            "example": "622 11 22 33",
+            "nullable": true
+          },
+          "quartier": {
+            "type": "string",
+            "nullable": true
+          },
+          "adresse": {
+            "type": "string",
+            "nullable": true
+          },
+          "observations": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "nom"
+        ]
+      },
+      "UpdateCustomerDto": {
+        "type": "object",
+        "properties": {
+          "nom": {
+            "type": "string"
+          },
+          "telephone": {
+            "type": "string",
+            "nullable": true
+          },
+          "quartier": {
+            "type": "string",
+            "nullable": true
+          },
+          "adresse": {
+            "type": "string",
+            "nullable": true
+          },
+          "observations": {
+            "type": "string",
+            "nullable": true
+          },
+          "actif": {
+            "type": "boolean",
+            "description": "Désactiver une fiche ne l’efface jamais : ses ventes restent."
+          }
+        }
+      },
+      "CreateCustomerPaymentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifiant créé sur l’appareil : rejouer le remboursement ne l’enregistre pas deux fois."
+          },
+          "montant": {
+            "type": "number",
+            "example": 50000,
+            "description": "GNF, au plus la dette (RG-19)."
+          },
+          "moyen": {
+            "type": "string",
+            "enum": [
+              "ESPECES",
+              "ORANGE_MONEY",
+              "MTN_MOMO"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "occurredAt": {
+            "type": "string",
+            "example": "2026-12-02T09:00:00.000Z",
+            "description": "Heure réelle du remboursement (appareil hors ligne)."
+          }
+        },
+        "required": [
+          "montant",
+          "moyen"
+        ]
+      },
+      "CustomerPaymentResultDto": {
+        "type": "object",
+        "properties": {
+          "client": {
+            "description": "Le client avec sa dette mise à jour.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerDto"
+              }
+            ]
+          },
+          "paiement": {
+            "$ref": "#/components/schemas/CustomerPaymentDto"
+          }
+        },
+        "required": [
+          "client",
+          "paiement"
         ]
       }
     }

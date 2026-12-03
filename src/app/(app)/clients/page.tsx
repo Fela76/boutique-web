@@ -1,6 +1,11 @@
-import { ComingSoon } from "@/components/shared/ComingSoon";
+import { Suspense } from "react";
+import { CustomersScreen } from "@/features/customers/components/CustomersScreen";
 
-/** Clients et dettes (CLI-01 à CLI-04) : étape 3. */
+/** `Suspense` : l'écran lit la recherche et les filtres dans l'URL (nuqs). */
 export default function ClientsPage() {
-  return <ComingSoon etape={3} />;
+  return (
+    <Suspense>
+      <CustomersScreen />
+    </Suspense>
+  );
 }

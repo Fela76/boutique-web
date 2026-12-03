@@ -16,6 +16,7 @@ import { formatGNF } from "@/lib/format";
 import { getDb, type LocalSale } from "@/lib/offline/db";
 import type { CartLine } from "../lib/cart";
 import { MAX_PAYMENTS, viewCheckout, type CheckoutState } from "../lib/checkout-model";
+import { createLocalCustomer } from "../lib/local-customer";
 import { recordSale, SaleRefusedError } from "../lib/record-sale";
 
 interface CheckoutSheetProps {
@@ -123,6 +124,14 @@ function CheckoutBody({ lines, user, canDiscount, onDone }: CheckoutSheetProps) 
         options={customers.map((c) => ({ id: c.id, label: c.nom }))}
         value={customerId}
         onChange={setCustomerId}
+        onCreate={async (nom) => {
+          const created = await createLocalCustomer(getDb(), {
+            nom,
+            userId: user.id,
+            deviceId: user.deviceId,
+          });
+          return { id: created.id, label: created.nom };
+        }}
       />
       {view.totals !== null && view.totals.estACredit ? (
         <p role="status" className="text-sm">

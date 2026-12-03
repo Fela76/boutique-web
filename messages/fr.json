@@ -621,6 +621,77 @@
       }
     }
   },
+  "clients": {
+    "titre": "Clients",
+    "sousTitre": "Ce que chacun vous doit",
+    "ajouter": "Nouveau client",
+    "rechercher": "Nom, quartier ou téléphone",
+    "aucun": "Aucun client pour le moment.",
+    "sansContact": "Pas de coordonnées",
+    "aJour": "À jour",
+    "desactive": "Désactivé",
+    "totalDu": "Total dû par les clients",
+    "aPayer": "{count, plural, =0 {Aucun client ne doit d'argent} one {# client doit de l'argent} other {# clients doivent de l'argent}}",
+    "filtre": {
+      "dette": "Dette",
+      "avecDette": "Avec dette",
+      "statut": "Statut",
+      "actifs": "Actifs",
+      "desactives": "Désactivés"
+    },
+    "tri": {
+      "nom": "Nom A → Z",
+      "dette": "Dette la plus haute"
+    },
+    "fiche": {
+      "titre": "Fiche client",
+      "chargement": "Chargement…",
+      "introuvable": "Ce client n'existe pas.",
+      "erreur": "Impossible de charger le client.",
+      "modifier": "Modifier",
+      "desactive": "Désactivé",
+      "doit": "Doit",
+      "aJour": "À jour",
+      "ventes": "{count, plural, =0 {Aucune vente} one {# vente} other {# ventes}}",
+      "rembourser": "Enregistrer un remboursement",
+      "ventesRecentes": "Ventes récentes",
+      "aucuneVente": "Aucune vente pour le moment.",
+      "annulee": "Annulée",
+      "resteSurVente": "Reste {montant}",
+      "remboursements": "Remboursements",
+      "desactiver": "Désactiver ce client",
+      "reactiver": "Réactiver ce client",
+      "erreurStatut": "Impossible de changer le statut.",
+      "jamaisSupprime": "Une fiche ne se supprime jamais : ses ventes et sa dette restent."
+    },
+    "formulaire": {
+      "titreNouveau": "Nouveau client",
+      "titreModifier": "Modifier le client",
+      "chargement": "Chargement…",
+      "introuvable": "Ce client n'existe pas.",
+      "erreurChargement": "Impossible de charger le client.",
+      "nom": "Nom *",
+      "telephone": "Téléphone",
+      "quartier": "Quartier",
+      "adresse": "Adresse",
+      "observations": "Observations",
+      "doublonTelephone": "Ce numéro est déjà celui de {nom}.",
+      "creer": "Créer le client",
+      "enregistrer": "Enregistrer",
+      "enCours": "Enregistrement…",
+      "erreurs": {
+        "nom": "Indiquez le nom (2 lettres au moins).",
+        "generale": "Impossible d'enregistrer le client."
+      }
+    },
+    "recu": {
+      "titre": "Reçu de remboursement",
+      "client": "Client",
+      "resteDu": "Reste dû",
+      "solde": "Soldé",
+      "imprimer": "Imprimer"
+    }
+  },
   "achats": {
     "titre": "Achats",
     "sousTitre": "Commandes, paiements et réceptions",
@@ -826,6 +897,7 @@
     "payer": "Payer",
     "titreAchat": "Payer l'achat {numero}",
     "titreFournisseur": "Payer {nom}",
+    "titreClient": "Remboursement de {nom}",
     "resteDu": "Reste dû : {montant}",
     "montant": "Montant payé (GNF)",
     "toutPayer": "Tout payer",
