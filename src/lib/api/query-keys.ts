@@ -60,6 +60,13 @@ export const keys = {
     list: (filters: Filters) => [...keys.anomalies.all, "list", filters] as const,
     summary: () => [...keys.anomalies.all, "summary"] as const,
   },
+  expenses: {
+    all: ["expenses"] as const,
+    list: (filters: Filters) => [...keys.expenses.all, "list", filters] as const,
+    summary: (filters: Filters) => [...keys.expenses.all, "summary", filters] as const,
+    detail: (id: string) => [...keys.expenses.all, "detail", id] as const,
+    categories: () => [...keys.expenses.all, "categories"] as const,
+  },
   customers: {
     all: ["customers"] as const,
     list: (filters: Filters) => [...keys.customers.all, "list", filters] as const,

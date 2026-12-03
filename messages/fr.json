@@ -75,6 +75,108 @@
     "horsLigne": "Hors ligne",
     "erreur": "Erreur de synchronisation"
   },
+  "depenses": {
+    "titre": "Dépenses",
+    "sousTitre": "Loyer, électricité, transport…",
+    "ajouter": "Nouvelle dépense",
+    "lienCategories": "Catégories de dépenses",
+    "rechercher": "Description ou catégorie",
+    "total": "Total des dépenses",
+    "aucuneDepense": "Aucune dépense sur cette période",
+    "aucune": "Aucune dépense sur cette période.",
+    "annulee": "Annulée",
+    "periode": {
+      "titre": "Période",
+      "jour": "Aujourd'hui",
+      "7j": "7 jours",
+      "mois": "Ce mois",
+      "annee": "Cette année"
+    },
+    "filtre": {
+      "categorie": "Catégorie",
+      "statut": "Statut",
+      "actives": "Actives",
+      "annulees": "Annulées"
+    },
+    "tri": {
+      "recent": "Plus récentes d'abord",
+      "ancien": "Plus anciennes d'abord",
+      "grand": "Montant le plus haut",
+      "petit": "Montant le plus bas"
+    },
+    "formulaire": {
+      "titreNouveau": "Nouvelle dépense",
+      "titreModifier": "Modifier la dépense",
+      "chargement": "Chargement…",
+      "introuvable": "Cette dépense n'existe pas.",
+      "erreurChargement": "Impossible de charger la dépense.",
+      "categorie": "Catégorie *",
+      "categoriePlaceholder": "Choisir une catégorie",
+      "montant": "Montant (GNF) *",
+      "moyen": "Moyen de paiement",
+      "date": "Date *",
+      "description": "Description",
+      "creer": "Enregistrer la dépense",
+      "enregistrer": "Enregistrer",
+      "enCours": "Enregistrement…",
+      "enAttente": "Dépense enregistrée sur cet appareil : elle partira vers le serveur dès que la connexion sera là.",
+      "retour": "Retour aux dépenses",
+      "erreurs": {
+        "categorie": "Choisissez une catégorie.",
+        "montant": "Indiquez un montant (nombre entier, supérieur à 0).",
+        "date": "Indiquez la date.",
+        "annulee": "Une dépense annulée ne se modifie plus.",
+        "generale": "Impossible d'enregistrer la dépense."
+      }
+    },
+    "fiche": {
+      "titre": "Dépense",
+      "chargement": "Chargement…",
+      "introuvable": "Cette dépense n'existe pas.",
+      "erreur": "Impossible de charger la dépense.",
+      "modifier": "Modifier",
+      "annuler": "Annuler la dépense",
+      "annulee": "Dépense annulée.",
+      "annulation": "Le {date} par {par} : {motif}",
+      "date": "Date",
+      "moyen": "Payé par",
+      "creePar": "Saisie par",
+      "description": "Description",
+      "jamaisSupprime": "Une dépense ne se supprime jamais : on l'annule, avec un motif."
+    },
+    "annulation": {
+      "titre": "Annuler la dépense",
+      "explication": "La dépense reste visible, marquée annulée, et ne compte plus dans les totaux.",
+      "motif": "Motif de l'annulation *",
+      "valider": "Annuler cette dépense",
+      "enCours": "Annulation…",
+      "erreurs": {
+        "motif": "Indiquez le motif (3 lettres au moins).",
+        "deja": "Cette dépense est déjà annulée.",
+        "generale": "Impossible d'annuler la dépense."
+      }
+    },
+    "categories": {
+      "titre": "Catégories de dépenses",
+      "ajouter": "Ajouter une catégorie",
+      "nouvelle": "Nouvelle catégorie",
+      "modifier": "Modifier la catégorie",
+      "nom": "Nom de la catégorie",
+      "enregistrer": "Enregistrer",
+      "desactiver": "Désactiver",
+      "reactiver": "Réactiver",
+      "active": "Active",
+      "desactivee": "Désactivée",
+      "depenses": "{count, plural, =0 {Aucune dépense} one {# dépense} other {# dépenses}}",
+      "note": "{count, plural, one {# dépense utilise} other {# dépenses utilisent}} cette catégorie : elle se désactive, elle ne se supprime pas.",
+      "aucune": "Aucune catégorie pour le moment.",
+      "erreurChargement": "Impossible de charger les catégories.",
+      "erreurs": {
+        "nom": "Indiquez un nom.",
+        "generale": "Impossible d'enregistrer la catégorie."
+      }
+    }
+  },
   "synchro": {
     "titre": "Synchronisation",
     "sousTitre": "Vos opérations et le serveur",

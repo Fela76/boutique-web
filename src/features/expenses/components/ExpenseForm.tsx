@@ -1,0 +1,154 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useState, type FormEvent } from "react";
+import { ChoiceChips } from "@/components/shared/ChoiceChips";
+import { FormError } from "@/components/shared/FormError";
+import { SearchSelect } from "@/components/shared/SearchSelect";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { isApiError } from "@/lib/api/errors";
+import { useCreateExpense, useExpenseCategories, useUpdateExpense } from "../api/queries";
+import { METHODS, type Expense } from "../api/schemas";
+import {
+  emptyValues,
+  toPayload,
+  validateExpense,
+  valuesFromExpense,
+  type ExpenseErrors,
+  type ExpenseFormValues,
+} from "../lib/expense-form";
+
+/** Formulaire d'une dépense (DEP-01) : catégorie, montant, moyen, date, description facultative. */
+export function ExpenseForm({ expense }: { expense?: Expense }) {
+  const t = useTranslations("depenses.formulaire");
+  const tPay = useTranslations("paiement");
+  const router = useRouter();
+  const categories = useExpenseCategories();
+  const create = useCreateExpense();
+  const update = useUpdateExpense();
+  const [values, setValues] = useState<ExpenseFormValues>(() =>
+    expense === undefined ? emptyValues() : valuesFromExpense(expense),
+  );
+  const [errors, setErrors] = useState<ExpenseErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [queued, setQueued] = useState(false);
+  const saving = create.isPending || update.isPending;
+
+  const options = (categories.data ?? [])
+    // Une catégorie désactivée reste visible sur une dépense qui l'a déjà.
+    .filter((c) => c.actif || c.id === expense?.categoryId)
+    .map((c) => ({ id: c.id, label: c.nom }));
+
+  function submit(event: FormEvent): void {
+    event.preventDefault();
+    const found = validateExpense(values);
+    setErrors(found);
+    setFormError(null);
+    if (Object.keys(found).length > 0) return;
+    const payload = toPayload(values);
+    const onError = (failure: Error): void =>
+      setFormError(
+        isApiError(failure) && failure.code === "EXPENSE_CANCELLED"
+          ? t("erreurs.annulee")
+          : t("erreurs.generale"),
+      );
+    if (expense === undefined) {
+      create.mutate(payload, {
+        onSuccess: (result) => {
+          if ("queued" in result) setQueued(true);
+          else router.push(`/depenses/${result.expense.id}`);
+        },
+        onError,
+      });
+    } else {
+      update.mutate(
+        { id: expense.id, payload },
+        { onSuccess: () => router.push(`/depenses/${expense.id}`), onError },
+      );
+    }
+  }
+
+  const message = (field: keyof ExpenseErrors): string | null => {
+    const code = errors[field];
+    return code === undefined ? null : t(`erreurs.${code}`);
+  };
+
+  if (queued) {
+    return (
+      <div className="flex flex-col gap-4">
+        <p
+          role="status"
+          className="rounded-md bg-success-muted p-3 font-semibold text-success"
+        >
+          {t("enAttente")}
+        </p>
+        <Button size="lg" onClick={() => router.push("/depenses")}>
+          {t("retour")}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+      <div className="flex flex-col gap-1.5">
+        <SearchSelect
+          label={t("categorie")}
+          placeholder={t("categoriePlaceholder")}
+          options={options}
+          value={values.categoryId}
+          onChange={(categoryId) => setValues({ ...values, categoryId })}
+          invalid={errors.categoryId !== undefined}
+        />
+        <FormError message={message("categoryId")} />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="depense-montant">{t("montant")}</Label>
+        <Input
+          id="depense-montant"
+          inputMode="numeric"
+          className="h-11"
+          value={values.montant}
+          aria-invalid={errors.montant !== undefined}
+          onChange={(event) => setValues({ ...values, montant: event.target.value })}
+        />
+        <FormError message={message("montant")} />
+      </div>
+      <ChoiceChips
+        label={t("moyen")}
+        options={METHODS.map((value) => ({ value, label: tPay(`moyens.${value}`) }))}
+        value={values.moyen}
+        onChange={(moyen) => setValues({ ...values, moyen })}
+      />
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="depense-date">{t("date")}</Label>
+        <Input
+          id="depense-date"
+          type="date"
+          className="h-11"
+          value={values.date}
+          aria-invalid={errors.date !== undefined}
+          onChange={(event) => setValues({ ...values, date: event.target.value })}
+        />
+        <FormError message={message("date")} />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="depense-description">{t("description")}</Label>
+        <Input
+          id="depense-description"
+          className="h-11"
+          maxLength={250}
+          value={values.description}
+          onChange={(event) => setValues({ ...values, description: event.target.value })}
+        />
+      </div>
+      <FormError message={formError} />
+      <Button type="submit" size="lg" disabled={saving}>
+        {saving ? t("enCours") : expense === undefined ? t("creer") : t("enregistrer")}
+      </Button>
+    </form>
+  );
+}
