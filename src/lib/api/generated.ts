@@ -902,6 +902,198 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/expense-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExpenseCategoriesController_list_v1"];
+        put?: never;
+        post: operations["ExpenseCategoriesController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/expense-categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ExpenseCategoriesController_update_v1"];
+        trace?: never;
+    };
+    "/api/v1/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExpensesController_list_v1"];
+        put?: never;
+        post: operations["ExpensesController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/expenses/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExpensesController_summary_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/expenses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExpensesController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ExpensesController_update_v1"];
+        trace?: never;
+    };
+    "/api/v1/expenses/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ExpensesController_cancel_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_dashboard_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_sales_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/top-products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_topProducts_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_stock_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_expenses_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/debts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_debts_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sync/pull": {
         parameters: {
             query?: never;
@@ -2312,6 +2504,272 @@ export interface components {
             /** @description Le client avec sa dette mise à jour. */
             client: components["schemas"]["CustomerDto"];
             paiement: components["schemas"]["CustomerPaymentDto"];
+        };
+        ExpenseCategoryDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Loyer */
+            nom: string;
+            actif: boolean;
+            /** @description Nombre de dépenses (annulées comprises). */
+            depenses: number;
+        };
+        CreateExpenseCategoryDto: {
+            /**
+             * @description Unique dans la boutique, sans tenir compte de la casse ni des accents.
+             * @example Loyer
+             */
+            nom: string;
+        };
+        UpdateExpenseCategoryDto: {
+            /** @example Loyer */
+            nom?: string;
+            /** @description Désactiver retire la catégorie des nouvelles dépenses ; ses dépenses la gardent. Une catégorie ne se supprime jamais. */
+            actif?: boolean;
+        };
+        ExpenseCancellationDto: {
+            /** @example 2026-12-02T10:00:00.000Z */
+            le: string;
+            motif: string;
+            /** @example Admin */
+            par: string;
+        };
+        ExpenseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            categoryId: string;
+            /** @example Loyer */
+            categorie: string;
+            /** @example 150000 */
+            montant: number;
+            /** @enum {string} */
+            moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+            /** @example 2026-12-02 */
+            date: string;
+            description: string | null;
+            /**
+             * @description Qui l’a saisie.
+             * @example Admin
+             */
+            creePar: string;
+            annulation: components["schemas"]["ExpenseCancellationDto"] | null;
+            /** @example 2026-12-02T09:00:00.000Z */
+            createdAt: string;
+        };
+        ExpenseByCategoryDto: {
+            /** Format: uuid */
+            categoryId: string;
+            categorie: string;
+            total: number;
+            nombre: number;
+        };
+        ExpensesSummaryDto: {
+            /** @description Total des dépenses actives (les annulées ne comptent pas), GNF. */
+            total: number;
+            /** @description Nombre de dépenses actives. */
+            nombre: number;
+            /** @description Totaux par catégorie (RAP-04), le plus gros d’abord. */
+            parCategorie: components["schemas"]["ExpenseByCategoryDto"][];
+        };
+        CreateExpenseDto: {
+            /**
+             * Format: uuid
+             * @description Identifiant créé sur l’appareil (hors ligne) : rejouer la création ne duplique pas la dépense.
+             */
+            id?: string;
+            /** Format: uuid */
+            categoryId: string;
+            /**
+             * @description GNF.
+             * @example 150000
+             */
+            montant: number;
+            /** @enum {string} */
+            moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+            /**
+             * @description Le jour de la dépense (AAAA-MM-JJ).
+             * @example 2026-12-02
+             */
+            date: string;
+            description?: string | null;
+            /**
+             * @description Heure réelle de la saisie (appareil hors ligne).
+             * @example 2026-12-02T09:00:00.000Z
+             */
+            occurredAt?: string;
+        };
+        UpdateExpenseDto: {
+            /** Format: uuid */
+            categoryId?: string;
+            /** @example 150000 */
+            montant?: number;
+            /** @enum {string} */
+            moyen?: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+            /** @example 2026-12-02 */
+            date?: string;
+            /** @description `null` ou vide efface la description. */
+            description?: string | null;
+        };
+        CancelExpenseDto: {
+            /**
+             * @description Le motif est obligatoire.
+             * @example Saisie en double
+             */
+            motif: string;
+        };
+        DashboardSalesDto: {
+            /** @description Ventes validées du jour (RG-10 : hors annulées). */
+            nombre: number;
+            /** @description Total des ventes validées du jour, payées ou à crédit, GNF. */
+            total: number;
+            /** @description Le reste dû des ventes à crédit du jour, GNF. */
+            credit: number;
+        };
+        DashboardWatchDto: {
+            /** @description Produits à stock faible (au seuil d’alerte ou en dessous, sans être épuisés). */
+            stockFaible: number;
+            /** @description Produits épuisés ou négatifs. */
+            epuises: number;
+            /** @description Produits en stock bientôt périmés. */
+            bientotPerimes: number;
+            /** @description Ventes à vérifier (anomalies non traitées). */
+            ventesAVerifier: number;
+        };
+        RecentSaleDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example A1-000042 */
+            numero: string;
+            /** @enum {string} */
+            statut: "VALIDEE" | "ANNULEE";
+            total: number;
+            /** @example 2026-12-02T09:15:00.000Z */
+            occurredAt: string;
+        };
+        DashboardDto: {
+            /**
+             * @description Le jour des chiffres.
+             * @example 2026-12-02
+             */
+            date: string;
+            ventes: components["schemas"]["DashboardSalesDto"];
+            /** @description Montant encaissé aujourd’hui (RG-09) : paiements des ventes du jour + remboursements de dettes reçus aujourd’hui, GNF. */
+            encaisse: number;
+            /** @description Dont remboursements de dettes clients reçus aujourd’hui, GNF. */
+            remboursements: number;
+            /** @description Bénéfice estimé du jour au coût de revient (RG-05, RG-06) : lignes vendues − coût − remises, GNF. Les dépenses ne sont pas déduites. */
+            beneficeEstime: number;
+            /** @description Dépenses actives du jour, GNF. */
+            depenses: number;
+            aSurveiller: components["schemas"]["DashboardWatchDto"];
+            /** @description Les 5 dernières ventes. */
+            dernieresVentes: components["schemas"]["RecentSaleDto"][];
+        };
+        MethodTotalDto: {
+            /** @enum {string} */
+            moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+            montant: number;
+        };
+        SellerTotalDto: {
+            /** Format: uuid */
+            vendeurId: string;
+            /** @example Aminata */
+            vendeur: string;
+            nombre: number;
+            total: number;
+        };
+        DayTotalDto: {
+            /** @example 2026-12-02 */
+            date: string;
+            nombre: number;
+            total: number;
+        };
+        SalesReportDto: {
+            /** @example 2026-12-01 */
+            from: string;
+            /** @example 2026-12-31 */
+            to: string;
+            nombre: number;
+            /** @description Total des ventes validées, GNF (RG-10). */
+            total: number;
+            /** @description Paiements des ventes + remboursements de dettes de la période, GNF (RG-09). */
+            encaisse: number;
+            credit: number;
+            remises: number;
+            /** @description Marge estimée au coût de revient, GNF. */
+            marge: number;
+            /** @description Ce qui a été payé par moyen de paiement. */
+            parMoyen: components["schemas"]["MethodTotalDto"][];
+            parVendeur: components["schemas"]["SellerTotalDto"][];
+            /** @description Du plus ancien au plus récent. */
+            parJour: components["schemas"]["DayTotalDto"][];
+        };
+        TopProductDto: {
+            /** Format: uuid */
+            productId: string;
+            nom: string;
+            /** @description Quantité vendue, en unité de base. */
+            quantite: number;
+            /** @description Montant vendu, GNF. */
+            montant: number;
+        };
+        TopProductsDto: {
+            /** @enum {string} */
+            par: "quantite" | "montant";
+            produits: components["schemas"]["TopProductDto"][];
+        };
+        LossByReasonDto: {
+            /** @example PRODUIT_ENDOMMAGE */
+            motif: string;
+            /** @description Nombre de mouvements. */
+            mouvements: number;
+            /** @description Quantité perdue, unité de base. */
+            quantite: number;
+            /** @description Valeur perdue au coût du moment, GNF. */
+            valeur: number;
+        };
+        DormantProductDto: {
+            /** Format: uuid */
+            productId: string;
+            nom: string;
+            stock: number;
+            /** @description Valeur immobilisée au coût de revient, GNF. */
+            valeur: number;
+            /**
+             * @description Dernière vente, ou rien si jamais vendu.
+             * @example 2026-10-02T09:15:00.000Z
+             */
+            derniereVente: string | null;
+        };
+        StockReportDto: {
+            /** @description Valeur du stock au coût de revient, GNF. */
+            valeur: number;
+            /** @description Produits actifs. */
+            produits: number;
+            /** @description Sorties et corrections négatives de la période, par motif, la plus chère d’abord. Un mouvement annulé ne compte pas. */
+            pertes: components["schemas"]["LossByReasonDto"][];
+            /** @description Total des pertes de la période, GNF. */
+            totalPertes: number;
+            /** @example 30 */
+            jours: number;
+            /** @description Produits qui dorment, les plus chers d’abord (20 au plus). */
+            dorment: components["schemas"]["DormantProductDto"][];
+        };
+        DebtorDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+            telephone: string | null;
+            dette: number;
+        };
+        DebtsReportDto: {
+            /** @description Total dû par tous les clients, GNF. */
+            totalDette: number;
+            /** @description Clients qui doivent de l’argent. */
+            avecDette: number;
+            /** @description Les 20 plus gros débiteurs. */
+            clients: components["schemas"]["DebtorDto"][];
         };
         PullBoutiqueDto: {
             nom: string;
@@ -4779,6 +5237,453 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ExpenseCategoriesController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Toutes les catégories, actives ou non, triées par nom, avec leur nombre de dépenses. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseCategoryDto"][];
+                };
+            };
+        };
+    };
+    ExpenseCategoriesController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateExpenseCategoryDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseCategoryDto"];
+                };
+            };
+            /** @description NAME_ALREADY_USED : ce nom existe déjà. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpenseCategoriesController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateExpenseCategoryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseCategoryDto"];
+                };
+            };
+            /** @description Catégorie introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NAME_ALREADY_USED : ce nom existe déjà. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpensesController_list_v1: {
+        parameters: {
+            query?: {
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+                sortBy?: "date" | "montant";
+                sortOrder?: "asc" | "desc";
+                /** @description Premier jour (inclus). */
+                from?: string;
+                /** @description Dernier jour (inclus). */
+                to?: string;
+                categoryId?: string;
+                /** @description Absent : actives et annulées. */
+                statut?: "ACTIVE" | "ANNULEE";
+                /** @description Dans la description ou le nom de la catégorie. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Liste paginée, la plus récente d’abord. Période, catégorie, statut (actives, annulées), recherche, tri par date ou montant. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseDto"][];
+                };
+            };
+        };
+    };
+    ExpensesController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateExpenseDto"];
+            };
+        };
+        responses: {
+            /** @description Enregistre une dépense (DEP-01). Rejouer le même `id` la renvoie sans la dupliquer. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseDto"];
+                };
+            };
+            /** @description Catégorie introuvable ou désactivée. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpensesController_summary_v1: {
+        parameters: {
+            query?: {
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+                sortBy?: "date" | "montant";
+                sortOrder?: "asc" | "desc";
+                /** @description Premier jour (inclus). */
+                from?: string;
+                /** @description Dernier jour (inclus). */
+                to?: string;
+                categoryId?: string;
+                /** @description Absent : actives et annulées. */
+                statut?: "ACTIVE" | "ANNULEE";
+                /** @description Dans la description ou le nom de la catégorie. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Total des dépenses actives et totaux par catégorie, mêmes filtres que la liste. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpensesSummaryDto"];
+                };
+            };
+        };
+    };
+    ExpensesController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseDto"];
+                };
+            };
+            /** @description Dépense introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpensesController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateExpenseDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseDto"];
+                };
+            };
+            /** @description Dépense introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description EXPENSE_CANCELLED : une dépense annulée ne se modifie plus. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpensesController_cancel_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelExpenseDto"];
+            };
+        };
+        responses: {
+            /** @description Annule la dépense avec un motif. Elle reste visible, marquée annulée, et ne compte plus dans les totaux. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseDto"];
+                };
+            };
+            /** @description Dépense introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description EXPENSE_CANCELLED : déjà annulée. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReportsController_dashboard_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description L’essentiel du jour (RAP-01) : ventes, encaissé (RG-09), bénéfice estimé, dépenses, à surveiller, dernières ventes. Admin seulement. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardDto"];
+                };
+            };
+        };
+    };
+    ReportsController_sales_v1: {
+        parameters: {
+            query?: {
+                /** @description Premier jour (inclus). Défaut : le 1er du mois. */
+                from?: string;
+                /** @description Dernier jour (inclus). Défaut : aujourd’hui. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ventes et encaissements d’une période (RAP-02), par moyen de paiement, par vendeur et par jour. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesReportDto"];
+                };
+            };
+            /** @description Dates mal écrites ou période à l’envers. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReportsController_topProducts_v1: {
+        parameters: {
+            query?: {
+                /** @description Premier jour (inclus). Défaut : le 1er du mois. */
+                from?: string;
+                /** @description Dernier jour (inclus). Défaut : aujourd’hui. */
+                to?: string;
+                /** @description Classer par quantité vendue ou par montant (RAP-03). */
+                par?: "quantite" | "montant";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Les produits les plus vendus (RAP-03). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopProductsDto"];
+                };
+            };
+        };
+    };
+    ReportsController_stock_v1: {
+        parameters: {
+            query?: {
+                /** @description Premier jour (inclus). Défaut : le 1er du mois. */
+                from?: string;
+                /** @description Dernier jour (inclus). Défaut : aujourd’hui. */
+                to?: string;
+                /** @description Un produit « dort » s’il a du stock et aucune vente depuis ce nombre de jours. */
+                jours?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Valeur du stock, pertes par motif sur la période, produits qui dorment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockReportDto"];
+                };
+            };
+        };
+    };
+    ReportsController_expenses_v1: {
+        parameters: {
+            query?: {
+                /** @description Premier jour (inclus). Défaut : le 1er du mois. */
+                from?: string;
+                /** @description Dernier jour (inclus). Défaut : aujourd’hui. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dépenses actives de la période, totaux par catégorie (RAP-04). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpensesSummaryDto"];
+                };
+            };
+        };
+    };
+    ReportsController_debts_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Total dû par les clients et les 20 plus gros débiteurs (RAP-04). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebtsReportDto"];
+                };
             };
         };
     };
