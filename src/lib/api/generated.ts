@@ -902,6 +902,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sync/pull": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SyncController_pull_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sync/push": {
         parameters: {
             query?: never;
@@ -2296,6 +2312,86 @@ export interface components {
             /** @description Le client avec sa dette mise à jour. */
             client: components["schemas"]["CustomerDto"];
             paiement: components["schemas"]["CustomerPaymentDto"];
+        };
+        PullBoutiqueDto: {
+            nom: string;
+            adresse: string | null;
+            telephone: string | null;
+            /** @description Remise maximale autorisée au vendeur, en % (RG-04). */
+            plafondRemisePct: number;
+        };
+        PullProductDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+            categoryId: string | null;
+            unitId: string;
+            supplierId: string | null;
+            /** @description Prix de l’unité de base, GNF. */
+            prixVente: number;
+            /** @description Seulement avec `products.read-cost` (SYN-04). */
+            prixAchat?: number;
+            /** @description Seulement avec `products.read-cost` (SYN-04). */
+            coutRevient?: number;
+            seuilAlerte: number;
+            codeBarres: string | null;
+            /** @description Un produit désactivé est envoyé avec `actif: false`. */
+            actif: boolean;
+        };
+        PullPackagingDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            productId: string;
+            nom: string;
+            quantiteBase: number;
+            prixVente: number | null;
+            codeBarres: string | null;
+            actif: boolean;
+        };
+        PullNamedDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+            actif: boolean;
+        };
+        PullUnitDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+            actif: boolean;
+            /** @description Autorise 2,5 (RG-17). */
+            decimale: boolean;
+        };
+        PullCustomerDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+            actif: boolean;
+            telephone: string | null;
+        };
+        PullStockDto: {
+            /** Format: uuid */
+            productId: string;
+            /** @description Stock du serveur, unité de base (peut être négatif). */
+            quantite: number;
+        };
+        PullDto: {
+            /**
+             * @description À renvoyer tel quel au prochain pull (`since`). Il ne recule jamais.
+             * @example 1042
+             */
+            cursor: string;
+            /** @description Vrai : il reste des changements, rappeler tout de suite avec ce curseur. */
+            hasMore: boolean;
+            /** @description Réglages de la boutique (SYN-03), toujours envoyés. */
+            boutique: components["schemas"]["PullBoutiqueDto"];
+            produits: components["schemas"]["PullProductDto"][];
+            conditionnements: components["schemas"]["PullPackagingDto"][];
+            categories: components["schemas"]["PullNamedDto"][];
+            unites: components["schemas"]["PullUnitDto"][];
+            clients: components["schemas"]["PullCustomerDto"][];
+            stocks: components["schemas"]["PullStockDto"][];
         };
         PushOperationDto: {
             /**
@@ -4679,6 +4775,37 @@ export interface operations {
             };
             /** @description PAYMENT_EXCEEDS_DEBT : au-dessus de la dette (`details.resteDu`, RG-19). */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SyncController_pull_v1: {
+        parameters: {
+            query?: {
+                /** @description Le curseur reçu au pull précédent (0 au premier). On reçoit ce qui a changé depuis. */
+                since?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ce qui a changé depuis le curseur (produits, conditionnements, catégories, unités, clients, stock, réglages), par pages de 500. Le prix d’achat et le coût de revient n’arrivent qu’avec `products.read-cost` (SYN-04). Rappeler avec le nouveau curseur tant que `hasMore` est vrai. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PullDto"];
+                };
+            };
+            /** @description Curseur mal formé. */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

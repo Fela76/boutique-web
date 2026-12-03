@@ -4114,6 +4114,58 @@
         ]
       }
     },
+    "/api/v1/sync/pull": {
+      "get": {
+        "operationId": "SyncController_pull_v1",
+        "parameters": [
+          {
+            "name": "since",
+            "required": false,
+            "in": "query",
+            "description": "Le curseur reçu au pull précédent (0 au premier). On reçoit ce qui a changé depuis.",
+            "schema": {
+              "default": "0",
+              "example": "0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "default": 500,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ce qui a changé depuis le curseur (produits, conditionnements, catégories, unités, clients, stock, réglages), par pages de 500. Le prix d’achat et le coût de revient n’arrivent qu’avec `products.read-cost` (SYN-04). Rappeler avec le nouveau curseur tant que `hasMore` est vrai.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PullDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Curseur mal formé."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sync"
+        ]
+      }
+    },
     "/api/v1/sync/push": {
       "post": {
         "operationId": "SyncController_push_v1",
@@ -7857,6 +7909,284 @@
         "required": [
           "client",
           "paiement"
+        ]
+      },
+      "PullBoutiqueDto": {
+        "type": "object",
+        "properties": {
+          "nom": {
+            "type": "string"
+          },
+          "adresse": {
+            "type": "string",
+            "nullable": true
+          },
+          "telephone": {
+            "type": "string",
+            "nullable": true
+          },
+          "plafondRemisePct": {
+            "type": "number",
+            "description": "Remise maximale autorisée au vendeur, en % (RG-04)."
+          }
+        },
+        "required": [
+          "nom",
+          "adresse",
+          "telephone",
+          "plafondRemisePct"
+        ]
+      },
+      "PullProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "supplierId": {
+            "type": "string",
+            "nullable": true
+          },
+          "prixVente": {
+            "type": "number",
+            "description": "Prix de l’unité de base, GNF."
+          },
+          "prixAchat": {
+            "type": "number",
+            "description": "Seulement avec `products.read-cost` (SYN-04)."
+          },
+          "coutRevient": {
+            "type": "number",
+            "description": "Seulement avec `products.read-cost` (SYN-04)."
+          },
+          "seuilAlerte": {
+            "type": "number"
+          },
+          "codeBarres": {
+            "type": "string",
+            "nullable": true
+          },
+          "actif": {
+            "type": "boolean",
+            "description": "Un produit désactivé est envoyé avec `actif: false`."
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "categoryId",
+          "unitId",
+          "supplierId",
+          "prixVente",
+          "seuilAlerte",
+          "codeBarres",
+          "actif"
+        ]
+      },
+      "PullPackagingDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "quantiteBase": {
+            "type": "number"
+          },
+          "prixVente": {
+            "type": "number",
+            "nullable": true
+          },
+          "codeBarres": {
+            "type": "string",
+            "nullable": true
+          },
+          "actif": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "nom",
+          "quantiteBase",
+          "prixVente",
+          "codeBarres",
+          "actif"
+        ]
+      },
+      "PullNamedDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "actif": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "actif"
+        ]
+      },
+      "PullUnitDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "actif": {
+            "type": "boolean"
+          },
+          "decimale": {
+            "type": "boolean",
+            "description": "Autorise 2,5 (RG-17)."
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "actif",
+          "decimale"
+        ]
+      },
+      "PullCustomerDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "actif": {
+            "type": "boolean"
+          },
+          "telephone": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "actif",
+          "telephone"
+        ]
+      },
+      "PullStockDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantite": {
+            "type": "number",
+            "description": "Stock du serveur, unité de base (peut être négatif)."
+          }
+        },
+        "required": [
+          "productId",
+          "quantite"
+        ]
+      },
+      "PullDto": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "example": "1042",
+            "description": "À renvoyer tel quel au prochain pull (`since`). Il ne recule jamais."
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Vrai : il reste des changements, rappeler tout de suite avec ce curseur."
+          },
+          "boutique": {
+            "description": "Réglages de la boutique (SYN-03), toujours envoyés.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PullBoutiqueDto"
+              }
+            ]
+          },
+          "produits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PullProductDto"
+            }
+          },
+          "conditionnements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PullPackagingDto"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PullNamedDto"
+            }
+          },
+          "unites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PullUnitDto"
+            }
+          },
+          "clients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PullCustomerDto"
+            }
+          },
+          "stocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PullStockDto"
+            }
+          }
+        },
+        "required": [
+          "cursor",
+          "hasMore",
+          "boutique",
+          "produits",
+          "conditionnements",
+          "categories",
+          "unites",
+          "clients",
+          "stocks"
         ]
       },
       "PushOperationDto": {
