@@ -105,3 +105,26 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+/* Impression du reçu : seul le reçu sort, en ticket (80 mm) ou en page A4. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #recu,
+  #recu * {
+    visibility: visible;
+  }
+  #recu {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80mm;
+    border: 0;
+    background: #fff;
+    color: #000;
+  }
+  #recu[data-format="a4"] {
+    width: 190mm;
+  }
+}

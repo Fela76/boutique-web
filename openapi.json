@@ -3003,6 +3003,47 @@
         ]
       }
     },
+    "/api/v1/sales/by-number/{numero}": {
+      "get": {
+        "operationId": "SalesController_getByNumero_v1",
+        "parameters": [
+          {
+            "name": "numero",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La vente dont le reçu porte ce numéro (lu depuis le QR code). Mêmes droits que la lecture par identifiant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Ce n’est pas la vente de ce vendeur."
+          },
+          "404": {
+            "description": "Aucune vente avec ce numéro."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sales"
+        ]
+      }
+    },
     "/api/v1/sales/{id}": {
       "get": {
         "operationId": "SalesController_get_v1",

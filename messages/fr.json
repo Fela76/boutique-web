@@ -803,6 +803,23 @@
       "resteDu": "Reste dû : {montant}",
       "enAttente": "Elle partira vers le serveur dès que la connexion sera là.",
       "nouvelle": "Nouvelle vente"
+    },
+    "recu": {
+      "titreProvisoire": "Reçu provisoire {ref}",
+      "titreCourt": "Reçu",
+      "client": "Client : {nom}",
+      "remise": "Remise",
+      "total": "Total",
+      "monnaie": "Monnaie rendue",
+      "resteDu": "Reste dû",
+      "qr": "QR code de la vente",
+      "merci": "Merci de votre visite !",
+      "format": "Format d'impression",
+      "ticket": "Ticket",
+      "a4": "A4",
+      "imprimer": "Imprimer",
+      "pdf": "PDF",
+      "whatsapp": "WhatsApp"
     }
   },
   "paiement": {

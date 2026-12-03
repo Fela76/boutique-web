@@ -214,7 +214,7 @@ describe("SellScreen", () => {
     );
 
     expect(await screen.findByText("Vente enregistrée")).toBeInTheDocument();
-    expect(plain(screen.getByText(/Reste dû/).textContent)).toContain("1 500 GNF");
+    expect(plain(screen.getByText(/^Reste dû : /).textContent)).toContain("1 500 GNF");
     expect((await getDb().sales.toArray())[0]).toMatchObject({
       customerId: "k-mariam",
       resteDu: 1_500,
