@@ -62,10 +62,12 @@ describe("AccueilScreen", () => {
     stubApi({ "GET /api/reports/dashboard": dashboard });
     renderWithProviders(<AccueilScreen />);
 
-    expect(screen.getByText("Bonjour Fatou")).toBeInTheDocument();
-    const card = (await screen.findByText("Ventes du jour")).parentElement as HTMLElement;
+    expect(screen.getByRole("heading", { name: "Ventes du jour" })).toBeInTheDocument();
+    expect(screen.getByText(/^(Bonjour|Bonsoir), Fatou$/i)).toBeInTheDocument();
+    expect(await screen.findByText("12 ventes aujourd'hui")).toBeInTheDocument();
+    const card = (await screen.findByText("Ventes", { selector: "p" }))
+      .parentElement as HTMLElement;
     expect(plain(card.textContent)).toContain("450 000 GNF");
-    expect(plain(card.textContent)).toContain("12 ventes");
     expect(replace).not.toHaveBeenCalled();
   });
 
@@ -76,13 +78,35 @@ describe("AccueilScreen", () => {
 
     const figure = async (label: string) =>
       plain(((await screen.findByText(label)).parentElement as HTMLElement).textContent);
-    expect(await figure("Encaissé aujourd'hui")).toContain("400 000 GNF");
-    expect(await figure("Encaissé aujourd'hui")).toContain(
-      "dont 10 000 GNF de dettes remboursées",
-    );
+    expect(await figure("Encaissé")).toContain("400 000 GNF");
+    expect(await figure("Encaissé")).toContain("dont 10 000 GNF de dettes remboursées");
     expect(await figure("Bénéfice estimé")).toContain("120 000 GNF");
     expect(await figure("Vendu à crédit")).toContain("60 000 GNF");
     expect(await figure("Dépenses du jour")).toContain("30 000 GNF");
+  });
+
+  it("actions rapides : Vendre et Historique", async () => {
+    currentUser = base;
+    stubApi({ "GET /api/reports/dashboard": dashboard });
+    renderWithProviders(<AccueilScreen />);
+
+    expect(screen.getByRole("link", { name: /Vendre/ })).toHaveAttribute(
+      "href",
+      "/vente",
+    );
+    expect(screen.getByRole("link", { name: /Historique/ })).toHaveAttribute(
+      "href",
+      "/ventes/historique",
+    );
+  });
+
+  it("la cloche annonce les ventes à vérifier et mène à leur écran", async () => {
+    currentUser = base;
+    stubApi({ "GET /api/reports/dashboard": dashboard });
+    renderWithProviders(<AccueilScreen />);
+
+    const bell = await screen.findByRole("link", { name: "Ventes à vérifier : 3" });
+    expect(bell).toHaveAttribute("href", "/ventes/a-verifier");
   });
 
   it("à surveiller : chaque ligne mène à son écran, avec son nombre", async () => {
@@ -92,12 +116,18 @@ describe("AccueilScreen", () => {
 
     const faible = (await screen.findByText("Stock faible")).closest("a") as HTMLElement;
     expect(faible).toHaveAttribute("href", "/stock/a-commander");
-    expect(within(faible).getByText("4")).toBeInTheDocument();
-    const verifier = screen.getByText("Ventes à vérifier").closest("a") as HTMLElement;
+    expect(within(faible).getByText("4 produits sous le seuil")).toBeInTheDocument();
+    const epuises = screen.getByText("Épuisés").closest("a") as HTMLElement;
+    expect(within(epuises).getByText("2 produits à zéro ou moins")).toBeInTheDocument();
+    const verifier = screen
+      .getByText("Ventes à vérifier", { selector: "span" })
+      .closest("a") as HTMLElement;
     expect(verifier).toHaveAttribute("href", "/ventes/a-verifier");
-    expect(within(verifier).getByText("3")).toBeInTheDocument();
+    expect(within(verifier).getByText("3 après synchronisation")).toBeInTheDocument();
     const peremption = screen.getByText("Bientôt périmés").closest("a") as HTMLElement;
-    expect(within(peremption).getByText("0")).toBeInTheDocument();
+    expect(
+      within(peremption).getByText("Aucun produit proche de la péremption"),
+    ).toBeInTheDocument();
   });
 
   it("dernières ventes : numéro, total, et « Annulée » pour une vente annulée", async () => {
@@ -105,10 +135,10 @@ describe("AccueilScreen", () => {
     stubApi({ "GET /api/reports/dashboard": dashboard });
     renderWithProviders(<AccueilScreen />);
 
-    const row = (await screen.findByText("A1-000042")).closest("a") as HTMLElement;
+    const row = (await screen.findByText(/A1-000042/)).closest("a") as HTMLElement;
     expect(row).toHaveAttribute("href", "/ventes/s1");
     expect(plain(within(row).getByText(/15\s000/).textContent)).toBe("15 000 GNF");
-    const cancelled = screen.getByText("A1-000041").closest("a") as HTMLElement;
+    const cancelled = screen.getByText(/A1-000041/).closest("a") as HTMLElement;
     expect(within(cancelled).getByText("Annulée")).toBeInTheDocument();
   });
 

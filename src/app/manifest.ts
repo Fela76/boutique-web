@@ -6,7 +6,7 @@ import type { MetadataRoute } from "next";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Ma boutique",
+    name: "Boutik",
     short_name: "Boutique",
     description: "Ventes, stock et clients, même sans Internet.",
     id: "/accueil",

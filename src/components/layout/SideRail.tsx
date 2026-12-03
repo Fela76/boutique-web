@@ -24,7 +24,7 @@ export function SideRail({ user }: { user: NavUser }) {
     <aside className="sticky top-0 hidden h-dvh w-[92px] shrink-0 flex-col items-center gap-2 overflow-y-auto bg-sidebar px-2 py-3 md:flex xl:hidden">
       <BrandMark />
       <div className="rounded-full bg-card [&_a]:min-h-0">
-        <ConnectionIndicator />
+        <ConnectionIndicator compact />
       </div>
       <nav aria-label={t("navigation.principale")} className="mt-1 w-full">
         <ul className="flex flex-col gap-1">
