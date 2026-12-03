@@ -4114,6 +4114,847 @@
         ]
       }
     },
+    "/api/v1/expense-categories": {
+      "get": {
+        "operationId": "ExpenseCategoriesController_list_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Toutes les catégories, actives ou non, triées par nom, avec leur nombre de dépenses.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExpenseCategoryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "expense-categories"
+        ]
+      },
+      "post": {
+        "operationId": "ExpenseCategoriesController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateExpenseCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseCategoryDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NAME_ALREADY_USED : ce nom existe déjà."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "expense-categories"
+        ]
+      }
+    },
+    "/api/v1/expense-categories/{id}": {
+      "patch": {
+        "operationId": "ExpenseCategoriesController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateExpenseCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseCategoryDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Catégorie introuvable."
+          },
+          "409": {
+            "description": "NAME_ALREADY_USED : ce nom existe déjà."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "expense-categories"
+        ]
+      }
+    },
+    "/api/v1/expenses": {
+      "get": {
+        "operationId": "ExpensesController_list_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "date",
+              "type": "string",
+              "enum": [
+                "date",
+                "montant"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Premier jour (inclus).",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Dernier jour (inclus).",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "statut",
+            "required": false,
+            "in": "query",
+            "description": "Absent : actives et annulées.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "ANNULEE"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Dans la description ou le nom de la catégorie.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste paginée, la plus récente d’abord. Période, catégorie, statut (actives, annulées), recherche, tri par date ou montant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExpenseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "expenses"
+        ]
+      },
+      "post": {
+        "operationId": "ExpensesController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateExpenseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Enregistre une dépense (DEP-01). Rejouer le même `id` la renvoie sans la dupliquer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Catégorie introuvable ou désactivée."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "expenses"
+        ]
+      }
+    },
+    "/api/v1/expenses/summary": {
+      "get": {
+        "operationId": "ExpensesController_summary_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "date",
+              "type": "string",
+              "enum": [
+                "date",
+                "montant"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Premier jour (inclus).",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Dernier jour (inclus).",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "statut",
+            "required": false,
+            "in": "query",
+            "description": "Absent : actives et annulées.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "ANNULEE"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Dans la description ou le nom de la catégorie.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Total des dépenses actives et totaux par catégorie, mêmes filtres que la liste.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpensesSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "expenses"
+        ]
+      }
+    },
+    "/api/v1/expenses/{id}": {
+      "get": {
+        "operationId": "ExpensesController_get_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dépense introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "expenses"
+        ]
+      },
+      "patch": {
+        "operationId": "ExpensesController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateExpenseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dépense introuvable."
+          },
+          "409": {
+            "description": "EXPENSE_CANCELLED : une dépense annulée ne se modifie plus."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "expenses"
+        ]
+      }
+    },
+    "/api/v1/expenses/{id}/cancel": {
+      "post": {
+        "operationId": "ExpensesController_cancel_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelExpenseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Annule la dépense avec un motif. Elle reste visible, marquée annulée, et ne compte plus dans les totaux.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dépense introuvable."
+          },
+          "409": {
+            "description": "EXPENSE_CANCELLED : déjà annulée."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "expenses"
+        ]
+      }
+    },
+    "/api/v1/reports/dashboard": {
+      "get": {
+        "operationId": "ReportsController_dashboard_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "L’essentiel du jour (RAP-01) : ventes, encaissé (RG-09), bénéfice estimé, dépenses, à surveiller, dernières ventes. Admin seulement.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/sales": {
+      "get": {
+        "operationId": "ReportsController_sales_v1",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Premier jour (inclus). Défaut : le 1er du mois.",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Dernier jour (inclus). Défaut : aujourd’hui.",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ventes et encaissements d’une période (RAP-02), par moyen de paiement, par vendeur et par jour.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesReportDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dates mal écrites ou période à l’envers."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/top-products": {
+      "get": {
+        "operationId": "ReportsController_topProducts_v1",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Premier jour (inclus). Défaut : le 1er du mois.",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Dernier jour (inclus). Défaut : aujourd’hui.",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "par",
+            "required": false,
+            "in": "query",
+            "description": "Classer par quantité vendue ou par montant (RAP-03).",
+            "schema": {
+              "default": "montant",
+              "type": "string",
+              "enum": [
+                "quantite",
+                "montant"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Les produits les plus vendus (RAP-03).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopProductsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/stock": {
+      "get": {
+        "operationId": "ReportsController_stock_v1",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Premier jour (inclus). Défaut : le 1er du mois.",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Dernier jour (inclus). Défaut : aujourd’hui.",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "jours",
+            "required": false,
+            "in": "query",
+            "description": "Un produit « dort » s’il a du stock et aucune vente depuis ce nombre de jours.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 365,
+              "default": 30,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Valeur du stock, pertes par motif sur la période, produits qui dorment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockReportDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/expenses": {
+      "get": {
+        "operationId": "ReportsController_expenses_v1",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Premier jour (inclus). Défaut : le 1er du mois.",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Dernier jour (inclus). Défaut : aujourd’hui.",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dépenses actives de la période, totaux par catégorie (RAP-04).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpensesSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/debts": {
+      "get": {
+        "operationId": "ReportsController_debts_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Total dû par les clients et les 20 plus gros débiteurs (RAP-04).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtsReportDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reports"
+        ]
+      }
+    },
     "/api/v1/sync/pull": {
       "get": {
         "operationId": "SyncController_pull_v1",
@@ -7909,6 +8750,749 @@
         "required": [
           "client",
           "paiement"
+        ]
+      },
+      "ExpenseCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string",
+            "example": "Loyer"
+          },
+          "actif": {
+            "type": "boolean"
+          },
+          "depenses": {
+            "type": "number",
+            "description": "Nombre de dépenses (annulées comprises)."
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "actif",
+          "depenses"
+        ]
+      },
+      "CreateExpenseCategoryDto": {
+        "type": "object",
+        "properties": {
+          "nom": {
+            "type": "string",
+            "example": "Loyer",
+            "description": "Unique dans la boutique, sans tenir compte de la casse ni des accents."
+          }
+        },
+        "required": [
+          "nom"
+        ]
+      },
+      "UpdateExpenseCategoryDto": {
+        "type": "object",
+        "properties": {
+          "nom": {
+            "type": "string",
+            "example": "Loyer"
+          },
+          "actif": {
+            "type": "boolean",
+            "description": "Désactiver retire la catégorie des nouvelles dépenses ; ses dépenses la gardent. Une catégorie ne se supprime jamais."
+          }
+        }
+      },
+      "ExpenseCancellationDto": {
+        "type": "object",
+        "properties": {
+          "le": {
+            "type": "string",
+            "example": "2026-12-02T10:00:00.000Z"
+          },
+          "motif": {
+            "type": "string"
+          },
+          "par": {
+            "type": "string",
+            "example": "Admin"
+          }
+        },
+        "required": [
+          "le",
+          "motif",
+          "par"
+        ]
+      },
+      "ExpenseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categorie": {
+            "type": "string",
+            "example": "Loyer"
+          },
+          "montant": {
+            "type": "number",
+            "example": 150000
+          },
+          "moyen": {
+            "type": "string",
+            "enum": [
+              "ESPECES",
+              "ORANGE_MONEY",
+              "MTN_MOMO"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-02"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "creePar": {
+            "type": "string",
+            "example": "Admin",
+            "description": "Qui l’a saisie."
+          },
+          "annulation": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseCancellationDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-02T09:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "categoryId",
+          "categorie",
+          "montant",
+          "moyen",
+          "date",
+          "description",
+          "creePar",
+          "annulation",
+          "createdAt"
+        ]
+      },
+      "ExpenseByCategoryDto": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categorie": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "nombre": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "categoryId",
+          "categorie",
+          "total",
+          "nombre"
+        ]
+      },
+      "ExpensesSummaryDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "description": "Total des dépenses actives (les annulées ne comptent pas), GNF."
+          },
+          "nombre": {
+            "type": "number",
+            "description": "Nombre de dépenses actives."
+          },
+          "parCategorie": {
+            "description": "Totaux par catégorie (RAP-04), le plus gros d’abord.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseByCategoryDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "nombre",
+          "parCategorie"
+        ]
+      },
+      "CreateExpenseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifiant créé sur l’appareil (hors ligne) : rejouer la création ne duplique pas la dépense."
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "montant": {
+            "type": "number",
+            "example": 150000,
+            "description": "GNF."
+          },
+          "moyen": {
+            "type": "string",
+            "enum": [
+              "ESPECES",
+              "ORANGE_MONEY",
+              "MTN_MOMO"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-02",
+            "description": "Le jour de la dépense (AAAA-MM-JJ)."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "occurredAt": {
+            "type": "string",
+            "example": "2026-12-02T09:00:00.000Z",
+            "description": "Heure réelle de la saisie (appareil hors ligne)."
+          }
+        },
+        "required": [
+          "categoryId",
+          "montant",
+          "moyen",
+          "date"
+        ]
+      },
+      "UpdateExpenseDto": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "montant": {
+            "type": "number",
+            "example": 150000
+          },
+          "moyen": {
+            "type": "string",
+            "enum": [
+              "ESPECES",
+              "ORANGE_MONEY",
+              "MTN_MOMO"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-02"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "`null` ou vide efface la description."
+          }
+        }
+      },
+      "CancelExpenseDto": {
+        "type": "object",
+        "properties": {
+          "motif": {
+            "type": "string",
+            "example": "Saisie en double",
+            "description": "Le motif est obligatoire."
+          }
+        },
+        "required": [
+          "motif"
+        ]
+      },
+      "DashboardSalesDto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "number",
+            "description": "Ventes validées du jour (RG-10 : hors annulées)."
+          },
+          "total": {
+            "type": "number",
+            "description": "Total des ventes validées du jour, payées ou à crédit, GNF."
+          },
+          "credit": {
+            "type": "number",
+            "description": "Le reste dû des ventes à crédit du jour, GNF."
+          }
+        },
+        "required": [
+          "nombre",
+          "total",
+          "credit"
+        ]
+      },
+      "DashboardWatchDto": {
+        "type": "object",
+        "properties": {
+          "stockFaible": {
+            "type": "number",
+            "description": "Produits à stock faible (au seuil d’alerte ou en dessous, sans être épuisés)."
+          },
+          "epuises": {
+            "type": "number",
+            "description": "Produits épuisés ou négatifs."
+          },
+          "bientotPerimes": {
+            "type": "number",
+            "description": "Produits en stock bientôt périmés."
+          },
+          "ventesAVerifier": {
+            "type": "number",
+            "description": "Ventes à vérifier (anomalies non traitées)."
+          }
+        },
+        "required": [
+          "stockFaible",
+          "epuises",
+          "bientotPerimes",
+          "ventesAVerifier"
+        ]
+      },
+      "RecentSaleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numero": {
+            "type": "string",
+            "example": "A1-000042"
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "VALIDEE",
+              "ANNULEE"
+            ]
+          },
+          "total": {
+            "type": "number"
+          },
+          "occurredAt": {
+            "type": "string",
+            "example": "2026-12-02T09:15:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "statut",
+          "total",
+          "occurredAt"
+        ]
+      },
+      "DashboardDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-02",
+            "description": "Le jour des chiffres."
+          },
+          "ventes": {
+            "$ref": "#/components/schemas/DashboardSalesDto"
+          },
+          "encaisse": {
+            "type": "number",
+            "description": "Montant encaissé aujourd’hui (RG-09) : paiements des ventes du jour + remboursements de dettes reçus aujourd’hui, GNF."
+          },
+          "remboursements": {
+            "type": "number",
+            "description": "Dont remboursements de dettes clients reçus aujourd’hui, GNF."
+          },
+          "beneficeEstime": {
+            "type": "number",
+            "description": "Bénéfice estimé du jour au coût de revient (RG-05, RG-06) : lignes vendues − coût − remises, GNF. Les dépenses ne sont pas déduites."
+          },
+          "depenses": {
+            "type": "number",
+            "description": "Dépenses actives du jour, GNF."
+          },
+          "aSurveiller": {
+            "$ref": "#/components/schemas/DashboardWatchDto"
+          },
+          "dernieresVentes": {
+            "description": "Les 5 dernières ventes.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecentSaleDto"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "ventes",
+          "encaisse",
+          "remboursements",
+          "beneficeEstime",
+          "depenses",
+          "aSurveiller",
+          "dernieresVentes"
+        ]
+      },
+      "MethodTotalDto": {
+        "type": "object",
+        "properties": {
+          "moyen": {
+            "type": "string",
+            "enum": [
+              "ESPECES",
+              "ORANGE_MONEY",
+              "MTN_MOMO"
+            ]
+          },
+          "montant": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "moyen",
+          "montant"
+        ]
+      },
+      "SellerTotalDto": {
+        "type": "object",
+        "properties": {
+          "vendeurId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vendeur": {
+            "type": "string",
+            "example": "Aminata"
+          },
+          "nombre": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "vendeurId",
+          "vendeur",
+          "nombre",
+          "total"
+        ]
+      },
+      "DayTotalDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-02"
+          },
+          "nombre": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "nombre",
+          "total"
+        ]
+      },
+      "SalesReportDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "nombre": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number",
+            "description": "Total des ventes validées, GNF (RG-10)."
+          },
+          "encaisse": {
+            "type": "number",
+            "description": "Paiements des ventes + remboursements de dettes de la période, GNF (RG-09)."
+          },
+          "credit": {
+            "type": "number"
+          },
+          "remises": {
+            "type": "number"
+          },
+          "marge": {
+            "type": "number",
+            "description": "Marge estimée au coût de revient, GNF."
+          },
+          "parMoyen": {
+            "description": "Ce qui a été payé par moyen de paiement.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MethodTotalDto"
+            }
+          },
+          "parVendeur": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SellerTotalDto"
+            }
+          },
+          "parJour": {
+            "description": "Du plus ancien au plus récent.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayTotalDto"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "nombre",
+          "total",
+          "encaisse",
+          "credit",
+          "remises",
+          "marge",
+          "parMoyen",
+          "parVendeur",
+          "parJour"
+        ]
+      },
+      "TopProductDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "quantite": {
+            "type": "number",
+            "description": "Quantité vendue, en unité de base."
+          },
+          "montant": {
+            "type": "number",
+            "description": "Montant vendu, GNF."
+          }
+        },
+        "required": [
+          "productId",
+          "nom",
+          "quantite",
+          "montant"
+        ]
+      },
+      "TopProductsDto": {
+        "type": "object",
+        "properties": {
+          "par": {
+            "type": "string",
+            "enum": [
+              "quantite",
+              "montant"
+            ]
+          },
+          "produits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopProductDto"
+            }
+          }
+        },
+        "required": [
+          "par",
+          "produits"
+        ]
+      },
+      "LossByReasonDto": {
+        "type": "object",
+        "properties": {
+          "motif": {
+            "type": "string",
+            "example": "PRODUIT_ENDOMMAGE"
+          },
+          "mouvements": {
+            "type": "number",
+            "description": "Nombre de mouvements."
+          },
+          "quantite": {
+            "type": "number",
+            "description": "Quantité perdue, unité de base."
+          },
+          "valeur": {
+            "type": "number",
+            "description": "Valeur perdue au coût du moment, GNF."
+          }
+        },
+        "required": [
+          "motif",
+          "mouvements",
+          "quantite",
+          "valeur"
+        ]
+      },
+      "DormantProductDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "stock": {
+            "type": "number"
+          },
+          "valeur": {
+            "type": "number",
+            "description": "Valeur immobilisée au coût de revient, GNF."
+          },
+          "derniereVente": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-10-02T09:15:00.000Z",
+            "description": "Dernière vente, ou rien si jamais vendu."
+          }
+        },
+        "required": [
+          "productId",
+          "nom",
+          "stock",
+          "valeur",
+          "derniereVente"
+        ]
+      },
+      "StockReportDto": {
+        "type": "object",
+        "properties": {
+          "valeur": {
+            "type": "number",
+            "description": "Valeur du stock au coût de revient, GNF."
+          },
+          "produits": {
+            "type": "number",
+            "description": "Produits actifs."
+          },
+          "pertes": {
+            "description": "Sorties et corrections négatives de la période, par motif, la plus chère d’abord. Un mouvement annulé ne compte pas.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LossByReasonDto"
+            }
+          },
+          "totalPertes": {
+            "type": "number",
+            "description": "Total des pertes de la période, GNF."
+          },
+          "jours": {
+            "type": "number",
+            "example": 30
+          },
+          "dorment": {
+            "description": "Produits qui dorment, les plus chers d’abord (20 au plus).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DormantProductDto"
+            }
+          }
+        },
+        "required": [
+          "valeur",
+          "produits",
+          "pertes",
+          "totalPertes",
+          "jours",
+          "dorment"
+        ]
+      },
+      "DebtorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "telephone": {
+            "type": "string",
+            "nullable": true
+          },
+          "dette": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "telephone",
+          "dette"
+        ]
+      },
+      "DebtsReportDto": {
+        "type": "object",
+        "properties": {
+          "totalDette": {
+            "type": "number",
+            "description": "Total dû par tous les clients, GNF."
+          },
+          "avecDette": {
+            "type": "number",
+            "description": "Clients qui doivent de l’argent."
+          },
+          "clients": {
+            "description": "Les 20 plus gros débiteurs.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DebtorDto"
+            }
+          }
+        },
+        "required": [
+          "totalDette",
+          "avecDette",
+          "clients"
         ]
       },
       "PullBoutiqueDto": {

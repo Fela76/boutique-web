@@ -67,6 +67,15 @@ export const keys = {
     detail: (id: string) => [...keys.expenses.all, "detail", id] as const,
     categories: () => [...keys.expenses.all, "categories"] as const,
   },
+  reports: {
+    all: ["reports"] as const,
+    dashboard: () => [...keys.reports.all, "dashboard"] as const,
+    sales: (filters: Filters) => [...keys.reports.all, "sales", filters] as const,
+    top: (filters: Filters) => [...keys.reports.all, "top", filters] as const,
+    stock: (filters: Filters) => [...keys.reports.all, "stock", filters] as const,
+    expenses: (filters: Filters) => [...keys.reports.all, "expenses", filters] as const,
+    debts: () => [...keys.reports.all, "debts"] as const,
+  },
   customers: {
     all: ["customers"] as const,
     list: (filters: Filters) => [...keys.customers.all, "list", filters] as const,
