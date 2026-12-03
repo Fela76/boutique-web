@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Manrope } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
+import { RegisterServiceWorker } from "@/components/shared/RegisterServiceWorker";
 import { THEME_INIT_SCRIPT } from "@/lib/theme/theme";
 import "./globals.css";
 import { Providers } from "./providers";
@@ -43,7 +44,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <NextIntlClientProvider>
-          <Providers>{children}</Providers>
+          <Providers>
+            {children}
+            <RegisterServiceWorker />
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>

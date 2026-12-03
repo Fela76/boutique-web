@@ -1316,5 +1316,10 @@
       "depasse": "Le montant dépasse le reste dû ({reste}).",
       "generale": "Impossible d'enregistrer le paiement."
     }
+  },
+  "miseAJour": {
+    "disponible": "Une nouvelle version est prête.",
+    "attendre": "Nouvelle version prête. Elle s’installera quand les {nombre} opération(s) en attente seront envoyées.",
+    "appliquer": "Mettre à jour"
   }
 }
