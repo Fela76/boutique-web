@@ -159,6 +159,7 @@ function ResultRow({
         <CategoryTile
           categoryId={product.categoryId}
           categoryName={categoryName}
+          imageUrl={product.imageUrl ?? null}
           className="size-[42px] rounded-xl"
         />
         <span className="min-w-0 flex-1">

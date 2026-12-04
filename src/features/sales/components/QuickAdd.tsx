@@ -146,6 +146,7 @@ function ProductCard({
         <CategoryTile
           categoryId={product.categoryId}
           categoryName={categoryName}
+          imageUrl={product.imageUrl ?? null}
           className="h-[78px] w-full rounded-[15px] bg-muted text-foreground"
           iconClassName="size-7"
         />

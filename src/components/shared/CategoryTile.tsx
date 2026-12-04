@@ -45,11 +45,14 @@ function CategoryIcon({ name, className }: { name: string | null; className: str
 export function CategoryTile({
   categoryId,
   categoryName,
+  imageUrl = null,
   className,
   iconClassName = "size-5",
 }: {
   categoryId: string | null;
   categoryName: string | null;
+  /** Image du produit : si elle existe, elle remplace l'icône de la catégorie. */
+  imageUrl?: string | null;
   className?: string;
   iconClassName?: string;
 }) {
@@ -57,12 +60,17 @@ export function CategoryTile({
     <span
       aria-hidden
       className={cn(
-        "flex shrink-0 items-center justify-center",
+        "flex shrink-0 items-center justify-center overflow-hidden",
         categoryId === null ? "bg-muted text-foreground" : toneOf(categoryId),
         className,
       )}
     >
-      <CategoryIcon name={categoryName} className={iconClassName} />
+      {imageUrl !== null ? (
+        // eslint-disable-next-line @next/next/no-img-element -- petite image du catalogue, fichier statique ou adresse libre
+        <img src={imageUrl} alt="" loading="lazy" className="size-full object-cover" />
+      ) : (
+        <CategoryIcon name={categoryName} className={iconClassName} />
+      )}
     </span>
   );
 }

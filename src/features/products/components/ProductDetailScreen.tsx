@@ -140,6 +140,7 @@ function PriceCard({
         <CategoryTile
           categoryId={product.categorie?.id ?? null}
           categoryName={product.categorie?.nom ?? null}
+          imageUrl={product.imageUrl ?? null}
           className="size-16 rounded-card"
           iconClassName="size-7"
         />

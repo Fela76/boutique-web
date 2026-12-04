@@ -23,6 +23,8 @@ export interface LocalProduct {
   coutRevient?: number;
   seuilAlerte: number;
   codeBarres: string | null;
+  /** Image du produit (chemin ou adresse) ; absente sur les anciennes copies. */
+  imageUrl?: string | null;
   actif: boolean;
 }
 

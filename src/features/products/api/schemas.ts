@@ -17,6 +17,7 @@ export const productSchema = z.object({
   seuilAlerte: z.number(),
   datePeremption: z.string().nullable(),
   codeBarres: z.string().nullable(),
+  imageUrl: z.string().nullable().optional(),
   codeInterne: z.boolean(),
   actif: z.boolean(),
   stock: z.number(),

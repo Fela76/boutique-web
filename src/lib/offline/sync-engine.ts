@@ -157,6 +157,7 @@ async function applyPull(db: BoutiqueDb, page: Pull, now: Date): Promise<void> {
           ...(p.coutRevient !== undefined ? { coutRevient: p.coutRevient } : {}),
           seuilAlerte: p.seuilAlerte,
           codeBarres: p.codeBarres,
+          imageUrl: p.imageUrl ?? null,
           actif: p.actif,
         })),
       );
