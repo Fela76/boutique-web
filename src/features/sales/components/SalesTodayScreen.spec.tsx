@@ -104,8 +104,7 @@ describe("SalesTodayScreen", () => {
 
     const card = (await screen.findByText("Total du jour")).parentElement as HTMLElement;
     expect(plain(card.textContent)).toContain("10 000 GNF");
-    expect(plain(card.textContent)).toContain("encaissé 4 000 GNF");
-    expect(plain(card.textContent)).toContain("à crédit 6 000 GNF");
+    expect(plain(card.textContent)).toContain("dont 6 000 GNF à crédit");
   });
 
   it("liste les ventes : numéro, client, reste dû, et « Annulée » pour une vente annulée", async () => {

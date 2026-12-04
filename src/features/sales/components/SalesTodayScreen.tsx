@@ -1,7 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { ScanLine, X } from "lucide-react";
+import { History, ScanLine, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -12,11 +12,11 @@ import { FilterableList } from "@/components/shared/list/FilterableList";
 import type { FilterGroup, FilterValues } from "@/components/shared/list/types";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { SummaryCard } from "@/components/shared/SummaryCard";
+import { StatCard } from "@/components/shared/StatCard";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { can } from "@/lib/auth/permissions";
-import { formatDateTime, formatGNF } from "@/lib/format";
+import { formatDateTime, formatGNF, formatTime } from "@/lib/format";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { getDb } from "@/lib/offline/db";
 import { loadCatalogIndex } from "@/lib/offline/local-catalog";
@@ -110,16 +110,25 @@ export function SalesTodayScreen() {
         }
       />
       {summary.data !== undefined ? (
-        <SummaryCard
-          className="mb-4"
-          label={t("totalDuJour")}
-          value={formatGNF(summary.data.total)}
-          hint={t("resume", {
-            count: summary.data.nombre,
-            encaisse: formatGNF(summary.data.encaisse),
-            credit: formatGNF(summary.data.credit),
-          })}
-        />
+        <div className="mb-4 grid grid-cols-[1.4fr_1fr_1fr] gap-2">
+          <StatCard
+            tone="hero"
+            label={t("totalDuJour")}
+            value={formatGNF(summary.data.total)}
+            hint={t("dont", { credit: formatGNF(summary.data.credit) })}
+          />
+          <StatCard label={t("ventes")} value={summary.data.nombre} />
+          <StatCard label={t("enAttenteCourt")} value={pending.length} />
+        </div>
+      ) : null}
+      {isAdmin ? (
+        <Link
+          href="/ventes/historique"
+          className="press mb-4 flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-[15px] font-bold shadow-card"
+        >
+          <History className="size-5" aria-hidden />
+          {t("historique")}
+        </Link>
       ) : null}
       {camera ? (
         <div className="mb-4">
@@ -146,7 +155,10 @@ export function SalesTodayScreen() {
         </p>
       ) : null}
       {pending.length > 0 ? (
-        <ul aria-label={t("enAttente")} className="mb-3 divide-y divide-border">
+        <ul
+          aria-label={t("enAttente")}
+          className="mb-3 divide-y divide-border rounded-card border border-border bg-card px-3 shadow-card"
+        >
           {pending.map((sale) => (
             <li key={sale.id}>
               <Link
@@ -223,14 +235,20 @@ function SaleRow({ sale }: { sale: SaleListItem }) {
       href={`/ventes/${sale.id}`}
       className={`flex min-h-16 items-center gap-3 py-3 ${sale.statut === "ANNULEE" ? "opacity-60" : ""}`}
     >
+      <span className="w-[76px] shrink-0">
+        <span className="block font-bold tabular-nums">
+          {formatTime(sale.occurredAt)}
+        </span>
+        <span className="block truncate font-mono text-[11px] text-subtle">
+          {sale.numero}
+        </span>
+      </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">{sale.numero}</span>
+        <span className="block truncate font-semibold">
+          {sale.client ?? t("sansClient")}
+        </span>
         <span className="block truncate text-sm text-muted-foreground">
-          {[
-            formatDateTime(sale.occurredAt),
-            sale.client ?? t("sansClient"),
-            sale.vendeur,
-          ].join(" · ")}
+          {sale.vendeur}
         </span>
       </span>
       <span className="flex shrink-0 flex-col items-end gap-1">
