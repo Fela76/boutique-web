@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
+import { CategoryTile } from "@/components/shared/CategoryTile";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -18,7 +19,7 @@ import { usePackagings, useProduct } from "../api/queries";
 import { describeStockInPackagings, pluralize } from "../lib/stock-display";
 import { CorrectionSheet } from "./CorrectionSheet";
 import { ProductCodeActions } from "./ProductCodeActions";
-import { initials, STOCK_TONES } from "./ProductRow";
+import { STOCK_TONES } from "./ProductRow";
 
 const BAR_TONES: Record<StockState, string> = {
   NORMAL: "bg-success",
@@ -82,7 +83,7 @@ export function ProductDetailScreen({ id }: { id: string }) {
         {corrected !== null ? (
           <p
             role="status"
-            className="rounded-md bg-success-muted p-3 text-sm font-semibold text-success"
+            className="rounded-[18px] bg-success-muted p-3 text-sm font-semibold text-success"
           >
             {corrected}
           </p>
@@ -136,12 +137,12 @@ function PriceCard({
   return (
     <Card className="flex flex-col gap-4 p-5">
       <div className="flex items-center gap-4">
-        <span
-          aria-hidden
-          className="flex size-16 shrink-0 items-center justify-center rounded-card bg-muted text-xl font-bold text-primary"
-        >
-          {initials(product.nom)}
-        </span>
+        <CategoryTile
+          categoryId={product.categorie?.id ?? null}
+          categoryName={product.categorie?.nom ?? null}
+          className="size-16 rounded-card"
+          iconClassName="size-7"
+        />
         <div className="min-w-0">
           <h2 className="text-xl font-bold leading-tight">{product.nom}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -169,7 +170,7 @@ function PriceCard({
           {packagings.map((packaging) => (
             <div
               key={packaging.id}
-              className="flex items-center gap-3 rounded-md border border-border bg-background px-3 py-2.5"
+              className="flex items-center gap-3 rounded-[14px] bg-muted px-3 py-2.5"
             >
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">

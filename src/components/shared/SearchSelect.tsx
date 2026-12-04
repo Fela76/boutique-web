@@ -50,7 +50,7 @@ export function SearchSelect(props: SearchSelectProps) {
         disabled={props.disabled}
         onClick={() => setOpen(true)}
         className={cn(
-          "flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-border bg-background px-3 text-left text-base disabled:opacity-50",
+          "flex min-h-[52px] w-full items-center justify-between gap-2 rounded-[15px] bg-muted px-4 text-left text-base font-medium disabled:opacity-50",
           props.invalid && "border-destructive",
         )}
       >
@@ -119,7 +119,7 @@ function Picker({ options, value, clearLabel, onCreate, labels, onPick }: Picker
         onChange={(event) => setQuery(event.target.value)}
         placeholder={labels.search}
         aria-label={labels.search}
-        className="min-h-12 w-full rounded-md border border-border bg-card px-3 text-base"
+        className="min-h-12 w-full rounded-[15px] bg-muted px-4 text-base font-medium"
       />
       <ul className="flex flex-col">
         {clearLabel !== undefined && value !== null && wanted === "" ? (

@@ -58,7 +58,7 @@ function LabelsForm({
             <label
               key={choice.id ?? "produit"}
               className={cn(
-                "flex min-h-11 items-center gap-3 rounded-md border px-3",
+                "flex min-h-11 items-center gap-3 rounded-[14px] border px-3",
                 packagingId === choice.id
                   ? "border-primary bg-muted"
                   : "border-border bg-card",

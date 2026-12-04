@@ -68,7 +68,7 @@ export function ImportScreen() {
           <a
             href={TEMPLATE_URL}
             download
-            className="flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-background px-4 font-medium hover:bg-muted"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-border-strong bg-card px-4 font-medium hover:bg-muted"
           >
             <Download className="size-4" aria-hidden />
             {t("modele")}
@@ -118,7 +118,7 @@ export function ImportScreen() {
         {done ? (
           <Link
             href="/produits"
-            className="flex min-h-14 items-center justify-center rounded-md bg-primary px-6 text-lg font-medium text-primary-foreground"
+            className="flex min-h-14 items-center justify-center rounded-full bg-primary px-6 text-lg font-medium text-primary-foreground"
           >
             {t("voirProduits")}
           </Link>
@@ -150,7 +150,7 @@ function ReportCard({ report }: { report: ImportReport }) {
           <h3 className="text-sm font-semibold text-destructive">
             {t("lignesRefusees", { count: report.erreurs.length })}
           </h3>
-          <ul className="divide-y divide-border rounded-md border border-border">
+          <ul className="divide-y divide-border rounded-card border border-border bg-card px-3 shadow-card">
             {report.erreurs.map((error) => (
               <li key={error.ligne} className="flex flex-col gap-0.5 px-3 py-2 text-sm">
                 <span className="font-semibold">

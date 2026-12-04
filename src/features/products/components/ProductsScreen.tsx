@@ -115,7 +115,7 @@ export function ProductsScreen() {
             {can(user, "products.write") ? (
               <Link
                 href="/produits/nouveau"
-                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+                className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
               >
                 <Plus className="size-5" aria-hidden />
                 <span className="sr-only">{t("ajouter")}</span>
@@ -126,16 +126,16 @@ export function ProductsScreen() {
       />
       {online ? null : <OfflineNotice />}
       {scanMessage !== null ? (
-        <p role="status" className="mb-3 rounded-md bg-muted p-3 text-sm">
+        <p role="status" className="mb-3 rounded-[14px] bg-muted p-3 text-sm">
           {scanMessage}
         </p>
       ) : null}
       <ScanSheet open={scanOpen} onClose={() => setScanOpen(false)} />
       {can(user, "products.write") ? (
         <div className="mb-3 grid grid-cols-2 gap-3">
-          <Link href="/produits/categories">
-            <Card className="flex h-full items-center gap-3 p-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-primary">
+          <Link href="/produits/categories" className="press block">
+            <Card className="flex h-full items-center gap-3 rounded-[18px] p-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-muted text-primary">
                 <Tag className="size-5" aria-hidden />
               </span>
               <span>
@@ -144,9 +144,9 @@ export function ProductsScreen() {
               </span>
             </Card>
           </Link>
-          <Link href="/produits/importer">
-            <Card className="flex h-full items-center gap-3 p-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-primary">
+          <Link href="/produits/importer" className="press block">
+            <Card className="flex h-full items-center gap-3 rounded-[18px] p-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-muted text-primary">
                 <FileUp className="size-5" aria-hidden />
               </span>
               <span>
