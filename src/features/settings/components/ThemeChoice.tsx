@@ -24,7 +24,7 @@ export function ThemeChoice() {
             "min-h-11 rounded-full border px-3 text-sm font-semibold",
             preference === choice
               ? "border-primary bg-primary text-primary-foreground"
-              : "border-border bg-background hover:bg-muted",
+              : "border-border-strong bg-card hover:bg-muted",
           )}
         >
           {t(choice)}
