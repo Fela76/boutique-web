@@ -88,14 +88,14 @@ export function ExpensesScreen() {
           <span className="flex gap-2">
             <Link
               href="/depenses/categories"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted"
+              className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-muted"
             >
               <Tags className="size-5" aria-hidden />
               <span className="sr-only">{t("lienCategories")}</span>
             </Link>
             <Link
               href="/depenses/nouveau"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+              className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
             >
               <Plus className="size-5" aria-hidden />
               <span className="sr-only">{t("ajouter")}</span>
