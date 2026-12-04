@@ -41,6 +41,8 @@ export interface CatalogIndex {
   findById(id: string): CatalogEntry | null;
   unit(id: string): LocalUnit | null;
   category(id: string): LocalCategory | null;
+  /** Les catégories qui ont au moins un produit actif, par ordre alphabétique. */
+  categoriesInUse(): LocalCategory[];
 }
 
 interface Indexed extends CatalogEntry {
@@ -171,5 +173,11 @@ export function buildCatalogIndex(data: {
 
     unit: (id) => units.get(id) ?? null,
     category: (id) => categories.get(id) ?? null,
+    categoriesInUse: () => {
+      const used = new Set(entries.map((entry) => entry.product.categoryId));
+      return [...categories.values()]
+        .filter((category) => used.has(category.id))
+        .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+    },
   };
 }

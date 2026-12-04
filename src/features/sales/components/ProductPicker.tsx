@@ -1,50 +1,43 @@
 "use client";
 
-import { ScanLine, Search, X } from "lucide-react";
+import { Plus, ScanLine, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { CameraScanner } from "@/components/shared/CameraScanner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { CategoryTile } from "@/components/shared/CategoryTile";
 import { formatGNF, formatQuantity } from "@/lib/format";
 import type { CatalogEntry, CatalogIndex } from "@/lib/offline/catalog-index";
-import { loadCatalogIndex } from "@/lib/offline/local-catalog";
 import type { LocalPackaging } from "@/lib/offline/db";
+import { cn } from "@/lib/utils";
 
-type Choose = (entry: CatalogEntry, packaging: LocalPackaging | null) => void;
+export type Choose = (entry: CatalogEntry, packaging: LocalPackaging | null) => void;
 
 const RESULTS = 12;
 
-/** Le catalogue de l'appareil : `undefined` en cours de lecture, `null` s'il n'a jamais été copié. */
-function useCatalog(version: number): CatalogIndex | null | undefined {
-  const [index, setIndex] = useState<CatalogIndex | null | undefined>(undefined);
-  useEffect(() => {
-    let cancelled = false;
-    void loadCatalogIndex().then((loaded) => {
-      if (!cancelled) setIndex(loaded);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [version]);
-  return index;
+function categoryNameOf(index: CatalogIndex, entry: CatalogEntry): string | null {
+  return entry.product.categoryId === null
+    ? null
+    : (index.category(entry.product.categoryId)?.nom ?? null);
 }
 
 /**
  * Chercher un article par son nom ou son code (clavier, scanner USB ou caméra) et
  * l'ajouter au panier. Tout vient de la copie du catalogue : marche sans réseau.
+ * Les résultats s'affichent dans une carte sous la barre de recherche.
  */
 export function ProductPicker({
-  version,
+  index,
+  search,
+  onSearchChange,
   onChoose,
 }: {
-  /** Change après chaque vente : le stock affiché est relu. */
-  version: number;
+  index: CatalogIndex | null | undefined;
+  search: string;
+  onSearchChange: (value: string) => void;
   onChoose: Choose;
 }) {
   const t = useTranslations("vente");
-  const index = useCatalog(version);
-  const [search, setSearch] = useState("");
+  const setSearch = onSearchChange;
   const [camera, setCamera] = useState(false);
   const [unknownCode, setUnknownCode] = useState<string | null>(null);
 
@@ -75,86 +68,115 @@ export function ProductPicker({
 
   if (index === null) {
     return (
-      <p role="alert" className="rounded-xl bg-muted p-4 text-sm">
+      <p role="alert" className="rounded-2xl bg-muted p-4 text-sm">
         {t("sansCatalogue")}
       </p>
     );
   }
 
+  const searching = search.trim() !== "";
   const results =
-    index === undefined
+    index === undefined || !searching
       ? []
       : index.query({ search, take: RESULTS, sortBy: "nom" }).items;
 
   return (
-    <section className="flex flex-col gap-3">
-      <form onSubmit={submit} className="flex gap-2" role="search">
-        <div className="relative flex-1">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
+    <section className="flex flex-col gap-2">
+      <form onSubmit={submit} className="flex items-center gap-2.5" role="search">
+        <label className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-full bg-card px-4 shadow-card">
+          <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+          <input
+            type="text"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t("rechercher")}
             aria-label={t("rechercher")}
-            className="h-11 pl-9"
+            className="min-w-0 flex-1 bg-transparent text-base font-medium outline-none placeholder:text-subtle"
           />
-        </div>
-        <Button
+        </label>
+        <button
           type="button"
-          variant="outline"
-          className="h-11 min-w-11 gap-2"
-          aria-label={t("scanner")}
+          aria-label={camera ? t("fermerScanner") : t("scanner")}
           onClick={() => setCamera((open) => !open)}
+          className="press flex size-[52px] shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-card"
         >
-          {camera ? <X className="size-4" /> : <ScanLine className="size-4" />}
-          <span className="hidden sm:inline">{t("scanner")}</span>
-        </Button>
+          {camera ? (
+            <X className="size-5" aria-hidden />
+          ) : (
+            <ScanLine className="size-5" aria-hidden />
+          )}
+        </button>
       </form>
 
       {camera ? <CameraScanner onDetect={detected} /> : null}
       {unknownCode !== null ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm font-medium text-destructive">
           {t("codeInconnu", { code: unknownCode })}
         </p>
       ) : null}
 
-      {results.length === 0 && index !== undefined ? (
-        <p className="text-sm text-muted-foreground">{t("aucunProduit")}</p>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {results.map((entry) => (
-            <ResultRow key={entry.product.id} entry={entry} onChoose={onChoose} />
-          ))}
-        </ul>
-      )}
+      {searching && index !== undefined ? (
+        results.length === 0 ? (
+          <p className="rounded-2xl bg-card p-4 text-[15px] text-muted-foreground shadow-card">
+            {t("aucunProduit")}
+          </p>
+        ) : (
+          <ul className="rounded-[20px] bg-card px-3.5 py-1 shadow-card">
+            {results.map((entry) => (
+              <ResultRow
+                key={entry.product.id}
+                entry={entry}
+                categoryName={categoryNameOf(index, entry)}
+                onChoose={onChoose}
+              />
+            ))}
+          </ul>
+        )
+      ) : null}
     </section>
   );
 }
 
-function ResultRow({ entry, onChoose }: { entry: CatalogEntry; onChoose: Choose }) {
+function ResultRow({
+  entry,
+  categoryName,
+  onChoose,
+}: {
+  entry: CatalogEntry;
+  categoryName: string | null;
+  onChoose: Choose;
+}) {
   const t = useTranslations("vente");
   const { product } = entry;
   return (
-    <li className="rounded-xl border bg-card p-3">
+    <li className="border-b border-border py-2.5 last:border-b-0">
       <button
         type="button"
         aria-label={t("ajouter", { nom: product.nom })}
         onClick={() => onChoose(entry, null)}
-        className="flex min-h-11 w-full items-center justify-between gap-3 text-left"
+        className="press flex min-h-11 w-full items-center gap-3 text-left"
       >
-        <span className="min-w-0">
-          <span className="block truncate font-medium">{product.nom}</span>
-          <span className="block text-xs text-muted-foreground">
+        <CategoryTile
+          categoryId={product.categoryId}
+          categoryName={categoryName}
+          className="size-[42px] rounded-xl"
+        />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-base font-semibold">{product.nom}</span>
+          <span className="block text-sm text-muted-foreground">
+            {formatGNF(product.prixVente)} ·{" "}
             {t("stock", { quantite: formatQuantity(entry.stock) })}
           </span>
         </span>
-        <span className="shrink-0 font-semibold">{formatGNF(product.prixVente)}</span>
+        <span
+          aria-hidden
+          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-foreground"
+        >
+          <Plus className="size-4" />
+        </span>
       </button>
       {entry.packagings.length > 0 ? (
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-1.5 flex flex-wrap gap-2 pl-[54px]">
           {entry.packagings.map((packaging) => (
             <button
               key={packaging.id}
@@ -164,7 +186,11 @@ function ResultRow({ entry, onChoose }: { entry: CatalogEntry; onChoose: Choose 
                 conditionnement: `${packaging.nom} de ${packaging.quantiteBase}`,
               })}
               onClick={() => onChoose(entry, packaging)}
-              className="min-h-11 rounded-full border px-4 text-sm"
+              className={cn(
+                "press relative min-h-8 rounded-full border border-border-strong px-3 text-sm font-semibold",
+                // Zone tactile de 44 px sans agrandir la pastille.
+                "before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-['']",
+              )}
             >
               + {packaging.nom} ({packaging.quantiteBase})
             </button>

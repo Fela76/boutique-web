@@ -1,0 +1,68 @@
+import {
+  Droplet,
+  GlassWater,
+  Package,
+  Soup,
+  Sparkles,
+  SprayCan,
+  Wrench,
+} from "lucide-react";
+import { normalizeText } from "@/lib/text/normalize-name";
+import { cn } from "@/lib/utils";
+
+const TONES = [
+  "bg-cat-1 text-cat-1-fg",
+  "bg-cat-2 text-cat-2-fg",
+  "bg-cat-3 text-cat-3-fg",
+  "bg-cat-4 text-cat-4-fg",
+  "bg-cat-5 text-cat-5-fg",
+  "bg-cat-6 text-cat-6-fg",
+] as const;
+
+/** Une teinte stable par catégorie : la même catégorie a toujours la même couleur. */
+function toneOf(categoryId: string): string {
+  let hash = 0;
+  for (const char of categoryId) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return TONES[hash % TONES.length] ?? TONES[0];
+}
+
+/** Icône d'une catégorie d'après son nom (« Boissons », « Hygiène »…), sinon un colis. */
+function CategoryIcon({ name, className }: { name: string | null; className: string }) {
+  const normalized = name === null ? "" : normalizeText(name);
+  if (normalized.includes("alimentation")) return <Soup className={className} />;
+  if (normalized.includes("boisson")) return <GlassWater className={className} />;
+  if (normalized.includes("hygiene")) return <Droplet className={className} />;
+  if (normalized.includes("entretien")) return <SprayCan className={className} />;
+  if (normalized.includes("quincaillerie")) return <Wrench className={className} />;
+  if (normalized.includes("divers")) return <Sparkles className={className} />;
+  return <Package className={className} />;
+}
+
+/**
+ * Pastille carrée aux couleurs de la catégorie du produit. Sans catégorie, elle
+ * est neutre.
+ */
+export function CategoryTile({
+  categoryId,
+  categoryName,
+  className,
+  iconClassName = "size-5",
+}: {
+  categoryId: string | null;
+  categoryName: string | null;
+  className?: string;
+  iconClassName?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "flex shrink-0 items-center justify-center",
+        categoryId === null ? "bg-muted text-foreground" : toneOf(categoryId),
+        className,
+      )}
+    >
+      <CategoryIcon name={categoryName} className={iconClassName} />
+    </span>
+  );
+}
