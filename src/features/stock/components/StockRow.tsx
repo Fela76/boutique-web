@@ -30,7 +30,7 @@ export function StockRow({ item }: { item: StockItem }) {
     >
       <span
         aria-hidden
-        className="flex size-11 shrink-0 items-center justify-center rounded-md bg-muted text-sm font-bold text-primary"
+        className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-muted text-sm font-bold text-primary"
       >
         {initials(item.nom)}
       </span>

@@ -79,7 +79,7 @@ export function InventoryLineRow({
             onKeyDown={(event) => {
               if (event.key === "Enter") event.currentTarget.blur();
             }}
-            className="min-h-11 w-24 rounded-md border border-border bg-background px-3 text-right text-base tabular-nums"
+            className="min-h-11 w-24 rounded-[14px] bg-muted px-3 text-right text-base tabular-nums"
           />
           <button
             type="button"
