@@ -57,7 +57,7 @@ export function SyncScreen() {
         {blockedLogout ? (
           <p
             role="alert"
-            className="rounded-md bg-warning-muted p-3 text-sm text-warning"
+            className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
           >
             {t("deconnexionBloquee")}
           </p>
@@ -65,14 +65,14 @@ export function SyncScreen() {
         {oldest !== null && isStale(oldest, new Date()) ? (
           <p
             role="alert"
-            className="rounded-md bg-warning-muted p-3 text-sm text-warning"
+            className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
           >
             {t("alerte24h")}
           </p>
         ) : null}
 
         <Card className="flex flex-col gap-3 p-5">
-          <p className="text-lg font-semibold">{t(`phase.${state.phase}`)}</p>
+          <p className="text-xl font-bold">{t(`phase.${state.phase}`)}</p>
           <p className="text-sm text-muted-foreground">
             {state.lastSyncAt === null
               ? t("jamais")
@@ -104,7 +104,7 @@ export function SyncScreen() {
         {canCheck ? (
           <Link
             href="/ventes/a-verifier"
-            className="flex min-h-14 items-center justify-between rounded-card border bg-card p-4"
+            className="flex min-h-14 items-center justify-between rounded-card border border-border bg-card p-4 shadow-card press"
           >
             <span className="font-semibold">{t("aVerifier")}</span>
             <StatusBadge
@@ -116,13 +116,13 @@ export function SyncScreen() {
         ) : null}
 
         <section aria-labelledby="file-titre" className="flex flex-col gap-2">
-          <h2 id="file-titre" className="text-lg font-semibold">
+          <h2 id="file-titre" className="text-base font-bold">
             {t("file.titre", { count: operations.length })}
           </h2>
           {operations.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("file.vide")}</p>
           ) : (
-            <ul className="divide-y divide-border">
+            <ul className="divide-y divide-border rounded-card border border-border bg-card px-4 shadow-card">
               {operations.map((op) => (
                 <OperationRow key={op.opId} op={op} />
               ))}
