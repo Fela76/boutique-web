@@ -36,6 +36,7 @@ export const pullSchema = z.object({
       coutRevient: z.number().optional(),
       seuilAlerte: z.number(),
       codeBarres: z.string().nullable(),
+      imageUrl: z.string().nullable().optional(),
       actif: z.boolean(),
     }),
   ),

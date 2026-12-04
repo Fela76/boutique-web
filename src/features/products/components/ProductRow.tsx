@@ -33,6 +33,7 @@ export function ProductRow({ product }: { product: Product }) {
       <CategoryTile
         categoryId={product.categorie?.id ?? null}
         categoryName={product.categorie?.nom ?? null}
+        imageUrl={product.imageUrl ?? null}
         className="size-11 rounded-[14px]"
       />
       <span className="min-w-0 flex-1">

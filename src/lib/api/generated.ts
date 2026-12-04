@@ -1451,6 +1451,7 @@ export interface components {
             codeBarres: string | null;
             /** @description Code généré par la boutique (EAN-13 de 20 à 29). */
             codeInterne: boolean;
+            imageUrl: string | null;
             actif: boolean;
             /** @description Stock en unité de base. */
             stock: number;
@@ -1487,6 +1488,7 @@ export interface components {
             coutRevient?: number;
             seuilAlerte: number;
             codeBarres: string | null;
+            imageUrl: string | null;
             /** @description Stock en unité de base. */
             stock: number;
             /** @description Conditionnements actifs, du plus petit au plus grand. */
@@ -1549,6 +1551,11 @@ export interface components {
              * @example 6001234567890
              */
             codeBarres?: Record<string, never> | null;
+            /**
+             * @description Image du produit : un chemin du web ou une adresse. `null` l’efface.
+             * @example /demo/produits/riz.svg
+             */
+            imageUrl?: Record<string, never> | null;
         };
         UpdateProductDto: {
             nom?: string;
@@ -1571,6 +1578,11 @@ export interface components {
             datePeremption?: Record<string, never> | null;
             /** @description `null` efface le code. */
             codeBarres?: Record<string, never> | null;
+            /**
+             * @description Image du produit : un chemin du web ou une adresse. `null` l’efface.
+             * @example /demo/produits/riz.svg
+             */
+            imageUrl?: Record<string, never> | null;
             /** @description Désactiver retire le produit de la vente ; il reste dans l’historique. Un produit ne se supprime jamais. */
             actif?: boolean;
         };
@@ -2809,6 +2821,7 @@ export interface components {
             coutRevient?: number;
             seuilAlerte: number;
             codeBarres: string | null;
+            imageUrl: string | null;
             /** @description Un produit désactivé est envoyé avec `actif: false`. */
             actif: boolean;
         };

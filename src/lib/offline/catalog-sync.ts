@@ -30,6 +30,7 @@ const catalogItemSchema = z.object({
   coutRevient: z.number().optional(),
   seuilAlerte: z.number(),
   codeBarres: z.string().nullable(),
+  imageUrl: z.string().nullable().optional(),
   stock: z.number(),
   conditionnements: z.array(
     z.object({
@@ -90,6 +91,7 @@ function toRows(items: readonly CatalogItem[]): Rows {
       ...(item.coutRevient !== undefined ? { coutRevient: item.coutRevient } : {}),
       seuilAlerte: item.seuilAlerte,
       codeBarres: item.codeBarres,
+      imageUrl: item.imageUrl ?? null,
       actif: true,
     });
     rows.stock.push({ productId: item.id, quantite: item.stock });

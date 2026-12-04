@@ -36,6 +36,7 @@ function toProduct(entry: CatalogEntry, index: CatalogIndex): Product {
     seuilAlerte: product.seuilAlerte,
     datePeremption: null,
     codeBarres: product.codeBarres,
+    imageUrl: product.imageUrl ?? null,
     codeInterne: false,
     actif: product.actif,
     stock: entry.stock,
