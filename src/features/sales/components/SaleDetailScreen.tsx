@@ -102,7 +102,7 @@ function Detail({ sale }: { sale: Sale }) {
       {cancelled && sale.annulation !== null ? (
         <p
           role="status"
-          className="mb-4 rounded-md bg-destructive-muted p-3 text-sm text-destructive"
+          className="mb-4 mx-auto max-w-sm rounded-[18px] bg-destructive-muted p-3 text-sm text-destructive"
         >
           <span className="font-semibold">{t("annulee")}</span>{" "}
           {t("annulation", {
@@ -121,7 +121,7 @@ function Detail({ sale }: { sale: Sale }) {
         <Button
           type="button"
           variant="outline"
-          className="mt-4 h-12 w-full text-destructive"
+          className="mx-auto mt-4 w-full max-w-sm border-destructive text-destructive"
           onClick={() => setCancelling(true)}
         >
           {t("annuler")}
@@ -237,7 +237,7 @@ function LocalDetail({ sale }: { sale: LocalSale }) {
       {sale.annulee !== undefined ? (
         <p
           role="status"
-          className="mb-4 rounded-md bg-destructive-muted p-3 text-sm text-destructive"
+          className="mb-4 mx-auto max-w-sm rounded-[18px] bg-destructive-muted p-3 text-sm text-destructive"
         >
           <span className="font-semibold">{t("annulee")}</span>{" "}
           {t("annulationLocale", {
@@ -251,7 +251,7 @@ function LocalDetail({ sale }: { sale: LocalSale }) {
         <Button
           type="button"
           variant="outline"
-          className="mt-4 h-12 w-full text-destructive"
+          className="mx-auto mt-4 w-full max-w-sm border-destructive text-destructive"
           onClick={() => setCancelling(true)}
         >
           {t("annuler")}
