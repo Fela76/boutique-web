@@ -186,7 +186,7 @@ export function PurchaseForm({
         {untrackableDebt(values.supplierId, total, paid) ? (
           <p
             role="status"
-            className="rounded-md bg-warning-muted p-3 text-sm text-warning"
+            className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
           >
             {t("avertissementNonSuivi")}
           </p>
