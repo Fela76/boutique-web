@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { CategoryTile } from "@/components/shared/CategoryTile";
 import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
 import { formatGNF, formatQuantity } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -29,12 +30,11 @@ export function ProductRow({ product }: { product: Product }) {
         !product.actif && "opacity-60",
       )}
     >
-      <span
-        aria-hidden
-        className="flex size-11 shrink-0 items-center justify-center rounded-md bg-muted text-sm font-bold text-primary"
-      >
-        {initials(product.nom)}
-      </span>
+      <CategoryTile
+        categoryId={product.categorie?.id ?? null}
+        categoryName={product.categorie?.nom ?? null}
+        className="size-11 rounded-[14px]"
+      />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{product.nom}</span>
         <span className="block truncate text-sm text-muted-foreground">

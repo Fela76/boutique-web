@@ -218,7 +218,7 @@ export function ProductForm({
       {isEdit ? (
         <div className="flex flex-col gap-1">
           <span className="text-sm font-medium">{t("unite")}</span>
-          <p className="min-h-11 rounded-md border border-border bg-muted px-3 py-2.5">
+          <p className="min-h-11 rounded-[14px] bg-muted px-3 py-2.5">
             {product.unite.nom}
           </p>
           <p className="text-xs text-muted-foreground">{t("uniteFixe")}</p>
@@ -298,7 +298,7 @@ export function ProductForm({
       {sellsBelowPurchase({ prixVente, prixAchat }) ? (
         <p
           role="status"
-          className="flex items-start gap-2 rounded-md bg-warning-muted p-3 text-sm text-warning"
+          className="flex items-start gap-2 rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           {t("avertissementMarge")}

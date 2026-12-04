@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { CategoryTile } from "@/components/shared/CategoryTile";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatDate, formatQuantity } from "@/lib/format";
 import type { StockItem } from "../api/schemas";
@@ -28,12 +29,11 @@ export function StockRow({ item }: { item: StockItem }) {
       href={`/produits/${item.productId}`}
       className="flex min-h-16 items-center gap-3 py-3"
     >
-      <span
-        aria-hidden
-        className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-muted text-sm font-bold text-primary"
-      >
-        {initials(item.nom)}
-      </span>
+      <CategoryTile
+        categoryId={item.categorie?.id ?? null}
+        categoryName={item.categorie?.nom ?? null}
+        className="size-11 rounded-[14px]"
+      />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{item.nom}</span>
         <span className="block truncate text-sm text-muted-foreground">{details}</span>

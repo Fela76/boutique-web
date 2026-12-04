@@ -145,7 +145,7 @@ export function CorrectionSheet({
           />
         </div>
         {gap !== null ? (
-          <p className="rounded-md bg-muted p-3 text-sm font-semibold tabular-nums">
+          <p className="rounded-[14px] bg-muted p-3 text-sm font-semibold tabular-nums">
             {t("ecart", { ecart: signed(gap) })}
             {cost !== undefined && gap !== 0
               ? ` · ${formatGNF(valueAtCost(Math.abs(gap), cost))}`
