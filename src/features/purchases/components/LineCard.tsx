@@ -58,7 +58,7 @@ export function LineCard({
               packagingId: event.target.value === "" ? null : event.target.value,
             })
           }
-          className="min-h-11 w-full rounded-md border border-border bg-background px-3 text-base"
+          className="min-h-11 w-full rounded-[14px] bg-muted px-3 text-base"
         >
           <option value="">{t("uniteDeBase", { unite: unit })}</option>
           {line.packagings.map((packaging) => (
@@ -109,7 +109,7 @@ export function LineCard({
         </p>
       ) : null}
       {summary !== null ? (
-        <p className="rounded-md bg-muted p-3 text-sm font-semibold tabular-nums">
+        <p className="rounded-[18px] bg-muted p-3 text-sm font-semibold tabular-nums">
           {t("resume", {
             quantite: formatQuantity(summary.quantite),
             unite: unit,

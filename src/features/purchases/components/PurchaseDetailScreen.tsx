@@ -131,7 +131,7 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
             />
           </div>
           {purchase.fournisseur === null && purchase.resteDu > 0 ? (
-            <p className="rounded-md bg-warning-muted p-3 text-sm text-warning">
+            <p className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning">
               {tt("nonSuivi")}
             </p>
           ) : null}
@@ -139,7 +139,7 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
 
         <section aria-label={tt("lignes")}>
           <h2 className="mb-2 text-sm text-muted-foreground">{tt("lignes")}</h2>
-          <ul className="divide-y divide-border rounded-card border border-border bg-card px-3 shadow-sm">
+          <ul className="divide-y divide-border rounded-card border border-border bg-card px-3 shadow-card">
             {purchase.lignes.map((line) => (
               <Line key={line.id} line={line} />
             ))}
@@ -168,7 +168,7 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
               {purchase.receptions.map((reception) => (
                 <li
                   key={reception.id}
-                  className="rounded-card border border-border bg-card p-3 shadow-sm"
+                  className="rounded-card border border-border bg-card p-3 shadow-card"
                 >
                   <p className="flex items-baseline justify-between gap-3 font-semibold">
                     <span>{formatDate(reception.date)}</span>
@@ -204,7 +204,7 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
         {purchase.paiements.length > 0 ? (
           <section aria-label={tt("paiements")}>
             <h2 className="mb-2 text-sm text-muted-foreground">{tt("paiements")}</h2>
-            <ul className="divide-y divide-border rounded-card border border-border bg-card px-3 shadow-sm">
+            <ul className="divide-y divide-border rounded-card border border-border bg-card px-3 shadow-card">
               {purchase.paiements.map((payment) => (
                 <li
                   key={payment.id}

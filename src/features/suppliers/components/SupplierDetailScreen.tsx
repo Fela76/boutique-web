@@ -155,7 +155,7 @@ function Fiche({ supplier }: { supplier: Supplier }) {
         {paid !== null ? (
           <p
             role="status"
-            className="rounded-md bg-success-muted p-3 text-sm font-semibold text-success"
+            className="rounded-[18px] bg-success-muted p-3 text-sm font-semibold text-success"
           >
             {paid}
           </p>
