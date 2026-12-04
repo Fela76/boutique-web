@@ -18,6 +18,7 @@ import { getDb, type LocalSale } from "@/lib/offline/db";
 import { cancelSaleLocally } from "@/lib/offline/offline-ops";
 import { useCancelSale, useSale } from "../api/queries";
 import type { Sale } from "../api/schemas";
+import { useToast } from "@/components/shared/Toast";
 import { ReceiptView } from "./ReceiptView";
 
 const MIN_REASON = 3;
@@ -153,6 +154,7 @@ function CancelSheet({
 }) {
   const t = useTranslations("ventesJour.annulation");
   const cancel = useCancelSale(id);
+  const toast = useToast();
   const user = useCurrentUser().data;
   const [localPending, setLocalPending] = useState(false);
   const [motif, setMotif] = useState("");
@@ -184,7 +186,10 @@ function CancelSheet({
     cancel.mutate(
       { motif: motif.trim() },
       {
-        onSuccess: onClose,
+        onSuccess: () => {
+          toast.show(t("reussi"));
+          onClose();
+        },
         onError: (failure) =>
           setError(
             isApiError(failure) && failure.code === "SALE_ALREADY_CANCELLED"

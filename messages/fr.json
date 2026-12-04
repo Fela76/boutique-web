@@ -69,7 +69,8 @@
     "scanner": "Scanner un produit",
     "scannerCourt": "Scanner",
     "retour": "Retour",
-    "fermer": "Fermer"
+    "fermer": "Fermer",
+    "fermerFenetre": "Fermer la fenêtre"
   },
   "theme": {
     "passerSombre": "Passer en mode sombre",
@@ -1048,6 +1049,7 @@
       "annuler": "Annuler la vente"
     },
     "annulation": {
+      "reussi": "Vente annulée",
       "titre": "Annuler la vente {numero}",
       "explication": "La vente reste visible, marquée annulée. Le stock est remis et la dette éventuelle du client disparaît.",
       "motif": "Motif de l'annulation *",
@@ -1091,6 +1093,7 @@
       "desactive": "Désactivé",
       "doit": "Doit",
       "resteAPayer": "Reste à payer",
+      "rembourse": "Remboursement enregistré",
       "rappel": "Rappel",
       "rappelTexte": "Bonjour {nom}, petit rappel : il vous reste {montant} à régler. Merci !",
       "aJour": "À jour",

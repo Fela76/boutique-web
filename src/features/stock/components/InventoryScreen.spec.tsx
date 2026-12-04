@@ -343,7 +343,7 @@ describe("InventoryScreen", () => {
         }),
       );
       await userEvent.click(
-        within(await screen.findByRole("dialog")).getByRole("button", { name: "Retour" }),
+        within(await screen.findByRole("dialog")).getByRole("button", { name: "Fermer" }),
       );
 
       expect(posts(calls, "validate")).toEqual([]);

@@ -61,11 +61,9 @@ describe("Modal", () => {
       </Modal>,
     );
     expect(screen.getByRole("dialog", { name: "Titre" })).toBeInTheDocument();
-    // La croix et le bouton « Fermer » portent le même nom.
-    const closers = screen.getAllByRole("button", { name: "Fermer" });
-    expect(closers).toHaveLength(2);
-    await user.click(closers[0] as HTMLElement);
-    await user.click(closers[1] as HTMLElement);
+    // La croix a son propre nom ; « Fermer » est le bouton fantôme à côté de l'action.
+    await user.click(screen.getByRole("button", { name: "Fermer la fenêtre" }));
+    await user.click(screen.getByRole("button", { name: "Fermer" }));
     await user.keyboard("{Escape}");
     await user.click(screen.getByRole("dialog").parentElement as HTMLElement);
     expect(onClose).toHaveBeenCalledTimes(4);

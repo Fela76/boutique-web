@@ -101,7 +101,7 @@ describe("FullScreenSheet", () => {
         contenu
       </FullScreenSheet>,
     );
-    await userEvent.click(screen.getByRole("button", { name: "Fermer" }));
+    await userEvent.click(screen.getByRole("button", { name: "Fermer la fenêtre" }));
     await userEvent.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalledTimes(2);
   });
