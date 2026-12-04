@@ -67,7 +67,7 @@ export function CategoryTile({
     >
       {imageUrl !== null ? (
         // eslint-disable-next-line @next/next/no-img-element -- petite image du catalogue, fichier statique ou adresse libre
-        <img src={imageUrl} alt="" loading="lazy" className="size-full object-cover" />
+        <img src={imageUrl} alt="" loading="lazy" className="size-full object-contain" />
       ) : (
         <CategoryIcon name={categoryName} className={iconClassName} />
       )}
