@@ -1,54 +1,138 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { Minus, Plus, ScanLine, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Input } from "@/components/ui/input";
+import { CategoryTile } from "@/components/shared/CategoryTile";
 import { parseQuantityInput, sanitizeQuantityInput } from "@/lib/domain/quantity-input";
 import { formatGNF, formatQuantity } from "@/lib/format";
+import type { LocalPackaging } from "@/lib/offline/db";
+import { cn } from "@/lib/utils";
 import { lineAmount, type CartLine } from "../lib/cart";
 
-/** Le panier : une ligne par article, quantité modifiable (décimale seulement pour kg, litre…). */
-export function CartList({
-  lines,
-  onQuantity,
-  onRemove,
-}: {
+interface CartListProps {
   lines: readonly CartLine[];
   onQuantity: (key: string, quantity: number) => void;
   onRemove: (key: string) => void;
-}) {
+  /** Catégorie du produit d'une ligne, pour la couleur de sa pastille. */
+  categoryOf: (productId: string) => { id: string | null; nom: string | null };
+  /** Conditionnements vendables d'un produit (carton, sac…). */
+  packagingsOf: (productId: string) => readonly LocalPackaging[];
+  onAddPackaging: (productId: string, packaging: LocalPackaging) => void;
+}
+
+/**
+ * Le panier : une ligne par article, avec − / quantité / +. La quantité reste
+ * modifiable au clavier (décimale seulement pour kg, litre…). Quand il n'en
+ * reste qu'un, « − » devient la poubelle : la ligne s'enlève.
+ */
+export function CartList(props: CartListProps) {
   const t = useTranslations("vente");
-  if (lines.length === 0) {
-    return <p className="text-sm text-muted-foreground">{t("panierVide")}</p>;
+  if (props.lines.length === 0) {
+    return (
+      <div className="flex flex-col items-center gap-2 rounded-[20px] border-[1.5px] border-dashed border-disabled px-5 py-6 text-center">
+        <span
+          aria-hidden
+          className="flex size-12 items-center justify-center rounded-2xl bg-card text-foreground"
+        >
+          <ScanLine className="size-5" />
+        </span>
+        <p className="text-base font-semibold">{t("panierVide")}</p>
+        <p className="text-sm text-muted-foreground">{t("panierVideAide")}</p>
+      </div>
+    );
   }
   return (
-    <ul className="flex flex-col gap-2">
-      {lines.map((line) => (
-        <li key={line.key} className="rounded-xl border bg-card p-3">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="truncate font-medium">{line.nom}</p>
-              <p className="text-xs text-muted-foreground">
-                {line.libelle} · {formatGNF(line.prixUnitaire)}
-              </p>
-            </div>
-            <button
-              type="button"
-              aria-label={t("retirer", { nom: line.nom })}
-              onClick={() => onRemove(line.key)}
-              className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground"
-            >
-              <Trash2 className="size-4" aria-hidden />
-            </button>
-          </div>
-          <div className="mt-2 flex items-center justify-between gap-3">
-            <QuantityField line={line} onQuantity={onQuantity} />
-            <p className="font-semibold">{formatGNF(safeAmount(line))}</p>
-          </div>
-        </li>
+    <ul className="rounded-[20px] bg-card px-3.5 py-1 shadow-card">
+      {props.lines.map((line) => (
+        <CartRow key={line.key} line={line} {...props} />
       ))}
     </ul>
+  );
+}
+
+function CartRow({
+  line,
+  onQuantity,
+  onRemove,
+  categoryOf,
+  packagingsOf,
+  onAddPackaging,
+}: CartListProps & { line: CartLine }) {
+  const t = useTranslations("vente");
+  const category = categoryOf(line.productId);
+  const others = packagingsOf(line.productId).filter(
+    (packaging) => packaging.id !== line.packagingId,
+  );
+  const lastOne = line.quantiteSaisie <= 1;
+
+  return (
+    <li className="flex flex-wrap items-center gap-x-2.5 gap-y-2 border-b border-border py-3 last:border-b-0">
+      <CategoryTile
+        categoryId={category.id}
+        categoryName={category.nom}
+        className="size-[42px] rounded-xl"
+      />
+      <div className="min-w-[120px] flex-1">
+        <p className="truncate text-[15px] font-semibold">{line.nom}</p>
+        <p className="text-[13px] text-muted-foreground">
+          {formatGNF(line.prixUnitaire)} / {line.libelle}
+        </p>
+        {others.length > 0 ? (
+          <div className="mt-1 flex flex-wrap gap-1">
+            {others.map((packaging) => (
+              <button
+                key={packaging.id}
+                type="button"
+                aria-label={t("ajouterConditionnement", {
+                  nom: line.nom,
+                  conditionnement: `${packaging.nom} de ${packaging.quantiteBase}`,
+                })}
+                onClick={() => onAddPackaging(line.productId, packaging)}
+                className={cn(
+                  "press relative min-h-7 rounded-full border border-border-strong px-2.5 text-xs font-semibold",
+                  "before:absolute before:-inset-x-1 before:-inset-y-2 before:content-['']",
+                )}
+              >
+                {packaging.nom} ×{packaging.quantiteBase}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <p className="mt-1 text-[15px] font-extrabold tabular-nums">
+          {formatGNF(safeAmount(line))}
+        </p>
+      </div>
+      <div className="ml-auto flex items-center gap-0.5 rounded-[14px] bg-muted p-[3px]">
+        <button
+          type="button"
+          aria-label={
+            lastOne ? t("retirer", { nom: line.nom }) : t("diminuer", { nom: line.nom })
+          }
+          onClick={() =>
+            lastOne
+              ? onRemove(line.key)
+              : onQuantity(line.key, Math.max(1, line.quantiteSaisie - 1))
+          }
+          className="press flex h-11 w-9 items-center justify-center rounded-full bg-card"
+        >
+          {lastOne ? (
+            <Trash2 className="size-4 text-destructive" aria-hidden />
+          ) : (
+            <Minus className="size-4" aria-hidden />
+          )}
+        </button>
+        <QuantityField line={line} onQuantity={onQuantity} />
+        <button
+          type="button"
+          aria-label={t("augmenter", { nom: line.nom })}
+          onClick={() => onQuantity(line.key, line.quantiteSaisie + 1)}
+          className="press flex h-11 w-9 items-center justify-center rounded-full bg-card"
+        >
+          <Plus className="size-4" aria-hidden />
+        </button>
+      </div>
+    </li>
   );
 }
 
@@ -67,7 +151,7 @@ function QuantityField({
   const t = useTranslations("vente");
   const [text, setText] = useState(formatQuantity(line.quantiteSaisie));
   const [seen, setSeen] = useState(line.quantiteSaisie);
-  // Le même article ajouté une 2e fois change la quantité depuis l'extérieur.
+  // Le même article ajouté une 2e fois, ou « + » / « − », change la quantité depuis l'extérieur.
   if (seen !== line.quantiteSaisie) {
     setSeen(line.quantiteSaisie);
     if (parseQuantityInput(text) !== line.quantiteSaisie) {
@@ -75,7 +159,7 @@ function QuantityField({
     }
   }
   return (
-    <Input
+    <input
       inputMode={line.decimal ? "decimal" : "numeric"}
       aria-label={t("quantite", { nom: line.nom })}
       value={text}
@@ -88,7 +172,7 @@ function QuantityField({
           onQuantity(line.key, parsed);
         }
       }}
-      className="h-11 w-28 text-center"
+      className="h-11 w-11 bg-transparent text-center text-base font-bold tabular-nums outline-none"
     />
   );
 }

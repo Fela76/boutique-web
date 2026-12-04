@@ -42,6 +42,19 @@
   --brand-orange-money: #ff7900;
   --brand-mtn: #ffcc00;
   --brand-whatsapp: #25d366;
+  /* Teintes des tuiles de catégorie (design) : fond / texte. */
+  --cat-1: #ffedd5;
+  --cat-1-fg: #b45309;
+  --cat-2: #dbeafe;
+  --cat-2-fg: #1d4ed8;
+  --cat-3: #fce7f3;
+  --cat-3-fg: #be185d;
+  --cat-4: #d1fae5;
+  --cat-4-fg: #047857;
+  --cat-5: #e2e8f0;
+  --cat-5-fg: #334155;
+  --cat-6: #ede9fe;
+  --cat-6-fg: #6d28d9;
   --overlay: rgb(23 23 43 / 0.45); /* voile des fenêtres */
   --card-shadow: 0 2px 10px -6px rgb(38 42 79 / 0.1);
   --modal-shadow: 0 30px 70px -20px rgb(15 23 42 / 0.4);
@@ -83,6 +96,18 @@
   --success-muted: #23423f;
   --warning: #fbbf24;
   --warning-muted: #3f3a35;
+  --cat-1: #4a3a2e;
+  --cat-1-fg: #fbbf24;
+  --cat-2: #2c3a5e;
+  --cat-2-fg: #93c5fd;
+  --cat-3: #4a2f4d;
+  --cat-3-fg: #f9a8d4;
+  --cat-4: #23423f;
+  --cat-4-fg: #34d399;
+  --cat-5: #3f4462;
+  --cat-5-fg: #cbd5e1;
+  --cat-6: #3b3563;
+  --cat-6-fg: #c4b5fd;
   --card-shadow: 0 2px 10px -6px rgb(0 0 0 / 0.4);
   --modal-shadow: 0 30px 70px -20px rgb(0 0 0 / 0.6);
 }
@@ -114,6 +139,18 @@
   --color-brand-orange-money: var(--brand-orange-money);
   --color-brand-mtn: var(--brand-mtn);
   --color-brand-whatsapp: var(--brand-whatsapp);
+  --color-cat-1: var(--cat-1);
+  --color-cat-1-fg: var(--cat-1-fg);
+  --color-cat-2: var(--cat-2);
+  --color-cat-2-fg: var(--cat-2-fg);
+  --color-cat-3: var(--cat-3);
+  --color-cat-3-fg: var(--cat-3-fg);
+  --color-cat-4: var(--cat-4);
+  --color-cat-4-fg: var(--cat-4-fg);
+  --color-cat-5: var(--cat-5);
+  --color-cat-5-fg: var(--cat-5-fg);
+  --color-cat-6: var(--cat-6);
+  --color-cat-6-fg: var(--cat-6-fg);
   --color-overlay: var(--overlay);
   --shadow-card: var(--card-shadow);
   --shadow-modal: var(--modal-shadow);

@@ -1,0 +1,177 @@
+"use client";
+
+import { LayoutGrid, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { CategoryTile } from "@/components/shared/CategoryTile";
+import { formatGNF } from "@/lib/format";
+import type { CatalogEntry, CatalogIndex } from "@/lib/offline/catalog-index";
+import { cn } from "@/lib/utils";
+import type { Choose } from "./ProductPicker";
+
+const GRID_SIZE = 30;
+
+/**
+ * « Ajout rapide » : puces de catégories puis grille de produits. Un appui ajoute
+ * un article ; la pastille sombre dit combien il y en a déjà dans le panier.
+ */
+export function QuickAdd({
+  index,
+  inCart,
+  onChoose,
+}: {
+  index: CatalogIndex;
+  /** Quantité déjà au panier par produit (toutes unités confondues). */
+  inCart: ReadonlyMap<string, number>;
+  onChoose: Choose;
+}) {
+  const t = useTranslations("vente");
+  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const categories = index.categoriesInUse();
+  const items = index.query({
+    sortBy: "nom",
+    take: GRID_SIZE,
+    ...(categoryId === null ? {} : { categoryId }),
+  }).items;
+
+  return (
+    <section aria-labelledby="ajout-rapide" className="flex flex-col gap-2.5">
+      <h2 id="ajout-rapide" className="text-lg font-bold">
+        {t("ajoutRapide")}
+      </h2>
+      <div
+        role="group"
+        aria-label={t("categories")}
+        className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-2 pt-0.5 [scrollbar-width:none] md:mx-0 md:px-0"
+      >
+        <CategoryChip
+          label={t("toutes")}
+          selected={categoryId === null}
+          onSelect={() => setCategoryId(null)}
+          tile={
+            <span
+              aria-hidden
+              className="flex size-10 items-center justify-center rounded-xl bg-muted"
+            >
+              <LayoutGrid className="size-5" />
+            </span>
+          }
+        />
+        {categories.map((category) => (
+          <CategoryChip
+            key={category.id}
+            label={category.nom}
+            selected={categoryId === category.id}
+            onSelect={() => setCategoryId(category.id)}
+            tile={
+              <CategoryTile
+                categoryId={category.id}
+                categoryName={category.nom}
+                className="size-10 rounded-xl"
+              />
+            }
+          />
+        ))}
+      </div>
+
+      <ul className="grid grid-cols-3 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
+        {items.map((entry) => (
+          <ProductCard
+            key={entry.product.id}
+            entry={entry}
+            categoryName={
+              entry.product.categoryId === null
+                ? null
+                : (index.category(entry.product.categoryId)?.nom ?? null)
+            }
+            count={inCart.get(entry.product.id) ?? 0}
+            onChoose={onChoose}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function CategoryChip({
+  label,
+  selected,
+  onSelect,
+  tile,
+}: {
+  label: string;
+  selected: boolean;
+  onSelect: () => void;
+  tile: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onSelect}
+      className={cn(
+        "press flex w-[76px] shrink-0 flex-col items-center gap-1.5 rounded-[22px] border-2 px-0.5 pb-1.5 pt-1 transition-colors",
+        selected ? "border-primary" : "border-transparent",
+      )}
+    >
+      {tile}
+      <span className="w-full truncate px-1 text-center text-[11px] font-semibold">
+        {label}
+      </span>
+    </button>
+  );
+}
+
+function ProductCard({
+  entry,
+  categoryName,
+  count,
+  onChoose,
+}: {
+  entry: CatalogEntry;
+  categoryName: string | null;
+  count: number;
+  onChoose: Choose;
+}) {
+  const t = useTranslations("vente");
+  const { product } = entry;
+  return (
+    <li className="relative">
+      <button
+        type="button"
+        aria-label={t("ajouter", { nom: product.nom })}
+        onClick={() => onChoose(entry, null)}
+        className="press flex w-full flex-col gap-2 rounded-[20px] bg-card p-2 pb-2.5 text-left shadow-card"
+      >
+        <CategoryTile
+          categoryId={product.categoryId}
+          categoryName={categoryName}
+          className="h-[78px] w-full rounded-[15px] bg-muted text-foreground"
+          iconClassName="size-7"
+        />
+        <span className="line-clamp-2 h-[33px] px-0.5 text-[13px] font-bold leading-tight">
+          {product.nom}
+        </span>
+        <span className="flex items-center justify-between gap-1 px-0.5">
+          <span className="whitespace-nowrap text-[13px] font-bold tabular-nums">
+            {formatGNF(product.prixVente)}
+          </span>
+          <span
+            aria-hidden
+            className="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-muted"
+          >
+            <Plus className="size-3.5" />
+          </span>
+        </span>
+      </button>
+      {count > 0 ? (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute right-1 top-1 flex h-[26px] min-w-[26px] items-center justify-center rounded-full border-2 border-card bg-primary px-1.5 text-[13px] font-bold text-primary-foreground"
+        >
+          {count}
+        </span>
+      ) : null}
+    </li>
+  );
+}

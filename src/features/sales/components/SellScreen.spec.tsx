@@ -89,18 +89,22 @@ describe("SellScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Ajouter Savon Lux" }));
 
     expect(screen.getByLabelText("Quantité de Savon Lux")).toHaveValue("2");
-    expect(plain(screen.getByText(/^Total/).textContent)).toContain("5 000 GNF");
+    expect(plain(screen.getByTestId("cart-total").textContent)).toContain("5 000 GNF");
   });
 
   it("un carton s'ajoute à son prix de gros, à part de l'unité", async () => {
     setup();
 
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "Nom ou code-barres" }),
+      "Savon",
+    );
     await userEvent.click(
       await screen.findByRole("button", { name: "Ajouter Savon Lux en Carton de 24" }),
     );
 
-    expect(screen.getByText(/Carton de 24/, { selector: "p" })).toBeInTheDocument();
-    expect(plain(screen.getByText(/^Total/).textContent)).toContain("58 000 GNF");
+    expect(screen.getByText(/\/ Carton de 24/, { selector: "p" })).toBeInTheDocument();
+    expect(plain(screen.getByTestId("cart-total").textContent)).toContain("58 000 GNF");
   });
 
   it("un kg accepte la virgule : 1,5 kg à 12 000 = 18 000", async () => {
@@ -113,7 +117,7 @@ describe("SellScreen", () => {
     await userEvent.clear(field);
     await userEvent.type(field, "1,5");
 
-    expect(plain(screen.getByText(/^Total/).textContent)).toContain("18 000 GNF");
+    expect(plain(screen.getByTestId("cart-total").textContent)).toContain("18 000 GNF");
   });
 
   it("une pièce refuse la virgule", async () => {
@@ -148,7 +152,7 @@ describe("SellScreen", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Retirer Savon Lux" }));
 
-    expect(screen.getByText("Le panier est vide.")).toBeInTheDocument();
+    expect(screen.getByText("Scannez un article")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Encaisser" })).toBeDisabled();
   });
 
@@ -319,8 +323,13 @@ describe("SellScreen", () => {
     );
     await userEvent.click(await screen.findByRole("button", { name: "Nouvelle vente" }));
 
-    expect(await screen.findByText("Le panier est vide.")).toBeInTheDocument();
-    await waitFor(() => expect(screen.getAllByText("Stock : 33")).toHaveLength(1));
+    expect(await screen.findByText("Scannez un article")).toBeInTheDocument();
+    // Le stock se lit dans les résultats de recherche : il est relu après la vente.
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Nom ou code-barres" }),
+      "Savon",
+    );
+    await waitFor(() => expect(screen.getAllByText(/Stock : 33/)).toHaveLength(1));
   });
 });
 

@@ -21,6 +21,8 @@ import { useLogout } from "./use-logout";
 const CHANGE_PASSWORD_PATH = "/changer-mot-de-passe";
 /** L'Accueil gère lui-même ses marges et son en-tête : plein cadre, sans bandeau du téléphone. */
 const FULL_BLEED_PATHS = ["/accueil"];
+/** Vendre gère lui-même sa colonne de droite : le contenu prend toute la largeur. */
+const WIDE_PATHS = ["/vente"];
 
 /**
  * Cadre des écrans connectés, une seule application sur trois largeurs :
@@ -45,6 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const [scanOpen, setScanOpen] = useState(false);
   const fullBleed = FULL_BLEED_PATHS.includes(pathname);
+  const wide = WIDE_PATHS.includes(pathname);
 
   return (
     <div className="flex min-h-dvh">
@@ -74,6 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             "animate-screen mx-auto w-full flex-1 p-4 pb-28 md:max-w-[760px] md:px-8 md:pb-24 xl:max-w-[1040px] xl:px-10 xl:py-8",
             fullBleed &&
               "max-w-none p-0 pb-0 md:max-w-none md:p-0 md:pb-0 xl:max-w-none xl:p-0",
+            wide && "md:max-w-none xl:max-w-none",
           )}
         >
           {children}
@@ -88,8 +92,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           className={cn(
             "max-md:hidden",
             // Sur Vendre, le bouton se place à gauche du panier fixe.
-            pathname === "/vente" &&
-              "xl:right-[calc(clamp(280px,(100vw-236px)*0.34,380px)+24px)]",
+            wide &&
+              "md:right-[calc(clamp(280px,(100vw-92px)*0.34,380px)+24px)] xl:right-[calc(clamp(280px,(100vw-236px)*0.34,380px)+24px)]",
           )}
         />
       ) : null}
