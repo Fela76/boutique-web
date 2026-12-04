@@ -61,7 +61,7 @@ export function Modal({ open, title, onClose, children, actions }: ModalProps) {
             className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-muted"
           >
             <X className="size-5" aria-hidden />
-            <span className="sr-only">{t("fermer")}</span>
+            <span className="sr-only">{t("fermerFenetre")}</span>
           </button>
         </header>
         <div className="flex-1 overflow-y-auto px-5 py-2">{children}</div>

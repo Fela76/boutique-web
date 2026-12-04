@@ -34,20 +34,15 @@ export function ConfirmSheet({
       title={title}
       onClose={onClose}
       footer={
-        <div className="flex flex-col gap-2">
-          <Button
-            type="button"
-            size="lg"
-            variant={destructive ? "destructive" : "default"}
-            disabled={pending}
-            onClick={onConfirm}
-          >
-            {pending ? t("enCours") : confirmLabel}
-          </Button>
-          <Button type="button" variant="outline" disabled={pending} onClick={onClose}>
-            {t("retour")}
-          </Button>
-        </div>
+        <Button
+          type="button"
+          size="lg"
+          variant={destructive ? "destructive" : "default"}
+          disabled={pending}
+          onClick={onConfirm}
+        >
+          {pending ? t("enCours") : confirmLabel}
+        </Button>
       }
     >
       <div className="flex flex-col gap-4">

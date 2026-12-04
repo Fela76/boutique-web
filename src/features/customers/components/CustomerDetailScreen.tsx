@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { FormError } from "@/components/shared/FormError";
+import { useToast } from "@/components/shared/Toast";
 import { PaymentSheet } from "@/components/shared/PaymentSheet";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -80,6 +81,7 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
   const update = useUpdateCustomer();
   const pay = usePayCustomer(customer.id);
   const [payOpen, setPayOpen] = useState(false);
+  const toast = useToast();
   const [payError, setPayError] = useState<string | null>(null);
   const [refund, setRefund] = useState<CustomerPaymentResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -220,6 +222,7 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
             {
               onSuccess: (result) => {
                 setPayOpen(false);
+                toast.show(t("rembourse"));
                 setRefund(result);
                 setAttemptId(crypto.randomUUID());
               },
