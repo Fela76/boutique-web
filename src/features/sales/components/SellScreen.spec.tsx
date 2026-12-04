@@ -1,13 +1,38 @@
 import "fake-indexeddb/auto";
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useEffect, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/offline/db";
 import { CATALOG_SYNCED_AT } from "@/lib/offline/catalog-sync";
 import { resetCatalogIndex } from "@/lib/offline/local-catalog";
 import { stubApi } from "@/test/fake-api";
 import { renderWithProviders } from "@/test/render";
+import { CartProvider } from "../lib/cart-context";
+import { CheckoutScreen } from "./CheckoutScreen";
 import { SellScreen } from "./SellScreen";
+
+// Deux écrans (Vendre, puis Encaisser) : le faux routeur change l'écran affiché.
+const nav = vi.hoisted(() => ({ go: undefined as ((path: string) => void) | undefined }));
+vi.mock("next/navigation", () => {
+  const router = {
+    push: (p: string) => nav.go?.(p),
+    replace: (p: string) => nav.go?.(p),
+  };
+  return { useRouter: () => router, usePathname: () => "/vente" };
+});
+
+function Harness() {
+  const [path, setPath] = useState("/vente");
+  useEffect(() => {
+    nav.go = setPath;
+  }, []);
+  return (
+    <CartProvider>
+      {path === "/vente/encaisser" ? <CheckoutScreen /> : <SellScreen />}
+    </CartProvider>
+  );
+}
 
 const me = (role: "ADMIN" | "VENDEUR") => ({
   id: "u1",
@@ -73,7 +98,7 @@ async function seed(withCatalog = true): Promise<void> {
 
 function setup(role: "ADMIN" | "VENDEUR" = "VENDEUR") {
   stubApi({ "GET /api/auth/me": me(role) });
-  renderWithProviders(<SellScreen />);
+  renderWithProviders(<Harness />);
 }
 
 describe("SellScreen", () => {
@@ -163,17 +188,15 @@ describe("SellScreen", () => {
       await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
     );
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
-    const dialog = await screen.findByRole("dialog");
+    await screen.findByRole("heading", { name: "Encaisser" });
     await userEvent.type(
-      within(dialog).getByLabelText("Espèces données par le client (GNF)"),
+      screen.getByLabelText("Montant donné par le client (GNF)"),
       "5000",
     );
-    expect(plain(within(dialog).getByRole("status").textContent)).toContain(
-      "Monnaie à rendre : 2 500 GNF",
-    );
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Valider la vente" }),
-    );
+    expect(
+      plain(screen.getByText("Monnaie à rendre").parentElement?.textContent ?? null),
+    ).toContain("Monnaie à rendre2 500 GNF");
+    await userEvent.click(screen.getByRole("button", { name: /^Valider/ }));
 
     expect(await screen.findByText("Vente enregistrée")).toBeInTheDocument();
     expect(plain(screen.getByText(/Monnaie à rendre/).textContent)).toContain(
@@ -196,26 +219,20 @@ describe("SellScreen", () => {
       await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
     );
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
-    const dialog = await screen.findByRole("dialog");
-    const montant = within(dialog).getByLabelText("Montant 1 (GNF)");
+    await screen.findByRole("heading", { name: "Encaisser" });
+    const montant = screen.getByLabelText("Montant donné par le client (GNF)");
     await userEvent.clear(montant);
     await userEvent.type(montant, "1000");
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Valider la vente" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: /^Valider/ }));
 
-    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+    expect(await screen.findByRole("alert")).toHaveTextContent(
       "Choisissez le client pour vendre à crédit.",
     );
     expect(await getDb().sales.count()).toBe(0);
 
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: /Choisir un client/ }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: /Choisir un client/ }));
     await userEvent.click(await screen.findByText("Mariam Camara"));
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Valider la vente" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: /^Valider/ }));
 
     expect(await screen.findByText("Vente enregistrée")).toBeInTheDocument();
     expect(plain(screen.getByText(/^Reste dû : /).textContent)).toContain("1 500 GNF");
@@ -232,20 +249,16 @@ describe("SellScreen", () => {
       await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
     );
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
-    const dialog = await screen.findByRole("dialog");
-    const montant = within(dialog).getByLabelText("Montant 1 (GNF)");
+    await screen.findByRole("heading", { name: "Encaisser" });
+    const montant = screen.getByLabelText("Montant donné par le client (GNF)");
     await userEvent.clear(montant);
     await userEvent.type(montant, "500");
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: /Choisir un client/ }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: /Choisir un client/ }));
     await userEvent.type(await screen.findByRole("searchbox"), "Fodé Bah");
     await userEvent.click(
       await screen.findByRole("button", { name: /Créer « Fodé Bah »/ }),
     );
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Valider la vente" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: /^Valider/ }));
 
     expect(await screen.findByText("Vente enregistrée")).toBeInTheDocument();
     const db = getDb();
@@ -263,14 +276,12 @@ describe("SellScreen", () => {
       await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
     );
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
-    const dialog = await screen.findByRole("dialog");
+    await screen.findByRole("heading", { name: "Encaisser" });
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Ajouter un autre paiement" }),
+      screen.getByRole("button", { name: "Partager avec un autre moyen" }),
     );
-    await userEvent.type(within(dialog).getByLabelText("Montant 2 (GNF)"), "1000");
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Valider la vente" }),
-    );
+    await userEvent.type(screen.getByLabelText("Montant 2 (GNF)"), "1000");
+    await userEvent.click(screen.getByRole("button", { name: /^Valider/ }));
 
     await screen.findByText("Vente enregistrée");
     const sale = (await getDb().sales.toArray())[0];
@@ -286,6 +297,7 @@ describe("SellScreen", () => {
       await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
     );
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
+    await screen.findByRole("heading", { name: "Encaisser" });
     expect(screen.queryByLabelText("Remise (GNF)")).not.toBeInTheDocument();
   });
 
@@ -296,11 +308,9 @@ describe("SellScreen", () => {
       await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
     );
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
-    const dialog = await screen.findByRole("dialog");
-    await userEvent.type(within(dialog).getByLabelText("Remise (GNF)"), "500");
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Valider la vente" }),
-    );
+    await screen.findByRole("heading", { name: "Encaisser" });
+    await userEvent.type(screen.getByLabelText("Remise (GNF)"), "500");
+    await userEvent.click(screen.getByRole("button", { name: /^Valider/ }));
 
     await screen.findByText("Vente enregistrée");
     expect((await getDb().sales.toArray())[0]).toMatchObject({
@@ -316,11 +326,7 @@ describe("SellScreen", () => {
       await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
     );
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
-    await userEvent.click(
-      within(await screen.findByRole("dialog")).getByRole("button", {
-        name: "Valider la vente",
-      }),
-    );
+    await userEvent.click(await screen.findByRole("button", { name: /^Valider/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Nouvelle vente" }));
 
     expect(await screen.findByText("Scannez un article")).toBeInTheDocument();

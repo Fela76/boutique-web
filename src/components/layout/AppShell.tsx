@@ -23,6 +23,8 @@ const CHANGE_PASSWORD_PATH = "/changer-mot-de-passe";
 const FULL_BLEED_PATHS = ["/accueil"];
 /** Vendre gère lui-même sa colonne de droite : le contenu prend toute la largeur. */
 const WIDE_PATHS = ["/vente"];
+/** Écrans complets : pas de barre du bas ni de bandeau sur téléphone (la page a sa propre barre d'action). */
+const FOCUS_PATHS = ["/vente/encaisser"];
 
 /**
  * Cadre des écrans connectés, une seule application sur trois largeurs :
@@ -48,6 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [scanOpen, setScanOpen] = useState(false);
   const fullBleed = FULL_BLEED_PATHS.includes(pathname);
   const wide = WIDE_PATHS.includes(pathname);
+  const focus = FOCUS_PATHS.includes(pathname);
 
   return (
     <div className="flex min-h-dvh">
@@ -57,7 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header
           className={cn(
             "flex items-center justify-between gap-3 border-b border-border px-4 py-3 md:hidden",
-            fullBleed && "hidden",
+            (fullBleed || focus) && "hidden",
           )}
         >
           <span className="text-lg font-semibold">{t("app.nom")}</span>
@@ -83,7 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </main>
       </div>
-      {user !== undefined ? (
+      {user !== undefined && !focus ? (
         <BottomBar user={user} onScan={() => setScanOpen(true)} />
       ) : null}
       {user !== undefined && showsFloatingScan(pathname) ? (
