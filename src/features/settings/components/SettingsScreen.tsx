@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
@@ -9,7 +10,7 @@ import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { ThemeChoice } from "./ThemeChoice";
 
 const LINK_CLASS =
-  "flex min-h-11 items-center rounded-md border border-border bg-background px-4 font-medium hover:bg-muted";
+  "press flex min-h-12 items-center justify-between rounded-[15px] bg-muted px-4 font-semibold";
 
 /** Réglages : apparence (clair / sombre) pour tous, compte et utilisateurs selon le rôle. */
 export function SettingsScreen() {
@@ -29,10 +30,12 @@ export function SettingsScreen() {
           <div className="mt-3 flex flex-col gap-2">
             <Link href="/changer-mot-de-passe" className={LINK_CLASS}>
               {t("changerMotDePasse")}
+              <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
             </Link>
             {can(user, "users.manage") ? (
               <Link href="/reglages/utilisateurs" className={LINK_CLASS}>
                 {t("utilisateurs")}
+                <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
               </Link>
             ) : null}
           </div>

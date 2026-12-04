@@ -71,7 +71,7 @@ export function CreateUserForm() {
         <Label htmlFor="role">{t("role")}</Label>
         <select
           id="role"
-          className="min-h-11 rounded-md border border-border bg-background px-3"
+          className="min-h-[52px] rounded-[15px] bg-muted px-4 font-medium"
           {...form.register("role")}
         >
           <option value="VENDEUR">{t("roles.VENDEUR")}</option>
