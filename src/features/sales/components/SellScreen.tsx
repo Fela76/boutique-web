@@ -2,6 +2,7 @@
 
 import { CheckCircle2, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ConnectionIndicator } from "@/components/shared/ConnectionIndicator";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
@@ -11,7 +12,6 @@ import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { formatGNF } from "@/lib/format";
 import type { CatalogEntry } from "@/lib/offline/catalog-index";
 import type { LocalPackaging, LocalSale } from "@/lib/offline/db";
-import { useShopSettings } from "@/lib/offline/use-shop-settings";
 import { useCatalog } from "../api/useCatalog";
 import {
   addToCart,
@@ -19,10 +19,9 @@ import {
   newCartLine,
   removeLine,
   setQuantity,
-  type CartLine,
 } from "../lib/cart";
+import { useCart } from "../lib/cart-context";
 import { CartList } from "./CartList";
-import { CheckoutSheet } from "./CheckoutSheet";
 import { ProductPicker } from "./ProductPicker";
 import { QuickAdd } from "./QuickAdd";
 import { ReceiptView } from "./ReceiptView";
@@ -35,14 +34,10 @@ const CART_WIDTH =
 export function SellScreen() {
   const t = useTranslations("vente");
   const user = useCurrentUser().data;
-  const shop = useShopSettings();
+  const router = useRouter();
   const wide = useMediaQuery("(min-width: 768px)");
-  const [lines, setLines] = useState<CartLine[]>([]);
+  const { lines, setLines, done, setDone, version, bumpVersion } = useCart();
   const [search, setSearch] = useState("");
-  const [paying, setPaying] = useState(false);
-  const [done, setDone] = useState<LocalSale | null>(null);
-  // Change après chaque vente : le catalogue (et son stock) est relu.
-  const [version, setVersion] = useState(0);
   const index = useCatalog(version);
 
   const inCart = useMemo(() => {
@@ -75,7 +70,7 @@ export function SellScreen() {
         onNew={() => {
           setDone(null);
           setLines([]);
-          setVersion((v) => v + 1);
+          bumpVersion();
         }}
       />
     );
@@ -117,7 +112,7 @@ export function SellScreen() {
     <Button
       className="w-full justify-between gap-3 pr-2 max-md:w-auto max-md:min-w-[150px]"
       disabled={count === 0}
-      onClick={() => setPaying(true)}
+      onClick={() => router.push("/vente/encaisser")}
     >
       {t("encaisser")}
       <span
@@ -192,20 +187,6 @@ export function SellScreen() {
           {payButton}
         </div>
       )}
-
-      {user !== undefined ? (
-        <CheckoutSheet
-          open={paying}
-          lines={lines}
-          user={{ id: user.id, deviceId: user.deviceId }}
-          discountPct={user.role === "ADMIN" ? 100 : (shop?.plafondRemisePct ?? 0)}
-          onClose={() => setPaying(false)}
-          onDone={(sale) => {
-            setPaying(false);
-            setDone(sale);
-          }}
-        />
-      ) : null}
     </div>
   );
 }
