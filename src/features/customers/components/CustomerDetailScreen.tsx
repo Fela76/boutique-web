@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, Pencil, Phone, StickyNote } from "lucide-react";
+import { MapPin, MessageCircle, Pencil, Phone, StickyNote } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
@@ -17,6 +17,11 @@ import { useCustomer, usePayCustomer, useUpdateCustomer } from "../api/queries";
 import type { CustomerDetail, CustomerPaymentResult } from "../api/schemas";
 import { RefundReceipt } from "./RefundReceipt";
 import { initials } from "./CustomerRow";
+
+/** Lien WhatsApp vers le client : téléphone en chiffres seuls, message déjà écrit. */
+function reminderLink(phone: string, text: string): string {
+  return `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+}
 
 function Info({ icon: Icon, children }: { icon: typeof Phone; children: ReactNode }) {
   return (
@@ -94,86 +99,111 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
 
   return (
     <>
-      <ScreenHeader
-        title={t("titre")}
-        backHref="/clients"
-        action={
-          <Link
-            href={`/clients/${customer.id}/modifier`}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
-          >
-            <Pencil className="size-5" aria-hidden />
-            <span className="sr-only">{t("modifier")}</span>
-          </Link>
-        }
-      />
+      <ScreenHeader title={t("titre")} backHref="/clients" />
       <div className="flex flex-col gap-4">
-        <Card className="flex flex-col gap-4 p-5">
-          <div className="flex items-center gap-4">
-            <span
-              aria-hidden
-              className="flex size-16 shrink-0 items-center justify-center rounded-card bg-muted text-xl font-bold text-primary"
-            >
-              {initials(customer.nom)}
-            </span>
-            <div className="min-w-0">
-              <h2 className="text-xl font-bold leading-tight">{customer.nom}</h2>
-              {customer.actif ? null : <StatusBadge>{t("desactive")}</StatusBadge>}
-            </div>
-          </div>
-          <ul className="divide-y divide-border">
+        <Card className="flex flex-col items-center gap-4 p-5 text-center">
+          <span
+            aria-hidden
+            className="flex size-[72px] items-center justify-center rounded-full bg-muted text-2xl font-bold text-primary"
+          >
+            {initials(customer.nom)}
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-[22px] font-bold leading-tight">{customer.nom}</h2>
             {customer.telephone !== null ? (
-              <Info icon={Phone}>
-                <a
-                  href={`tel:${customer.telephone.replace(/\s/g, "")}`}
-                  className="font-semibold"
-                >
-                  {customer.telephone}
-                </a>
-              </Info>
+              <a
+                href={`tel:${customer.telephone.replace(/\s/g, "")}`}
+                className="text-muted-foreground"
+              >
+                {customer.telephone}
+              </a>
             ) : null}
-            {place !== "" ? <Info icon={MapPin}>{place}</Info> : null}
-            {customer.observations !== null ? (
-              <Info icon={StickyNote}>{customer.observations}</Info>
-            ) : null}
-          </ul>
-        </Card>
-
-        <Card className="flex flex-col gap-1 p-5">
-          <p className="text-sm text-muted-foreground">{t("doit")}</p>
-          <p
+            {customer.actif ? null : (
+              <p className="mt-1">
+                <StatusBadge>{t("desactive")}</StatusBadge>
+              </p>
+            )}
+          </div>
+          <div
             className={cn(
-              "text-3xl font-extrabold tabular-nums",
-              customer.dette > 0 ? "text-destructive" : "text-success",
+              "flex w-full flex-col gap-1 rounded-[18px] p-4",
+              customer.dette > 0
+                ? "bg-destructive-muted text-destructive"
+                : "bg-success-muted text-success",
             )}
           >
-            {customer.dette > 0 ? formatGNF(customer.dette) : t("aJour")}
-          </p>
-          <p className="text-sm text-muted-foreground">
-            {t("ventes", { count: customer.ventes })}
-          </p>
+            <p className="text-sm">{customer.dette > 0 ? t("resteAPayer") : t("doit")}</p>
+            <p className="text-[28px] font-extrabold tabular-nums">
+              {customer.dette > 0 ? formatGNF(customer.dette) : t("aJour")}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {t("ventes", { count: customer.ventes })}
+            </p>
+          </div>
+          {customer.dette > 0 ? (
+            <div className="flex w-full gap-2.5">
+              <Button
+                type="button"
+                size="lg"
+                className="flex-1"
+                onClick={() => setPayOpen(true)}
+              >
+                {t("rembourser")}
+              </Button>
+              {customer.telephone !== null ? (
+                <a
+                  href={reminderLink(
+                    customer.telephone,
+                    t("rappelTexte", {
+                      nom: customer.nom,
+                      montant: formatGNF(customer.dette),
+                    }),
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="press flex min-h-14 items-center justify-center gap-2 rounded-full bg-success-muted px-5 text-lg font-bold text-success"
+                >
+                  <MessageCircle className="size-5" aria-hidden />
+                  {t("rappel")}
+                </a>
+              ) : null}
+            </div>
+          ) : null}
+          {place !== "" || customer.observations !== null ? (
+            <ul className="w-full divide-y divide-border text-left">
+              {place !== "" ? <Info icon={MapPin}>{place}</Info> : null}
+              {customer.observations !== null ? (
+                <Info icon={StickyNote}>{customer.observations}</Info>
+              ) : null}
+            </ul>
+          ) : null}
         </Card>
 
         {refund !== null ? (
           <RefundReceipt result={refund} customer={customer.nom} />
         ) : null}
-        {customer.dette > 0 ? (
-          <Button type="button" size="lg" onClick={() => setPayOpen(true)}>
-            {t("rembourser")}
-          </Button>
-        ) : null}
 
         <History customer={customer} />
 
         <FormError message={error} />
-        <Button
-          type="button"
-          variant="outline"
-          disabled={update.isPending}
-          onClick={toggleActive}
-        >
-          {customer.actif ? t("desactiver") : t("reactiver")}
-        </Button>
+        <div className="flex gap-2.5">
+          <Link
+            href={`/clients/${customer.id}/modifier`}
+            className="press flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-border-strong bg-card font-bold"
+          >
+            <Pencil className="size-4" aria-hidden />
+            {t("modifier")}
+          </Link>
+          <Button
+            type="button"
+            variant="outline"
+            className={cn("flex-1", customer.actif && "text-destructive")}
+            disabled={update.isPending}
+            onClick={toggleActive}
+          >
+            {customer.actif ? t("desactiver") : t("reactiver")}
+          </Button>
+        </div>
         <p className="text-center text-xs text-muted-foreground">{t("jamaisSupprime")}</p>
       </div>
       <PaymentSheet
