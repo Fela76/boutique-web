@@ -49,7 +49,7 @@ function ExportLinks({
     return `/api/reports/${ENDPOINTS[section]}?${params.toString()}`;
   };
   const className =
-    "inline-flex min-h-11 items-center gap-2 rounded-md border border-border bg-background px-4 text-sm font-medium hover:bg-muted";
+    "inline-flex min-h-11 items-center gap-2 rounded-full border border-border-strong bg-card px-4 text-sm font-bold hover:bg-muted press";
   return (
     <div className="mb-4 flex flex-wrap gap-2">
       <a className={className} href={href("pdf")} download={`rapport-${section}.pdf`}>

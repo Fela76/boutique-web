@@ -12,7 +12,7 @@ export function Figure({
   hint?: string;
 }) {
   return (
-    <Card className="flex flex-col gap-1 p-4">
+    <Card className="flex flex-col gap-1 rounded-[18px] p-4">
       <p className="text-sm text-muted-foreground">{label}</p>
       <p className="text-xl font-bold tabular-nums">{value}</p>
       {hint !== undefined ? (
@@ -27,7 +27,7 @@ export function Block({ title, children }: { title: string; children: ReactNode 
   const id = `bloc-${title.replace(/\W+/g, "-")}`;
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h2 id={id} className="text-lg font-semibold">
+      <h2 id={id} className="text-base font-bold">
         {title}
       </h2>
       {children}
@@ -47,7 +47,7 @@ export function Rows({
     return <p className="text-sm text-muted-foreground">{empty}</p>;
   }
   return (
-    <ul className="divide-y divide-border">
+    <ul className="divide-y divide-border rounded-card border border-border bg-card px-4 shadow-card">
       {rows.map((row) => (
         <li key={row.key} className="flex items-center justify-between gap-3 py-2.5">
           <span className="min-w-0">
