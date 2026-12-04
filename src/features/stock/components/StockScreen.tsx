@@ -43,9 +43,9 @@ function Tile({
   hint: string;
 }) {
   return (
-    <Link href={href}>
-      <Card className="flex h-full items-center gap-3 p-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-primary">
+    <Link href={href} className="press block">
+      <Card className="flex h-full items-center gap-3 rounded-[18px] p-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-muted text-primary">
           <Icon className="size-5" aria-hidden />
         </span>
         <span className="min-w-0">

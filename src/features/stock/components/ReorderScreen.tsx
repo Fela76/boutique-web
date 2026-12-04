@@ -35,7 +35,7 @@ function Line({ line }: { line: ReorderLine }) {
     <li className="flex min-h-16 items-center gap-3 py-3">
       <span
         aria-hidden
-        className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-sm font-bold text-primary"
+        className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-muted text-sm font-bold text-primary"
       >
         {initials(line.nom)}
       </span>
@@ -82,7 +82,7 @@ export function ReorderScreen() {
           : {})}
       />
       <div className="flex flex-col gap-4">
-        <label className="flex min-h-12 items-center gap-2 rounded-md border border-border bg-card px-3">
+        <label className="flex min-h-12 items-center gap-2 rounded-[15px] bg-muted px-4">
           <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <input
             type="search"
@@ -132,7 +132,7 @@ export function ReorderScreen() {
             className="px-4 pt-4 pb-1"
           >
             <header className="flex items-center gap-3 pb-2">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-primary">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-muted text-primary">
                 <Truck className="size-5" aria-hidden />
               </span>
               <div className="min-w-0">

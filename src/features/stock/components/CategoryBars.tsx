@@ -15,7 +15,7 @@ export function CategoryBars({
 
   return (
     <Card className="flex flex-col gap-3 p-5">
-      <h2 className="text-sm text-muted-foreground">{t("parCategorie")}</h2>
+      <h2 className="text-base font-bold">{t("parCategorie")}</h2>
       <ul className="flex flex-col gap-3">
         {categories.map((category) => (
           <li
@@ -24,11 +24,11 @@ export function CategoryBars({
           >
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <span className="min-w-0 truncate font-semibold">{category.nom}</span>
-              <span className="shrink-0 font-bold tabular-nums">
+              <span className="shrink-0 text-muted-foreground tabular-nums">
                 {formatGNF(category.valeur)}
               </span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
+            <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
               <div
                 className="h-full rounded-full bg-primary"
                 style={{ width: `${Math.max(3, (category.valeur / max) * 100)}%` }}

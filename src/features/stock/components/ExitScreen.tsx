@@ -161,7 +161,7 @@ export function ExitScreen() {
           </div>
         ) : null}
         {loss !== null ? (
-          <p className="rounded-md bg-muted p-3 text-sm font-semibold">
+          <p className="rounded-[18px] bg-muted p-3 text-sm font-semibold">
             {t("perteEstimee", { montant: formatGNF(loss) })}
           </p>
         ) : null}

@@ -96,7 +96,7 @@ export function MovementsScreen() {
         }
       />
       {state.produit !== null ? (
-        <p className="mb-3 flex items-center gap-2 rounded-md bg-muted p-3 text-sm">
+        <p className="mb-3 flex items-center gap-2 rounded-[18px] bg-muted p-3 text-sm">
           <span className="min-w-0 flex-1 truncate">
             {t("duProduit", { nom: productName ?? t("ceProduit") })}
           </span>
