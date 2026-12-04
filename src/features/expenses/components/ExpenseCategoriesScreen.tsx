@@ -61,11 +61,11 @@ export function ExpenseCategoriesScreen() {
                 type="button"
                 onClick={() => setEditing(category)}
                 className={cn(
-                  "flex min-h-16 w-full items-center gap-3 rounded-card border border-border bg-card p-3 text-left shadow-sm",
+                  "flex min-h-16 w-full items-center gap-3 rounded-card border border-border bg-card p-3 text-left shadow-card press",
                   !category.actif && "opacity-60",
                 )}
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-muted text-primary">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-muted text-primary">
                   <Tag className="size-5" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
