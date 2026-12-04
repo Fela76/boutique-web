@@ -69,9 +69,9 @@ describe("CustomerDetailScreen", () => {
     );
     expect(screen.getByText("Madina")).toBeInTheDocument();
     expect(screen.getByText("Paie le vendredi")).toBeInTheDocument();
-    expect(plain(screen.getByText("Doit").parentElement?.textContent ?? "")).toContain(
-      "15 000 GNF",
-    );
+    expect(
+      plain(screen.getByText("Reste à payer").parentElement?.textContent ?? ""),
+    ).toContain("15 000 GNF");
     expect(screen.getByText("2 ventes")).toBeInTheDocument();
   });
 

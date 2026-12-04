@@ -27,7 +27,7 @@ export function CustomerRow({ customer }: { customer: Customer }) {
     >
       <span
         aria-hidden
-        className="flex size-11 shrink-0 items-center justify-center rounded-md bg-muted text-sm font-bold text-primary"
+        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-bold text-primary"
       >
         {initials(customer.nom)}
       </span>

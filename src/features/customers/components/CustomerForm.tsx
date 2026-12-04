@@ -109,7 +109,7 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
         {duplicate !== undefined ? (
           <p
             role="status"
-            className="rounded-md bg-warning-muted p-3 text-sm text-warning"
+            className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
           >
             {t("doublonTelephone", { nom: duplicate.nom })}
           </p>
