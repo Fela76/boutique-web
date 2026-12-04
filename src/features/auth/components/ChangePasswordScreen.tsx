@@ -49,7 +49,7 @@ export function ChangePasswordScreen() {
   });
 
   return (
-    <Card className="mx-auto w-full max-w-md">
+    <Card className="mx-auto w-full max-w-md rounded-[26px] p-6">
       <CardTitle>{t("titre")}</CardTitle>
       <p className="mt-2 text-muted-foreground">{t("explication")}</p>
       <form
