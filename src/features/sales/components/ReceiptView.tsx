@@ -1,11 +1,11 @@
 "use client";
 
-import { MessageCircle, Printer } from "lucide-react";
+import { FileText, MessageCircle, Printer, type LucideIcon } from "lucide-react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ChoiceChips } from "@/components/shared/ChoiceChips";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { getDb, type LocalSale } from "@/lib/offline/db";
 import { useBoutiqueInfo } from "../api/useBoutiqueInfo";
 import { receiptText, whatsappLink, type PaymentLabels } from "../lib/receipt";
@@ -53,26 +53,47 @@ export function ReceiptView({
         value={format}
         onChange={setFormat}
       />
-      <div className="flex flex-wrap gap-2">
-        <Button className="h-11 gap-2" variant="outline" onClick={() => window.print()}>
-          <Printer className="size-4" aria-hidden />
-          {t("imprimer")}
-        </Button>
+      <div className="grid grid-cols-3 gap-2.5">
+        <ActionTile icon={Printer} label={t("imprimer")} onClick={() => window.print()} />
         {/* Le PDF se fait par la fenêtre d'impression (« Enregistrer en PDF ») : même rendu, rien à installer. */}
-        <Button className="h-11" variant="outline" onClick={() => window.print()}>
-          {t("pdf")}
-        </Button>
-        <Button
-          className="h-11 gap-2"
-          variant="outline"
+        <ActionTile icon={FileText} label={t("pdf")} onClick={() => window.print()} />
+        <ActionTile
+          icon={MessageCircle}
+          label={t("whatsapp")}
+          brand
           onClick={() =>
             window.open(whatsappLink(text, phone), "_blank", "noopener,noreferrer")
           }
-        >
-          <MessageCircle className="size-4" aria-hidden />
-          {t("whatsapp")}
-        </Button>
+        />
       </div>
     </div>
+  );
+}
+
+function ActionTile({
+  icon: Icon,
+  label,
+  brand = false,
+  onClick,
+}: {
+  icon: LucideIcon;
+  label: string;
+  brand?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "press flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-[22px] text-sm font-semibold shadow-card",
+        brand
+          ? "bg-brand-whatsapp text-black"
+          : "border border-border bg-card text-foreground",
+      )}
+    >
+      <Icon className="size-5" aria-hidden />
+      {label}
+    </button>
   );
 }

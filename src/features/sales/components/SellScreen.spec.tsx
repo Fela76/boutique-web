@@ -199,9 +199,9 @@ describe("SellScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: /^Valider/ }));
 
     expect(await screen.findByText("Vente enregistrée")).toBeInTheDocument();
-    expect(plain(screen.getByText(/Monnaie à rendre/).textContent)).toContain(
-      "2 500 GNF",
-    );
+    expect(
+      plain(screen.getByText("Monnaie rendue").parentElement?.textContent ?? null),
+    ).toContain("2 500 GNF");
     const db = getDb();
     expect(await db.sales.count()).toBe(1);
     expect((await db.stock.get("p1"))?.quantite).toBe(33);
@@ -235,7 +235,9 @@ describe("SellScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: /^Valider/ }));
 
     expect(await screen.findByText("Vente enregistrée")).toBeInTheDocument();
-    expect(plain(screen.getByText(/^Reste dû : /).textContent)).toContain("1 500 GNF");
+    expect(
+      plain(screen.getByText("Reste dû").parentElement?.textContent ?? null),
+    ).toContain("1 500 GNF");
     expect((await getDb().sales.toArray())[0]).toMatchObject({
       customerId: "k-mariam",
       resteDu: 1_500,

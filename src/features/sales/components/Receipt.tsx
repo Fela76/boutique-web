@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { formatDateTime, formatGNF, formatQuantity } from "@/lib/format";
 import type { LocalSale } from "@/lib/offline/db";
+import { cn } from "@/lib/utils";
 import { provisionalRef, receiptQrValue, type ReceiptShop } from "../lib/receipt";
 
 export type ReceiptFormat = "ticket" | "a4";
@@ -34,45 +35,53 @@ export function Receipt({
     <article
       id="recu"
       data-format={format}
-      className="mx-auto w-full max-w-sm rounded-xl border bg-card p-4 text-sm"
+      className="mx-auto flex w-full max-w-sm flex-col gap-3 rounded-[22px] border border-border bg-card p-5 text-sm shadow-card"
     >
-      <header className="text-center">
-        <p className="text-base font-bold">{shop?.nom ?? "Boutik"}</p>
-        {shop?.adresse != null ? <p>{shop.adresse}</p> : null}
-        {shop?.telephone != null ? <p>{shop.telephone}</p> : null}
+      <header className="flex flex-col gap-0.5 text-center">
+        <p className="text-[17px] font-bold">{shop?.nom ?? "Boutik"}</p>
+        {shop?.adresse != null ? (
+          <p className="text-muted-foreground">{shop.adresse}</p>
+        ) : null}
+        {shop?.telephone != null ? (
+          <p className="text-muted-foreground">{shop.telephone}</p>
+        ) : null}
       </header>
-      <p className="mt-3 text-center font-semibold">
-        {numero === null
-          ? t("titreProvisoire", { ref: provisionalRef(sale.id) })
-          : t("titre", { numero })}
-      </p>
-      <p className="text-center text-xs text-muted-foreground">
-        {formatDateTime(sale.occurredAt)}
-        {seller !== null ? ` · ${seller}` : ""}
-      </p>
-      {sale.customerNom !== null ? (
-        <p className="text-center text-xs">{t("client", { nom: sale.customerNom })}</p>
-      ) : null}
+      <div className="flex flex-col gap-0.5 border-t border-dashed border-border-strong pt-3 text-center">
+        <p className="font-mono text-[13px] font-semibold">
+          {numero === null
+            ? t("titreProvisoire", { ref: provisionalRef(sale.id) })
+            : t("titre", { numero })}
+        </p>
+        <p className="font-mono text-[13px] text-muted-foreground">
+          {formatDateTime(sale.occurredAt)}
+          {seller !== null ? ` · ${seller}` : ""}
+        </p>
+        {sale.customerNom !== null ? (
+          <p className="text-xs">{t("client", { nom: sale.customerNom })}</p>
+        ) : null}
+      </div>
 
-      <ul className="mt-3 flex flex-col gap-1 border-y py-2">
+      <ul className="flex flex-col gap-2.5">
         {sale.lignes.map((line, index) => (
-          <li key={index} className="flex justify-between gap-2">
-            <span>
+          <li key={index} className="flex justify-between gap-3">
+            <span className="min-w-0 font-semibold">
               {line.nom} ({line.libelle})
-              <span className="block text-xs text-muted-foreground">
+              <span className="block text-xs font-normal tabular-nums text-muted-foreground">
                 {formatQuantity(line.quantiteSaisie)} × {formatGNF(line.prixUnitaire)}
               </span>
             </span>
-            <span className="shrink-0">{formatGNF(line.totalLigne)}</span>
+            <span className="shrink-0 font-semibold tabular-nums">
+              {formatGNF(line.totalLigne)}
+            </span>
           </li>
         ))}
       </ul>
 
-      <dl className="mt-2 flex flex-col gap-0.5">
+      <dl className="flex flex-col gap-1.5 border-t border-dashed border-border-strong pt-3">
         {sale.remise > 0 ? (
-          <Row label={t("remise")} value={formatGNF(sale.remise)} />
+          <Row label={t("remise")} value={formatGNF(sale.remise)} tone="success" />
         ) : null}
-        <Row label={t("total")} value={formatGNF(sale.total)} bold />
+        <Row label={t("total")} value={formatGNF(sale.total)} bold big />
         {sale.paiements.map((p, index) => (
           <Row key={index} label={tt(`moyens.${p.moyen}`)} value={formatGNF(p.montant)} />
         ))}
@@ -80,15 +89,17 @@ export function Receipt({
           <Row label={t("monnaie")} value={formatGNF(sale.monnaieRendue)} />
         ) : null}
         {sale.resteDu > 0 ? (
-          <Row label={t("resteDu")} value={formatGNF(sale.resteDu)} bold />
+          <Row label={t("resteDu")} value={formatGNF(sale.resteDu)} bold tone="danger" />
         ) : null}
       </dl>
 
       {qr !== null ? (
         // eslint-disable-next-line @next/next/no-img-element -- QR généré sur l'appareil (data:), rien à optimiser
-        <img src={qr} alt={t("qr")} className="mx-auto mt-3 size-32" />
+        <img src={qr} alt={t("qr")} className="mx-auto size-32" />
       ) : null}
-      <p className="mt-2 text-center text-xs">{t("merci")}</p>
+      <p className="border-t border-dashed border-border-strong pt-3 text-center text-muted-foreground">
+        {t("merci")}
+      </p>
     </article>
   );
 }
@@ -97,15 +108,27 @@ function Row({
   label,
   value,
   bold = false,
+  big = false,
+  tone,
 }: {
   label: string;
   value: string;
   bold?: boolean;
+  big?: boolean;
+  tone?: "success" | "danger";
 }) {
   return (
-    <div className={`flex justify-between ${bold ? "font-bold" : ""}`}>
+    <div
+      className={cn(
+        "flex justify-between gap-3",
+        bold && "font-bold",
+        big && "text-xl",
+        tone === "success" && "text-success",
+        tone === "danger" && "text-destructive",
+      )}
+    >
       <dt>{label}</dt>
-      <dd>{value}</dd>
+      <dd className="tabular-nums">{value}</dd>
     </div>
   );
 }

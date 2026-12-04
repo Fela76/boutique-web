@@ -1327,7 +1327,7 @@
       "total": "Total : {montant}",
       "monnaie": "Monnaie à rendre : {montant}",
       "resteDu": "Reste dû : {montant}",
-      "enAttente": "Elle partira vers le serveur dès que la connexion sera là.",
+      "enAttente": "Reçu provisoire · envoi au retour du réseau",
       "nouvelle": "Nouvelle vente"
     },
     "recu": {

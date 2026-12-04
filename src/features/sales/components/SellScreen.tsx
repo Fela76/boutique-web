@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, ChevronRight } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -202,23 +202,18 @@ function SaleDone({
 }) {
   const t = useTranslations("vente.fait");
   return (
-    <div className="flex flex-col items-center gap-4 py-10 text-center">
-      <CheckCircle2 className="size-14 text-primary" aria-hidden />
-      <h1 className="text-2xl font-bold">{t("titre")}</h1>
-      <p className="text-lg">{t("total", { montant: formatGNF(sale.total) })}</p>
-      {sale.monnaieRendue > 0 ? (
-        <p className="text-xl font-semibold">
-          {t("monnaie", { montant: formatGNF(sale.monnaieRendue) })}
+    <div className="animate-screen mx-auto flex max-w-[480px] flex-col gap-4 pb-8">
+      <div className="flex flex-col items-center gap-2.5 pt-2 text-center">
+        <span className="flex size-[72px] items-center justify-center rounded-full bg-primary text-primary-foreground shadow-card">
+          <Check className="size-9" aria-hidden />
+        </span>
+        <h1 className="text-2xl font-bold tracking-[-0.02em]">{t("titre")}</h1>
+        <p className="rounded-full bg-warning-muted px-3 py-1.5 text-sm font-semibold text-foreground">
+          {t("enAttente")}
         </p>
-      ) : null}
-      {sale.resteDu > 0 ? (
-        <p>{t("resteDu", { montant: formatGNF(sale.resteDu) })}</p>
-      ) : null}
-      <p className="text-sm text-muted-foreground">{t("enAttente")}</p>
-      <div className="w-full max-w-sm text-left">
-        <ReceiptView sale={sale} seller={seller} />
       </div>
-      <Button className="px-8" onClick={onNew}>
+      <ReceiptView sale={sale} seller={seller} />
+      <Button size="lg" onClick={onNew}>
         {t("nouvelle")}
       </Button>
     </div>
