@@ -1,6 +1,6 @@
 "use client";
 
-import { Moon } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "@/lib/theme/use-theme";
 import { cn } from "@/lib/utils";
@@ -16,7 +16,7 @@ export function ThemeSwitchRow() {
         aria-hidden
         className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-muted text-muted-foreground"
       >
-        <Moon className="size-5" />
+        {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">{t("titre")}</span>

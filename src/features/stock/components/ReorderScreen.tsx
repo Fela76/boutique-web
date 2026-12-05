@@ -82,7 +82,7 @@ export function ReorderScreen() {
           : {})}
       />
       <div className="flex flex-col gap-4">
-        <label className="flex min-h-12 items-center gap-2 rounded-[15px] bg-muted px-4">
+        <label className="flex min-h-12 items-center gap-2 rounded-full border border-border-strong bg-card px-4">
           <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <input
             type="search"
