@@ -3,7 +3,7 @@
 import { Check, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ConnectionIndicator } from "@/components/shared/ConnectionIndicator";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { Button } from "@/components/ui/button";
@@ -55,6 +55,18 @@ export function SellScreen() {
     );
     setSearch("");
   }
+
+  // « Au panier » depuis la fiche produit : /vente?ajouter=<id> ajoute le produit, puis nettoie l'adresse.
+  useEffect(() => {
+    if (index === null || index === undefined) return;
+    const id = new URLSearchParams(window.location.search).get("ajouter");
+    if (id === null) return;
+    const entry = index.findById(id);
+    router.replace("/vente");
+    // Hors du rendu : l'ajout met à jour le panier, pas l'effet lui-même.
+    if (entry !== null) queueMicrotask(() => choose(entry, null));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, quand le catalogue est prêt
+  }, [index]);
 
   function categoryOf(productId: string): {
     id: string | null;

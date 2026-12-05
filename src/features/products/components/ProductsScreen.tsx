@@ -1,6 +1,6 @@
 "use client";
 
-import { FileUp, Plus, ScanBarcode, Tag } from "lucide-react";
+import { FileUp, Plus, ScanBarcode, Tag, Truck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -107,7 +107,7 @@ export function ProductsScreen() {
             <button
               type="button"
               onClick={() => setScanOpen(true)}
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground max-md:hidden"
             >
               <ScanBarcode className="size-5" aria-hidden />
               <span className="sr-only">{tScan("bouton")}</span>
@@ -133,6 +133,19 @@ export function ProductsScreen() {
       <ScanSheet open={scanOpen} onClose={() => setScanOpen(false)} />
       {can(user, "products.write") ? (
         <div className="mb-3 grid grid-cols-2 gap-3">
+          <Link href="/stock/a-commander" className="press block">
+            <Card className="flex h-full items-center gap-3 rounded-[18px] p-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-cat-1 text-cat-1-fg">
+                <Truck className="size-5" aria-hidden />
+              </span>
+              <span>
+                <span className="block text-sm font-bold">{t("aCommander")}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {t("aCommanderAide")}
+                </span>
+              </span>
+            </Card>
+          </Link>
           <Link href="/produits/categories" className="press block">
             <Card className="flex h-full items-center gap-3 rounded-[18px] p-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-muted text-primary">
@@ -144,20 +157,16 @@ export function ProductsScreen() {
               </span>
             </Card>
           </Link>
-          <Link href="/produits/importer" className="press block">
-            <Card className="flex h-full items-center gap-3 rounded-[18px] p-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-muted text-primary">
-                <FileUp className="size-5" aria-hidden />
-              </span>
-              <span>
-                <span className="block text-sm font-bold">{t("importer")}</span>
-                <span className="block text-xs text-muted-foreground">
-                  {t("importerAide")}
-                </span>
-              </span>
-            </Card>
-          </Link>
         </div>
+      ) : null}
+      {can(user, "products.write") ? (
+        <Link
+          href="/produits/importer"
+          className="press mb-3 flex min-h-11 items-center gap-2 text-[13px] font-semibold text-primary"
+        >
+          <FileUp className="size-4" aria-hidden />
+          {t("importer")} · {t("importerAide")}
+        </Link>
       ) : null}
       <FilterableList
         items={items}

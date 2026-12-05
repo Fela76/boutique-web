@@ -27,7 +27,7 @@ export function ProductCodeActions({
 
   if (product.codeBarres === null) {
     return (
-      <Card className="flex flex-col gap-3 p-5">
+      <Card className="col-span-2 flex flex-col gap-3 p-5">
         <p className="text-sm text-muted-foreground">{t("sansCode")}</p>
         <Button
           type="button"
@@ -46,7 +46,7 @@ export function ProductCodeActions({
     <>
       <Button type="button" variant="outline" onClick={() => setLabelsOpen(true)}>
         <Printer className="size-4" aria-hidden />
-        {t("imprimer")}
+        {t("etiquette")}
       </Button>
       <LabelsSheet
         open={labelsOpen}
