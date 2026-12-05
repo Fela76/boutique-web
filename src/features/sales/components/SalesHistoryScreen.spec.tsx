@@ -84,11 +84,20 @@ describe("SalesHistoryScreen", () => {
   it("le résumé de la période : nombre, total, encaissé, crédit, remises", async () => {
     setup();
 
-    const card = (await screen.findByText(/410 ventes/)).parentElement as HTMLElement;
-    expect(plain(card.textContent)).toContain("3 000 000 GNF");
-    expect(plain(card.textContent)).toContain("Encaissé 2 500 000 GNF");
-    expect(plain(card.textContent)).toContain("à crédit 500 000 GNF");
-    expect(plain(card.textContent)).toContain("remises 20 000 GNF");
+    expect(await screen.findByText("412 ventes")).toBeInTheDocument();
+    const card = screen.getByText("Total vendu").closest("section") as HTMLElement;
+    expect(
+      plain(within(card).getByText("Total vendu").nextSibling?.textContent ?? ""),
+    ).toBe("3 000 000 GNF");
+    expect(plain(within(card).getByText("Encaissé").nextSibling?.textContent ?? "")).toBe(
+      "2 500 000 GNF",
+    );
+    expect(plain(within(card).getByText("À crédit").nextSibling?.textContent ?? "")).toBe(
+      "500 000 GNF",
+    );
+    expect(
+      plain(within(card).getByText("Remises accordées").nextSibling?.textContent ?? ""),
+    ).toBe("20 000 GNF");
   });
 
   it("la liste est groupée par jour, avec « 3 sur 412 »", async () => {

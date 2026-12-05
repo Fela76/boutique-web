@@ -252,7 +252,7 @@ body {
   }
 }
 
-/* Carte « héros » du design : dégradé navy (sans motif). */
+/* Carte « héros » du design : dégradé navy et cercle décoratif en haut à droite (`hero-flat` : sans cercle). */
 @utility hero-surface {
   position: relative;
   overflow: hidden;
@@ -263,4 +263,18 @@ body {
     var(--hero-end) 100%
   );
   color: var(--sidebar-foreground);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      circle at 92% 0%,
+      rgb(255 255 255 / 0.1) 0 96px,
+      transparent 97px
+    );
+  }
+  &.hero-flat::before {
+    display: none;
+  }
 }

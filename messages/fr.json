@@ -303,6 +303,13 @@
     "titre": "Rapports",
     "sousTitre": "Ventes, stock, dépenses et dettes",
     "rapport": "Rapport",
+    "historique": "Historique des ventes",
+    "exports": "Exporter",
+    "chiffres": {
+      "ventes": "Ventes",
+      "depenses": "Dépenses",
+      "dettes": "Dettes clients"
+    },
     "export": {
       "pdf": "Exporter en PDF",
       "excel": "Exporter en Excel"
@@ -318,7 +325,8 @@
       "jour": "Aujourd'hui",
       "7j": "7 jours",
       "mois": "Ce mois",
-      "annee": "Cette année"
+      "annee": "Cette année",
+      "anneeCourt": "Année"
     },
     "motifs": {
       "PRODUIT_ENDOMMAGE": "Produit endommagé",
@@ -340,6 +348,7 @@
       "remises": "Remises",
       "marge": "Marge estimée",
       "margeNote": "Au coût de revient, après remises",
+      "creditLigne": "Crédit",
       "parMoyen": "Par moyen de paiement",
       "parVendeur": "Par vendeur",
       "parJour": "Par jour",
@@ -354,6 +363,9 @@
       "chargement": "Chargement…",
       "erreur": "Impossible de charger le rapport du stock.",
       "valeur": "Valeur du stock",
+      "margeReelle": "Marge réelle",
+      "pertesTitre": "Pertes par motif",
+      "dormentTitre": "Produits qui dorment",
       "produits": "{count, plural, =0 {Aucun produit} one {# produit} other {# produits}} · au coût de revient",
       "pertes": "Pertes de la période : {total}",
       "aucunePerte": "Aucune perte sur cette période.",
@@ -419,6 +431,7 @@
     "desactivee": "Désactivée",
     "produits": "{count, plural, =0 {Aucun produit} one {# produit} other {# produits}}",
     "noteProduits": "{count, plural, one {# produit utilise} other {# produits utilisent}} cette catégorie : elle se désactive, elle ne se supprime pas.",
+    "sousTitre": "Une catégorie utilisée se désactive",
     "aucune": "Aucune catégorie pour le moment.",
     "erreurChargement": "Impossible de charger les catégories."
   },
@@ -427,6 +440,7 @@
     "filtresActifs": "{count, plural, one {# filtre actif} other {# filtres actifs}}",
     "appliquer": "Appliquer",
     "toutEffacer": "Tout effacer",
+    "tous": "Tous",
     "effacer": "Effacer",
     "effacerFiltres": "Effacer les filtres",
     "info": "{shown} sur {total}",
@@ -613,12 +627,13 @@
     },
     "correction": {
       "titre": "Corriger le stock",
-      "stockActuel": "Stock actuel : {stock} {unite}",
-      "compte": "Stock compté *",
+      "stockActuel": "{nom} · stock actuel {stock} {unite}",
+      "compte": "Stock compté",
       "ecart": "Écart : {ecart}",
       "motif": "Motif *",
-      "precision": "Précision *",
-      "precisionExemple": "Que s’est-il passé ?",
+      "precision": "Précision (obligatoire si « Autre »)",
+      "precisionExemple": "Détail facultatif",
+      "historique": "L’ancien chiffre reste visible dans l’historique.",
       "enregistrer": "Enregistrer la correction",
       "enCours": "Enregistrement…",
       "corrige": "Stock corrigé · mouvement enregistré",
@@ -1036,9 +1051,12 @@
       "du": "Du",
       "au": "Au"
     },
+    "ventes": "{count, plural, =0 {Aucune vente} one {# vente} other {# ventes}}",
     "resume": {
-      "titre": "{count, plural, =0 {Aucune vente} one {# vente} other {# ventes}} · total",
-      "detail": "Encaissé {encaisse} · à crédit {credit} · remises {remises}"
+      "total": "Total vendu",
+      "encaisse": "Encaissé",
+      "credit": "À crédit",
+      "remises": "Remises accordées"
     },
     "filtre": {
       "statut": "Statut",
@@ -1444,12 +1462,15 @@
   },
   "paiement": {
     "payer": "Payer",
-    "titreAchat": "Payer l'achat {numero}",
+    "titreAchat": "Payer {nom}",
     "titreFournisseur": "Payer {nom}",
-    "titreClient": "Remboursement de {nom}",
+    "titreClient": "Remboursement",
+    "sousTitreClient": "{nom} doit {montant}",
+    "sousTitreAchat": "Reste dû sur {numero} : {montant}",
+    "validerRemboursement": "Enregistrer le remboursement",
     "resteDu": "Reste dû : {montant}",
-    "montant": "Montant payé (GNF)",
-    "toutPayer": "Tout payer",
+    "montant": "Montant",
+    "toutPayer": "Tout",
     "moyen": "Moyen de paiement",
     "moyens": {
       "ESPECES": "Espèces",

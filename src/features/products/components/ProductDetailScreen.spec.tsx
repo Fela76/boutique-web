@@ -134,7 +134,7 @@ describe("ProductDetailScreen", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "Corriger" }));
     const dialog = await screen.findByRole("dialog");
-    await userEvent.type(within(dialog).getByLabelText("Stock compté *"), "30");
+    await userEvent.type(within(dialog).getByLabelText("Stock compté"), "30");
     await userEvent.click(within(dialog).getByRole("radio", { name: "Comptage" }));
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Enregistrer la correction" }),

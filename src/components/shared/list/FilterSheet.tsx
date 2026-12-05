@@ -48,30 +48,27 @@ function FilterForm({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       {groups.map((group) => (
         <fieldset key={group.id} className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-semibold text-muted-foreground">
+          <legend className="mb-1 text-[13px] font-semibold text-muted-foreground">
             {group.label}
           </legend>
           <div className="flex flex-wrap gap-2">
+            <FilterChip
+              label={t("tous")}
+              selected={draft[group.id] === null || draft[group.id] === undefined}
+              onClick={() => setDraft((current) => ({ ...current, [group.id]: null }))}
+            />
             {group.options.map((option) => {
               const selected = draft[group.id] === option.value;
               return (
-                <button
+                <FilterChip
                   key={option.value}
-                  type="button"
-                  aria-pressed={selected}
+                  label={option.label}
+                  selected={selected}
                   onClick={() => toggle(group.id, option.value)}
-                  className={cn(
-                    "min-h-11 rounded-full border px-4 text-sm font-semibold",
-                    selected
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-card hover:bg-muted",
-                  )}
-                >
-                  {option.label}
-                </button>
+                />
               );
             })}
           </div>
@@ -84,12 +81,38 @@ function FilterForm({
           className="flex-1"
           onClick={() => setDraft({})}
         >
-          {t("toutEffacer")}
+          {t("effacer")}
         </Button>
         <Button type="button" className="flex-1" onClick={() => onApply(draft)}>
           {t("appliquer")}
         </Button>
       </div>
     </div>
+  );
+}
+
+function FilterChip({
+  label,
+  selected,
+  onClick,
+}: {
+  label: string;
+  selected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={cn(
+        "min-h-11 rounded-full border px-4 text-sm font-semibold",
+        selected
+          ? "border-primary bg-primary text-primary-foreground"
+          : "border-border bg-card hover:bg-muted",
+      )}
+    >
+      {label}
+    </button>
   );
 }

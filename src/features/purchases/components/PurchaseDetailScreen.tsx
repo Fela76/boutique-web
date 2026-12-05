@@ -262,7 +262,13 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
       </div>
       <PaymentSheet
         open={payOpen}
-        title={tPay("titreAchat", { numero: purchase.numero })}
+        title={tPay("titreAchat", {
+          nom: purchase.fournisseur?.nom ?? purchase.fournisseurLibre ?? purchase.numero,
+        })}
+        subtitle={tPay("sousTitreAchat", {
+          numero: purchase.numero,
+          montant: formatGNF(purchase.resteDu),
+        })}
         resteDu={purchase.resteDu}
         pending={pay.isPending}
         error={payError}

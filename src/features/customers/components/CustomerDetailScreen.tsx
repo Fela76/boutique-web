@@ -205,7 +205,12 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
       </div>
       <PaymentSheet
         open={payOpen}
-        title={tPay("titreClient", { nom: customer.nom })}
+        title={tPay("titreClient")}
+        subtitle={tPay("sousTitreClient", {
+          nom: customer.nom,
+          montant: formatGNF(customer.dette),
+        })}
+        submitLabel={tPay("validerRemboursement")}
         resteDu={customer.dette}
         pending={pay.isPending}
         error={payError}

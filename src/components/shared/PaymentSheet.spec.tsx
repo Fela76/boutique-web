@@ -47,7 +47,7 @@ describe("PaymentSheet", () => {
   it("envoie le montant et le moyen choisis (espèces par défaut)", async () => {
     const { onSubmit } = setup();
 
-    await userEvent.type(screen.getByLabelText("Montant payé (GNF)"), "400 000");
+    await userEvent.type(screen.getByLabelText("Montant"), "400 000");
     await userEvent.click(screen.getByRole("radio", { name: "Orange Money" }));
     await userEvent.click(
       screen.getByRole("button", { name: "Enregistrer le paiement" }),
@@ -56,11 +56,11 @@ describe("PaymentSheet", () => {
     expect(onSubmit).toHaveBeenCalledWith(400_000, "ORANGE_MONEY");
   });
 
-  it("« Tout payer » met le reste dû exact", async () => {
+  it("« Tout » met le reste dû exact", async () => {
     const { onSubmit } = setup();
 
-    await userEvent.click(screen.getByRole("button", { name: "Tout payer" }));
-    expect(screen.getByLabelText("Montant payé (GNF)")).toHaveValue("600000");
+    await userEvent.click(screen.getByRole("button", { name: "Tout" }));
+    expect(screen.getByLabelText("Montant")).toHaveValue("600000");
     await userEvent.click(
       screen.getByRole("button", { name: "Enregistrer le paiement" }),
     );
@@ -76,7 +76,7 @@ describe("PaymentSheet", () => {
     );
     expect(await screen.findByRole("alert")).toHaveTextContent("Indiquez un montant.");
 
-    await userEvent.type(screen.getByLabelText("Montant payé (GNF)"), "0");
+    await userEvent.type(screen.getByLabelText("Montant"), "0");
     await userEvent.click(
       screen.getByRole("button", { name: "Enregistrer le paiement" }),
     );
@@ -87,7 +87,7 @@ describe("PaymentSheet", () => {
   it("plus que le reste dû est refusé avant l'envoi, avec le reste dû", async () => {
     const { onSubmit } = setup();
 
-    await userEvent.type(screen.getByLabelText("Montant payé (GNF)"), "600001");
+    await userEvent.type(screen.getByLabelText("Montant"), "600001");
     await userEvent.click(
       screen.getByRole("button", { name: "Enregistrer le paiement" }),
     );

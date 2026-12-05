@@ -1,11 +1,11 @@
 "use client";
 
-import { Plus, Tag } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { CategoryTile } from "@/components/shared/CategoryTile";
 import { FullScreenSheet } from "@/components/shared/FullScreenSheet";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
-import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Card } from "@/components/ui/card";
 import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
@@ -29,6 +29,7 @@ export function CategoriesScreen() {
     <>
       <ScreenHeader
         title={t("titre")}
+        subtitle={t("sousTitre")}
         backHref="/plus"
         action={
           canWrite ? (
@@ -52,7 +53,7 @@ export function CategoriesScreen() {
           <p className="text-muted-foreground">{t("aucune")}</p>
         </Card>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="divide-y divide-border rounded-card border border-border bg-card px-3 shadow-card">
           {categories.map((category) => (
             <li key={category.id}>
               <button
@@ -60,22 +61,29 @@ export function CategoriesScreen() {
                 disabled={!canWrite}
                 onClick={() => setEditing(category)}
                 className={cn(
-                  "flex min-h-16 w-full items-center gap-3 rounded-card border border-border bg-card p-3 text-left shadow-card press",
+                  "press flex min-h-16 w-full items-center gap-3 py-2.5 text-left",
                   !category.actif && "opacity-60",
                 )}
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-muted text-primary">
-                  <Tag className="size-5" aria-hidden />
-                </span>
+                <CategoryTile
+                  categoryId={category.id}
+                  categoryName={category.nom}
+                  className="size-11 rounded-[14px]"
+                />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{category.nom}</span>
-                  <span className="block text-sm text-muted-foreground">
+                  <span className="block text-[13px] text-muted-foreground">
                     {t("produits", { count: category.produits })}
                   </span>
                 </span>
-                <StatusBadge tone={category.actif ? "success" : "neutral"}>
+                <span
+                  className={cn(
+                    "text-[13px] font-semibold",
+                    category.actif ? "text-success" : "text-muted-foreground",
+                  )}
+                >
                   {category.actif ? t("active") : t("desactivee")}
-                </StatusBadge>
+                </span>
               </button>
             </li>
           ))}

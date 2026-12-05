@@ -1,66 +1,136 @@
 import type { ReactNode } from "react";
-import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
-/** Un chiffre clé : un titre gris, le montant en gras. */
-export function Figure({
-  label,
-  value,
-  hint,
+/** Carte blanche avec un titre : un bloc du rapport. */
+export function Panel({
+  title,
+  aside,
+  children,
 }: {
-  label: string;
-  value: string;
-  hint?: string;
+  title: string;
+  /** Texte à droite du titre (par exemple le total des pertes). */
+  aside?: ReactNode;
+  children: ReactNode;
 }) {
-  return (
-    <Card className="flex flex-col gap-1 rounded-[18px] p-4">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="text-xl font-bold tabular-nums">{value}</p>
-      {hint !== undefined ? (
-        <p className="text-xs text-muted-foreground">{hint}</p>
-      ) : null}
-    </Card>
-  );
-}
-
-/** Une section d'un rapport, avec son titre. */
-export function Block({ title, children }: { title: string; children: ReactNode }) {
   const id = `bloc-${title.replace(/\W+/g, "-")}`;
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h2 id={id} className="text-base font-bold">
-        {title}
-      </h2>
+    <section
+      aria-labelledby={id}
+      className="rounded-card border border-border bg-card p-4 shadow-card"
+    >
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 id={id} className="text-[17px] font-extrabold">
+          {title}
+        </h2>
+        {aside}
+      </div>
       {children}
     </section>
   );
 }
 
-/** Lignes « libellé … montant » séparées par un trait. */
-export function Rows({
-  rows,
-  empty,
+/** Un chiffre clé : titre gris, montant en gras, « GNF » en petit. */
+export function StatTile({
+  label,
+  value,
+  hint,
+  tone = "default",
 }: {
-  rows: { key: string; label: ReactNode; sub?: string; value: string }[];
-  empty: string;
+  label: string;
+  /** Le montant déjà formaté (« 1 498 000 GNF »). */
+  value: string;
+  hint?: string;
+  tone?: "default" | "success";
 }) {
-  if (rows.length === 0) {
-    return <p className="text-sm text-muted-foreground">{empty}</p>;
-  }
+  const [amount, unit] = splitUnit(value);
   return (
-    <ul className="divide-y divide-border rounded-card border border-border bg-card px-4 shadow-card">
-      {rows.map((row) => (
-        <li key={row.key} className="flex items-center justify-between gap-3 py-2.5">
-          <span className="min-w-0">
-            <span className="block truncate font-medium">{row.label}</span>
-            {row.sub !== undefined ? (
-              <span className="block text-sm text-muted-foreground">{row.sub}</span>
-            ) : null}
-          </span>
-          <span className="shrink-0 font-semibold tabular-nums">{row.value}</span>
-        </li>
-      ))}
-    </ul>
+    <div className="rounded-card border border-border bg-card p-4 shadow-card">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p
+        className={cn(
+          "mt-1.5 text-[22px] font-extrabold tabular-nums",
+          tone === "success" && "text-success",
+        )}
+      >
+        {amount}
+        {unit !== null ? (
+          <span className="mt-0.5 block text-xs font-medium text-subtle">{unit}</span>
+        ) : null}
+      </p>
+      {hint !== undefined ? (
+        <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
+      ) : null}
+    </div>
   );
+}
+
+/** « 1 498 000 GNF » → [« 1 498 000 », « GNF »] ; autre texte : tel quel. */
+function splitUnit(value: string): [string, string | null] {
+  const match = /^(.*\S)\s(GNF)$/.exec(value);
+  return match?.[1] !== undefined && match[2] !== undefined
+    ? [match[1], match[2]]
+    : [value, null];
+}
+
+/** Ligne « libellé … montant » avec une barre : sa part du total. */
+export function BarRow({
+  label,
+  value,
+  share,
+  barClassName = "bg-primary",
+}: {
+  label: string;
+  value: string;
+  /** Entre 0 et 1. */
+  share: number;
+  barClassName?: string;
+}) {
+  return (
+    <li className="py-1.5">
+      <div className="flex items-baseline justify-between gap-3 text-[15px]">
+        <span className="min-w-0 truncate font-medium">{label}</span>
+        <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+          {value}
+        </span>
+      </div>
+      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+        <div
+          className={cn("h-full rounded-full", barClassName)}
+          style={{ width: `${Math.max(2, Math.min(1, share) * 100)}%` }}
+        />
+      </div>
+    </li>
+  );
+}
+
+/** Ligne de liste : texte à gauche (avec sous-texte), valeur à droite. */
+export function ListRow({
+  label,
+  sub,
+  value,
+  lead,
+}: {
+  label: ReactNode;
+  sub?: string;
+  value: string;
+  lead?: ReactNode;
+}) {
+  return (
+    <li className="flex items-center gap-3 py-2.5">
+      {lead}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-semibold">{label}</span>
+        {sub !== undefined ? (
+          <span className="block truncate text-[13px] text-muted-foreground">{sub}</span>
+        ) : null}
+      </span>
+      <span className="shrink-0 font-bold tabular-nums">{value}</span>
+    </li>
+  );
+}
+
+export function Empty({ children }: { children: ReactNode }) {
+  return <p className="text-sm text-muted-foreground">{children}</p>;
 }
 
 export function Loading({ label }: { label: string }) {

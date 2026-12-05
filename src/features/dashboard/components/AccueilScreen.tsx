@@ -62,7 +62,7 @@ export function AccueilScreen() {
 
   return (
     <div className="animate-screen">
-      <section className="hero-surface px-4 pb-14 pt-4 text-white md:px-8 xl:px-[max(40px,calc((100%-1040px)/2))] xl:pt-8">
+      <section className="hero-surface hero-flat px-4 pb-14 pt-4 text-white md:px-8 xl:px-[max(40px,calc((100%-1040px)/2))] xl:pt-8">
         <div className="relative flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
             <Link
