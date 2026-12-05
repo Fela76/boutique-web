@@ -136,6 +136,8 @@ export type StockSummary = z.infer<typeof stockSummarySchema>;
 const reorderLineSchema = z.object({
   productId: z.string(),
   nom: z.string(),
+  imageUrl: z.string().nullable().optional(),
+  categorie: z.object({ id: z.string(), nom: z.string() }).nullable().optional(),
   unite: unitSchema,
   stock: z.number(),
   seuilAlerte: z.number(),

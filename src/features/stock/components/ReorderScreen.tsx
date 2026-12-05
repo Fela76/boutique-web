@@ -4,6 +4,7 @@ import { Search, Truck } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
+import { CategoryTile } from "@/components/shared/CategoryTile";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,7 +14,6 @@ import { useReorder } from "../api/queries";
 import type { ReorderLine } from "../api/schemas";
 import { purchaseHref } from "../lib/purchase-link";
 import { pluralizeUnit } from "../lib/movement-display";
-import { initials } from "./StockRow";
 
 /** « 1 carton · 24 pièces », ou « 17 pièces » quand le produit n'a pas de conditionnement. */
 function proposalLabel(line: ReorderLine): { main: string; detail: string | null } {
@@ -33,12 +33,12 @@ function Line({ line }: { line: ReorderLine }) {
   const proposal = proposalLabel(line);
   return (
     <li className="flex min-h-16 items-center gap-3 py-3">
-      <span
-        aria-hidden
-        className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-muted text-sm font-bold text-primary"
-      >
-        {initials(line.nom)}
-      </span>
+      <CategoryTile
+        categoryId={line.categorie?.id ?? null}
+        categoryName={line.categorie?.nom ?? null}
+        imageUrl={line.imageUrl ?? null}
+        className="size-11 rounded-[14px]"
+      />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{line.nom}</span>
         <span className="block truncate text-sm text-muted-foreground tabular-nums">

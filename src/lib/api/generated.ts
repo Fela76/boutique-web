@@ -1855,6 +1855,8 @@ export interface components {
             /** Format: uuid */
             productId: string;
             nom: string;
+            imageUrl: string | null;
+            categorie: components["schemas"]["StockCategoryDto"] | null;
             unite: components["schemas"]["StockUnitDto"];
             /** @description Stock en unité de base. */
             stock: number;
