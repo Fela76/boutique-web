@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { ChoiceChips } from "@/components/shared/ChoiceChips";
 import { FormError } from "@/components/shared/FormError";
+import { FormFooter } from "@/components/shared/FormFooter";
+import { FormSection } from "@/components/shared/FormSection";
 import { SearchSelect } from "@/components/shared/SearchSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -94,61 +96,67 @@ export function ExpenseForm({ expense }: { expense?: Expense }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-      <div className="flex flex-col gap-1.5">
-        <SearchSelect
-          label={t("categorie")}
-          placeholder={t("categoriePlaceholder")}
-          options={options}
-          value={values.categoryId}
-          onChange={(categoryId) => setValues({ ...values, categoryId })}
-          invalid={errors.categoryId !== undefined}
+      <FormSection>
+        <div className="flex flex-col gap-1.5">
+          <SearchSelect
+            label={t("categorie")}
+            placeholder={t("categoriePlaceholder")}
+            options={options}
+            value={values.categoryId}
+            onChange={(categoryId) => setValues({ ...values, categoryId })}
+            invalid={errors.categoryId !== undefined}
+          />
+          <FormError message={message("categoryId")} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="depense-montant">{t("montant")}</Label>
+          <Input
+            id="depense-montant"
+            inputMode="numeric"
+            className="h-11"
+            value={values.montant}
+            aria-invalid={errors.montant !== undefined}
+            onChange={(event) => setValues({ ...values, montant: event.target.value })}
+          />
+          <FormError message={message("montant")} />
+        </div>
+        <ChoiceChips
+          label={t("moyen")}
+          options={METHODS.map((value) => ({ value, label: tPay(`moyens.${value}`) }))}
+          value={values.moyen}
+          onChange={(moyen) => setValues({ ...values, moyen })}
         />
-        <FormError message={message("categoryId")} />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="depense-montant">{t("montant")}</Label>
-        <Input
-          id="depense-montant"
-          inputMode="numeric"
-          className="h-11"
-          value={values.montant}
-          aria-invalid={errors.montant !== undefined}
-          onChange={(event) => setValues({ ...values, montant: event.target.value })}
-        />
-        <FormError message={message("montant")} />
-      </div>
-      <ChoiceChips
-        label={t("moyen")}
-        options={METHODS.map((value) => ({ value, label: tPay(`moyens.${value}`) }))}
-        value={values.moyen}
-        onChange={(moyen) => setValues({ ...values, moyen })}
-      />
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="depense-date">{t("date")}</Label>
-        <Input
-          id="depense-date"
-          type="date"
-          className="h-11"
-          value={values.date}
-          aria-invalid={errors.date !== undefined}
-          onChange={(event) => setValues({ ...values, date: event.target.value })}
-        />
-        <FormError message={message("date")} />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="depense-description">{t("description")}</Label>
-        <Input
-          id="depense-description"
-          className="h-11"
-          maxLength={250}
-          value={values.description}
-          onChange={(event) => setValues({ ...values, description: event.target.value })}
-        />
-      </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="depense-date">{t("date")}</Label>
+          <Input
+            id="depense-date"
+            type="date"
+            className="h-11"
+            value={values.date}
+            aria-invalid={errors.date !== undefined}
+            onChange={(event) => setValues({ ...values, date: event.target.value })}
+          />
+          <FormError message={message("date")} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="depense-description">{t("description")}</Label>
+          <Input
+            id="depense-description"
+            className="h-11"
+            maxLength={250}
+            value={values.description}
+            onChange={(event) =>
+              setValues({ ...values, description: event.target.value })
+            }
+          />
+        </div>
+      </FormSection>
       <FormError message={formError} />
-      <Button type="submit" size="lg" disabled={saving}>
-        {saving ? t("enCours") : expense === undefined ? t("creer") : t("enregistrer")}
-      </Button>
+      <FormFooter>
+        <Button type="submit" size="lg" className="w-full" disabled={saving}>
+          {saving ? t("enCours") : expense === undefined ? t("creer") : t("enregistrer")}
+        </Button>
+      </FormFooter>
     </form>
   );
 }

@@ -56,7 +56,7 @@ export function PurchaseFormScreen() {
       ),
   });
 
-  const header = <ScreenHeader title={t("titre")} backHref="/achats" />;
+  const header = <ScreenHeader title={t("titre")} closeHref="/achats" />;
   if (entries.length > 0 && prefill.isPending) {
     return (
       <>

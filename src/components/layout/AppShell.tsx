@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { FloatingScanButton } from "@/components/shared/FloatingScanButton";
-import { showsFloatingScan } from "@/config/navigation";
+import { isFormPath, showsFloatingScan } from "@/config/navigation";
 import { ScanSheet } from "@/features/products/components/ScanSheet";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useSyncRuntime } from "@/lib/offline/use-sync-runtime";
@@ -42,7 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [scanOpen, setScanOpen] = useState(false);
   const fullBleed = FULL_BLEED_PATHS.includes(pathname);
   const wide = WIDE_PATHS.includes(pathname);
-  const focus = FOCUS_PATHS.includes(pathname);
+  const focus = FOCUS_PATHS.includes(pathname) || isFormPath(pathname);
 
   return (
     <div className="flex min-h-dvh">

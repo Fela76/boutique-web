@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus, Truck, Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
@@ -67,6 +67,7 @@ export function PurchasesScreen() {
       <ScreenHeader
         title={t("titre")}
         subtitle={t("sousTitre")}
+        backHref="/plus"
         action={
           <Link
             href="/achats/nouveau"
@@ -77,6 +78,21 @@ export function PurchasesScreen() {
           </Link>
         }
       />
+      <div className="mb-4 grid grid-cols-2 gap-2.5">
+        {[
+          { href: "/fournisseurs", icon: Users, label: t("fournisseurs") },
+          { href: "/stock/a-commander", icon: Truck, label: t("aCommander") },
+        ].map(({ href, icon: Icon, label }) => (
+          <Link
+            key={href}
+            href={href}
+            className="press flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-3 text-[15px] font-semibold shadow-card"
+          >
+            <Icon className="size-[18px]" aria-hidden />
+            {label}
+          </Link>
+        ))}
+      </div>
       <FilterableList
         items={items}
         total={total}

@@ -2,14 +2,13 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { useQuery } from "@tanstack/react-query";
+import { Check, RefreshCw, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import * as z from "zod";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { api } from "@/lib/api/client";
 import { keys } from "@/lib/api/query-keys";
 import { can } from "@/lib/auth/permissions";
@@ -52,7 +51,7 @@ export function SyncScreen() {
 
   return (
     <>
-      <ScreenHeader title={t("titre")} subtitle={t("sousTitre")} backHref="/plus" />
+      <ScreenHeader title={t("titre")} backHref="/plus" />
       <div className="flex flex-col gap-4">
         {blockedLogout ? (
           <p
@@ -71,35 +70,54 @@ export function SyncScreen() {
           </p>
         ) : null}
 
-        <Card className="flex flex-col gap-3 p-5">
-          <p className="text-xl font-bold">{t(`phase.${state.phase}`)}</p>
-          <p className="text-sm text-muted-foreground">
-            {state.lastSyncAt === null
-              ? t("jamais")
-              : t("derniere", { date: formatDateTime(state.lastSyncAt) })}
-          </p>
-          {state.lastError !== null && state.phase !== "idle" ? (
-            <p className="text-sm text-destructive">{state.lastError}</p>
-          ) : null}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              className="h-11"
-              disabled={state.phase === "syncing"}
-              onClick={() => void getSyncRuntime().syncNow()}
+        <section className="hero-surface rounded-card p-5 shadow-card">
+          <div className="relative flex flex-col gap-3">
+            <span
+              aria-hidden
+              className="flex size-[52px] items-center justify-center rounded-full bg-white/15"
             >
-              {t("synchroniser")}
-            </Button>
-            {failed.length > 0 ? (
-              <Button
-                variant="outline"
-                className="h-11"
-                onClick={() => void getSyncRuntime().retry()}
-              >
-                {t("reessayer")}
-              </Button>
+              {state.phase === "idle" && failed.length === 0 ? (
+                <Check className="size-6" />
+              ) : state.phase === "syncing" ? (
+                <RefreshCw className="size-6 animate-spin" />
+              ) : (
+                <TriangleAlert className="size-6" />
+              )}
+            </span>
+            <div>
+              <p className="text-[22px] font-bold leading-tight text-white">
+                {t(`phase.${state.phase}`)}
+              </p>
+              <p className="text-sm">
+                {state.lastSyncAt === null
+                  ? t("jamais")
+                  : t("derniere", { date: formatDateTime(state.lastSyncAt) })}
+              </p>
+            </div>
+            {state.lastError !== null && state.phase !== "idle" ? (
+              <p className="text-sm font-semibold">{state.lastError}</p>
             ) : null}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="press min-h-11 rounded-full bg-white/15 px-5 text-sm font-bold text-white disabled:opacity-50"
+                disabled={state.phase === "syncing"}
+                onClick={() => void getSyncRuntime().syncNow()}
+              >
+                {t("synchroniser")}
+              </button>
+              {failed.length > 0 ? (
+                <button
+                  type="button"
+                  className="press min-h-11 rounded-full border border-white/40 px-5 text-sm font-bold text-white"
+                  onClick={() => void getSyncRuntime().retry()}
+                >
+                  {t("reessayer")}
+                </button>
+              ) : null}
+            </div>
           </div>
-        </Card>
+        </section>
 
         {canCheck ? (
           <Link

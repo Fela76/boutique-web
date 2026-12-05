@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
 import { FilterableList } from "@/components/shared/list/FilterableList";
@@ -79,22 +78,15 @@ export function MovementsScreen() {
 
   return (
     <>
-      <ScreenHeader
-        title={t("titre")}
-        backHref="/stock"
-        {...(movements.isSuccess ? { subtitle: t("compteur", { count: total }) } : {})}
-        action={
-          can(user, "stock.adjust") ? (
-            <Link
-              href="/stock/sortie"
-              className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
-            >
-              <Plus className="size-4" aria-hidden />
-              {t("nouvelleSortie")}
-            </Link>
-          ) : undefined
-        }
-      />
+      <ScreenHeader title={t("titre")} backHref="/stock" subtitle={t("sousTitre")} />
+      {can(user, "stock.adjust") ? (
+        <Link
+          href="/stock/sortie"
+          className="press mb-4 flex min-h-12 items-center justify-center rounded-full border border-border-strong bg-card px-4 text-[15px] font-bold shadow-card"
+        >
+          {t("nouvelleSortie")}
+        </Link>
+      ) : null}
       {state.produit !== null ? (
         <p className="mb-3 flex items-center gap-2 rounded-[18px] bg-muted p-3 text-sm">
           <span className="min-w-0 flex-1 truncate">

@@ -65,7 +65,7 @@ describe("InventoriesScreen", () => {
     const done = (await screen.findByText(/INV-002/)).closest("a") as HTMLElement;
     expect(done).toHaveAttribute("href", "/stock/inventaires/i2");
     expect(within(done).getByText(/20\/11\/2026/)).toBeInTheDocument();
-    expect(within(done).getByText("12 produits · Fodé")).toBeInTheDocument();
+    expect(within(done).getByText("12 produits comptés · Fodé")).toBeInTheDocument();
     expect(within(done).getByText("Validé")).toBeInTheDocument();
     expect(plain(within(done).getByText(/24\s000/).textContent)).toBe("-24 000 GNF");
 

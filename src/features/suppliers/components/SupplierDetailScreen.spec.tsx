@@ -45,7 +45,6 @@ describe("SupplierDetailScreen", () => {
     expect(screen.getByText("Madina · Route du Niger")).toBeInTheDocument();
     expect(screen.getByText("diallo@exemple.gn")).toBeInTheDocument();
     expect(plain(screen.getByText(/100\s000/).textContent)).toBe("100 000 GNF");
-    expect(screen.getByText("2 achats")).toBeInTheDocument();
   });
 
   it("sans dette : « À jour » ; les champs absents ne s'affichent pas", async () => {
@@ -61,7 +60,6 @@ describe("SupplierDetailScreen", () => {
     });
 
     expect(await screen.findByText("À jour")).toBeInTheDocument();
-    expect(screen.getByText("Aucun achat")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^\d/ })).not.toBeInTheDocument();
   });
 

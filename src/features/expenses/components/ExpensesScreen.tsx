@@ -1,17 +1,16 @@
 "use client";
 
-import { Plus, Tags } from "lucide-react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useState } from "react";
-import { ChoiceChips } from "@/components/shared/ChoiceChips";
 import { FilterableList } from "@/components/shared/list/FilterableList";
 import type { FilterGroup, FilterValues } from "@/components/shared/list/types";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
-import { StatusBadge } from "@/components/shared/StatusBadge";
 import { SummaryCard } from "@/components/shared/SummaryCard";
 import { formatDate, formatGNF } from "@/lib/format";
+import { ExpenseBars } from "./ExpenseBars";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { useExpenseCategories, useExpenses, useExpensesSummary } from "../api/queries";
 import type { Expense, ExpensesApiQuery } from "../api/schemas";
@@ -41,6 +40,7 @@ const MIN_SEARCH = 2;
  */
 export function ExpensesScreen() {
   const t = useTranslations("depenses");
+  const tPay = useTranslations("paiement");
   const [state, setState] = useQueryStates(PARAMS);
   const search = useDebouncedValue(state.q, 300);
   const [now] = useState(() => new Date());
@@ -64,6 +64,11 @@ export function ExpensesScreen() {
 
   const filterGroups: FilterGroup[] = [
     {
+      id: "periode",
+      label: t("periode.titre"),
+      options: PERIODS.map((value) => ({ value, label: t(`periode.${value}`) })),
+    },
+    {
       id: "categorie",
       label: t("filtre.categorie"),
       options: (categories.data ?? []).map((c) => ({ value: c.id, label: c.nom })),
@@ -82,63 +87,48 @@ export function ExpensesScreen() {
     <>
       <ScreenHeader
         title={t("titre")}
-        subtitle={t("sousTitre")}
+        subtitle={period === "mois" ? monthLabel(now) : t(`periode.${period}`)}
         backHref="/plus"
         action={
-          <span className="flex gap-2">
-            <Link
-              href="/depenses/categories"
-              className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-muted"
-            >
-              <Tags className="size-5" aria-hidden />
-              <span className="sr-only">{t("lienCategories")}</span>
-            </Link>
-            <Link
-              href="/depenses/nouveau"
-              className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
-            >
-              <Plus className="size-5" aria-hidden />
-              <span className="sr-only">{t("ajouter")}</span>
-            </Link>
-          </span>
+          <Link
+            href="/depenses/nouveau"
+            className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+          >
+            <Plus className="size-5" aria-hidden />
+            <span className="sr-only">{t("ajouter")}</span>
+          </Link>
         }
       />
-      <div className="mb-4">
-        <ChoiceChips
-          label={t("periode.titre")}
-          options={PERIODS.map((value) => ({ value, label: t(`periode.${value}`) }))}
-          value={period}
-          onChange={(value) => void setState({ periode: value })}
-        />
-      </div>
       {summary.data !== undefined ? (
         <SummaryCard
           className="mb-4"
-          label={t("total")}
+          label={period === "mois" ? t("totalMois") : t("totalPeriode")}
           value={formatGNF(summary.data.total)}
-          hint={
-            summary.data.parCategorie.length === 0
-              ? t("aucuneDepense")
-              : summary.data.parCategorie
-                  .slice(0, 3)
-                  .map((g) => `${g.categorie} ${formatGNF(g.total)}`)
-                  .join(" · ")
-          }
         />
+      ) : null}
+      {summary.data !== undefined && summary.data.parCategorie.length > 0 ? (
+        <ExpenseBars categories={summary.data.parCategorie} />
       ) : null}
       <FilterableList
         items={items}
         total={total}
         status={expenses.isPending ? "loading" : expenses.isError ? "error" : "ready"}
         getKey={(expense) => expense.id}
-        renderItem={(expense) => <ExpenseRow expense={expense} />}
+        renderItem={(expense) => (
+          <ExpenseRow expense={expense} method={tPay(`moyens.${expense.moyen}`)} />
+        )}
         searchValue={state.q}
         onSearchChange={(value) => void setState({ q: value })}
         searchPlaceholder={t("rechercher")}
         filterGroups={filterGroups}
-        filterValues={{ categorie: state.categorie, statut: state.statut }}
+        filterValues={{
+          periode: period === DEFAULT_PERIOD ? null : period,
+          categorie: state.categorie,
+          statut: state.statut,
+        }}
         onFiltersChange={(values: FilterValues) =>
           void setState({
+            periode: values.periode ?? DEFAULT_PERIOD,
             categorie: values.categorie ?? null,
             statut: values.statut ?? null,
           })
@@ -151,7 +141,9 @@ export function ExpensesScreen() {
           { value: "montant-asc", label: t("tri.petit") },
         ]}
         onSortChange={(value) => void setState({ tri: value })}
-        onClear={() => void setState({ q: "", categorie: null, statut: null })}
+        onClear={() =>
+          void setState({ q: "", periode: DEFAULT_PERIOD, categorie: null, statut: null })
+        }
         hasMore={expenses.hasNextPage}
         loadingMore={expenses.isFetchingNextPage}
         onLoadMore={() => void expenses.fetchNextPage()}
@@ -162,7 +154,17 @@ export function ExpensesScreen() {
   );
 }
 
-function ExpenseRow({ expense }: { expense: Expense }) {
+/** « Novembre 2026 » : le mois en cours, en majuscule. */
+function monthLabel(now: Date): string {
+  const text = new Intl.DateTimeFormat("fr-FR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "Africa/Conakry",
+  }).format(now);
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+}
+
+function ExpenseRow({ expense, method }: { expense: Expense; method: string }) {
   const t = useTranslations("depenses");
   const cancelled = expense.annulation !== null;
   return (
@@ -171,18 +173,21 @@ function ExpenseRow({ expense }: { expense: Expense }) {
       className={`flex min-h-16 items-center gap-3 py-3 ${cancelled ? "opacity-60" : ""}`}
     >
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">{expense.categorie}</span>
-        <span className="block truncate text-sm text-muted-foreground">
-          {[formatDate(expense.date), expense.description]
+        <span className="block truncate font-semibold">
+          {[expense.categorie, expense.description]
             .filter((x) => x !== null && x !== "")
             .join(" · ")}
         </span>
-      </span>
-      <span className="flex shrink-0 flex-col items-end gap-1">
-        <span className={`font-bold tabular-nums ${cancelled ? "line-through" : ""}`}>
-          {formatGNF(expense.montant)}
+        <span className="block truncate text-sm text-muted-foreground">
+          {[formatDate(expense.date), method, cancelled ? t("annuleeMinuscule") : null]
+            .filter((x) => x !== null)
+            .join(" · ")}
         </span>
-        {cancelled ? <StatusBadge tone="danger">{t("annulee")}</StatusBadge> : null}
+      </span>
+      <span
+        className={`shrink-0 font-bold tabular-nums ${cancelled ? "line-through" : ""}`}
+      >
+        {formatGNF(expense.montant)}
       </span>
     </Link>
   );

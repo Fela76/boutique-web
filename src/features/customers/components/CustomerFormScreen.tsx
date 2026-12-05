@@ -13,7 +13,7 @@ export function CustomerFormScreen({ id }: { id?: string }) {
   const header = (
     <ScreenHeader
       title={id === undefined ? t("titreNouveau") : t("titreModifier")}
-      backHref={id === undefined ? "/clients" : `/clients/${id}`}
+      closeHref={id === undefined ? "/clients" : `/clients/${id}`}
     />
   );
 

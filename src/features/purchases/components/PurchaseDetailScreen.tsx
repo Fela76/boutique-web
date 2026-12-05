@@ -1,55 +1,58 @@
 "use client";
 
+import { Truck, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { PaymentSheet } from "@/components/shared/PaymentSheet";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { isApiError } from "@/lib/api/errors";
-import { formatDate, formatDateTime, formatGNF, formatQuantity } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { formatDate, formatGNF, formatQuantity } from "@/lib/format";
 import { usePayPurchase, usePurchase } from "../api/queries";
 import type { PurchaseDetail, PurchaseLine } from "../api/schemas";
-import { PAYMENT_TONES, RECEPTION_TONES, supplierLabel } from "./PurchaseRow";
+import { RECEPTION_TONES, supplierLabel } from "./PurchaseRow";
 
-function Figure({ label, value, tone }: { label: string; value: string; tone?: string }) {
-  return (
-    <div className="min-w-0">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={cn("truncate text-lg font-extrabold tabular-nums", tone)}>{value}</p>
-    </div>
-  );
-}
-
-/** « 10 cartons de 24 » ou « 12 kg » : ce qui a été saisi. */
-function entered(line: PurchaseLine): string {
-  return line.conditionnement === null
-    ? `${formatQuantity(line.nbConditionnements)} ${line.unite}`
-    : `${formatQuantity(line.nbConditionnements)} ${line.conditionnement} (${formatQuantity(line.quantiteBaseParCond)})`;
+/** « 8 casiers × 93 600 · 1 casier = 24 pcs » : ce qui a été saisi, et ce que ça fait en unités. */
+function entered(line: PurchaseLine, unitPrice: string): string {
+  if (line.conditionnement === null) {
+    return `${formatQuantity(line.nbConditionnements)} ${line.unite} × ${unitPrice}`;
+  }
+  return `${formatQuantity(line.nbConditionnements)} ${line.conditionnement} × ${unitPrice} · 1 ${line.conditionnement} = ${formatQuantity(line.quantiteBaseParCond)} ${line.unite}`;
 }
 
 function Line({ line }: { line: PurchaseLine }) {
   const t = useTranslations("achats.detail");
+  const perPack = line.quantiteBaseParCond > 0 ? line.quantiteBaseParCond : 1;
+  const received = line.quantiteRecue / perPack;
+  const missing = line.nbConditionnements - received;
+  const unitPrice =
+    line.nbConditionnements > 0
+      ? formatGNF(Math.round(line.coutTotal / line.nbConditionnements))
+      : formatGNF(0);
   return (
-    <li className="flex min-h-16 items-center gap-3 py-3">
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">{line.nom}</span>
-        <span className="block truncate text-sm text-muted-foreground tabular-nums">
-          {entered(line)} = {formatQuantity(line.quantite)} {line.unite} ·{" "}
-          {t("parUnite", { montant: formatGNF(line.coutUnitaire) })}
-        </span>
-        <span className="block truncate text-xs text-muted-foreground tabular-nums">
-          {t("recu", {
-            recu: formatQuantity(line.quantiteRecue),
-            commande: formatQuantity(line.quantite),
-          })}
+    <li className="flex flex-col gap-1 rounded-card border border-border bg-card p-3.5 shadow-card">
+      <span className="flex items-baseline justify-between gap-3">
+        <span className="min-w-0 truncate text-[15px] font-bold">{line.nom}</span>
+        <span className="shrink-0 text-[15px] font-bold tabular-nums">
+          {formatGNF(line.coutTotal)}
         </span>
       </span>
-      <span className="shrink-0 text-sm font-bold tabular-nums">
-        {formatGNF(line.coutTotal)}
+      <span className="text-[13px] text-muted-foreground tabular-nums">
+        {entered(line, unitPrice)}
+      </span>
+      <span className="mt-0.5 flex items-center justify-between gap-2">
+        <span className="text-[13px] font-semibold tabular-nums">
+          {t("recu", {
+            recu: formatQuantity(received),
+            commande: formatQuantity(line.nbConditionnements),
+          })}
+        </span>
+        {missing > 0 ? (
+          <StatusBadge tone="warning">
+            {t("enAttente", { count: formatQuantity(missing) })}
+          </StatusBadge>
+        ) : null}
       </span>
     </li>
   );
@@ -112,58 +115,71 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
         backHref="/achats"
       />
       <div className="flex flex-col gap-4">
-        <Card className="flex flex-col gap-4 p-5">
-          <div className="flex flex-wrap gap-2">
-            <StatusBadge tone={PAYMENT_TONES[purchase.statutPaiement]}>
-              {t(`paiement.${purchase.statutPaiement}`)}
-            </StatusBadge>
-            <StatusBadge tone={RECEPTION_TONES[purchase.statutReception]}>
-              {t(`reception.${purchase.statutReception}`)}
-            </StatusBadge>
-          </div>
-          <div className="grid grid-cols-3 gap-3">
-            <Figure label={tt("total")} value={formatGNF(purchase.totalMarchandise)} />
-            <Figure label={tt("paye")} value={formatGNF(purchase.paye)} />
-            <Figure
-              label={tt("resteDu")}
-              value={formatGNF(purchase.resteDu)}
-              tone={purchase.resteDu > 0 ? "text-destructive" : "text-success"}
-            />
-          </div>
-          {purchase.fournisseur === null && purchase.resteDu > 0 ? (
-            <p className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning">
-              {tt("nonSuivi")}
+        <section className="hero-surface rounded-card p-4 shadow-card">
+          <div className="relative flex flex-col gap-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-[13px]">{tt("totalAchat")}</p>
+              <StatusBadge tone={RECEPTION_TONES[purchase.statutReception]}>
+                {t(`reception.${purchase.statutReception}`)}
+              </StatusBadge>
+            </div>
+            <p className="text-[32px] font-extrabold leading-none tabular-nums text-white">
+              {formatGNF(purchase.totalMarchandise)}
             </p>
-          ) : null}
-        </Card>
+            <div className="grid grid-cols-2 gap-3 border-t border-white/20 pt-2.5">
+              <div className="min-w-0">
+                <p className="text-xs">{tt("paye")}</p>
+                <p className="truncate text-base font-bold tabular-nums text-white">
+                  {formatGNF(purchase.paye)}
+                </p>
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs">{tt("resteDu")}</p>
+                <p className="truncate text-base font-bold tabular-nums text-white">
+                  {formatGNF(purchase.resteDu)}
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+        {purchase.fournisseur === null && purchase.resteDu > 0 ? (
+          <p className="rounded-[14px] bg-warning-muted p-3 text-sm text-warning">
+            {tt("nonSuivi")}
+          </p>
+        ) : null}
 
-        <section aria-label={tt("lignes")}>
-          <h2 className="mb-2 text-sm text-muted-foreground">{tt("lignes")}</h2>
-          <ul className="divide-y divide-border rounded-card border border-border bg-card px-3 shadow-card">
+        <div className="flex gap-2.5">
+          {purchase.statutReception !== "RECU" ? (
+            <Link
+              href={`/achats/${purchase.id}/receptionner`}
+              className="press flex min-h-12 flex-1 items-center justify-center rounded-full bg-primary px-4 text-[15px] font-bold text-primary-foreground"
+            >
+              {tt("receptionner")}
+            </Link>
+          ) : null}
+          {purchase.resteDu > 0 ? (
+            <button
+              type="button"
+              onClick={() => setPayOpen(true)}
+              className="press flex min-h-12 flex-1 items-center justify-center rounded-full border border-border-strong bg-card px-4 text-[15px] font-bold"
+            >
+              {tPay("payer")}
+            </button>
+          ) : null}
+        </div>
+
+        <section aria-label={tt("lignes")} className="flex flex-col gap-2.5">
+          <h2 className="px-1 text-base font-bold">{tt("lignes")}</h2>
+          <ul className="flex flex-col gap-2.5">
             {purchase.lignes.map((line) => (
               <Line key={line.id} line={line} />
             ))}
           </ul>
         </section>
 
-        {purchase.resteDu > 0 ? (
-          <Button type="button" size="lg" onClick={() => setPayOpen(true)}>
-            {tPay("payer")}
-          </Button>
-        ) : null}
-
-        {purchase.statutReception !== "RECU" ? (
-          <Link
-            href={`/achats/${purchase.id}/receptionner`}
-            className="flex min-h-12 items-center justify-center rounded-full bg-primary px-4 font-semibold text-primary-foreground"
-          >
-            {tt("receptionner")}
-          </Link>
-        ) : null}
-
         {purchase.receptions.length > 0 ? (
           <section aria-label={tt("receptions")}>
-            <h2 className="mb-2 text-sm text-muted-foreground">{tt("receptions")}</h2>
+            <h2 className="mb-2 px-1 text-base font-bold">{tt("receptions")}</h2>
             <ul className="flex flex-col gap-3">
               {purchase.receptions.map((reception) => (
                 <li
@@ -202,29 +218,39 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
         ) : null}
 
         {purchase.paiements.length > 0 ? (
-          <section aria-label={tt("paiements")}>
-            <h2 className="mb-2 text-sm text-muted-foreground">{tt("paiements")}</h2>
-            <ul className="divide-y divide-border rounded-card border border-border bg-card px-3 shadow-card">
+          <section aria-label={tt("paiements")} className="flex flex-col gap-2">
+            <h2 className="px-1 text-base font-bold">{tt("paiements")}</h2>
+            <ul className="divide-y divide-border rounded-card border border-border bg-card px-3.5 shadow-card">
               {purchase.paiements.map((payment) => (
-                <li
-                  key={payment.id}
-                  className="flex items-center justify-between gap-3 py-3"
-                >
-                  <span className="min-w-0">
-                    <span className="block font-semibold">
-                      {tt(`moyen.${payment.moyen}`)}
-                    </span>
-                    <span className="block text-sm text-muted-foreground">
-                      {formatDateTime(payment.occurredAt)}
-                    </span>
+                <li key={payment.id} className="flex items-center gap-3 py-3">
+                  <span
+                    aria-hidden
+                    className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-success-muted text-success"
+                  >
+                    <Wallet className="size-5" />
                   </span>
-                  <span className="font-bold tabular-nums">
-                    {formatGNF(payment.montant)}
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold tabular-nums">
+                      {formatGNF(payment.montant)}
+                    </span>
+                    <span className="block text-[13px] text-muted-foreground">
+                      {formatDate(payment.occurredAt)} · {tt(`moyen.${payment.moyen}`)}
+                    </span>
                   </span>
                 </li>
               ))}
             </ul>
           </section>
+        ) : null}
+
+        {purchase.fournisseur !== null ? (
+          <Link
+            href={`/fournisseurs/${purchase.fournisseur.id}`}
+            className="press flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card text-[15px] font-semibold shadow-card"
+          >
+            <Truck className="size-[18px]" aria-hidden />
+            {tt("voirFournisseur")}
+          </Link>
         ) : null}
 
         {purchase.notes !== null ? (

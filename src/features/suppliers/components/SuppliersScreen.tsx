@@ -7,10 +7,8 @@ import { parseAsString, useQueryStates } from "nuqs";
 import { FilterableList } from "@/components/shared/list/FilterableList";
 import type { FilterGroup, FilterValues } from "@/components/shared/list/types";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
-import { SummaryCard } from "@/components/shared/SummaryCard";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
-import { formatGNF } from "@/lib/format";
-import { useSuppliers, useSuppliersSummary } from "../api/queries";
+import { useSuppliers } from "../api/queries";
 import { DEFAULT_SORT, SORTS, toApiQuery } from "../lib/suppliers-query";
 import { SupplierRow } from "./SupplierRow";
 
@@ -30,7 +28,6 @@ export function SuppliersScreen() {
   const [state, setState] = useQueryStates(FILTER_PARAMS);
   const search = useDebouncedValue(state.q, 300);
   const suppliers = useSuppliers(toApiQuery(state, search));
-  const summary = useSuppliersSummary();
 
   const pages = suppliers.data?.pages ?? [];
   const items = pages.flatMap((page) => page.items);
@@ -56,7 +53,7 @@ export function SuppliersScreen() {
     <>
       <ScreenHeader
         title={t("titre")}
-        subtitle={t("sousTitre")}
+        backHref="/plus"
         action={
           <Link
             href="/fournisseurs/nouveau"
@@ -67,14 +64,6 @@ export function SuppliersScreen() {
           </Link>
         }
       />
-      {summary.data !== undefined ? (
-        <SummaryCard
-          className="mb-4"
-          label={t("totalDu")}
-          value={formatGNF(summary.data.totalDette)}
-          hint={t("aPayer", { count: summary.data.avecDette })}
-        />
-      ) : null}
       <FilterableList
         items={items}
         total={total}

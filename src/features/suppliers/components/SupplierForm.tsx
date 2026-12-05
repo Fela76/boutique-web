@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { FormError } from "@/components/shared/FormError";
+import { FormFooter } from "@/components/shared/FormFooter";
+import { FormSection } from "@/components/shared/FormSection";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -88,72 +90,82 @@ export function SupplierForm({ supplier }: { supplier?: Supplier }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-      <Field label={t("nom")} id="supplier-nom" error={message("nom")}>
-        <Input
-          id="supplier-nom"
-          autoFocus={supplier === undefined}
-          value={values.nom}
-          maxLength={120}
-          aria-invalid={errors.nom !== undefined}
-          onChange={set("nom")}
-        />
-      </Field>
-      <Field label={t("contact")} id="supplier-contact">
-        <Input
-          id="supplier-contact"
-          value={values.contact}
-          maxLength={120}
-          onChange={set("contact")}
-        />
-      </Field>
-      <Field label={t("telephone")} id="supplier-telephone">
-        <Input
-          id="supplier-telephone"
-          inputMode="tel"
-          value={values.telephone}
-          maxLength={30}
-          onChange={set("telephone")}
-        />
-        {duplicate !== undefined ? (
-          <p
-            role="status"
-            className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
-          >
-            {t("doublonTelephone", { nom: duplicate.nom })}
-          </p>
-        ) : null}
-      </Field>
-      <Field label={t("quartier")} id="supplier-quartier">
-        <Input
-          id="supplier-quartier"
-          value={values.quartier}
-          maxLength={120}
-          onChange={set("quartier")}
-        />
-      </Field>
-      <Field label={t("adresse")} id="supplier-adresse">
-        <Input
-          id="supplier-adresse"
-          value={values.adresse}
-          maxLength={250}
-          onChange={set("adresse")}
-        />
-      </Field>
-      <Field label={t("email")} id="supplier-email" error={message("email")}>
-        <Input
-          id="supplier-email"
-          type="email"
-          inputMode="email"
-          value={values.email}
-          maxLength={120}
-          aria-invalid={errors.email !== undefined}
-          onChange={set("email")}
-        />
-      </Field>
+      <FormSection>
+        <Field label={t("nom")} id="supplier-nom" error={message("nom")}>
+          <Input
+            id="supplier-nom"
+            placeholder={t("exNom")}
+            autoFocus={supplier === undefined}
+            value={values.nom}
+            maxLength={120}
+            aria-invalid={errors.nom !== undefined}
+            onChange={set("nom")}
+          />
+        </Field>
+        <Field label={t("contact")} id="supplier-contact">
+          <Input
+            id="supplier-contact"
+            placeholder={t("exContact")}
+            value={values.contact}
+            maxLength={120}
+            onChange={set("contact")}
+          />
+        </Field>
+        <Field label={t("telephone")} id="supplier-telephone">
+          <Input
+            id="supplier-telephone"
+            placeholder={t("exTelephone")}
+            inputMode="tel"
+            value={values.telephone}
+            maxLength={30}
+            onChange={set("telephone")}
+          />
+          {duplicate !== undefined ? (
+            <p
+              role="status"
+              className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
+            >
+              {t("doublonTelephone", { nom: duplicate.nom })}
+            </p>
+          ) : null}
+        </Field>
+        <Field label={t("quartier")} id="supplier-quartier">
+          <Input
+            id="supplier-quartier"
+            placeholder={t("exQuartier")}
+            value={values.quartier}
+            maxLength={120}
+            onChange={set("quartier")}
+          />
+        </Field>
+        <Field label={t("adresse")} id="supplier-adresse">
+          <Input
+            id="supplier-adresse"
+            placeholder={t("exAdresse")}
+            value={values.adresse}
+            maxLength={250}
+            onChange={set("adresse")}
+          />
+        </Field>
+        <Field label={t("email")} id="supplier-email" error={message("email")}>
+          <Input
+            id="supplier-email"
+            placeholder={t("exEmail")}
+            type="email"
+            inputMode="email"
+            value={values.email}
+            maxLength={120}
+            aria-invalid={errors.email !== undefined}
+            onChange={set("email")}
+          />
+        </Field>
+      </FormSection>
       <FormError message={formError} />
-      <Button type="submit" size="lg" disabled={saving}>
-        {saving ? t("enCours") : supplier === undefined ? t("creer") : t("enregistrer")}
-      </Button>
+      <FormFooter>
+        <Button type="submit" size="lg" className="w-full" disabled={saving}>
+          {saving ? t("enCours") : supplier === undefined ? t("creer") : t("enregistrer")}
+        </Button>
+      </FormFooter>
     </form>
   );
 }

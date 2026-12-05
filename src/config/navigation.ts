@@ -254,6 +254,19 @@ const NO_SCAN_PATTERNS: readonly RegExp[] = [
   /^\/changer-mot-de-passe$/,
 ];
 
+/** Formulaires et écrans de saisie : plein écran sur téléphone, sans barre du bas. */
+const FORM_PATTERNS: readonly RegExp[] = [
+  /\/nouveau$/,
+  /\/modifier$/,
+  /\/sortie$/,
+  /\/receptionner$/,
+  /^\/produits\/importer$/,
+];
+
+export function isFormPath(pathname: string): boolean {
+  return FORM_PATTERNS.some((pattern) => pattern.test(pathname));
+}
+
 export function showsFloatingScan(pathname: string): boolean {
   return !NO_SCAN_PATTERNS.some((pattern) => pattern.test(pathname));
 }

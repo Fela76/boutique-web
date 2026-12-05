@@ -26,7 +26,7 @@ export function ProductFormScreen({ id }: { id?: string }) {
       title={
         id === undefined ? t("formulaire.titreNouveau") : t("formulaire.titreModifier")
       }
-      backHref={backHref}
+      closeHref={backHref}
     />
   );
 

@@ -1,4 +1,4 @@
-import { ClipboardCheck } from "lucide-react";
+import { FileText } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
@@ -23,7 +23,7 @@ export function InventoryRow({ inventory }: { inventory: InventorySummary }) {
         aria-hidden
         className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-muted text-primary"
       >
-        <ClipboardCheck className="size-5" />
+        <FileText className="size-5" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">
@@ -35,7 +35,9 @@ export function InventoryRow({ inventory }: { inventory: InventorySummary }) {
       </span>
       <span className="flex shrink-0 flex-col items-end gap-1">
         {inventory.valeurEcart !== null ? (
-          <span className="text-sm font-bold tabular-nums">
+          <span
+            className={`text-sm font-bold tabular-nums ${inventory.valeurEcart < 0 ? "text-destructive" : ""}`}
+          >
             {formatGNF(inventory.valeurEcart)}
           </span>
         ) : null}
