@@ -58,27 +58,35 @@ function LineCard({
             : ""}
         </p>
       </div>
-      <div className="flex items-end gap-3">
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <Label htmlFor={`${id}-q`}>{t("recu", { unite: line.unite })}</Label>
-          <Input
-            id={`${id}-q`}
-            inputMode="decimal"
-            placeholder="0"
-            value={draft.quantite}
-            aria-invalid={error !== null}
-            onChange={(event) =>
-              onChange({
-                ...draft,
-                quantite: sanitizeQuantityInput(event.target.value, true),
-              })
-            }
-          />
-        </div>
+      <div className="flex items-center gap-2">
+        <Label
+          htmlFor={`${id}-q`}
+          className="flex-1 whitespace-nowrap font-semibold max-[359px]:whitespace-normal"
+        >
+          {t("recuMaintenant")}
+          <span className="block text-xs font-normal text-muted-foreground">
+            ({line.unite})
+          </span>
+        </Label>
+        <Input
+          id={`${id}-q`}
+          inputMode="decimal"
+          placeholder="0"
+          aria-label={t("recu", { unite: line.unite })}
+          className="w-16 px-2 text-center font-semibold"
+          value={draft.quantite}
+          aria-invalid={error !== null}
+          onChange={(event) =>
+            onChange({
+              ...draft,
+              quantite: sanitizeQuantityInput(event.target.value, true),
+            })
+          }
+        />
         <Button
           type="button"
-          variant="outline"
-          className="rounded-full"
+          variant="ghost"
+          className="px-2 text-success"
           onClick={() => onChange(completeDraft(line, draft))}
         >
           {t("complete")}
@@ -207,31 +215,33 @@ function ReceptionForm({ purchase }: { purchase: PurchaseDetail }) {
           onChange={(next) => setDrafts((current) => ({ ...current, [line.id]: next }))}
         />
       ))}
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="reception-date">{t("date")}</Label>
-        <Input
-          id="reception-date"
-          type="date"
-          value={values.date}
-          onChange={(event) => setValues((v) => ({ ...v, date: event.target.value }))}
-        />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="reception-frais">{t("frais")}</Label>
-        <Input
-          id="reception-frais"
-          inputMode="numeric"
-          placeholder="0"
-          value={values.frais}
-          onChange={(event) =>
-            setValues((v) => ({
-              ...v,
-              frais: event.target.value.replace(/[^\d\s]/g, ""),
-            }))
-          }
-        />
-        <p className="text-xs text-muted-foreground">{t("fraisAide")}</p>
-      </div>
+      <Card className="flex flex-col gap-4 p-4">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="reception-date">{t("date")}</Label>
+          <Input
+            id="reception-date"
+            type="date"
+            value={values.date}
+            onChange={(event) => setValues((v) => ({ ...v, date: event.target.value }))}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="reception-frais">{t("frais")}</Label>
+          <Input
+            id="reception-frais"
+            inputMode="numeric"
+            placeholder="0"
+            value={values.frais}
+            onChange={(event) =>
+              setValues((v) => ({
+                ...v,
+                frais: event.target.value.replace(/[^\d\s]/g, ""),
+              }))
+            }
+          />
+          <p className="text-xs text-muted-foreground">{t("fraisAide")}</p>
+        </div>
+      </Card>
       <FormError message={formError} />
       <FormFooter>
         <Button type="submit" size="lg" className="w-full" disabled={receive.isPending}>

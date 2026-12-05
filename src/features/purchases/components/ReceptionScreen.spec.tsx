@@ -133,9 +133,7 @@ describe("ReceptionScreen", () => {
       "14400",
     );
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "Enregistrer la réception" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Valider la réception" }));
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/achats/a1"));
     expect(posts(calls)).toHaveLength(1);
@@ -149,9 +147,7 @@ describe("ReceptionScreen", () => {
     const { calls } = setup();
     await screen.findByRole("heading", { name: "Savon Lux" });
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "Enregistrer la réception" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Valider la réception" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("au moins une ligne");
     expect(posts(calls)).toEqual([]);
@@ -161,9 +157,7 @@ describe("ReceptionScreen", () => {
     const { calls } = setup();
     await userEvent.type(await screen.findByLabelText("Reçu maintenant (pièce)"), "97");
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "Enregistrer la réception" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Valider la réception" }));
 
     expect(
       await screen.findByText("Plus que ce qui reste à recevoir."),
@@ -182,9 +176,7 @@ describe("ReceptionScreen", () => {
     });
     await userEvent.type(await screen.findByLabelText("Reçu maintenant (pièce)"), "50");
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "Enregistrer la réception" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Valider la réception" }));
 
     expect(
       await screen.findByText(/dépasse ce qui reste à recevoir \(90\)/),
