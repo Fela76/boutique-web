@@ -68,6 +68,7 @@ export interface ProductPayload {
   seuilAlerte?: number;
   datePeremption?: string | null;
   codeBarres?: string | null;
+  imageUrl?: string | null;
   actif?: boolean;
 }
 

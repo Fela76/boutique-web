@@ -1657,6 +1657,7 @@ export interface components {
             /** Format: uuid */
             productId: string;
             nom: string;
+            imageUrl: string | null;
             unite: components["schemas"]["StockUnitDto"];
             categorie: components["schemas"]["StockCategoryDto"] | null;
             /** Format: uuid */

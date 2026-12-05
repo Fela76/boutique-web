@@ -128,6 +128,7 @@ describe("ProductForm — création", () => {
           seuilAlerte: 5,
           datePeremption: null,
           codeBarres: null,
+          imageUrl: null,
         },
       },
     ]);

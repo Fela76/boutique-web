@@ -56,10 +56,18 @@ export function SellScreen() {
     setSearch("");
   }
 
-  function categoryOf(productId: string): { id: string | null; nom: string | null } {
+  function categoryOf(productId: string): {
+    id: string | null;
+    nom: string | null;
+    imageUrl: string | null;
+  } {
     const entry = index?.findById(productId) ?? null;
     const id = entry?.product.categoryId ?? null;
-    return { id, nom: id === null ? null : (index?.category(id)?.nom ?? null) };
+    return {
+      id,
+      nom: id === null ? null : (index?.category(id)?.nom ?? null),
+      imageUrl: entry?.product.imageUrl ?? null,
+    };
   }
 
   if (done !== null) {

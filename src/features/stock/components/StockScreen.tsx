@@ -49,8 +49,12 @@ function Tile({
           <Icon className="size-5" aria-hidden />
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-sm font-bold">{label}</span>
-          <span className="block truncate text-xs text-muted-foreground">{hint}</span>
+          <span className="block break-words leading-tight text-sm font-bold">
+            {label}
+          </span>
+          <span className="block break-words leading-tight text-xs text-muted-foreground">
+            {hint}
+          </span>
         </span>
       </Card>
     </Link>

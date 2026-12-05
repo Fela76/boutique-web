@@ -41,6 +41,7 @@ import {
   type ProductFormValues,
 } from "../lib/form-model";
 import { PackagingEditor } from "./PackagingEditor";
+import { ProductImageField } from "./ProductImageField";
 
 interface ProductFormProps {
   /** Absent : création. Présent : modification. */
@@ -92,6 +93,7 @@ export function ProductForm({
   const prixVente = useWatch({ control: form.control, name: "prixVente" });
   const prixAchat = useWatch({ control: form.control, name: "prixAchat" });
   const codeBarres = useWatch({ control: form.control, name: "codeBarres" });
+  const imageUrl = useWatch({ control: form.control, name: "imageUrl" });
   const unit = units.data?.find((candidate) => candidate.id === unitId);
   const unitName = product?.unite.nom ?? unit?.nom ?? "";
   const showPurchasePrice =
@@ -214,6 +216,11 @@ export function ProductForm({
           {...form.register("nom")}
         />
       </Field>
+
+      <ProductImageField
+        value={imageUrl}
+        onChange={(url) => form.setValue("imageUrl", url, { shouldDirty: true })}
+      />
 
       {isEdit ? (
         <div className="flex flex-col gap-1">

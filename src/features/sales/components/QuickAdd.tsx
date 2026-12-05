@@ -74,7 +74,7 @@ export function QuickAdd({
         ))}
       </div>
 
-      <ul className="grid grid-cols-3 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-2.5 min-[400px]:grid-cols-3 md:grid-cols-2 lg:grid-cols-3">
         {items.map((entry) => (
           <ProductCard
             key={entry.product.id}

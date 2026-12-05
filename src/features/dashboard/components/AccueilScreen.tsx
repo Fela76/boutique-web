@@ -180,7 +180,7 @@ export function AccueilScreen() {
 
       {data !== undefined ? (
         <div className="-mt-8 rounded-t-[32px] bg-background px-4 pb-28 pt-5 md:px-6 md:pb-24 xl:px-[max(32px,calc((100%-1040px)/2))]">
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <Card className="flex flex-col gap-1 p-4">
               <div className="mb-1 flex items-center justify-between gap-3">
                 <CardTitle>{t("aSurveiller")}</CardTitle>
