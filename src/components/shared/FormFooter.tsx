@@ -14,7 +14,7 @@ export function FormFooter({
   summary?: ReactNode;
 }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 md:static md:border-0 md:bg-transparent md:p-0">
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 md:sticky md:-mx-10 md:px-10 md:pb-4 md:pt-3">
       {summary !== undefined ? <div className="mb-3 md:mb-4">{summary}</div> : null}
       {children}
     </div>
