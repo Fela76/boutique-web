@@ -25,6 +25,8 @@ interface FilterableListProps<T> {
   searchPlaceholder: string;
   /** Bouton rond dans le champ de recherche (par exemple le scan). */
   searchAction?: ReactNode;
+  /** Ordinateur : les lignes sur deux colonnes (design v19). */
+  twoColumns?: boolean;
   filterGroups: readonly FilterGroup[];
   filterValues: FilterValues;
   onFiltersChange: (values: FilterValues) => void;
@@ -148,7 +150,9 @@ export function FilterableList<T>(props: FilterableListProps<T>) {
         </Card>
       ) : null}
       {props.status === "ready" && props.items.length > 0 ? (
-        <ul className="divide-y divide-border rounded-card border border-border bg-card px-3 shadow-card">
+        <ul
+          className={`divide-y divide-border rounded-card border border-border bg-card px-3 shadow-card ${props.twoColumns === true ? "lg:grid lg:grid-cols-2 lg:gap-x-6" : ""}`}
+        >
           {props.items.map((item) => (
             <li key={props.getKey(item)}>{props.renderItem(item)}</li>
           ))}
