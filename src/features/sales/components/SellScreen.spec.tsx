@@ -312,6 +312,7 @@ describe("SellScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
     await screen.findByRole("heading", { name: "Encaisser" });
     await userEvent.type(screen.getByLabelText("Remise (GNF)"), "500");
+    await userEvent.click(screen.getByRole("button", { name: "Exact" }));
     await userEvent.click(screen.getByRole("button", { name: /^Valider/ }));
 
     await screen.findByText("Vente enregistrée");
@@ -328,6 +329,7 @@ describe("SellScreen", () => {
       await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
     );
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Exact" }));
     await userEvent.click(await screen.findByRole("button", { name: /^Valider/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Nouvelle vente" }));
 
