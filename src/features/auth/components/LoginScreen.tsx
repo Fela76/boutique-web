@@ -50,10 +50,10 @@ export function LoginScreen({ expired = false }: { expired?: boolean }) {
   return (
     // Téléphone : héros bleu nuit puis formulaire. Tablette portrait : bandeau et
     // carte qui le chevauche. Paysage et ordinateur : écran partagé, marque à gauche.
-    <main className="animate-screen relative flex min-h-dvh flex-col bg-muted lg:flex-row">
+    <main className="animate-screen relative flex min-h-dvh flex-col bg-card md:bg-muted lg:flex-row">
       <ThemeToggle className="absolute right-4 top-4 z-20 border border-white/25 bg-white/15 text-white hover:bg-white/25 lg:border-border-strong lg:bg-card lg:text-foreground lg:hover:bg-muted" />
 
-      <section className="hero-surface hero-flat relative flex flex-col items-center px-6 pb-24 pt-16 text-center md:pb-28 md:pt-10 lg:w-1/2 lg:items-start lg:justify-center lg:px-16 lg:pb-16 lg:pt-16 lg:text-left">
+      <section className="hero-surface hero-flat relative flex flex-col items-center px-6 pb-24 pt-16 max-md:min-h-[52dvh] max-md:justify-center text-center md:pb-28 md:pt-10 lg:w-1/2 lg:items-start lg:justify-center lg:px-16 lg:pb-16 lg:pt-16 lg:text-left">
         <div className="relative flex flex-col items-center gap-3 lg:items-start lg:gap-4">
           <span
             aria-hidden
@@ -87,7 +87,7 @@ export function LoginScreen({ expired = false }: { expired?: boolean }) {
           aria-hidden
           viewBox="0 0 400 40"
           preserveAspectRatio="none"
-          className="absolute inset-x-0 bottom-0 h-10 w-full text-muted md:hidden"
+          className="absolute inset-x-0 bottom-0 h-10 w-full text-card md:hidden"
         >
           <path
             d="M0 22 C 80 0, 160 40, 240 22 S 360 4, 400 18 V40 H0 Z"
@@ -97,8 +97,10 @@ export function LoginScreen({ expired = false }: { expired?: boolean }) {
       </section>
 
       <div className="relative z-10 flex flex-1 justify-center px-4 pb-10 md:-mt-16 md:px-8 lg:mt-0 lg:w-1/2 lg:items-center lg:px-12 lg:pb-0">
-        <Card className="h-fit w-full max-w-[420px] rounded-[28px] p-6 shadow-modal md:p-8">
-          <CardTitle className="text-xl">{t("connexion.titre")}</CardTitle>
+        <Card className="h-fit w-full max-w-[420px] rounded-[28px] p-6 shadow-modal max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none md:p-8">
+          <CardTitle className="text-xl max-md:text-sm max-md:font-normal max-md:text-muted-foreground">
+            {t("connexion.titre")}
+          </CardTitle>
           <form
             onSubmit={(e) => void onSubmit(e)}
             className="mt-4 flex flex-col gap-4"
