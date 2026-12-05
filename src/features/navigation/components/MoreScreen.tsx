@@ -50,7 +50,7 @@ export function MoreScreen() {
             <span className="sr-only">{t("menu.reglages")}</span>
           </Link>
         ) : null}
-        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-3 xl:grid-cols-3">
           {tiles.map((tile) => (
             <li key={tile.href}>
               <Link
