@@ -85,7 +85,7 @@ describe("ProductDetailScreen", () => {
       await screen.findByRole("heading", { name: "Savon Lux 125 g" }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Hygiène · vendu en pièce/)).toBeInTheDocument();
-    expect(screen.getByText("2 500 GNF")).toBeInTheDocument();
+    expect(screen.getByText("2 500 GNF / pièce")).toBeInTheDocument();
     expect(await screen.findByText("Carton (24)")).toBeInTheDocument();
     expect(screen.getByText("soit 2 417 GNF / pièce")).toBeInTheDocument();
     expect(screen.getByText("58 000 GNF")).toBeInTheDocument();
@@ -132,9 +132,7 @@ describe("ProductDetailScreen", () => {
     });
     renderWithProviders(<ProductDetailScreen id="p1" />);
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Corriger le stock" }),
-    );
+    await userEvent.click(await screen.findByRole("button", { name: "Corriger" }));
     const dialog = await screen.findByRole("dialog");
     await userEvent.type(within(dialog).getByLabelText("Stock compté *"), "30");
     await userEvent.click(within(dialog).getByRole("radio", { name: "Comptage" }));
@@ -153,9 +151,7 @@ describe("ProductDetailScreen", () => {
     setup(withoutCosts(savon));
 
     await screen.findByText("34 pièces");
-    expect(
-      screen.queryByRole("button", { name: "Corriger le stock" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Corriger" })).not.toBeInTheDocument();
   });
 
   it("l'admin voit le prix d'achat, le coût de revient et la marge", async () => {

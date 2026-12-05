@@ -44,9 +44,7 @@ describe("ProductCodeActions — produit sans code-barres", () => {
     renderWithProviders(<ProductCodeActions product={bare} packagings={[]} />);
 
     expect(screen.getByText(/n'a pas de code-barres/)).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Imprimer les étiquettes" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Étiquette" })).not.toBeInTheDocument();
     await userEvent.click(
       screen.getByRole("button", { name: "Générer un code interne" }),
     );
@@ -78,9 +76,7 @@ describe("ProductCodeActions — produit sans code-barres", () => {
 describe("ProductCodeActions — produit avec un code-barres", () => {
   async function openSheet(packagings: Packaging[] = []) {
     renderWithProviders(<ProductCodeActions product={product} packagings={packagings} />);
-    await userEvent.click(
-      screen.getByRole("button", { name: "Imprimer les étiquettes" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Étiquette" }));
     return screen.getByRole("dialog", { name: "Étiquettes" });
   }
 

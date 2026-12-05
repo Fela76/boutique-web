@@ -21,6 +21,10 @@ import { CorrectionSheet } from "./CorrectionSheet";
 import { ProductCodeActions } from "./ProductCodeActions";
 import { STOCK_TONES } from "./ProductRow";
 
+/** Boutons de la fiche (même gabarit que `Button`) : deux par ligne. */
+const ACTION =
+  "press inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-base font-bold";
+
 const BAR_TONES: Record<StockState, string> = {
   NORMAL: "bg-success",
   FAIBLE: "bg-warning",
@@ -93,14 +97,34 @@ export function ProductDetailScreen({ id }: { id: string }) {
           packagings={list}
           showMovements={can(user, "stock.read")}
         />
-        {can(user, "stock.adjust") ? (
-          <Button type="button" variant="outline" onClick={() => setCorrectionOpen(true)}>
-            {t("corrigerStock")}
-          </Button>
-        ) : null}
-        {can(user, "products.write") ? (
-          <ProductCodeActions product={data} packagings={list} />
-        ) : null}
+        <div className="grid grid-cols-2 gap-2.5">
+          {can(user, "stock.adjust") ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setCorrectionOpen(true)}
+            >
+              {t("corriger")}
+            </Button>
+          ) : null}
+          {can(user, "stock.adjust") ? (
+            <Link
+              href="/stock/sortie"
+              className={cn(ACTION, "border border-border-strong bg-card")}
+            >
+              {t("sortie")}
+            </Link>
+          ) : null}
+          {can(user, "products.write") ? (
+            <ProductCodeActions product={data} packagings={list} />
+          ) : null}
+          <Link
+            href={`/vente?ajouter=${data.id}`}
+            className={cn(ACTION, "bg-primary text-primary-foreground")}
+          >
+            {t("auPanier")}
+          </Link>
+        </div>
       </div>
       <CorrectionSheet
         product={data}
@@ -158,8 +182,8 @@ function PriceCard({
 
       <div className="flex items-baseline justify-between gap-3 border-t border-border pt-4">
         <span className="text-sm text-muted-foreground">{t("prixDetail")}</span>
-        <span className="text-2xl font-bold tabular-nums">
-          {formatGNF(product.prixVente)}
+        <span className="text-[22px] font-bold tabular-nums">
+          {t("prixParUnite", { prix: formatGNF(product.prixVente), unite: unit })}
         </span>
       </div>
 

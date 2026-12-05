@@ -74,7 +74,7 @@ export function QuickAdd({
         ))}
       </div>
 
-      <ul className="grid grid-cols-2 gap-2.5 min-[400px]:grid-cols-3 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-2.5 min-[360px]:grid-cols-3 md:grid-cols-2 lg:grid-cols-3">
         {items.map((entry) => (
           <ProductCard
             key={entry.product.id}
@@ -147,10 +147,10 @@ function ProductCard({
           categoryId={product.categoryId}
           categoryName={categoryName}
           imageUrl={product.imageUrl ?? null}
-          className="h-[78px] w-full rounded-[15px] bg-muted text-foreground"
+          className="h-24 w-full rounded-[15px] bg-muted text-foreground"
           iconClassName="size-7"
         />
-        <span className="line-clamp-2 h-[33px] px-0.5 text-[13px] font-bold leading-tight">
+        <span className="line-clamp-2 h-[34px] px-0.5 text-[13px] font-semibold leading-tight">
           {product.nom}
         </span>
         <span className="flex items-center justify-between gap-1 px-0.5">
