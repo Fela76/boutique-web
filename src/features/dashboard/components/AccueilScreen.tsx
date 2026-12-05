@@ -24,7 +24,7 @@ import { SaleMark, WatchRow } from "./AccueilParts";
 
 /** Une partie de la feuille claire : à plat sur téléphone, en carte sur ordinateur. */
 const SECTION =
-  "flex flex-col gap-1 xl:rounded-card xl:border xl:border-border xl:bg-card xl:p-4 xl:shadow-card";
+  "flex flex-col gap-1 md:rounded-card md:border md:border-border md:bg-card md:p-5 md:shadow-card";
 
 /** Initiales pour l'avatar : « Fodé Camara » → « FC ». */
 function initials(name: string): string {
@@ -62,7 +62,7 @@ export function AccueilScreen() {
 
   return (
     <div className="animate-screen">
-      <section className="hero-surface hero-flat px-4 pb-14 pt-4 text-white md:px-8 xl:px-[max(40px,calc((100%-1040px)/2))] xl:pt-8">
+      <section className="hero-surface hero-flat px-4 pb-14 pt-4 text-white md:px-8 md:pt-12 xl:px-[max(40px,calc((100%-1040px)/2))]">
         <div className="relative flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
             <Link
@@ -72,9 +72,7 @@ export function AccueilScreen() {
             >
               <Menu className="size-6" aria-hidden />
             </Link>
-            <p className="max-md:hidden text-[15px] font-bold md:max-w-24 xl:max-w-none">
-              {t("tableauDeBord")}
-            </p>
+            <p className="max-md:hidden text-[15px] font-bold">{t("tableauDeBord")}</p>
             <div className="flex items-center gap-2">
               <Link
                 href="/ventes/a-verifier"
@@ -170,12 +168,12 @@ export function AccueilScreen() {
       </section>
 
       {data !== undefined ? (
-        <div className="relative -mt-8 rounded-t-[32px] bg-background px-4 pb-28 pt-6 md:px-6 md:pb-24 xl:px-[max(32px,calc((100%-1040px)/2))]">
+        <div className="relative -mt-8 rounded-t-[32px] bg-background px-4 pb-28 pt-6 md:px-8 md:pb-24 md:pt-8 xl:px-[max(32px,calc((100%-1040px)/2))]">
           <span
             aria-hidden
             className="absolute left-1/2 top-2.5 h-1 w-10 -translate-x-1/2 rounded-full bg-border-strong md:hidden"
           />
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:gap-4">
+          <div className="grid grid-cols-1 gap-6 md:gap-5 xl:grid-cols-2 xl:gap-4">
             <section className={SECTION}>
               <div className="mb-1 flex items-center justify-between gap-3">
                 <h2 className="text-xl font-bold">{t("aSurveiller")}</h2>
@@ -274,7 +272,7 @@ function QuickAction({
     <Link
       href={href}
       className={cn(
-        "press flex min-h-[120px] flex-col justify-between rounded-[22px] p-4",
+        "press flex min-h-[120px] md:min-h-[138px] flex-col justify-between rounded-[22px] p-4",
         primary
           ? "bg-accent text-accent-foreground"
           : "border border-white/20 text-white",
