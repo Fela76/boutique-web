@@ -54,7 +54,6 @@ export function Receipt({
         </p>
         <p className="font-mono text-[13px] text-muted-foreground">
           {formatDateTime(sale.occurredAt)}
-          {seller !== null ? ` · ${seller}` : ""}
         </p>
         {sale.customerNom !== null ? (
           <p className="text-xs">{t("client", { nom: sale.customerNom })}</p>
@@ -86,7 +85,13 @@ export function Receipt({
           <Row key={index} label={tt(`moyens.${p.moyen}`)} value={formatGNF(p.montant)} />
         ))}
         {sale.monnaieRendue > 0 ? (
-          <Row label={t("monnaie")} value={formatGNF(sale.monnaieRendue)} />
+          <>
+            <Row
+              label={t("donne")}
+              value={formatGNF(sale.paiements.reduce((sum, p) => sum + p.montant, 0))}
+            />
+            <Row label={t("rendu")} value={formatGNF(sale.monnaieRendue)} />
+          </>
         ) : null}
         {sale.resteDu > 0 ? (
           <Row label={t("resteDu")} value={formatGNF(sale.resteDu)} bold tone="danger" />
@@ -103,7 +108,7 @@ export function Receipt({
         </div>
       ) : null}
       <p className="border-t border-dashed border-border-strong pt-3 text-center text-muted-foreground">
-        {t("merci")}
+        {seller !== null ? t("vendeurMerci", { nom: seller }) : t("merci")}
       </p>
     </article>
   );

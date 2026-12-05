@@ -842,7 +842,13 @@
       "sansFournisseur": "Sans fournisseur",
       "produits": "{count, plural, one {# produit} other {# produits}}",
       "stockSeuil": "Stock {stock} · seuil {seuil}",
-      "creerAchat": "Créer l'achat"
+      "creerAchat": "Créer l'achat",
+      "filtres": "Filtres",
+      "fournisseur": "Fournisseur",
+      "effacer": "Effacer",
+      "compteurFiltre": "{count} sur {total, plural, one {# produit} other {# produits}}",
+      "tri": "Trier par",
+      "triStock": "Stock le plus bas"
     },
     "inventaires": {
       "titre": "Inventaires",
@@ -1466,6 +1472,9 @@
       "remise": "Remise",
       "total": "Total",
       "monnaie": "Monnaie rendue",
+      "donne": "Donné",
+      "rendu": "Rendu",
+      "vendeurMerci": "Vendeur : {nom} · Merci de votre visite",
       "resteDu": "Reste dû",
       "qr": "QR code de la vente",
       "merci": "Merci de votre visite !",
