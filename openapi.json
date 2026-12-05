@@ -6694,6 +6694,10 @@
           "nom": {
             "type": "string"
           },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
           "unite": {
             "$ref": "#/components/schemas/StockUnitDto"
           },
@@ -6754,6 +6758,7 @@
         "required": [
           "productId",
           "nom",
+          "imageUrl",
           "unite",
           "categorie",
           "fournisseurId",

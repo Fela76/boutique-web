@@ -60,11 +60,11 @@ beforeEach(() => {
 });
 
 describe("BottomBar (téléphone)", () => {
-  it("administrateur : Accueil, Vente du jour, scan au centre, Vendre, Plus", async () => {
+  it("administrateur : Accueil, Vendre, scan au centre, Ventes du jour, Plus", async () => {
     const user = userEvent.setup();
     renderWithProviders(<BottomBar user={admin satisfies NavUser} onScan={onScan} />);
     const nav = screen.getByRole("navigation", { name: "Menu principal" });
-    expect(linkNames(nav)).toEqual(["Accueil", "Ventes du jour", "Vendre", "Plus"]);
+    expect(linkNames(nav)).toEqual(["Accueil", "Vendre", "Ventes du jour", "Plus"]);
     // Le bouton central ouvre le scan : ce n'est plus un lien vers Vendre.
     await user.click(within(nav).getByRole("button", { name: "Scanner un produit" }));
     expect(onScan).toHaveBeenCalledOnce();

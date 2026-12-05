@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { parseAsInteger, useQueryState } from "nuqs";
+import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Card, CardTitle } from "@/components/ui/card";
 import { formatPhone } from "@/lib/format";
 import { useUsers } from "../api/useUsers";
@@ -26,26 +27,24 @@ export function UsersScreen() {
         {isPending ? null : data === undefined || data.items.length === 0 ? (
           <p className="mt-2 text-muted-foreground">{t("aucun")}</p>
         ) : (
-          <table className="mt-3 w-full text-left">
-            <thead className="text-sm text-muted-foreground">
-              <tr>
-                <th className="py-2">{t("nom")}</th>
-                <th>{t("identifiant")}</th>
-                <th>{t("role")}</th>
-                <th>{t("statut")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((user) => (
-                <tr key={user.id} className="border-t border-border">
-                  <td className="py-2">{user.nom}</td>
-                  <td>{formatPhone(user.identifiant)}</td>
-                  <td>{t(`roles.${user.role}`)}</td>
-                  <td>{user.actif ? t("actif") : t("inactif")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="mt-3 flex flex-col divide-y divide-border">
+            {data.items.map((user) => (
+              <li key={user.id} className="flex items-center justify-between gap-3 py-3">
+                <span className="min-w-0 flex-1">
+                  <span className="block break-words font-semibold">{user.nom}</span>
+                  <span className="block break-all text-sm text-muted-foreground">
+                    {formatPhone(user.identifiant)}
+                  </span>
+                </span>
+                <span className="flex shrink-0 flex-col items-end gap-1 text-sm">
+                  <span className="font-semibold">{t(`roles.${user.role}`)}</span>
+                  <StatusBadge tone={user.actif ? "success" : "neutral"}>
+                    {user.actif ? t("actif") : t("inactif")}
+                  </StatusBadge>
+                </span>
+              </li>
+            ))}
+          </ul>
         )}
       </Card>
     </div>

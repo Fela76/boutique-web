@@ -478,6 +478,14 @@
       "titreNouveau": "Nouveau produit",
       "titreModifier": "Modifier le produit",
       "nom": "Nom du produit",
+      "image": {
+        "titre": "Photo du produit",
+        "prendre": "Prendre une photo",
+        "importer": "Choisir une image",
+        "changer": "Changer l'image",
+        "retirer": "Retirer",
+        "erreur": "Cette image ne peut pas être utilisée. Essayez une autre photo."
+      },
       "unite": "Unité de vente",
       "unitePlaceholder": "Choisir une unité",
       "uniteFixe": "L'unité ne peut plus changer après la création : le stock est compté dedans.",

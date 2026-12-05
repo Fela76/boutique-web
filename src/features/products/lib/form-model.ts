@@ -19,6 +19,8 @@ export interface ProductFormValues {
   seuilAlerte: string;
   datePeremption: string;
   codeBarres: string;
+  /** Photo du produit (« data:image/jpeg;base64,… » ou chemin) ; vide si aucune. */
+  imageUrl: string;
 }
 
 export const EMPTY_VALUES: ProductFormValues = {
@@ -31,6 +33,7 @@ export const EMPTY_VALUES: ProductFormValues = {
   seuilAlerte: "",
   datePeremption: "",
   codeBarres: "",
+  imageUrl: "",
 };
 
 export function valuesFromProduct(product: Product): ProductFormValues {
@@ -45,6 +48,7 @@ export function valuesFromProduct(product: Product): ProductFormValues {
       product.seuilAlerte === 0 ? "" : String(product.seuilAlerte).replace(".", ","),
     datePeremption: product.datePeremption ?? "",
     codeBarres: product.codeBarres ?? "",
+    imageUrl: product.imageUrl ?? "",
   };
 }
 
@@ -106,6 +110,7 @@ function sharedPayload(values: ProductFormValues): ProductPayload {
     seuilAlerte: seuil ?? 0,
     datePeremption: orNull(values.datePeremption),
     codeBarres: orNull(values.codeBarres),
+    imageUrl: orNull(values.imageUrl),
   };
 }
 

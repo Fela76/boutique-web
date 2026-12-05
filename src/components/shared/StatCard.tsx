@@ -38,7 +38,7 @@ export function StatCard({
     >
       <p
         className={cn(
-          "relative truncate text-xs font-semibold",
+          "relative break-words leading-tight text-xs font-semibold",
           tone === "plain" ? "text-muted-foreground" : "text-sidebar-foreground",
         )}
       >

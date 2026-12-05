@@ -94,6 +94,7 @@ const unitSchema = z.object({ id: z.string(), nom: z.string(), decimale: z.boole
 export const stockItemSchema = z.object({
   productId: z.string(),
   nom: z.string(),
+  imageUrl: z.string().nullable().optional(),
   unite: unitSchema,
   categorie: z.object({ id: z.string(), nom: z.string() }).nullable(),
   fournisseurId: z.string().nullable(),

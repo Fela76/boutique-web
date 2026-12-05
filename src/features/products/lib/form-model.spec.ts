@@ -97,6 +97,7 @@ describe("toCreatePayload / toUpdatePayload", () => {
       seuilAlerte: 5,
       datePeremption: null,
       codeBarres: null,
+      imageUrl: null,
     });
   });
 
@@ -163,6 +164,7 @@ describe("valuesFromProduct", () => {
       seuilAlerte: "2,5",
       datePeremption: "2027-03-31",
       codeBarres: "600",
+      imageUrl: "",
     });
   });
 

@@ -15,7 +15,11 @@ interface CartListProps {
   onQuantity: (key: string, quantity: number) => void;
   onRemove: (key: string) => void;
   /** Catégorie du produit d'une ligne, pour la couleur de sa pastille. */
-  categoryOf: (productId: string) => { id: string | null; nom: string | null };
+  categoryOf: (productId: string) => {
+    id: string | null;
+    nom: string | null;
+    imageUrl: string | null;
+  };
   /** Conditionnements vendables d'un produit (carton, sac…). */
   packagingsOf: (productId: string) => readonly LocalPackaging[];
   onAddPackaging: (productId: string, packaging: LocalPackaging) => void;
@@ -71,6 +75,7 @@ function CartRow({
       <CategoryTile
         categoryId={category.id}
         categoryName={category.nom}
+        imageUrl={category.imageUrl}
         className="size-[42px] rounded-xl"
       />
       <div className="min-w-[120px] flex-1">
