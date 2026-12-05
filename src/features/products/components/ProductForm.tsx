@@ -49,6 +49,8 @@ interface ProductFormProps {
   packagings?: readonly Packaging[];
   /** Message à montrer en haut (conditionnements non enregistrés après la création). */
   notice?: string | null;
+  /** Création : code-barres déjà lu (par le scanner) à mettre dans le champ. */
+  initialCode?: string;
 }
 
 /** Nouveau produit / Modifier le produit (PRD-01, PRD-06, PRD-08, PRD-09). */
@@ -56,6 +58,7 @@ export function ProductForm({
   product,
   packagings = [],
   notice = null,
+  initialCode = "",
 }: ProductFormProps) {
   const t = useTranslations("produits.formulaire");
   const tErreurs = useTranslations("erreurs");
@@ -63,7 +66,10 @@ export function ProductForm({
   const { data: user } = useCurrentUser();
   const isEdit = product !== undefined;
   const form = useForm<ProductFormValues>({
-    defaultValues: product === undefined ? EMPTY_VALUES : valuesFromProduct(product),
+    defaultValues:
+      product === undefined
+        ? { ...EMPTY_VALUES, codeBarres: initialCode }
+        : valuesFromProduct(product),
   });
   const [drafts, setDrafts] = useState<PackagingDraft[]>(() =>
     draftsFromPackagings(packagings),

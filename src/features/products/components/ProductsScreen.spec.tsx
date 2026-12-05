@@ -311,7 +311,7 @@ describe("ProductsScreen — scan et copie de l'appareil", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Scanner" }));
 
-    const sheet = await screen.findByRole("dialog", { name: "Scanner un produit" });
+    const sheet = await screen.findByRole("dialog", { name: "Scanner un article" });
     expect(within(sheet).getByLabelText("Ou saisissez le code")).toBeInTheDocument();
     expect(within(sheet).getByRole("button", { name: "Chercher" })).toBeDisabled();
   });
@@ -348,6 +348,29 @@ describe("ProductsScreen — scan et copie de l'appareil", () => {
     scanWithReader("6009999999990");
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/produits/p1"));
+  });
+
+  it("dans la feuille, un code inconnu montre « Produit introuvable » avec Chercher par nom et Créer", async () => {
+    await goOffline();
+    render();
+    await screen.findByText("Produit 1");
+    await userEvent.click(screen.getByRole("button", { name: "Scanner" }));
+    const sheet = await screen.findByRole("dialog", { name: "Scanner un article" });
+
+    await userEvent.type(
+      within(sheet).getByLabelText("Ou saisissez le code"),
+      "9999999999999",
+    );
+    await userEvent.click(within(sheet).getByRole("button", { name: "Chercher" }));
+
+    expect(await within(sheet).findByText("Produit introuvable")).toBeInTheDocument();
+    expect(
+      within(sheet).getByRole("button", { name: "Chercher par nom" }),
+    ).toBeInTheDocument();
+    await userEvent.click(
+      within(sheet).getByRole("button", { name: "Créer le produit" }),
+    );
+    expect(push).toHaveBeenCalledWith("/produits/nouveau?codeBarres=9999999999999");
   });
 
   it("un scan au lecteur ne déclenche rien quand l'utilisateur tape lentement", async () => {

@@ -597,8 +597,13 @@
     "reseau": "Impossible de joindre le serveur."
   },
   "scan": {
-    "titre": "Scanner un produit",
+    "titre": "Scanner un article",
     "bouton": "Scanner",
+    "lecteur": "Lecteur Bluetooth ou USB : vous pouvez aussi scanner directement.",
+    "introuvableTitre": "Produit introuvable",
+    "erreurTitre": "Lecture impossible",
+    "creer": "Créer le produit",
+    "chercherNom": "Chercher par nom",
     "camera": "Image de la caméra",
     "etat": {
       "starting": "Ouverture de la caméra…",

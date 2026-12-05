@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { CameraScanner } from "@/components/shared/CameraScanner";
-import { FormError } from "@/components/shared/FormError";
 import { FullScreenSheet } from "@/components/shared/FullScreenSheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { can } from "@/lib/auth/permissions";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useProductScan } from "../api/useProductScan";
 import { scanMessageKey, type LookupResult } from "../lib/scan-lookup";
 
@@ -34,6 +35,7 @@ export function ScanSheet({ open, onClose }: ScanSheetProps) {
 function ScanBody({ onClose }: { onClose: () => void }) {
   const t = useTranslations("scan");
   const router = useRouter();
+  const user = useCurrentUser().data;
   const { lookup } = useProductScan();
   // Changer la clé rouvre la caméra : pour scanner un autre code après un échec.
   const [attempt, setAttempt] = useState(0);
@@ -70,12 +72,49 @@ function ScanBody({ onClose }: { onClose: () => void }) {
           {t("recherche")}
         </p>
       ) : null}
+      <p className="rounded-xl bg-muted px-3 py-2.5 text-sm text-muted-foreground">
+        {t("lecteur")}
+      </p>
       {failure !== null ? (
-        <div className="flex flex-col gap-3">
-          <FormError message={t(scanMessageKey(failure), { code: failure.code })} />
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-[18px] border-[1.5px] border-destructive/40 bg-destructive-muted p-3.5"
+        >
+          <p className="text-[17px] font-bold text-destructive">
+            {failure.kind === "error" ? t("erreurTitre") : t("introuvableTitre")}
+          </p>
+          <p className="font-mono text-sm text-muted-foreground">{failure.code}</p>
+          <p className="text-sm">{t(scanMessageKey(failure), { code: failure.code })}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              type="button"
+              className="px-2 text-sm"
+              onClick={() => {
+                onClose();
+                router.push("/produits");
+              }}
+            >
+              {t("chercherNom")}
+            </Button>
+            {failure.kind === "notFound" && can(user, "products.write") ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="px-2 text-sm"
+                onClick={() => {
+                  onClose();
+                  router.push(
+                    `/produits/nouveau?codeBarres=${encodeURIComponent(failure.code)}`,
+                  );
+                }}
+              >
+                {t("creer")}
+              </Button>
+            ) : null}
+          </div>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             onClick={() => {
               setFailure(null);
               setAttempt((value) => value + 1);
