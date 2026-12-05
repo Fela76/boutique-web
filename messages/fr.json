@@ -1460,6 +1460,7 @@
       "resteDu": "Reste dû",
       "qr": "QR code de la vente",
       "merci": "Merci de votre visite !",
+      "qrLegende": "Scannez ce code pour retrouver la vente {ref}",
       "format": "Format d'impression",
       "ticket": "Ticket",
       "a4": "A4",

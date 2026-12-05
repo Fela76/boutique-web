@@ -94,8 +94,13 @@ export function Receipt({
       </dl>
 
       {qr !== null ? (
-        // eslint-disable-next-line @next/next/no-img-element -- QR généré sur l'appareil (data:), rien à optimiser
-        <img src={qr} alt={t("qr")} className="mx-auto size-32" />
+        <div className="flex items-center gap-3 border-t border-dashed border-border-strong pt-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- QR généré sur l'appareil (data:), rien à optimiser */}
+          <img src={qr} alt={t("qr")} className="size-[76px] shrink-0 rounded-lg" />
+          <p className="text-xs text-muted-foreground">
+            {t("qrLegende", { ref: numero ?? provisionalRef(sale.id) })}
+          </p>
+        </div>
       ) : null}
       <p className="border-t border-dashed border-border-strong pt-3 text-center text-muted-foreground">
         {t("merci")}
