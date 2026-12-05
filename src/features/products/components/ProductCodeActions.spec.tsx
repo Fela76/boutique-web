@@ -90,7 +90,7 @@ describe("ProductCodeActions — produit avec un code-barres", () => {
 
   it("ouvre le PDF de 24 étiquettes par défaut, dans un nouvel onglet, par le proxy", async () => {
     const sheet = await openSheet();
-    const link = within(sheet).getByRole("link", { name: "Ouvrir le PDF" });
+    const link = within(sheet).getByRole("link", { name: "Télécharger le PDF" });
 
     expect(link).toHaveAttribute("href", "/api/products/p1/labels?copies=24");
     expect(link).toHaveAttribute("target", "_blank");
@@ -105,10 +105,9 @@ describe("ProductCodeActions — produit avec un code-barres", () => {
     await userEvent.type(input, "60");
 
     expect(within(sheet).getByText("3 pages A4")).toBeInTheDocument();
-    expect(within(sheet).getByRole("link", { name: "Ouvrir le PDF" })).toHaveAttribute(
-      "href",
-      "/api/products/p1/labels?copies=60",
-    );
+    expect(
+      within(sheet).getByRole("link", { name: "Télécharger le PDF" }),
+    ).toHaveAttribute("href", "/api/products/p1/labels?copies=60");
   });
 
   it("désactive le PDF quand le nombre est invalide (0, plus de 240, texte)", async () => {
@@ -119,7 +118,7 @@ describe("ProductCodeActions — produit avec un code-barres", () => {
       await userEvent.type(input, text);
 
       expect(
-        within(sheet).queryByRole("link", { name: "Ouvrir le PDF" }),
+        within(sheet).queryByRole("link", { name: "Télécharger le PDF" }),
       ).not.toBeInTheDocument();
       expect(within(sheet).getByText("Un nombre entier de 1 à 240.")).toBeInTheDocument();
     }
@@ -137,10 +136,9 @@ describe("ProductCodeActions — produit avec un code-barres", () => {
     ).not.toBeInTheDocument();
 
     await userEvent.click(within(sheet).getByRole("radio", { name: /— Carton/ }));
-    expect(within(sheet).getByRole("link", { name: "Ouvrir le PDF" })).toHaveAttribute(
-      "href",
-      "/api/products/p1/labels?copies=24&packagingId=k1",
-    );
+    expect(
+      within(sheet).getByRole("link", { name: "Télécharger le PDF" }),
+    ).toHaveAttribute("href", "/api/products/p1/labels?copies=24&packagingId=k1");
   });
 
   it("sans carton étiquetable, pas de choix à faire", async () => {

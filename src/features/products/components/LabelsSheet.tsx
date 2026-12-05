@@ -6,6 +6,7 @@ import { useState } from "react";
 import { FullScreenSheet } from "@/components/shared/FullScreenSheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatGNF } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Packaging, Product } from "../api/schemas";
 import {
@@ -44,8 +45,33 @@ function LabelsForm({
   // Un conditionnement ne s'étiquette que s'il a son propre code-barres.
   const withCode = packagings.filter((packaging) => packaging.codeBarres !== null);
 
+  const target = withCode.find((p) => p.id === packagingId);
+  const preview = {
+    nom: target === undefined ? product.nom : `${product.nom} — ${target.nom}`,
+    prix: target?.prixVente ?? product.prixVente,
+    code: target?.codeBarres ?? product.codeBarres ?? "",
+  };
+
   return (
     <div className="flex flex-col gap-5">
+      <div className="rounded-card bg-muted p-3" aria-hidden>
+        <div className="grid grid-cols-2 gap-2">
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="flex flex-col items-center gap-1 rounded-xl bg-card px-2 py-2.5 text-center"
+            >
+              <span className="w-full truncate text-xs">{preview.nom}</span>
+              <span className="text-sm font-bold">{formatGNF(preview.prix)}</span>
+              <span className="h-7 w-4/5 [background:repeating-linear-gradient(90deg,var(--color-foreground)_0_2px,transparent_2px_4px)]" />
+              <span className="font-mono text-[9px] text-muted-foreground">
+                {preview.code}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="-mt-3 text-xs text-muted-foreground">{t("apercuFormat")}</p>
       <p className="text-sm text-muted-foreground">{t("aide")}</p>
 
       {withCode.length > 0 ? (
