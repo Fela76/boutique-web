@@ -53,8 +53,7 @@ const writes = <T extends { method: string }>(calls: T[]): T[] =>
   calls.filter((c) => c.method !== "GET");
 
 async function chooseCategory(name: string): Promise<void> {
-  await userEvent.click(await screen.findByRole("button", { name: /Catégorie/ }));
-  await userEvent.click(await screen.findByText(name));
+  await userEvent.click(await screen.findByRole("radio", { name }));
 }
 
 describe("ExpenseForm", () => {
@@ -99,9 +98,7 @@ describe("ExpenseForm", () => {
   it("une catégorie désactivée n'est pas proposée pour une nouvelle dépense", async () => {
     setup();
 
-    await userEvent.click(await screen.findByRole("button", { name: /Catégorie/ }));
-
-    expect(await screen.findByText("Loyer")).toBeInTheDocument();
+    expect(await screen.findByRole("radio", { name: "Loyer" })).toBeInTheDocument();
     expect(screen.queryByText("Ancienne")).not.toBeInTheDocument();
   });
 
