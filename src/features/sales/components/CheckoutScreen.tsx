@@ -8,7 +8,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ConnectionIndicator } from "@/components/shared/ConnectionIndicator";
 import { FormError } from "@/components/shared/FormError";
 import { parsePaymentAmount, type PaymentMethod } from "@/components/shared/PaymentSheet";
-import { SearchSelect } from "@/components/shared/SearchSelect";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { formatGNF } from "@/lib/format";
@@ -17,7 +16,7 @@ import { useShopSettings } from "@/lib/offline/use-shop-settings";
 import { cartSubtotal } from "../lib/cart";
 import { useCart } from "../lib/cart-context";
 import { viewCheckout, type CheckoutState } from "../lib/checkout-model";
-import { createLocalCustomer } from "../lib/local-customer";
+import { CreditSection } from "./CreditSection";
 import { recordSale, SaleRefusedError } from "../lib/record-sale";
 import { AmountField, MethodCards, QuickCash, SplitRows } from "./CheckoutParts";
 
@@ -248,38 +247,16 @@ export function CheckoutScreen() {
         </p>
       ) : null}
 
-      <section className={card}>
-        {credit && view.totals !== null ? (
-          <p role="status" className="flex items-baseline justify-between gap-3">
-            <span className="font-semibold">{t("paiement.creditTitre")}</span>
-            <span className="text-xl font-bold tabular-nums text-destructive">
-              {formatGNF(view.totals.resteDu)}
-            </span>
-          </p>
-        ) : null}
-        <SearchSelect
-          label={t("paiement.client")}
-          placeholder={t("paiement.clientPlaceholder")}
-          clearLabel={t("paiement.clientAucun")}
-          options={customers.map((c) => ({ id: c.id, label: c.nom }))}
-          value={customerId}
-          onChange={setCustomerId}
-          invalid={needsCustomer}
-          onCreate={async (nom) => {
-            const created = await createLocalCustomer(getDb(), {
-              nom,
-              userId: user.id,
-              deviceId: user.deviceId,
-            });
-            return { id: created.id, label: created.nom };
-          }}
-        />
-        {needsCustomer ? (
-          <p role="status" className="text-sm font-semibold text-destructive">
-            {t("paiement.clientCredit")}
-          </p>
-        ) : null}
-      </section>
+      <CreditSection
+        credit={credit && view.totals !== null}
+        resteDu={view.totals?.resteDu ?? 0}
+        regle={view.totals?.montantRegle ?? 0}
+        customers={customers}
+        customerId={customerId}
+        needsCustomer={needsCustomer}
+        user={user}
+        onCustomer={setCustomerId}
+      />
 
       {error !== null ? <FormError message={t(error)} /> : null}
 

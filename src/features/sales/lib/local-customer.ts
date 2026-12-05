@@ -8,12 +8,17 @@ import { enqueue } from "@/lib/offline/outbox";
  */
 export async function createLocalCustomer(
   db: BoutiqueDb,
-  input: { nom: string; userId: string; deviceId: string | null },
+  input: {
+    nom: string;
+    telephone?: string | null;
+    userId: string;
+    deviceId: string | null;
+  },
 ): Promise<LocalCustomer> {
   const customer: LocalCustomer = {
     id: crypto.randomUUID(),
     nom: input.nom.trim(),
-    telephone: null,
+    telephone: input.telephone ?? null,
   };
   await db.transaction("rw", [db.customers, db.outbox], async () => {
     await db.customers.add(customer);
@@ -22,7 +27,11 @@ export async function createLocalCustomer(
       entityId: customer.id,
       userId: input.userId,
       deviceId: input.deviceId ?? "navigateur",
-      payload: { id: customer.id, nom: customer.nom },
+      payload: {
+        id: customer.id,
+        nom: customer.nom,
+        ...(customer.telephone !== null ? { telephone: customer.telephone } : {}),
+      },
     });
   });
   return customer;
