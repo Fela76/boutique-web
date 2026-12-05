@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { FormError } from "@/components/shared/FormError";
+import { FormFooter } from "@/components/shared/FormFooter";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -109,7 +110,7 @@ function LineCard({
 export function ReceptionScreen({ id }: { id: string }) {
   const t = useTranslations("achats.receptionEcran");
   const purchase = usePurchase(id);
-  const header = <ScreenHeader title={t("titre")} backHref={`/achats/${id}`} />;
+  const header = <ScreenHeader title={t("titre")} closeHref={`/achats/${id}`} />;
 
   if (purchase.isPending) {
     return (
@@ -139,7 +140,7 @@ export function ReceptionScreen({ id }: { id: string }) {
       <ScreenHeader
         title={t("titre")}
         subtitle={`${purchase.data.numero} · ${formatDate(purchase.data.date)}`}
-        backHref={`/achats/${id}`}
+        closeHref={`/achats/${id}`}
       />
       <ReceptionForm purchase={purchase.data} />
     </>
@@ -232,9 +233,11 @@ function ReceptionForm({ purchase }: { purchase: PurchaseDetail }) {
         <p className="text-xs text-muted-foreground">{t("fraisAide")}</p>
       </div>
       <FormError message={formError} />
-      <Button type="submit" size="lg" disabled={receive.isPending}>
-        {receive.isPending ? t("enCours") : t("enregistrer")}
-      </Button>
+      <FormFooter>
+        <Button type="submit" size="lg" className="w-full" disabled={receive.isPending}>
+          {receive.isPending ? t("enCours") : t("enregistrer")}
+        </Button>
+      </FormFooter>
     </form>
   );
 }

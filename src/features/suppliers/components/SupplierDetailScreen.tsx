@@ -1,6 +1,6 @@
 "use client";
 
-import { Mail, MapPin, Pencil, Phone, User } from "lucide-react";
+import { Mail, MapPin, Pencil, Phone } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { usePaySupplier, useSupplier, useUpdateSupplier } from "../api/queries";
 import type { Supplier } from "../api/schemas";
 import { initials } from "./SupplierRow";
+import { SupplierPurchases } from "./SupplierPurchases";
 
 function Info({ icon: Icon, children }: { icon: typeof Phone; children: ReactNode }) {
   return (
@@ -97,31 +98,31 @@ function Fiche({ supplier }: { supplier: Supplier }) {
         action={
           <Link
             href={`/fournisseurs/${supplier.id}/modifier`}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+            className="press flex size-11 shrink-0 items-center justify-center rounded-full border border-border-strong bg-card"
           >
-            <Pencil className="size-5" aria-hidden />
+            <Pencil className="size-[18px]" aria-hidden />
             <span className="sr-only">{t("modifier")}</span>
           </Link>
         }
       />
       <div className="flex flex-col gap-4">
-        <Card className="flex flex-col gap-4 p-5">
-          <div className="flex items-center gap-4">
+        <Card className="flex flex-col gap-3.5 p-4">
+          <div className="flex items-center gap-3.5">
             <span
               aria-hidden
-              className="flex size-16 shrink-0 items-center justify-center rounded-card bg-muted text-xl font-bold text-primary"
+              className="flex size-14 shrink-0 items-center justify-center rounded-[16px] bg-muted text-lg font-bold text-primary"
             >
               {initials(supplier.nom)}
             </span>
             <div className="min-w-0">
-              <h2 className="text-xl font-bold leading-tight">{supplier.nom}</h2>
+              <h2 className="text-lg font-bold leading-tight">{supplier.nom}</h2>
+              {supplier.contact !== null ? (
+                <p className="text-[13px] text-muted-foreground">{supplier.contact}</p>
+              ) : null}
               {supplier.actif ? null : <StatusBadge>{t("desactive")}</StatusBadge>}
             </div>
           </div>
-          <ul className="divide-y divide-border">
-            {supplier.contact !== null ? (
-              <Info icon={User}>{supplier.contact}</Info>
-            ) : null}
+          <ul>
             {supplier.telephone !== null ? (
               <Info icon={Phone}>
                 <a
@@ -135,46 +136,61 @@ function Fiche({ supplier }: { supplier: Supplier }) {
             {place !== "" ? <Info icon={MapPin}>{place}</Info> : null}
             {supplier.email !== null ? <Info icon={Mail}>{supplier.email}</Info> : null}
           </ul>
-        </Card>
-
-        <Card className="flex flex-col gap-1 p-5">
-          <p className="text-sm text-muted-foreground">{t("resteDu")}</p>
-          <p
+          <div
             className={cn(
-              "text-3xl font-extrabold tabular-nums",
-              supplier.dette > 0 ? "text-destructive" : "text-success",
+              "rounded-[16px] p-3.5",
+              supplier.dette > 0 ? "bg-destructive-muted" : "bg-success-muted",
             )}
           >
-            {supplier.dette > 0 ? formatGNF(supplier.dette) : t("aJour")}
-          </p>
-          <p className="text-sm text-muted-foreground">
-            {t("achats", { count: supplier.achats })}
-          </p>
+            <p
+              className={cn(
+                "text-[13px]",
+                supplier.dette > 0 ? "text-destructive" : "text-success",
+              )}
+            >
+              {supplier.dette > 0 ? t("resteDu") : t("aJour")}
+            </p>
+            <p className="text-[26px] font-extrabold tabular-nums leading-tight">
+              {formatGNF(supplier.dette)}
+            </p>
+          </div>
+          {paid !== null ? (
+            <p
+              role="status"
+              className="rounded-[14px] bg-success-muted p-3 text-sm font-semibold text-success"
+            >
+              {paid}
+            </p>
+          ) : null}
+          <div className="grid grid-cols-2 gap-2.5">
+            {supplier.dette > 0 ? (
+              <Button type="button" onClick={() => setPayOpen(true)}>
+                {tPay("payer")}
+              </Button>
+            ) : null}
+            <Link
+              href={`/achats/nouveau?fournisseur=${supplier.id}`}
+              className={cn(
+                "press flex min-h-12 items-center justify-center rounded-full border border-border-strong bg-card px-4 text-[15px] font-semibold",
+                supplier.dette > 0 ? "" : "col-span-2",
+              )}
+            >
+              {t("nouvelAchat")}
+            </Link>
+          </div>
         </Card>
 
-        {paid !== null ? (
-          <p
-            role="status"
-            className="rounded-[18px] bg-success-muted p-3 text-sm font-semibold text-success"
-          >
-            {paid}
-          </p>
-        ) : null}
-        {supplier.dette > 0 ? (
-          <Button type="button" size="lg" onClick={() => setPayOpen(true)}>
-            {tPay("payer")}
-          </Button>
-        ) : null}
+        <SupplierPurchases supplierId={supplier.id} />
 
         <FormError message={error} />
-        <Button
+        <button
           type="button"
-          variant="outline"
           disabled={update.isPending}
           onClick={toggleActive}
+          className="press min-h-11 text-[15px] font-semibold text-destructive disabled:opacity-50"
         >
           {supplier.actif ? t("desactiver") : t("reactiver")}
-        </Button>
+        </button>
         <p className="text-center text-xs text-muted-foreground">{t("jamaisSupprime")}</p>
       </div>
       <PaymentSheet

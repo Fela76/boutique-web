@@ -13,7 +13,7 @@ export function SupplierFormScreen({ id }: { id?: string }) {
   const header = (
     <ScreenHeader
       title={id === undefined ? t("titreNouveau") : t("titreModifier")}
-      backHref={id === undefined ? "/fournisseurs" : `/fournisseurs/${id}`}
+      closeHref={id === undefined ? "/fournisseurs" : `/fournisseurs/${id}`}
     />
   );
 

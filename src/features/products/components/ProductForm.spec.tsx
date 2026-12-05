@@ -96,9 +96,9 @@ async function chooseUnit(name: string): Promise<void> {
 }
 
 async function fillRequired(): Promise<void> {
-  await userEvent.type(screen.getByLabelText("Nom du produit"), "Savon");
+  await userEvent.type(screen.getByLabelText("Nom du produit *"), "Savon");
   await chooseUnit("pièce");
-  await userEvent.type(screen.getByLabelText("Prix de vente (GNF)"), "2 500");
+  await userEvent.type(screen.getByLabelText("Prix de vente *"), "2 500");
 }
 
 describe("ProductForm — création", () => {
@@ -117,7 +117,7 @@ describe("ProductForm — création", () => {
     const { calls } = baseApi();
     renderWithProviders(<ProductForm />);
     await fillRequired();
-    await userEvent.type(screen.getByLabelText("Prix d'achat (GNF)"), "1 800");
+    await userEvent.type(screen.getByLabelText("Prix d'achat"), "1 800");
     await userEvent.type(screen.getByLabelText("Seuil d'alerte"), "5");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
@@ -210,8 +210,8 @@ describe("ProductForm — création", () => {
   it("avertit, sans bloquer, quand le prix de vente est sous le prix d'achat", async () => {
     baseApi();
     renderWithProviders(<ProductForm />);
-    await userEvent.type(screen.getByLabelText("Prix de vente (GNF)"), "1000");
-    await userEvent.type(screen.getByLabelText("Prix d'achat (GNF)"), "1800");
+    await userEvent.type(screen.getByLabelText("Prix de vente *"), "1000");
+    await userEvent.type(screen.getByLabelText("Prix d'achat"), "1800");
 
     expect(await screen.findByRole("status")).toHaveTextContent(
       "Le prix de vente est inférieur au prix d'achat.",
@@ -369,7 +369,7 @@ describe("ProductForm — création", () => {
     await fillRequired();
     await userEvent.click(
       screen.getByRole("checkbox", {
-        name: "Générer un code interne à l'enregistrement",
+        name: "Générer un code",
       }),
     );
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
@@ -395,7 +395,7 @@ describe("ProductForm — création", () => {
     baseApi();
     renderWithProviders(<ProductForm />);
     const checkbox = screen.getByRole("checkbox", {
-      name: "Générer un code interne à l'enregistrement",
+      name: "Générer un code",
     });
     expect(checkbox).toBeEnabled();
 
@@ -417,7 +417,7 @@ describe("ProductForm — création", () => {
     await fillRequired();
     await userEvent.click(
       screen.getByRole("checkbox", {
-        name: "Générer un code interne à l'enregistrement",
+        name: "Générer un code",
       }),
     );
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
@@ -478,9 +478,9 @@ describe("ProductForm — modification", () => {
     baseApi();
     renderWithProviders(<ProductForm product={existing} packagings={[carton]} />);
 
-    expect(screen.getByLabelText("Nom du produit")).toHaveValue("Savon Lux 125 g");
-    expect(screen.getByLabelText("Prix de vente (GNF)")).toHaveValue("2500");
-    expect(screen.getByLabelText("Prix d'achat (GNF)")).toHaveValue("1800");
+    expect(screen.getByLabelText("Nom du produit *")).toHaveValue("Savon Lux 125 g");
+    expect(screen.getByLabelText("Prix de vente *")).toHaveValue("2500");
+    expect(screen.getByLabelText("Prix d'achat")).toHaveValue("1800");
     expect(screen.getByLabelText("Code-barres", { selector: "#codeBarres" })).toHaveValue(
       "6001234567890",
     );
@@ -495,7 +495,7 @@ describe("ProductForm — modification", () => {
   it("enregistre les changements sans renvoyer l'unité, puis la liste des conditionnements", async () => {
     const { calls } = baseApi();
     renderWithProviders(<ProductForm product={existing} packagings={[carton]} />);
-    const price = screen.getByLabelText("Prix de vente (GNF)");
+    const price = screen.getByLabelText("Prix de vente *");
     await userEvent.clear(price);
     await userEvent.type(price, "2700");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));

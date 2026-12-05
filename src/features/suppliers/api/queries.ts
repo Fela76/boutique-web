@@ -16,11 +16,13 @@ import { MIN_PHONE_DIGITS, phoneDigits } from "../lib/supplier-form";
 import type { SuppliersApiQuery } from "../lib/suppliers-query";
 import {
   supplierPaymentResultSchema,
+  supplierPurchaseSchema,
   supplierSchema,
   suppliersSummarySchema,
   type Supplier,
   type SupplierPayload,
   type SupplierPaymentResult,
+  type SupplierPurchase,
   type SuppliersSummary,
 } from "./schemas";
 
@@ -41,6 +43,19 @@ export function useSuppliers(
       }),
     getNextPageParam: (last) =>
       last.meta.page < last.meta.totalPages ? last.meta.page + 1 : undefined,
+  });
+}
+
+/** `GET /purchases?supplierId=` : les achats récents de ce fournisseur, pour sa fiche. */
+export function useSupplierPurchases(id: string): UseQueryResult<Page<SupplierPurchase>> {
+  return useQuery({
+    queryKey: keys.suppliers.purchases(id),
+    queryFn: () =>
+      api.getPage("/purchases", supplierPurchaseSchema, {
+        supplierId: id,
+        page: 1,
+        limit: 10,
+      }),
   });
 }
 

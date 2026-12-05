@@ -134,7 +134,7 @@ function Row({
 }
 
 /** Le QR code dessiné sur l'appareil (aucun réseau). `null` tant qu'il n'est pas prêt. */
-function useQrImage(value: string): string | null {
+export function useQrImage(value: string): string | null {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     let cancelled = false;

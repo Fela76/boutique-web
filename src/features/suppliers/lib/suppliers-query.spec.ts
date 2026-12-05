@@ -4,11 +4,11 @@ import { toApiQuery, type SuppliersListState } from "./suppliers-query";
 const base: SuppliersListState = { q: "", dette: null, statut: null, tri: "nom-asc" };
 
 describe("toApiQuery (écran Fournisseurs)", () => {
-  it("par défaut : les actifs, par nom", () => {
-    expect(toApiQuery(base, "")).toEqual({
+  it("par défaut : les actifs, la plus grosse dette d'abord", () => {
+    expect(toApiQuery({ ...base, tri: "" }, "")).toEqual({
       actif: true,
-      sortBy: "nom",
-      sortOrder: "asc",
+      sortBy: "dette",
+      sortOrder: "desc",
     });
   });
 
@@ -30,9 +30,13 @@ describe("toApiQuery (écran Fournisseurs)", () => {
       sortBy: "dette",
       sortOrder: "desc",
     });
-    expect(toApiQuery({ ...base, tri: "n'importe quoi" }, "")).toMatchObject({
+    expect(toApiQuery({ ...base, tri: "nom-asc" }, "")).toMatchObject({
       sortBy: "nom",
       sortOrder: "asc",
+    });
+    expect(toApiQuery({ ...base, tri: "n'importe quoi" }, "")).toMatchObject({
+      sortBy: "dette",
+      sortOrder: "desc",
     });
   });
 });

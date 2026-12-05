@@ -47,3 +47,16 @@ export interface SupplierPayload {
   email?: string | null;
   actif?: boolean;
 }
+
+/** Un achat de ce fournisseur, tel que la fiche l'affiche (`GET /purchases?supplierId=`). */
+export const supplierPurchaseSchema = z.object({
+  id: z.string(),
+  numero: z.string(),
+  date: z.string(),
+  totalMarchandise: z.number(),
+  resteDu: z.number(),
+  statutPaiement: z.enum(["PAYE", "PARTIEL", "NON_PAYE"]),
+  statutReception: z.enum(["EN_ATTENTE", "PARTIEL", "RECU"]),
+  produits: z.number(),
+});
+export type SupplierPurchase = z.infer<typeof supplierPurchaseSchema>;

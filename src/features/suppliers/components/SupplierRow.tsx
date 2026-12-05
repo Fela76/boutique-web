@@ -43,7 +43,7 @@ export function SupplierRow({ supplier }: { supplier: Supplier }) {
             {formatGNF(supplier.dette)}
           </span>
         ) : (
-          <StatusBadge tone="success">{t("aJour")}</StatusBadge>
+          <span className="text-sm font-semibold text-success">{t("aJour")}</span>
         )}
         {supplier.actif ? null : <StatusBadge>{t("desactive")}</StatusBadge>}
       </span>

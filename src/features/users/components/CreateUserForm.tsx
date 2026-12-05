@@ -17,7 +17,7 @@ const TEXT_FIELDS = [
   { name: "motDePasseProvisoire", type: "password" },
 ] as const;
 
-export function CreateUserForm() {
+export function CreateUserForm({ onCreated }: { onCreated?: () => void } = {}) {
   const t = useTranslations("utilisateurs");
   const tErreurs = useTranslations("erreurs");
   const create = useCreateUser();
@@ -33,7 +33,10 @@ export function CreateUserForm() {
 
   const onSubmit = form.handleSubmit((values) => {
     create.mutate(values, {
-      onSuccess: () => form.reset(),
+      onSuccess: () => {
+        form.reset();
+        onCreated?.();
+      },
       onError: (error) => {
         // Le code d'erreur désigne le champ fautif (docs/error-codes.md de l'API).
         if (isApiError(error) && error.code === "IDENTIFIANT_ALREADY_USED") {
@@ -53,7 +56,7 @@ export function CreateUserForm() {
   return (
     <form
       onSubmit={(e) => void onSubmit(e)}
-      className="grid gap-3 md:grid-cols-5"
+      className="grid gap-3.5 md:grid-cols-2"
       noValidate
     >
       {TEXT_FIELDS.map(({ name, type }) => (
@@ -78,12 +81,12 @@ export function CreateUserForm() {
           <option value="ADMIN">{t("roles.ADMIN")}</option>
         </select>
       </div>
-      <div className="flex items-end">
-        <Button type="submit" className="w-full" disabled={create.isPending}>
+      <div className="flex items-end md:col-span-2">
+        <Button type="submit" size="lg" className="w-full" disabled={create.isPending}>
           {t("creer")}
         </Button>
       </div>
-      <div className="md:col-span-5">
+      <div className="md:col-span-2">
         <FormError message={identifiantError ?? apiError} />
       </div>
     </form>

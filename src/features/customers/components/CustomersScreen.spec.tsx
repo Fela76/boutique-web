@@ -82,14 +82,14 @@ describe("CustomersScreen", () => {
     expect(within(row).getByText("Désactivé")).toBeInTheDocument();
   });
 
-  it("interroge l'API : les actifs, par nom, 20 par page", async () => {
+  it("interroge l'API : les actifs, plus grosse dette d'abord, 20 par page", async () => {
     const { calls } = setup();
     await screen.findByText("Grossiste Diallo");
 
     expect(Object.fromEntries(listCalls(calls)[0]?.searchParams ?? [])).toEqual({
       actif: "true",
-      sortBy: "nom",
-      sortOrder: "asc",
+      sortBy: "dette",
+      sortOrder: "desc",
       page: "1",
       limit: "20",
     });

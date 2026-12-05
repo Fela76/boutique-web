@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { ChoiceChips } from "@/components/shared/ChoiceChips";
 import { FormError } from "@/components/shared/FormError";
+import { FormFooter } from "@/components/shared/FormFooter";
 import { SearchSelect } from "@/components/shared/SearchSelect";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -204,9 +205,11 @@ export function PurchaseForm({
       </div>
 
       <FormError message={formError} />
-      <Button type="submit" size="lg" disabled={create.isPending}>
-        {create.isPending ? t("enCours") : t("enregistrer")}
-      </Button>
+      <FormFooter>
+        <Button type="submit" size="lg" className="w-full" disabled={create.isPending}>
+          {create.isPending ? t("enCours") : t("enregistrer")}
+        </Button>
+      </FormFooter>
 
       <ProductSheet
         open={sheetOpen}

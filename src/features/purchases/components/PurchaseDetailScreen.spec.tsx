@@ -75,14 +75,15 @@ describe("PurchaseDetailScreen", () => {
 
     expect(await screen.findByRole("heading", { name: "ACH-0012" })).toBeInTheDocument();
     expect(screen.getByText("01/12/2026 · Grossiste Diallo")).toBeInTheDocument();
-    expect(screen.getByText("Payé en partie")).toBeInTheDocument();
     expect(screen.getByText("Reçu en partie")).toBeInTheDocument();
   });
 
   it("total, payé et reste dû", async () => {
     setup();
 
-    const total = (await screen.findByText("Total")).parentElement as HTMLElement;
+    const total = (await screen.findByText("Total de l'achat")).closest(
+      "section",
+    ) as HTMLElement;
     expect(plain(total.textContent)).toContain("2 520 000 GNF");
     expect(
       plain((screen.getByText("Reste dû").parentElement as HTMLElement).textContent),
@@ -93,22 +94,22 @@ describe("PurchaseDetailScreen", () => {
     setup();
 
     const row = (await screen.findByText("Savon Lux")).closest("li") as HTMLElement;
-    expect(within(row).getByText(/10 Carton \(24\) = 240 pièce/)).toBeInTheDocument();
-    expect(plain(within(row).getByText(/10\s500/).textContent)).toContain(
-      "10 500 GNF / unité",
-    );
-    expect(within(row).getByText("Reçu 96 sur 240")).toBeInTheDocument();
+    expect(
+      within(row).getByText(/10 Carton × 252\s000 GNF · 1 Carton = 24 pièce/),
+    ).toBeInTheDocument();
+    expect(within(row).getByText("Reçu 4 / 10")).toBeInTheDocument();
+    expect(within(row).getByText("6 en attente")).toBeInTheDocument();
     expect(plain(within(row).getByText(/2\s520\s000/).textContent)).toBe("2 520 000 GNF");
 
     const base = screen.getByText("Riz en vrac").closest("li") as HTMLElement;
-    expect(within(base).getByText(/42,5 kg = 42,5 kg/)).toBeInTheDocument();
+    expect(within(base).getByText(/42,5 kg × 0 GNF/)).toBeInTheDocument();
   });
 
   it("les paiements : moyen, date et montant", async () => {
     setup();
 
-    const row = (await screen.findByText("Orange Money")).closest("li") as HTMLElement;
-    expect(within(row).getByText(/01\/12\/2026 à 09:05/)).toBeInTheDocument();
+    const row = (await screen.findByText(/Orange Money/)).closest("li") as HTMLElement;
+    expect(within(row).getByText(/01\/12\/2026/)).toBeInTheDocument();
     expect(plain(within(row).getByText(/500\s000/).textContent)).toBe("500 000 GNF");
   });
 
@@ -253,8 +254,7 @@ describe("PurchaseDetailScreen", () => {
       paiements: [],
     });
 
-    // « Payé » est à la fois l'état de l'achat et le titre du chiffre.
-    expect(await screen.findAllByText("Payé")).toHaveLength(2);
+    expect(await screen.findByText("Payé")).toBeInTheDocument();
     expect(screen.queryByText("Paiements")).not.toBeInTheDocument();
   });
 

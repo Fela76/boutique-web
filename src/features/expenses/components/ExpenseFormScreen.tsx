@@ -13,7 +13,7 @@ export function ExpenseFormScreen({ id }: { id?: string }) {
   const header = (
     <ScreenHeader
       title={id === undefined ? t("titreNouveau") : t("titreModifier")}
-      backHref={id === undefined ? "/depenses" : `/depenses/${id}`}
+      closeHref={id === undefined ? "/depenses" : `/depenses/${id}`}
     />
   );
 

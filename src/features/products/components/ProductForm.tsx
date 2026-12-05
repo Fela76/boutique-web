@@ -1,16 +1,20 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
+import { ScanLine, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { CameraScanner } from "@/components/shared/CameraScanner";
 import { FormError } from "@/components/shared/FormError";
+import { FormFooter } from "@/components/shared/FormFooter";
+import { FormSection } from "@/components/shared/FormSection";
 import { SearchSelect } from "@/components/shared/SearchSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { isApiError } from "@/lib/api/errors";
+import { cn } from "@/lib/utils";
 import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import type { Packaging, Product } from "../api/schemas";
@@ -80,6 +84,7 @@ export function ProductForm({
   const [formError, setFormError] = useState<string | null>(notice);
   const [saving, setSaving] = useState(false);
   const [wantInternalCode, setWantInternalCode] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const generateCode = useGenerateInternalCode();
 
   const units = useUnits();
@@ -211,165 +216,142 @@ export function ProductForm({
     <form
       onSubmit={(event) => void onSubmit(event)}
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-3.5"
     >
       <FormError message={formError} />
-      <Field label={t("nom")} id="nom" error={fieldMessage("nom")}>
-        <Input
-          id="nom"
-          autoComplete="off"
-          aria-invalid={form.formState.errors.nom !== undefined}
-          {...form.register("nom")}
-        />
-      </Field>
-
-      <ProductImageField
-        value={imageUrl}
-        onChange={(url) => form.setValue("imageUrl", url, { shouldDirty: true })}
-      />
-
-      {isEdit ? (
-        <div className="flex flex-col gap-1">
-          <span className="text-sm font-medium">{t("unite")}</span>
-          <p className="min-h-11 rounded-[14px] bg-muted px-3 py-2.5">
-            {product.unite.nom}
-          </p>
-          <p className="text-xs text-muted-foreground">{t("uniteFixe")}</p>
-        </div>
-      ) : (
-        <div>
-          <SearchSelect
-            label={t("unite")}
-            placeholder={t("unitePlaceholder")}
-            options={(units.data ?? [])
-              .filter((u) => u.actif)
-              .map((u) => ({ id: u.id, label: u.nom }))}
-            value={unitId === "" ? null : unitId}
-            onChange={(id) => form.setValue("unitId", id ?? "", { shouldDirty: true })}
-            onCreate={async (nom) => {
-              const created = await createUnit.mutateAsync(nom);
-              return { id: created.id, label: created.nom };
-            }}
-            invalid={form.formState.errors.unitId !== undefined}
+      <FormSection>
+        <Field label={t("nom")} id="nom" error={fieldMessage("nom")}>
+          <Input
+            id="nom"
+            autoComplete="off"
+            placeholder={t("nomExemple")}
+            aria-invalid={form.formState.errors.nom !== undefined}
+            {...form.register("nom")}
           />
-          <FormError message={fieldMessage("unitId")} />
-        </div>
-      )}
+        </Field>
 
-      <SearchSelect
-        label={t("categorie")}
-        placeholder={t("categoriePlaceholder")}
-        clearLabel={t("categorieRetirer")}
-        options={(categories.data ?? [])
-          .filter((c) => c.actif || c.id === categoryId)
-          .map((c) => ({ id: c.id, label: c.nom }))}
-        value={categoryId}
-        onChange={(id) => form.setValue("categoryId", id, { shouldDirty: true })}
-        onCreate={async (nom) => {
-          const created = await createCategory.mutateAsync(nom);
-          return { id: created.id, label: created.nom };
-        }}
-      />
+        <ProductImageField
+          value={imageUrl}
+          onChange={(url) => form.setValue("imageUrl", url, { shouldDirty: true })}
+        />
 
-      {canManageSuppliers ? (
+        {isEdit ? (
+          <div className="flex flex-col gap-1">
+            <span className="text-sm font-medium">{t("unite")}</span>
+            <p className="min-h-11 rounded-[14px] bg-muted px-3 py-2.5">
+              {product.unite.nom}
+            </p>
+            <p className="text-xs text-muted-foreground">{t("uniteFixe")}</p>
+          </div>
+        ) : (
+          <div>
+            <SearchSelect
+              label={t("unite")}
+              placeholder={t("unitePlaceholder")}
+              options={(units.data ?? [])
+                .filter((u) => u.actif)
+                .map((u) => ({ id: u.id, label: u.nom }))}
+              value={unitId === "" ? null : unitId}
+              onChange={(id) => form.setValue("unitId", id ?? "", { shouldDirty: true })}
+              onCreate={async (nom) => {
+                const created = await createUnit.mutateAsync(nom);
+                return { id: created.id, label: created.nom };
+              }}
+              invalid={form.formState.errors.unitId !== undefined}
+            />
+            <FormError message={fieldMessage("unitId")} />
+          </div>
+        )}
+
         <SearchSelect
-          label={t("fournisseur")}
-          placeholder={t("fournisseurPlaceholder")}
-          clearLabel={t("fournisseurRetirer")}
-          options={(suppliers.data ?? [])
-            .filter((s) => s.actif || s.id === supplierId)
-            .map((s) => ({ id: s.id, label: s.nom }))}
-          value={supplierId}
-          onChange={(id) => form.setValue("supplierId", id, { shouldDirty: true })}
+          label={t("categorie")}
+          placeholder={t("categoriePlaceholder")}
+          clearLabel={t("categorieRetirer")}
+          options={(categories.data ?? [])
+            .filter((c) => c.actif || c.id === categoryId)
+            .map((c) => ({ id: c.id, label: c.nom }))}
+          value={categoryId}
+          onChange={(id) => form.setValue("categoryId", id, { shouldDirty: true })}
           onCreate={async (nom) => {
-            const created = await createSupplier.mutateAsync(nom);
+            const created = await createCategory.mutateAsync(nom);
             return { id: created.id, label: created.nom };
           }}
         />
-      ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t("prixVente")} id="prixVente" error={fieldMessage("prixVente")}>
-          <Input
-            id="prixVente"
-            inputMode="numeric"
-            aria-invalid={form.formState.errors.prixVente !== undefined}
-            {...form.register("prixVente")}
+        {canManageSuppliers ? (
+          <SearchSelect
+            label={t("fournisseur")}
+            placeholder={t("fournisseurPlaceholder")}
+            clearLabel={t("fournisseurRetirer")}
+            options={(suppliers.data ?? [])
+              .filter((s) => s.actif || s.id === supplierId)
+              .map((s) => ({ id: s.id, label: s.nom }))}
+            value={supplierId}
+            onChange={(id) => form.setValue("supplierId", id, { shouldDirty: true })}
+            onCreate={async (nom) => {
+              const created = await createSupplier.mutateAsync(nom);
+              return { id: created.id, label: created.nom };
+            }}
           />
-        </Field>
-        {showPurchasePrice ? (
-          <Field label={t("prixAchat")} id="prixAchat" error={fieldMessage("prixAchat")}>
+        ) : null}
+      </FormSection>
+
+      <FormSection>
+        <div className="grid grid-cols-2 gap-3.5">
+          <Field label={t("prixVente")} id="prixVente" error={fieldMessage("prixVente")}>
             <Input
-              id="prixAchat"
+              id="prixVente"
               inputMode="numeric"
-              aria-invalid={form.formState.errors.prixAchat !== undefined}
-              {...form.register("prixAchat")}
+              placeholder={t("montantPlaceholder")}
+              aria-invalid={form.formState.errors.prixVente !== undefined}
+              {...form.register("prixVente")}
             />
           </Field>
+          {showPurchasePrice ? (
+            <Field
+              label={t("prixAchat")}
+              id="prixAchat"
+              error={fieldMessage("prixAchat")}
+            >
+              <Input
+                id="prixAchat"
+                inputMode="numeric"
+                placeholder={t("montantPlaceholder")}
+                aria-invalid={form.formState.errors.prixAchat !== undefined}
+                {...form.register("prixAchat")}
+              />
+            </Field>
+          ) : null}
+        </div>
+        {sellsBelowPurchase({ prixVente, prixAchat }) ? (
+          <p
+            role="status"
+            className="flex items-start gap-2 rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
+          >
+            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+            {t("avertissementMarge")}
+          </p>
         ) : null}
-      </div>
-      {sellsBelowPurchase({ prixVente, prixAchat }) ? (
-        <p
-          role="status"
-          className="flex items-start gap-2 rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
-        >
-          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {t("avertissementMarge")}
-        </p>
-      ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t("seuil")} id="seuilAlerte" error={fieldMessage("seuilAlerte")}>
-          <Input
-            id="seuilAlerte"
-            inputMode="decimal"
-            aria-invalid={form.formState.errors.seuilAlerte !== undefined}
-            {...form.register("seuilAlerte")}
-          />
-        </Field>
-        <Field
-          label={t("peremption")}
-          id="datePeremption"
-          error={fieldMessage("datePeremption")}
-        >
-          <Input id="datePeremption" type="date" {...form.register("datePeremption")} />
-        </Field>
-      </div>
-
-      <Field
-        label={t("codeBarres")}
-        id="codeBarres"
-        error={fieldMessage("codeBarres")}
-        hint={t("codeBarresAide")}
-      >
-        <Input
-          id="codeBarres"
-          autoComplete="off"
-          aria-invalid={form.formState.errors.codeBarres !== undefined}
-          {...form.register("codeBarres")}
-        />
-      </Field>
-      {isEdit && product.codeBarres === null && codeBarres.trim() === "" ? (
-        <Button
-          type="button"
-          variant="outline"
-          disabled={generateCode.isPending}
-          onClick={() => void generateInternalCode()}
-        >
-          {t("genererCode")}
-        </Button>
-      ) : null}
-      {!isEdit ? (
-        <label className="flex min-h-11 items-center gap-3">
-          <input
-            type="checkbox"
-            checked={wantInternalCode && codeBarres.trim() === ""}
-            disabled={codeBarres.trim() !== ""}
-            onChange={(event) => setWantInternalCode(event.target.checked)}
-          />
-          <span className="text-sm">{t("genererCodeApres")}</span>
-        </label>
-      ) : null}
+        <div className="grid grid-cols-2 gap-3.5">
+          <Field label={t("seuil")} id="seuilAlerte" error={fieldMessage("seuilAlerte")}>
+            <Input
+              id="seuilAlerte"
+              inputMode="decimal"
+              placeholder={t("seuilPlaceholder")}
+              aria-invalid={form.formState.errors.seuilAlerte !== undefined}
+              {...form.register("seuilAlerte")}
+            />
+          </Field>
+          <Field
+            label={t("peremption")}
+            id="datePeremption"
+            error={fieldMessage("datePeremption")}
+          >
+            <Input id="datePeremption" type="date" {...form.register("datePeremption")} />
+          </Field>
+        </div>
+      </FormSection>
 
       <PackagingEditor
         drafts={drafts}
@@ -378,9 +360,78 @@ export function ProductForm({
         unitName={unitName}
       />
 
-      <Button type="submit" size="lg" disabled={saving}>
-        {saving ? t("enregistrement") : t("enregistrer")}
-      </Button>
+      <FormSection>
+        <Field
+          label={t("codeBarres")}
+          id="codeBarres"
+          error={fieldMessage("codeBarres")}
+          hint={t("codeBarresAide")}
+        >
+          <Input
+            id="codeBarres"
+            autoComplete="off"
+            placeholder={t("codeBarresPlaceholder")}
+            className="font-mono tracking-wider"
+            aria-invalid={form.formState.errors.codeBarres !== undefined}
+            {...form.register("codeBarres")}
+          />
+        </Field>
+        {scanning ? (
+          <CameraScanner
+            onDetect={(code) => {
+              setScanning(false);
+              form.setValue("codeBarres", code, { shouldDirty: true });
+            }}
+          />
+        ) : null}
+        <div className="grid grid-cols-2 gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-12"
+            onClick={() => setScanning((open) => !open)}
+          >
+            <ScanLine className="size-[18px]" aria-hidden />
+            {scanning ? t("scannerFermer") : t("scanner")}
+          </Button>
+          {isEdit ? (
+            product.codeBarres === null && codeBarres.trim() === "" ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-12"
+                disabled={generateCode.isPending}
+                onClick={() => void generateInternalCode()}
+              >
+                {t("genererCode")}
+              </Button>
+            ) : (
+              <span />
+            )
+          ) : (
+            <label
+              className={cn(
+                "press flex min-h-12 cursor-pointer items-center justify-center rounded-full border border-border-strong bg-card px-3 text-center text-sm font-semibold has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:disabled]:opacity-50",
+              )}
+            >
+              <input
+                type="checkbox"
+                className="sr-only"
+                checked={wantInternalCode && codeBarres.trim() === ""}
+                disabled={codeBarres.trim() !== ""}
+                onChange={(event) => setWantInternalCode(event.target.checked)}
+              />
+              {t("genererCodeApres")}
+            </label>
+          )}
+        </div>
+      </FormSection>
+
+      <FormFooter>
+        <Button type="submit" size="lg" className="w-full" disabled={saving}>
+          {saving ? t("enregistrement") : t("enregistrer")}
+        </Button>
+      </FormFooter>
       {isEdit ? (
         <Button
           type="button"

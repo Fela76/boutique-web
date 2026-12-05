@@ -1,9 +1,9 @@
 "use client";
 
-import { MapPin, MessageCircle, Pencil, Phone, StickyNote } from "lucide-react";
+import { MapPin, MessageCircle, Pencil, ShoppingBag, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { FormError } from "@/components/shared/FormError";
 import { useToast } from "@/components/shared/Toast";
 import { PaymentSheet } from "@/components/shared/PaymentSheet";
@@ -22,15 +22,6 @@ import { initials } from "./CustomerRow";
 /** Lien WhatsApp vers le client : téléphone en chiffres seuls, message déjà écrit. */
 function reminderLink(phone: string, text: string): string {
   return `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
-}
-
-function Info({ icon: Icon, children }: { icon: typeof Phone; children: ReactNode }) {
-  return (
-    <li className="flex items-start gap-3 py-2 text-sm">
-      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-      <span className="min-w-0 break-words">{children}</span>
-    </li>
-  );
 }
 
 /** Le message d'un remboursement refusé : la dette exacte quand le serveur la donne (RG-19). */
@@ -103,7 +94,7 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
     <>
       <ScreenHeader title={t("titre")} backHref="/clients" />
       <div className="flex flex-col gap-4">
-        <Card className="flex flex-col items-center gap-4 p-5 text-center">
+        <Card className="flex flex-col items-center gap-3.5 p-5 text-center">
           <span
             aria-hidden
             className="flex size-[72px] items-center justify-center rounded-full bg-muted text-2xl font-bold text-primary"
@@ -120,6 +111,12 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
                 {customer.telephone}
               </a>
             ) : null}
+            {place !== "" ? (
+              <p className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
+                <MapPin className="size-3.5" aria-hidden />
+                {place}
+              </p>
+            ) : null}
             {customer.actif ? null : (
               <p className="mt-1">
                 <StatusBadge>{t("desactive")}</StatusBadge>
@@ -128,18 +125,15 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
           </div>
           <div
             className={cn(
-              "flex w-full flex-col gap-1 rounded-[18px] p-4",
+              "flex w-full flex-col gap-0.5 rounded-[16px] p-3.5",
               customer.dette > 0
                 ? "bg-destructive-muted text-destructive"
                 : "bg-success-muted text-success",
             )}
           >
             <p className="text-sm">{customer.dette > 0 ? t("resteAPayer") : t("doit")}</p>
-            <p className="text-[28px] font-extrabold tabular-nums">
+            <p className="text-[30px] font-extrabold leading-tight tabular-nums">
               {customer.dette > 0 ? formatGNF(customer.dette) : t("aJour")}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {t("ventes", { count: customer.ventes })}
             </p>
           </div>
           {customer.dette > 0 ? (
@@ -163,7 +157,7 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="press flex min-h-14 items-center justify-center gap-2 rounded-full bg-success-muted px-5 text-lg font-bold text-success"
+                  className="press flex min-h-14 items-center justify-center gap-2 rounded-full bg-success-muted px-5 text-base font-bold text-success"
                 >
                   <MessageCircle className="size-5" aria-hidden />
                   {t("rappel")}
@@ -171,41 +165,42 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
               ) : null}
             </div>
           ) : null}
-          {place !== "" || customer.observations !== null ? (
-            <ul className="w-full divide-y divide-border text-left">
-              {place !== "" ? <Info icon={MapPin}>{place}</Info> : null}
-              {customer.observations !== null ? (
-                <Info icon={StickyNote}>{customer.observations}</Info>
-              ) : null}
-            </ul>
-          ) : null}
         </Card>
+
+        <FormError message={error} />
+        <div className="grid grid-cols-2 gap-2.5">
+          <Link
+            href={`/clients/${customer.id}/modifier`}
+            className="press flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card font-semibold shadow-card"
+          >
+            <Pencil className="size-4" aria-hidden />
+            {t("modifier")}
+          </Link>
+          <button
+            type="button"
+            disabled={update.isPending}
+            onClick={toggleActive}
+            className={cn(
+              "press min-h-12 rounded-full border border-border bg-card font-semibold shadow-card disabled:opacity-50",
+              customer.actif && "text-destructive",
+            )}
+          >
+            {customer.actif ? t("desactiver") : t("reactiver")}
+          </button>
+        </div>
+
+        {customer.observations !== null ? (
+          <section className="rounded-card border border-border bg-card p-3.5 shadow-card">
+            <h3 className="text-xs text-muted-foreground">{t("observations")}</h3>
+            <p className="mt-0.5 text-[15px]">{customer.observations}</p>
+          </section>
+        ) : null}
 
         {refund !== null ? (
           <RefundReceipt result={refund} customer={customer.nom} />
         ) : null}
 
         <History customer={customer} />
-
-        <FormError message={error} />
-        <div className="flex gap-2.5">
-          <Link
-            href={`/clients/${customer.id}/modifier`}
-            className="press flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-border-strong bg-card font-bold"
-          >
-            <Pencil className="size-4" aria-hidden />
-            {t("modifier")}
-          </Link>
-          <Button
-            type="button"
-            variant="outline"
-            className={cn("flex-1", customer.actif && "text-destructive")}
-            disabled={update.isPending}
-            onClick={toggleActive}
-          >
-            {customer.actif ? t("desactiver") : t("reactiver")}
-          </Button>
-        </div>
         <p className="text-center text-xs text-muted-foreground">{t("jamaisSupprime")}</p>
       </div>
       <PaymentSheet
@@ -235,70 +230,87 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
   );
 }
 
+/** Une ligne de l'historique : une vente (ce qui est resté à payer) ou un remboursement. */
+interface HistoryEntry {
+  key: string;
+  at: string;
+  title: string;
+  note: string | null;
+  amount: string;
+  tone: "sale" | "refund" | "cancelled";
+}
+
+/** « Historique » du design : ventes et remboursements mêlés, le plus récent d'abord. */
 function History({ customer }: { customer: CustomerDetail }) {
   const t = useTranslations("clients.fiche");
   const tPay = useTranslations("paiement");
+  const bare = (value: number): string => formatGNF(value).replace(/\s?GNF$/, "");
+  const entries: HistoryEntry[] = [
+    ...customer.ventesRecentes.map((sale): HistoryEntry => ({
+      key: `s-${sale.id}`,
+      at: sale.occurredAt,
+      title: t("vente", { numero: sale.numero }),
+      note: sale.statut === "ANNULEE" ? t("annulee") : null,
+      amount: sale.resteDu > 0 ? `+${bare(sale.resteDu)}` : bare(sale.total),
+      tone: sale.statut === "ANNULEE" ? "cancelled" : "sale",
+    })),
+    ...customer.paiements.map((payment): HistoryEntry => ({
+      key: `p-${payment.id}`,
+      at: payment.occurredAt,
+      title: t("remboursement", { moyen: tPay(`moyens.${payment.moyen}`) }),
+      note: null,
+      amount: `−${bare(payment.montant)}`,
+      tone: "refund",
+    })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+
   return (
-    <>
-      <section aria-labelledby="ventes-titre" className="flex flex-col gap-2">
-        <h3 id="ventes-titre" className="font-semibold">
-          {t("ventesRecentes")}
-        </h3>
-        {customer.ventesRecentes.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("aucuneVente")}</p>
-        ) : (
-          <ul className="divide-y divide-border">
-            {customer.ventesRecentes.map((sale) => (
-              <li
-                key={sale.id}
-                className="flex items-center justify-between gap-3 py-2 text-sm"
+    <section aria-labelledby="historique-titre" className="flex flex-col gap-2">
+      <h3 id="historique-titre" className="px-1 text-base font-bold">
+        {t("historique")}
+      </h3>
+      {entries.length === 0 ? (
+        <p className="px-1 text-sm text-muted-foreground">{t("aucuneVente")}</p>
+      ) : (
+        <ul className="divide-y divide-border rounded-card border border-border bg-card px-3.5 shadow-card">
+          {entries.map((entry) => (
+            <li key={entry.key} className="flex min-h-16 items-center gap-3 py-3">
+              <span
+                aria-hidden
+                className={cn(
+                  "flex size-10 shrink-0 items-center justify-center rounded-[12px]",
+                  entry.tone === "refund"
+                    ? "bg-success-muted text-success"
+                    : "bg-muted text-muted-foreground",
+                )}
               >
-                <span>
-                  <span className="block font-semibold">{sale.numero}</span>
-                  <span className="text-muted-foreground">
-                    {formatDateTime(sale.occurredAt)}
-                  </span>
+                {entry.tone === "refund" ? (
+                  <Wallet className="size-5" />
+                ) : (
+                  <ShoppingBag className="size-5" />
+                )}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{entry.title}</span>
+                <span className="block truncate text-[13px] text-muted-foreground">
+                  {[formatDateTime(entry.at), entry.note]
+                    .filter((part): part is string => part !== null)
+                    .join(" · ")}
                 </span>
-                <span className="flex flex-col items-end gap-1">
-                  <span className="tabular-nums">{formatGNF(sale.total)}</span>
-                  {sale.statut === "ANNULEE" ? (
-                    <StatusBadge>{t("annulee")}</StatusBadge>
-                  ) : sale.resteDu > 0 ? (
-                    <span className="text-xs text-destructive tabular-nums">
-                      {t("resteSurVente", { montant: formatGNF(sale.resteDu) })}
-                    </span>
-                  ) : null}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      {customer.paiements.length > 0 ? (
-        <section aria-labelledby="remb-titre" className="flex flex-col gap-2">
-          <h3 id="remb-titre" className="font-semibold">
-            {t("remboursements")}
-          </h3>
-          <ul className="divide-y divide-border">
-            {customer.paiements.map((payment) => (
-              <li
-                key={payment.id}
-                className="flex items-center justify-between gap-3 py-2 text-sm"
+              </span>
+              <span
+                className={cn(
+                  "shrink-0 font-bold tabular-nums",
+                  entry.tone === "refund" && "text-success",
+                  entry.tone === "cancelled" && "text-muted-foreground line-through",
+                )}
               >
-                <span>
-                  <span className="block font-semibold">
-                    {tPay(`moyens.${payment.moyen}`)}
-                  </span>
-                  <span className="text-muted-foreground">
-                    {formatDateTime(payment.occurredAt)}
-                  </span>
-                </span>
-                <span className="tabular-nums">{formatGNF(payment.montant)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-    </>
+                {entry.amount}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

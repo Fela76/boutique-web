@@ -6,6 +6,7 @@ import { parseAsString, useQueryStates } from "nuqs";
 import { useState, type FormEvent } from "react";
 import { ChoiceChips } from "@/components/shared/ChoiceChips";
 import { FormError } from "@/components/shared/FormError";
+import { FormFooter } from "@/components/shared/FormFooter";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -96,7 +97,7 @@ export function ExitScreen() {
 
   return (
     <>
-      <ScreenHeader title={t("titre")} backHref="/stock/mouvements" />
+      <ScreenHeader title={t("titre")} closeHref="/stock/mouvements" />
       <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
         <ProductPicker
           value={product}
@@ -166,9 +167,11 @@ export function ExitScreen() {
           </p>
         ) : null}
         <FormError message={error} />
-        <Button type="submit" size="lg" disabled={exit.isPending}>
-          {exit.isPending ? t("enCours") : t("enregistrer")}
-        </Button>
+        <FormFooter>
+          <Button type="submit" size="lg" className="w-full" disabled={exit.isPending}>
+            {exit.isPending ? t("enCours") : t("enregistrer")}
+          </Button>
+        </FormFooter>
       </form>
     </>
   );

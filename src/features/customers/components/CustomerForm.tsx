@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { FormError } from "@/components/shared/FormError";
+import { FormFooter } from "@/components/shared/FormFooter";
+import { FormSection } from "@/components/shared/FormSection";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -88,61 +90,65 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-      <Field label={t("nom")} id="customer-nom" error={message("nom")}>
-        <Input
-          id="customer-nom"
-          autoFocus={customer === undefined}
-          value={values.nom}
-          maxLength={120}
-          aria-invalid={errors.nom !== undefined}
-          onChange={set("nom")}
-        />
-      </Field>
-      <Field label={t("telephone")} id="customer-telephone">
-        <Input
-          id="customer-telephone"
-          inputMode="tel"
-          value={values.telephone}
-          maxLength={30}
-          onChange={set("telephone")}
-        />
-        {duplicate !== undefined ? (
-          <p
-            role="status"
-            className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
-          >
-            {t("doublonTelephone", { nom: duplicate.nom })}
-          </p>
-        ) : null}
-      </Field>
-      <Field label={t("quartier")} id="customer-quartier">
-        <Input
-          id="customer-quartier"
-          value={values.quartier}
-          maxLength={120}
-          onChange={set("quartier")}
-        />
-      </Field>
-      <Field label={t("adresse")} id="customer-adresse">
-        <Input
-          id="customer-adresse"
-          value={values.adresse}
-          maxLength={250}
-          onChange={set("adresse")}
-        />
-      </Field>
-      <Field label={t("observations")} id="customer-observations">
-        <Input
-          id="customer-observations"
-          value={values.observations}
-          maxLength={500}
-          onChange={set("observations")}
-        />
-      </Field>
+      <FormSection>
+        <Field label={t("nom")} id="customer-nom" error={message("nom")}>
+          <Input
+            id="customer-nom"
+            autoFocus={customer === undefined}
+            value={values.nom}
+            maxLength={120}
+            aria-invalid={errors.nom !== undefined}
+            onChange={set("nom")}
+          />
+        </Field>
+        <Field label={t("telephone")} id="customer-telephone">
+          <Input
+            id="customer-telephone"
+            inputMode="tel"
+            value={values.telephone}
+            maxLength={30}
+            onChange={set("telephone")}
+          />
+          {duplicate !== undefined ? (
+            <p
+              role="status"
+              className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
+            >
+              {t("doublonTelephone", { nom: duplicate.nom })}
+            </p>
+          ) : null}
+        </Field>
+        <Field label={t("quartier")} id="customer-quartier">
+          <Input
+            id="customer-quartier"
+            value={values.quartier}
+            maxLength={120}
+            onChange={set("quartier")}
+          />
+        </Field>
+        <Field label={t("adresse")} id="customer-adresse">
+          <Input
+            id="customer-adresse"
+            value={values.adresse}
+            maxLength={250}
+            onChange={set("adresse")}
+          />
+        </Field>
+        <Field label={t("observations")} id="customer-observations">
+          <Input
+            id="customer-observations"
+            value={values.observations}
+            maxLength={500}
+            onChange={set("observations")}
+          />
+        </Field>
+      </FormSection>
       <FormError message={formError} />
-      <Button type="submit" size="lg" disabled={saving}>
-        {saving ? t("enCours") : customer === undefined ? t("creer") : t("enregistrer")}
-      </Button>
+      <FormFooter>
+        <Button type="submit" size="lg" className="w-full" disabled={saving}>
+          {saving ? t("enCours") : customer === undefined ? t("creer") : t("enregistrer")}
+        </Button>
+      </FormFooter>
     </form>
   );
 }

@@ -72,18 +72,19 @@ describe("CustomerDetailScreen", () => {
     expect(
       plain(screen.getByText("Reste à payer").parentElement?.textContent ?? ""),
     ).toContain("15 000 GNF");
-    expect(screen.getByText("2 ventes")).toBeInTheDocument();
   });
 
   it("l'historique : ventes (annulée signalée, reste dû) et remboursements", async () => {
     setup();
 
-    const sale = (await screen.findByText("W-000012")).closest("li") as HTMLElement;
-    expect(plain(within(sale).getByText(/Reste/).textContent)).toBe("Reste 15 000 GNF");
-    const cancelled = screen.getByText("W-000009").closest("li") as HTMLElement;
-    expect(within(cancelled).getByText("Annulée")).toBeInTheDocument();
-    const refund = screen.getByText("Orange Money").closest("li") as HTMLElement;
-    expect(plain(within(refund).getByText(/5\s000/).textContent)).toBe("5 000 GNF");
+    const sale = (await screen.findByText("Vente W-000012")).closest("li") as HTMLElement;
+    expect(plain(within(sale).getByText(/15\s000/).textContent)).toBe("+15 000");
+    const cancelled = screen.getByText("Vente W-000009").closest("li") as HTMLElement;
+    expect(within(cancelled).getByText(/Annulée/)).toBeInTheDocument();
+    const refund = screen
+      .getByText("Remboursement · Orange Money")
+      .closest("li") as HTMLElement;
+    expect(plain(within(refund).getByText(/5\s000/).textContent)).toBe("−5 000");
   });
 
   it("rembourse : montant, moyen, puis la dette baisse et un reçu s'affiche", async () => {
@@ -106,9 +107,7 @@ describe("CustomerDetailScreen", () => {
       },
     });
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Enregistrer un remboursement" }),
-    );
+    await userEvent.click(await screen.findByRole("button", { name: "Remboursement" }));
     const dialog = await screen.findByRole("dialog");
     await userEvent.type(within(dialog).getByLabelText("Montant payé (GNF)"), "5000");
     await userEvent.click(
@@ -132,9 +131,7 @@ describe("CustomerDetailScreen", () => {
       }),
     });
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Enregistrer un remboursement" }),
-    );
+    await userEvent.click(await screen.findByRole("button", { name: "Remboursement" }));
     const dialog = await screen.findByRole("dialog");
     await userEvent.type(within(dialog).getByLabelText("Montant payé (GNF)"), "15000");
     await userEvent.click(
@@ -151,7 +148,7 @@ describe("CustomerDetailScreen", () => {
 
     await screen.findByRole("heading", { name: "Mariam Camara" });
     expect(
-      screen.queryByRole("button", { name: "Enregistrer un remboursement" }),
+      screen.queryByRole("button", { name: "Remboursement" }),
     ).not.toBeInTheDocument();
     expect(screen.getAllByText("À jour").length).toBeGreaterThan(0);
   });

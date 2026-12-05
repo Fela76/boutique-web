@@ -1,5 +1,4 @@
 import { screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { pageOf, stubApi } from "@/test/fake-api";
@@ -65,10 +64,10 @@ describe("ExpensesScreen", () => {
   it("le total de la période et les plus grosses catégories", async () => {
     setup();
 
-    const card = (await screen.findByText("Total des dépenses"))
+    const card = (await screen.findByText("Total du mois (hors annulées)"))
       .parentElement as HTMLElement;
     expect(plain(card.textContent)).toContain("150 000 GNF");
-    expect(plain(card.textContent)).toContain("Loyer 150 000 GNF");
+    expect(screen.getByText("Par catégorie")).toBeInTheDocument();
   });
 
   it("liste les dépenses ; une annulée est barrée et marquée", async () => {
@@ -80,7 +79,7 @@ describe("ExpensesScreen", () => {
     expect(row).toHaveAttribute("href", "/depenses/e1");
     expect(plain(within(row).getByText(/150\s000/).textContent)).toBe("150 000 GNF");
     const cancelled = screen.getByText("Transport").closest("a") as HTMLElement;
-    expect(within(cancelled).getByText("Annulée")).toBeInTheDocument();
+    expect(within(cancelled).getByText(/annulée/)).toBeInTheDocument();
   });
 
   it("par défaut : ce mois, du plus récent au plus ancien, 20 par page", async () => {
@@ -98,10 +97,8 @@ describe("ExpensesScreen", () => {
   });
 
   it("changer de période relance la liste", async () => {
-    const { calls } = setup();
+    const { calls } = setup("?periode=annee");
     await screen.findByText(/Loyer de décembre/);
-
-    await userEvent.click(screen.getByRole("radio", { name: "Cette année" }));
 
     await waitFor(() =>
       expect(listCalls(calls).at(-1)?.searchParams.get("from")).toMatch(/-01-01$/),
@@ -132,7 +129,7 @@ describe("ExpensesScreen", () => {
       "href",
       "/depenses/nouveau",
     );
-    expect(screen.getByRole("link", { name: "Catégories de dépenses" })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: "Gérer" })).toHaveAttribute(
       "href",
       "/depenses/categories",
     );

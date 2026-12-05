@@ -83,7 +83,7 @@ describe("SupplierForm", () => {
   it("refuse un e-mail invalide", async () => {
     const { calls } = setup();
     await userEvent.type(screen.getByLabelText("Nom de l'entreprise *"), "Diallo");
-    await userEvent.type(screen.getByLabelText("E-mail"), "pas-un-email");
+    await userEvent.type(screen.getByLabelText("E-mail (facultatif)"), "pas-un-email");
 
     await userEvent.click(screen.getByRole("button", { name: "Créer le fournisseur" }));
 

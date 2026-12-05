@@ -47,6 +47,7 @@ export const keys = {
     summary: () => [...keys.suppliers.all, "summary"] as const,
     phone: (digits: string) => [...keys.suppliers.all, "phone", digits] as const,
     choices: () => [...keys.suppliers.all, "choices"] as const,
+    purchases: (id: string) => [...keys.suppliers.all, "purchases", id] as const,
   },
   sales: {
     all: ["sales"] as const,

@@ -32,32 +32,36 @@ export function PurchaseRow({ purchase }: { purchase: PurchaseSummary }) {
       href={`/achats/${purchase.id}`}
       className="flex min-h-16 items-center gap-3 py-3"
     >
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">
-          {purchase.numero} · {formatDate(purchase.date)}
-        </span>
-        <span className="block truncate text-sm text-muted-foreground">
-          {supplierLabel(purchase, t("fournisseurNonPrecise"))} ·{" "}
-          {t("produits", { count: purchase.produits })}
-        </span>
-        <span className="mt-1 flex flex-wrap gap-1.5">
-          <StatusBadge tone={PAYMENT_TONES[purchase.statutPaiement]}>
-            {t(`paiement.${purchase.statutPaiement}`)}
-          </StatusBadge>
-          <StatusBadge tone={RECEPTION_TONES[purchase.statutReception]}>
-            {t(`reception.${purchase.statutReception}`)}
-          </StatusBadge>
-        </span>
-      </span>
-      <span className="flex shrink-0 flex-col items-end">
-        <span className="text-sm font-bold tabular-nums">
-          {formatGNF(purchase.totalMarchandise)}
-        </span>
-        {purchase.resteDu > 0 ? (
-          <span className="text-xs font-semibold text-destructive tabular-nums">
-            {t("reste", { montant: formatGNF(purchase.resteDu) })}
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex items-baseline justify-between gap-3">
+          <span className="min-w-0 truncate text-[15px] font-bold">
+            {supplierLabel(purchase, t("fournisseurNonPrecise"))}
           </span>
-        ) : null}
+          <span className="shrink-0 text-[15px] font-bold tabular-nums">
+            {formatGNF(purchase.totalMarchandise)}
+          </span>
+        </span>
+        <span className="flex items-baseline justify-between gap-3 text-sm text-muted-foreground">
+          <span className="truncate">{t("produits", { count: purchase.produits })}</span>
+          {purchase.resteDu > 0 ? (
+            <span className="shrink-0 text-xs font-semibold text-destructive tabular-nums">
+              {t("reste", { montant: formatGNF(purchase.resteDu) })}
+            </span>
+          ) : null}
+        </span>
+        <span className="mt-0.5 flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-xs text-subtle">
+            {purchase.numero} · {formatDate(purchase.date)}
+          </span>
+          <span className="flex shrink-0 gap-1.5">
+            <StatusBadge tone={RECEPTION_TONES[purchase.statutReception]}>
+              {t(`reception.${purchase.statutReception}`)}
+            </StatusBadge>
+            <StatusBadge tone={PAYMENT_TONES[purchase.statutPaiement]}>
+              {t(`paiement.${purchase.statutPaiement}`)}
+            </StatusBadge>
+          </span>
+        </span>
       </span>
     </Link>
   );

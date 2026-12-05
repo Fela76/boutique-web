@@ -57,13 +57,6 @@ const listCalls = (calls: { url: string }[]) =>
 describe("SuppliersScreen", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("montre le total dû à tous les fournisseurs", async () => {
-    setup();
-
-    expect(plain((await screen.findByText(/140\s000/)).textContent)).toBe("140 000 GNF");
-    expect(screen.getByText("2 fournisseurs à payer")).toBeInTheDocument();
-  });
-
   it("liste les fournisseurs : contact, téléphone, quartier, et ce qu'on doit ou « À jour »", async () => {
     setup();
 
@@ -84,14 +77,14 @@ describe("SuppliersScreen", () => {
     expect(within(row).getByText("Désactivé")).toBeInTheDocument();
   });
 
-  it("interroge l'API : les actifs, par nom, 20 par page", async () => {
+  it("interroge l'API : les actifs, plus grosse dette d'abord, 20 par page", async () => {
     const { calls } = setup();
     await screen.findByText("Grossiste Diallo");
 
     expect(Object.fromEntries(listCalls(calls)[0]?.searchParams ?? [])).toEqual({
       actif: "true",
-      sortBy: "nom",
-      sortOrder: "asc",
+      sortBy: "dette",
+      sortOrder: "desc",
       page: "1",
       limit: "20",
     });

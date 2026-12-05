@@ -1,4 +1,12 @@
-import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ClipboardList,
+  Pencil,
+  ShoppingBag,
+  Truck,
+  Undo2,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { formatDateTime } from "@/lib/format";
@@ -12,16 +20,32 @@ const TONE_CLASSES = {
   neutral: { icon: "bg-muted text-foreground", text: "text-foreground" },
 } as const;
 
+/** Une icône par type de mouvement, comme dans le design. */
+const TYPE_ICONS: Record<Movement["type"], LucideIcon> = {
+  VENTE: ShoppingBag,
+  ANNULATION_VENTE: Undo2,
+  RECEPTION: Truck,
+  SORTIE: ArrowDownToLine,
+  CORRECTION: Pencil,
+  INVENTAIRE: ClipboardList,
+  ANNULATION_MOUVEMENT: Undo2,
+};
+
 /** Ligne de la liste Mouvements : produit, type, qui et quand, quantité signée. */
 export function MovementRow({ movement }: { movement: Movement }) {
   const t = useTranslations("stock.mouvements");
   const tone = TONE_CLASSES[quantityTone(movement.type, movement.quantite)];
-  const Icon = movement.quantite > 0 ? ArrowDownLeft : ArrowUpRight;
+  const Icon = TYPE_ICONS[movement.type];
+  const what = [
+    t(`type.${movement.type}`),
+    movement.motif === null ? null : t(`motif.${movement.motif}`),
+    movement.annuleParId !== null ? t("annule") : null,
+  ].filter((part): part is string => part !== null);
   const details = [
     formatDateTime(movement.occurredAt),
     movement.utilisateur.nom,
-    movement.motif === null ? null : t(`motif.${movement.motif}`),
-  ].filter((part): part is string => part !== null);
+    movement.precision,
+  ].filter((part): part is string => part !== null && part !== "");
 
   return (
     <Link
@@ -40,8 +64,7 @@ export function MovementRow({ movement }: { movement: Movement }) {
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{movement.produit.nom}</span>
         <span className="block truncate text-sm text-muted-foreground">
-          {t(`type.${movement.type}`)}
-          {movement.annuleParId !== null ? ` · ${t("annule")}` : ""}
+          {what.join(" · ")}
         </span>
         <span className="block truncate text-xs text-muted-foreground">
           {details.join(" · ")}

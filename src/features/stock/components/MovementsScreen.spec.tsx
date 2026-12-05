@@ -72,15 +72,16 @@ describe("MovementsScreen", () => {
 
     const row = (await screen.findByText("Savon Lux")).closest("a") as HTMLElement;
     expect(row).toHaveAttribute("href", "/stock/mouvements/m1");
-    expect(within(row).getByText("Sortie hors vente")).toBeInTheDocument();
+    expect(
+      within(row).getByText("Sortie hors vente · Produit endommagé"),
+    ).toBeInTheDocument();
     expect(within(row).getByText(/Fodé/)).toBeInTheDocument();
-    expect(within(row).getByText(/Produit endommagé/)).toBeInTheDocument();
     expect(within(row).getByText("−3")).toBeInTheDocument();
 
     const receptionRow = screen.getByText("Riz en vrac").closest("a") as HTMLElement;
     expect(within(receptionRow).getByText("Réception achat")).toBeInTheDocument();
     expect(within(receptionRow).getByText("+24")).toBeInTheDocument();
-    expect(screen.getByText("2 mouvements")).toBeInTheDocument();
+    expect(screen.getByText("Qui, quand, motif, référence")).toBeInTheDocument();
   });
 
   it("l'heure s'affiche à l'heure de Conakry", async () => {

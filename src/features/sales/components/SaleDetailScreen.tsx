@@ -6,7 +6,6 @@ import { useState, type FormEvent } from "react";
 import { FormError } from "@/components/shared/FormError";
 import { FullScreenSheet } from "@/components/shared/FullScreenSheet";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
-import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,7 +18,24 @@ import { cancelSaleLocally } from "@/lib/offline/offline-ops";
 import { useCancelSale, useSale } from "../api/queries";
 import type { Sale } from "../api/schemas";
 import { useToast } from "@/components/shared/Toast";
-import { ReceiptView } from "./ReceiptView";
+import { SaleDetailView } from "./SaleDetailView";
+
+/** « Annuler la vente » : la pilule rose du design. */
+const CANCEL_CLASS =
+  "press mt-1 flex min-h-12 w-full items-center justify-center rounded-full bg-destructive-muted text-[15px] font-bold text-destructive";
+
+/** « Mouvements de stock liés » : où retrouver ce que la vente a sorti du stock. */
+function LinkedMovements() {
+  const t = useTranslations("ventesJour.detail");
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="px-1 text-base font-bold">{t("mouvementsLies")}</h2>
+      <p className="rounded-card border border-border bg-card p-3.5 text-[13px] text-muted-foreground shadow-card">
+        {t("mouvementsLiesNote")}
+      </p>
+    </section>
+  );
+}
 
 const MIN_REASON = 3;
 
@@ -113,21 +129,24 @@ function Detail({ sale }: { sale: Sale }) {
           })}
         </p>
       ) : null}
-      <ReceiptView
-        sale={toReceiptSale(sale)}
-        seller={sale.vendeur}
-        numero={sale.numero}
-      />
-      {!cancelled && can(user, "sales.cancel") ? (
-        <Button
-          type="button"
-          variant="outline"
-          className="mx-auto mt-4 w-full max-w-sm border-destructive text-destructive"
-          onClick={() => setCancelling(true)}
-        >
-          {t("annuler")}
-        </Button>
-      ) : null}
+      <div className="flex flex-col gap-3.5">
+        <SaleDetailView
+          sale={toReceiptSale(sale)}
+          seller={sale.vendeur}
+          numero={sale.numero}
+          status={cancelled ? "annulee" : "synchronisee"}
+        />
+        <LinkedMovements />
+        {!cancelled && can(user, "sales.cancel") ? (
+          <button
+            type="button"
+            className={CANCEL_CLASS}
+            onClick={() => setCancelling(true)}
+          >
+            {t("annuler")}
+          </button>
+        ) : null}
+      </div>
       <CancelSheet
         id={sale.id}
         numero={sale.numero}
@@ -236,8 +255,8 @@ function LocalDetail({ sale }: { sale: LocalSale }) {
   return (
     <>
       <ScreenHeader title={t("titre")} backHref="/ventes" />
-      <p className="mb-3">
-        <StatusBadge tone="warning">{t("enAttente")}</StatusBadge>
+      <p className="mb-3 rounded-[14px] bg-warning-muted p-3 text-sm font-semibold text-warning">
+        {t("enAttente")}
       </p>
       {sale.annulee !== undefined ? (
         <p
@@ -251,17 +270,22 @@ function LocalDetail({ sale }: { sale: LocalSale }) {
           })}
         </p>
       ) : null}
-      <ReceiptView sale={sale} seller={null} />
-      {sale.annulee === undefined && can(user, "sales.cancel") ? (
-        <Button
-          type="button"
-          variant="outline"
-          className="mx-auto mt-4 w-full max-w-sm border-destructive text-destructive"
-          onClick={() => setCancelling(true)}
-        >
-          {t("annuler")}
-        </Button>
-      ) : null}
+      <div className="flex flex-col gap-3.5">
+        <SaleDetailView
+          sale={sale}
+          seller={null}
+          status={sale.annulee === undefined ? "enAttente" : "annulee"}
+        />
+        {sale.annulee === undefined && can(user, "sales.cancel") ? (
+          <button
+            type="button"
+            className={CANCEL_CLASS}
+            onClick={() => setCancelling(true)}
+          >
+            {t("annuler")}
+          </button>
+        ) : null}
+      </div>
       <CancelSheet
         id={sale.id}
         numero={sale.id.slice(0, 8).toUpperCase()}

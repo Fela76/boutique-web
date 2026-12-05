@@ -1,14 +1,16 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Check, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { FormError } from "@/components/shared/FormError";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { isApiError } from "@/lib/api/errors";
 import { useChangePassword } from "../api/useChangePassword";
 import { changePasswordFormSchema, type ChangePasswordForm } from "../api/schemas";
@@ -30,6 +32,14 @@ export function ChangePasswordScreen() {
     defaultValues: { motDePasseActuel: "", nouveauMotDePasse: "", confirmation: "" },
   });
 
+  const [next, confirm] = useWatch({
+    control: form.control,
+    name: ["nouveauMotDePasse", "confirmation"],
+  });
+  const checks = [
+    { key: "regleLongueur", ok: next.length >= 6 },
+    { key: "regleIdentiques", ok: next.length > 0 && next === confirm },
+  ] as const;
   const confirmationError = form.formState.errors.confirmation?.message;
   const fieldError =
     confirmationError === "differents"
@@ -49,34 +59,58 @@ export function ChangePasswordScreen() {
   });
 
   return (
-    <Card className="mx-auto w-full max-w-md rounded-[26px] p-6">
-      <CardTitle>{t("titre")}</CardTitle>
-      <p className="mt-2 text-muted-foreground">{t("explication")}</p>
-      <form
-        onSubmit={(e) => void onSubmit(e)}
-        className="mt-4 flex flex-col gap-4"
-        noValidate
+    <div className="mx-auto flex w-full max-w-md flex-col gap-4">
+      <span
+        aria-hidden
+        className="flex size-[60px] items-center justify-center rounded-[18px] bg-muted text-primary"
       >
-        {FIELDS.map((name) => (
-          <div key={name} className="flex flex-col gap-1.5">
-            <Label htmlFor={name}>{t(LABELS[name])}</Label>
-            <Input
-              variant="soft"
-              id={name}
-              type="password"
-              autoComplete={
-                name === "motDePasseActuel" ? "current-password" : "new-password"
-              }
-              aria-invalid={form.formState.errors[name] !== undefined}
-              {...form.register(name)}
-            />
-          </div>
-        ))}
-        <FormError message={fieldError ?? apiError} />
-        <Button type="submit" size="lg" disabled={change.isPending}>
-          {t("valider")}
-        </Button>
-      </form>
-    </Card>
+        <Lock className="size-6" />
+      </span>
+      <div>
+        <h1 className="text-[26px] font-bold leading-tight">{t("titre")}</h1>
+        <p className="mt-1 text-[15px] text-muted-foreground">{t("explication")}</p>
+      </div>
+      <Card className="rounded-card p-4">
+        <form
+          onSubmit={(e) => void onSubmit(e)}
+          className="flex flex-col gap-3.5"
+          noValidate
+        >
+          {FIELDS.map((name) => (
+            <div key={name} className="flex flex-col gap-1.5">
+              <Label htmlFor={name}>{t(LABELS[name])}</Label>
+              <Input
+                variant="soft"
+                id={name}
+                type="password"
+                autoComplete={
+                  name === "motDePasseActuel" ? "current-password" : "new-password"
+                }
+                aria-invalid={form.formState.errors[name] !== undefined}
+                {...form.register(name)}
+              />
+            </div>
+          ))}
+          <ul className="flex flex-col gap-1.5">
+            {checks.map(({ key, ok }) => (
+              <li
+                key={key}
+                className={cn(
+                  "flex items-center gap-2 text-sm",
+                  ok ? "font-semibold text-success" : "text-muted-foreground",
+                )}
+              >
+                <Check className="size-4" aria-hidden />
+                {t(key)}
+              </li>
+            ))}
+          </ul>
+          <FormError message={fieldError ?? apiError} />
+          <Button type="submit" size="lg" disabled={change.isPending}>
+            {t("valider")}
+          </Button>
+        </form>
+      </Card>
+    </div>
   );
 }
