@@ -23,6 +23,8 @@ interface FilterableListProps<T> {
   searchValue: string;
   onSearchChange: (value: string) => void;
   searchPlaceholder: string;
+  /** Bouton rond dans le champ de recherche (par exemple le scan). */
+  searchAction?: ReactNode;
   filterGroups: readonly FilterGroup[];
   filterValues: FilterValues;
   onFiltersChange: (values: FilterValues) => void;
@@ -64,6 +66,7 @@ export function FilterableList<T>(props: FilterableListProps<T>) {
             aria-label={props.searchPlaceholder}
             className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-subtle"
           />
+          {props.searchAction}
         </label>
         {props.filterGroups.length > 0 ? (
           <Button

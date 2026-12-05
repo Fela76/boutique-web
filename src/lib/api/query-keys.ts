@@ -102,5 +102,7 @@ export const keys = {
   },
   boutique: {
     current: () => ["boutique"] as const,
+    /** La fiche complète des Réglages (le reçu n'en lit que nom, adresse, téléphone). */
+    settings: () => ["boutique", "settings"] as const,
   },
 };

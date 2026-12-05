@@ -1,45 +1,101 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import {
+  ChevronRight,
+  KeyRound,
+  Tag,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { LogoutButton } from "@/components/shared/LogoutButton";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
-import { Card, CardTitle } from "@/components/ui/card";
 import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
-import { ThemeChoice } from "./ThemeChoice";
+import { useBoutique } from "../api/queries";
+import { DevicesList } from "./DevicesList";
+import { DiscountCeiling } from "./DiscountCeiling";
+import { ShopCard } from "./ShopCard";
+import { ThemeSwitchRow } from "./ThemeSwitchRow";
 
-const LINK_CLASS =
-  "press flex min-h-12 items-center justify-between rounded-[15px] bg-muted px-4 font-semibold";
+interface SettingLink {
+  href: string;
+  icon: LucideIcon;
+  label: string;
+  hint?: string;
+}
 
-/** Réglages : apparence (clair / sombre) pour tous, compte et utilisateurs selon le rôle. */
+/**
+ * Réglages du design : fiche boutique, plafond de remise, raccourcis (utilisateurs, catégories),
+ * mode sombre, appareils, déconnexion. Les blocs réservés à l'admin n'apparaissent que s'il en a le droit.
+ */
 export function SettingsScreen() {
   const t = useTranslations("reglages");
   const { data: user } = useCurrentUser();
+  const canReadShop = can(user, "boutique.read");
+  const boutique = useBoutique(canReadShop);
+
+  const links: SettingLink[] = [
+    { href: "/changer-mot-de-passe", icon: KeyRound, label: t("changerMotDePasse") },
+    ...(can(user, "users.manage")
+      ? [
+          {
+            href: "/reglages/utilisateurs",
+            icon: Users,
+            label: t("utilisateurs"),
+            hint: t("utilisateursAide"),
+          },
+        ]
+      : []),
+    ...(can(user, "categories.read")
+      ? [
+          { href: "/produits/categories", icon: Tag, label: t("categoriesProduits") },
+          { href: "/depenses/categories", icon: Wallet, label: t("categoriesDepenses") },
+        ]
+      : []),
+  ];
 
   return (
     <>
-      <ScreenHeader title={t("titre")} />
-      <div className="flex flex-col gap-4">
-        <Card>
-          <CardTitle>{t("apparence")}</CardTitle>
-          <ThemeChoice />
-        </Card>
-        <Card>
-          <CardTitle>{t("compte")}</CardTitle>
-          <div className="mt-3 flex flex-col gap-2">
-            <Link href="/changer-mot-de-passe" className={LINK_CLASS}>
-              {t("changerMotDePasse")}
-              <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
-            </Link>
-            {can(user, "users.manage") ? (
-              <Link href="/reglages/utilisateurs" className={LINK_CLASS}>
-                {t("utilisateurs")}
-                <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+      <ScreenHeader title={t("titre")} backHref="/plus" />
+      <div className="flex flex-col gap-3.5">
+        {boutique.data !== undefined ? <ShopCard boutique={boutique.data} /> : null}
+        {boutique.data !== undefined ? (
+          <DiscountCeiling
+            value={boutique.data.plafondRemisePct}
+            canEdit={can(user, "boutique.write")}
+          />
+        ) : null}
+        <ul className="divide-y divide-border rounded-card border border-border bg-card px-3.5 shadow-card">
+          {links.map(({ href, icon: Icon, label, hint }) => (
+            <li key={href}>
+              <Link href={href} className="press flex min-h-16 items-center gap-3 py-3">
+                <span
+                  aria-hidden
+                  className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-muted text-muted-foreground"
+                >
+                  <Icon className="size-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{label}</span>
+                  {hint !== undefined ? (
+                    <span className="block text-[13px] text-muted-foreground">
+                      {hint}
+                    </span>
+                  ) : null}
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-subtle" aria-hidden />
               </Link>
-            ) : null}
-          </div>
-        </Card>
+            </li>
+          ))}
+        </ul>
+        <ThemeSwitchRow />
+        {can(user, "devices.manage") ? (
+          <DevicesList currentDeviceId={user?.deviceId ?? null} />
+        ) : null}
+        <LogoutButton tinted />
       </div>
     </>
   );
