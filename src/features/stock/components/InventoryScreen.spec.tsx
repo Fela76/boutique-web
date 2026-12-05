@@ -94,7 +94,7 @@ describe("InventoryScreen", () => {
     expect(plain(within(card).getByText(/4\s000/).textContent)).toBe("-4 000 GNF");
 
     const row = screen.getByText("Savon Lux").closest("li") as HTMLElement;
-    expect(within(row).getByText("Stock attendu : 34 pièces")).toBeInTheDocument();
+    expect(within(row).getByText("Théorique 34 pièces")).toBeInTheDocument();
     expect(plain(within(row).getByText(/−4/).textContent)).toBe("−4 · -4 000 GNF");
     const ok = screen.getByText("Eau 1,5 l").closest("li") as HTMLElement;
     expect(within(ok).getByText("Aucun écart")).toBeInTheDocument();

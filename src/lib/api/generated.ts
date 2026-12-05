@@ -1913,6 +1913,8 @@ export interface components {
             /** Format: uuid */
             productId: string;
             nom: string;
+            imageUrl: string | null;
+            categorie: components["schemas"]["StockCategoryDto"] | null;
             /** @example pièce */
             unite: string;
             decimale: boolean;

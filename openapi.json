@@ -7410,6 +7410,19 @@
           "nom": {
             "type": "string"
           },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "categorie": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockCategoryDto"
+              }
+            ]
+          },
           "unite": {
             "type": "string",
             "example": "pièce"
@@ -7438,6 +7451,8 @@
         "required": [
           "productId",
           "nom",
+          "imageUrl",
+          "categorie",
           "unite",
           "decimale",
           "quantiteTheorique",
