@@ -1360,9 +1360,10 @@
       "reste": "Reste à recevoir : {quantite} {unite}",
       "resteCond": "soit {nb} {conditionnement}",
       "recu": "Reçu maintenant ({unite})",
+      "recuMaintenant": "Reçu maintenant",
       "complete": "Ligne complète",
       "peremption": "Date de péremption",
-      "enregistrer": "Enregistrer la réception",
+      "enregistrer": "Valider la réception",
       "enCours": "Enregistrement…",
       "erreurs": {
         "quantite": "Quantité invalide.",
