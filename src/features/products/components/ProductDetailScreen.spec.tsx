@@ -96,7 +96,7 @@ describe("ProductDetailScreen", () => {
 
     expect(await screen.findByText("34 pièces")).toBeInTheDocument();
     expect(await screen.findByText("= 1 carton + 10 pièces")).toBeInTheDocument();
-    expect(screen.getByText("En stock")).toBeInTheDocument();
+    expect(screen.getByText("Normal")).toBeInTheDocument();
     expect(screen.getByText("Seuil d'alerte : 5")).toBeInTheDocument();
     expect(screen.getByText("Périme le 31/03/2027")).toBeInTheDocument();
     expect(screen.getByText("6001234567890")).toBeInTheDocument();

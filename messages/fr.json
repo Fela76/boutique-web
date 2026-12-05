@@ -239,6 +239,7 @@
   },
   "accueil": {
     "tableauDeBord": "Tableau de bord",
+    "menu": "Menu",
     "salutationMatin": "Bonjour, {nom}",
     "salutationSoir": "Bonsoir, {nom}",
     "titreAccent": "Ventes",
@@ -431,7 +432,7 @@
       "desactives": "Désactivés"
     },
     "etat": {
-      "NORMAL": "En stock",
+      "NORMAL": "Normal",
       "FAIBLE": "Stock faible",
       "EPUISE": "Épuisé",
       "NEGATIF": "Stock négatif"
@@ -744,7 +745,7 @@
       "perime": "Périme le {date}",
       "bientotPerime": "Bientôt périmé",
       "etat": {
-        "NORMAL": "En stock",
+        "NORMAL": "Normal",
         "FAIBLE": "Stock faible",
         "EPUISE": "Épuisé",
         "NEGATIF": "Stock négatif"

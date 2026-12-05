@@ -46,7 +46,7 @@ export function StatCard({
       </p>
       <p
         className={cn(
-          "relative mt-0.5 whitespace-nowrap text-[15px] font-extrabold tabular-nums sm:text-base",
+          "relative mt-0.5 whitespace-nowrap text-[15px] font-extrabold tabular-nums",
           highlight && "text-accent",
         )}
       >

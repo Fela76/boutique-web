@@ -9389,6 +9389,21 @@
           "occurredAt": {
             "type": "string",
             "example": "2026-12-02T09:15:00.000Z"
+          },
+          "clientNom": {
+            "type": "string",
+            "nullable": true,
+            "example": "Aminata K."
+          },
+          "moyen": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "ESPECES",
+              "ORANGE_MONEY",
+              "MTN_MOMO"
+            ],
+            "description": "Premier moyen de paiement de la vente."
           }
         },
         "required": [
@@ -9396,7 +9411,9 @@
           "numero",
           "statut",
           "total",
-          "occurredAt"
+          "occurredAt",
+          "clientNom",
+          "moyen"
         ]
       },
       "DashboardDto": {

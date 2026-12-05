@@ -1,11 +1,11 @@
 import {
   Droplet,
   GlassWater,
+  Hammer,
   Package,
   Soup,
   Sparkles,
   SprayCan,
-  Wrench,
 } from "lucide-react";
 import { normalizeText } from "@/lib/text/normalize-name";
 import { cn } from "@/lib/utils";
@@ -19,8 +19,21 @@ const TONES = [
   "bg-cat-6 text-cat-6-fg",
 ] as const;
 
-/** Une teinte stable par catégorie : la même catégorie a toujours la même couleur. */
-function toneOf(categoryId: string): string {
+/** Teintes du design par catégorie de base ; les autres catégories gardent une teinte stable. */
+const NAMED_TONES: readonly [string, number][] = [
+  ["alimentation", 0],
+  ["boisson", 1],
+  ["hygiene", 2],
+  ["entretien", 3],
+  ["quincaillerie", 4],
+  ["divers", 5],
+];
+
+/** Une teinte par catégorie : celle du design pour les catégories de base, sinon stable (la même catégorie a toujours la même couleur). */
+function toneOf(categoryId: string, categoryName: string | null): string {
+  const normalized = categoryName === null ? "" : normalizeText(categoryName);
+  const named = NAMED_TONES.find(([key]) => normalized.includes(key));
+  if (named !== undefined) return TONES[named[1]] ?? TONES[0];
   let hash = 0;
   for (const char of categoryId) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return TONES[hash % TONES.length] ?? TONES[0];
@@ -33,7 +46,7 @@ function CategoryIcon({ name, className }: { name: string | null; className: str
   if (normalized.includes("boisson")) return <GlassWater className={className} />;
   if (normalized.includes("hygiene")) return <Droplet className={className} />;
   if (normalized.includes("entretien")) return <SprayCan className={className} />;
-  if (normalized.includes("quincaillerie")) return <Wrench className={className} />;
+  if (normalized.includes("quincaillerie")) return <Hammer className={className} />;
   if (normalized.includes("divers")) return <Sparkles className={className} />;
   return <Package className={className} />;
 }
@@ -61,7 +74,9 @@ export function CategoryTile({
       aria-hidden
       className={cn(
         "flex shrink-0 items-center justify-center overflow-hidden",
-        categoryId === null ? "bg-muted text-foreground" : toneOf(categoryId),
+        categoryId === null
+          ? "bg-muted text-foreground"
+          : toneOf(categoryId, categoryName),
         className,
       )}
     >

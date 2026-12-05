@@ -9,7 +9,6 @@ import {
   LayoutGrid,
   Package,
   RefreshCw,
-  ShieldAlert,
   ShoppingBag,
   SlidersHorizontal,
   Tag,
@@ -119,12 +118,6 @@ export const MORE_TILES: readonly NavItem[] = [
     label: "historique",
     icon: History,
     permission: "sales.read-all",
-  },
-  {
-    href: "/ventes/a-verifier",
-    label: "aVerifier",
-    icon: ShieldAlert,
-    permission: "anomalies.manage",
   },
   { href: "/achats", label: "achats", icon: Truck, permission: "purchases.manage" },
   {

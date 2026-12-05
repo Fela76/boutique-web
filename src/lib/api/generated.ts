@@ -2675,6 +2675,13 @@ export interface components {
             total: number;
             /** @example 2026-12-02T09:15:00.000Z */
             occurredAt: string;
+            /** @example Aminata K. */
+            clientNom: string | null;
+            /**
+             * @description Premier moyen de paiement de la vente.
+             * @enum {string|null}
+             */
+            moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO" | null;
         };
         DashboardDto: {
             /**

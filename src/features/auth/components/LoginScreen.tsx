@@ -109,6 +109,7 @@ export function LoginScreen({ expired = false }: { expired?: boolean }) {
                 {t("connexion.identifiant")}
               </Label>
               <Input
+                variant="soft"
                 id="identifiant"
                 icon={<User className="size-5" />}
                 inputMode="text"
@@ -122,6 +123,7 @@ export function LoginScreen({ expired = false }: { expired?: boolean }) {
                 {t("connexion.motDePasse")}
               </Label>
               <Input
+                variant="soft"
                 id="motDePasse"
                 icon={<Lock className="size-5" />}
                 type="password"

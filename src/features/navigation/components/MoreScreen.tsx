@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ConnectionIndicator } from "@/components/shared/ConnectionIndicator";
+import { LogoutButton } from "@/components/shared/LogoutButton";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { MORE_TILES, visibleItems } from "@/config/navigation";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
@@ -31,7 +32,7 @@ export function MoreScreen() {
         {user !== undefined ? (
           <Link
             href="/reglages"
-            className="press flex items-center gap-3.5 rounded-card border border-border bg-card p-4 shadow-card"
+            className="press flex items-center gap-3.5 rounded-card bg-card p-4 shadow-card"
           >
             <span
               aria-hidden
@@ -40,7 +41,7 @@ export function MoreScreen() {
               {initials(user.nom)}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-lg font-bold">{user.nom}</span>
+              <span className="block truncate text-lg font-semibold">{user.nom}</span>
               <span className="block truncate text-sm text-muted-foreground">
                 {t(`utilisateurs.roles.${user.role}`)}
               </span>
@@ -54,7 +55,7 @@ export function MoreScreen() {
             <li key={tile.href}>
               <Link
                 href={tile.href}
-                className="press flex min-h-[116px] flex-col items-start justify-between gap-3 rounded-card border border-border bg-card p-4 text-left text-[15px] font-bold shadow-card"
+                className="press flex min-h-[116px] flex-col items-start justify-between gap-3 rounded-card bg-card p-4 text-left text-[15px] font-semibold shadow-card"
               >
                 <span className="flex size-11 items-center justify-center rounded-[14px] bg-muted text-primary">
                   <tile.icon className="size-5" aria-hidden />
@@ -64,6 +65,7 @@ export function MoreScreen() {
             </li>
           ))}
         </ul>
+        <LogoutButton />
       </div>
     </>
   );

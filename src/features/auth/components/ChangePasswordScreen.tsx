@@ -61,6 +61,7 @@ export function ChangePasswordScreen() {
           <div key={name} className="flex flex-col gap-1.5">
             <Label htmlFor={name}>{t(LABELS[name])}</Label>
             <Input
+              variant="soft"
               id={name}
               type="password"
               autoComplete={
