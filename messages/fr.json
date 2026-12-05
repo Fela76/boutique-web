@@ -602,7 +602,8 @@
       "nombre": "Nombre d'étiquettes",
       "nombreInvalide": "Un nombre entier de 1 à {max}.",
       "pages": "{count, plural, one {# page A4} other {# pages A4}}",
-      "ouvrir": "Ouvrir le PDF"
+      "ouvrir": "Télécharger le PDF",
+      "apercuFormat": "Format A4 · 24 étiquettes par page"
     },
     "import": {
       "titre": "Importer des produits",
