@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { ChoiceChips } from "@/components/shared/ChoiceChips";
 import { FormError } from "@/components/shared/FormError";
 import { FormFooter } from "@/components/shared/FormFooter";
+import { FormSection } from "@/components/shared/FormSection";
 import { SearchSelect } from "@/components/shared/SearchSelect";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -98,39 +99,62 @@ export function PurchaseForm({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="purchase-date">{t("date")}</Label>
-        <Input
-          id="purchase-date"
-          type="date"
-          value={values.date}
-          onChange={(event) => set("date", event.target.value)}
-        />
-      </div>
-
-      <SearchSelect
-        label={t("fournisseur")}
-        placeholder={t("fournisseurNonPrecise")}
-        clearLabel={t("fournisseurRetirer")}
-        options={(suppliers.data ?? []).map((s) => ({ id: s.id, label: s.nom }))}
-        value={values.supplierId}
-        onChange={(id) => set("supplierId", id)}
-      />
-      {values.supplierId === null ? (
+      <FormSection>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="purchase-libre">{t("nomLibre")}</Label>
+          <Label htmlFor="purchase-date">{t("date")}</Label>
           <Input
-            id="purchase-libre"
-            value={values.fournisseurLibre}
-            maxLength={120}
-            placeholder={t("nomLibreExemple")}
-            onChange={(event) => set("fournisseurLibre", event.target.value)}
+            id="purchase-date"
+            type="date"
+            value={values.date}
+            onChange={(event) => set("date", event.target.value)}
           />
         </div>
-      ) : null}
+
+        <SearchSelect
+          label={t("fournisseur")}
+          placeholder={t("fournisseurNonPrecise")}
+          clearLabel={t("fournisseurRetirer")}
+          options={(suppliers.data ?? []).map((s) => ({ id: s.id, label: s.nom }))}
+          value={values.supplierId}
+          onChange={(id) => set("supplierId", id)}
+        />
+        {values.supplierId === null ? (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="purchase-libre">{t("nomLibre")}</Label>
+            <Input
+              id="purchase-libre"
+              value={values.fournisseurLibre}
+              maxLength={120}
+              placeholder={t("nomLibreExemple")}
+              onChange={(event) => set("fournisseurLibre", event.target.value)}
+            />
+          </div>
+        ) : null}
+      </FormSection>
 
       <section className="flex flex-col gap-3" aria-label={t("produits")}>
-        <h2 className="text-sm text-muted-foreground">{t("produits")}</h2>
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-[17px] font-extrabold">{t("produits")}</h2>
+          {lines.length > 0 ? (
+            <span className="text-sm text-muted-foreground">
+              {t("nombreProduits", { count: lines.length })}
+            </span>
+          ) : null}
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          className="rounded-full border-dashed"
+          onClick={() => setSheetOpen(true)}
+        >
+          <Plus className="size-4" aria-hidden />
+          {t("ajouterProduit")}
+        </Button>
+        {lines.length === 0 ? (
+          <p className="rounded-card bg-muted p-4 text-center text-sm text-muted-foreground">
+            {t("aucunProduit")}
+          </p>
+        ) : null}
         {lines.map((line) => (
           <LineCard
             key={line.key}
@@ -144,55 +168,40 @@ export function PurchaseForm({
             }
           />
         ))}
-        <Button
-          type="button"
-          variant="outline"
-          className="rounded-full"
-          onClick={() => setSheetOpen(true)}
-        >
-          <Plus className="size-4" aria-hidden />
-          {t("ajouterProduit")}
-        </Button>
       </section>
 
-      <Card className="flex flex-col gap-4 p-4">
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="text-sm text-muted-foreground">{t("total")}</span>
-          <span className="text-xl font-extrabold tabular-nums">{formatGNF(total)}</span>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="purchase-paye">{t("paye")}</Label>
-          <Input
-            id="purchase-paye"
-            inputMode="numeric"
-            placeholder="0"
-            value={values.paye}
-            onChange={(event) => set("paye", event.target.value.replace(/[^\d\s]/g, ""))}
-          />
-        </div>
-        {paid > 0 ? (
-          <ChoiceChips
-            label={t("moyen")}
-            options={PAYMENT_METHODS.map((value) => ({ value, label: tMoyen(value) }))}
-            value={values.moyen}
-            onChange={(value) => set("moyen", value)}
-          />
-        ) : null}
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="text-sm text-muted-foreground">{t("resteDu")}</span>
-          <span className="font-bold tabular-nums">
-            {formatGNF(remainingToPay(total, paid))}
-          </span>
-        </div>
-        {untrackableDebt(values.supplierId, total, paid) ? (
-          <p
-            role="status"
-            className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
-          >
-            {t("avertissementNonSuivi")}
-          </p>
-        ) : null}
-      </Card>
+      {lines.length > 0 ? (
+        <Card className="flex flex-col gap-4 p-4">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="purchase-paye">{t("paye")}</Label>
+            <Input
+              id="purchase-paye"
+              inputMode="numeric"
+              placeholder="0"
+              value={values.paye}
+              onChange={(event) =>
+                set("paye", event.target.value.replace(/[^\d\s]/g, ""))
+              }
+            />
+          </div>
+          {paid > 0 ? (
+            <ChoiceChips
+              label={t("moyen")}
+              options={PAYMENT_METHODS.map((value) => ({ value, label: tMoyen(value) }))}
+              value={values.moyen}
+              onChange={(value) => set("moyen", value)}
+            />
+          ) : null}
+          {untrackableDebt(values.supplierId, total, paid) ? (
+            <p
+              role="status"
+              className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
+            >
+              {t("avertissementNonSuivi")}
+            </p>
+          ) : null}
+        </Card>
+      ) : null}
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="purchase-notes">{t("notes")}</Label>
@@ -205,7 +214,29 @@ export function PurchaseForm({
       </div>
 
       <FormError message={formError} />
-      <FormFooter>
+      {lines.length > 0 ? <div className="h-16 md:hidden" aria-hidden /> : null}
+      <FormFooter
+        summary={
+          lines.length > 0 ? (
+            <div className="flex flex-col gap-0.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-sm text-muted-foreground">{t("total")}</span>
+                <span className="text-xl font-extrabold tabular-nums">
+                  {formatGNF(total)}
+                </span>
+              </div>
+              {paid > 0 ? (
+                <div className="flex items-baseline justify-between gap-3 text-sm">
+                  <span className="text-muted-foreground">{t("resteDu")}</span>
+                  <span className="font-bold tabular-nums">
+                    {formatGNF(remainingToPay(total, paid))}
+                  </span>
+                </div>
+              ) : null}
+            </div>
+          ) : undefined
+        }
+      >
         <Button type="submit" size="lg" className="w-full" disabled={create.isPending}>
           {create.isPending ? t("enCours") : t("enregistrer")}
         </Button>

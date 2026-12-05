@@ -76,6 +76,9 @@ export function CheckoutScreen() {
   const hasCash = state.rows.some((row) => row.moyen === "ESPECES");
   const credit = view.totals?.estACredit === true;
   const needsCustomer = credit && customer === null;
+  /** Espèces seules : il faut dire combien le client a donné (bouton « Exact » possible). */
+  const missingAmount =
+    hasCash && state.rows.length === 1 && state.especesText.trim() === "";
 
   /** Montant donné en espèces : s'il est sous le total, le reste part à crédit. */
   function setCash(especesText: string): void {
@@ -130,9 +133,11 @@ export function CheckoutScreen() {
 
   const label = pending
     ? t("paiement.enCours")
-    : credit
-      ? t("paiement.validerCredit")
-      : t("paiement.valider");
+    : missingAmount
+      ? t("paiement.saisirMontant")
+      : credit
+        ? t("paiement.validerCredit")
+        : t("paiement.valider");
   const card =
     "flex flex-col gap-3 rounded-[22px] border border-border bg-card p-4 shadow-card";
 
@@ -290,8 +295,8 @@ export function CheckoutScreen() {
         <Button
           type="submit"
           size="lg"
-          className="max-md:w-full md:min-w-[260px]"
-          disabled={pending || view.totals === null}
+          className="max-md:w-full md:min-w-[260px] disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+          disabled={pending || view.totals === null || missingAmount}
         >
           {label}
         </Button>
