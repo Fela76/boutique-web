@@ -105,7 +105,7 @@ export function AccueilScreen() {
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-sidebar-foreground">
               {t(greeting, { nom: firstName })}
             </p>
-            <h1 className="mt-1 text-[34px] font-extrabold leading-tight tracking-[-0.03em] xl:text-[46px]">
+            <h1 className="mt-1 text-[34px] font-extrabold leading-tight tracking-[-0.03em]">
               <span className="text-accent">{t("titreAccent")}</span> {t("titreSuite")}
             </h1>
             {data !== undefined ? (
