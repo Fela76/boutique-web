@@ -29,6 +29,19 @@ export function formatDate(iso: string): string {
   }).format(date);
 }
 
+/** ISO → « Lundi 23/11/2026 » (jour de la semaine en majuscule, heure de Conakry). */
+export function formatWeekdayDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+  const weekday = new Intl.DateTimeFormat("fr-FR", {
+    weekday: "long",
+    timeZone: "Africa/Conakry",
+  }).format(date);
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${formatDate(iso)}`;
+}
+
 /** ISO → « jj/mm/aaaa à hh:mm » (heure de Conakry). */
 export function formatDateTime(iso: string): string {
   const date = new Date(iso);

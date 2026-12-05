@@ -3,6 +3,7 @@ import {
   formatDate,
   formatDateTime,
   formatGNF,
+  formatWeekdayDate,
   formatPhone,
   formatQuantity,
 } from "./index";
@@ -14,6 +15,10 @@ describe("format", () => {
   it("formate un montant en GNF", () => {
     expect(plain(formatGNF(125000))).toBe("125 000 GNF");
     expect(plain(formatGNF(0))).toBe("0 GNF");
+  });
+
+  it("écrit le jour de la semaine avec la date : « Lundi 23/11/2026 »", () => {
+    expect(formatWeekdayDate("2026-11-23T10:00:00.000Z")).toBe("Lundi 23/11/2026");
   });
 
   it("formate une quantité décimale à la française", () => {

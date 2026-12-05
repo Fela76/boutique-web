@@ -43,7 +43,7 @@ export function CustomerRow({ customer }: { customer: Customer }) {
             {formatGNF(customer.dette)}
           </span>
         ) : (
-          <StatusBadge tone="success">{t("aJour")}</StatusBadge>
+          <span className="text-sm font-semibold text-success">{t("aJour")}</span>
         )}
         {customer.actif ? null : <StatusBadge>{t("desactive")}</StatusBadge>}
       </span>

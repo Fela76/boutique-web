@@ -1,7 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { History, ScanLine, X } from "lucide-react";
+import { Check, History, ScanLine, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -13,10 +13,9 @@ import type { FilterGroup, FilterValues } from "@/components/shared/list/types";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { StatCard } from "@/components/shared/StatCard";
-import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { can } from "@/lib/auth/permissions";
-import { formatDateTime, formatGNF, formatTime } from "@/lib/format";
+import { formatDateTime, formatGNF, formatTime, formatWeekdayDate } from "@/lib/format";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { getDb } from "@/lib/offline/db";
 import { loadCatalogIndex } from "@/lib/offline/local-catalog";
@@ -92,22 +91,8 @@ export function SalesTodayScreen() {
     <>
       <ScreenHeader
         title={isAdmin ? t("titreAdmin") : t("titreVendeur")}
-        subtitle={t("sousTitre")}
-        action={
-          <Button
-            type="button"
-            variant="outline"
-            className="size-11 shrink-0 rounded-full p-0"
-            onClick={() => setCamera((open) => !open)}
-          >
-            {camera ? (
-              <X className="size-5" aria-hidden />
-            ) : (
-              <ScanLine className="size-5" aria-hidden />
-            )}
-            <span className="sr-only">{camera ? t("fermerScanner") : t("scanner")}</span>
-          </Button>
-        }
+        subtitle={formatWeekdayDate(range.from)}
+        backHref="/accueil"
       />
       {summary.data !== undefined ? (
         <div className="mb-4 grid grid-cols-[1.4fr_1fr_1fr] gap-2">
@@ -186,6 +171,20 @@ export function SalesTodayScreen() {
         searchValue={state.q}
         onSearchChange={(value) => void setState({ q: value })}
         searchPlaceholder={t("rechercher")}
+        searchAction={
+          <button
+            type="button"
+            className="press flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+            onClick={() => setCamera((open) => !open)}
+          >
+            {camera ? (
+              <X className="size-[18px]" aria-hidden />
+            ) : (
+              <ScanLine className="size-[18px]" aria-hidden />
+            )}
+            <span className="sr-only">{camera ? t("fermerScanner") : t("scanner")}</span>
+          </button>
+        }
         filterGroups={filterGroups}
         filterValues={{ statut: state.statut }}
         onFiltersChange={(values: FilterValues) =>
@@ -235,7 +234,7 @@ function SaleRow({ sale }: { sale: SaleListItem }) {
       href={`/ventes/${sale.id}`}
       className={`flex min-h-16 items-center gap-3 py-3 ${sale.statut === "ANNULEE" ? "opacity-60" : ""}`}
     >
-      <span className="w-[76px] shrink-0">
+      <span className="w-[60px] shrink-0">
         <span className="block font-bold tabular-nums">
           {formatTime(sale.occurredAt)}
         </span>
@@ -244,22 +243,33 @@ function SaleRow({ sale }: { sale: SaleListItem }) {
         </span>
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">
-          {sale.client ?? t("sansClient")}
+        <span
+          className={`block truncate font-bold tabular-nums ${sale.statut === "ANNULEE" ? "line-through" : ""}`}
+        >
+          {formatGNF(sale.total)}
         </span>
         <span className="block truncate text-sm text-muted-foreground">
-          {sale.vendeur}
+          {[t("articles", { count: sale.articles }), sale.client ?? sale.vendeur].join(
+            " · ",
+          )}
         </span>
       </span>
-      <span className="flex shrink-0 flex-col items-end gap-1">
-        <span className="font-bold tabular-nums">{formatGNF(sale.total)}</span>
+      <span className="shrink-0">
         {sale.statut === "ANNULEE" ? (
-          <StatusBadge tone="danger">{t("annulee")}</StatusBadge>
+          <StatusBadge tone="neutral">
+            <X className="mr-1 size-3.5" aria-hidden />
+            {t("annulee")}
+          </StatusBadge>
         ) : sale.resteDu > 0 ? (
           <StatusBadge tone="warning">
             {t("credit", { montant: formatGNF(sale.resteDu) })}
           </StatusBadge>
-        ) : null}
+        ) : (
+          <StatusBadge tone="success">
+            <Check className="mr-1 size-3.5" aria-hidden />
+            {t("synchronisee")}
+          </StatusBadge>
+        )}
       </span>
     </Link>
   );
