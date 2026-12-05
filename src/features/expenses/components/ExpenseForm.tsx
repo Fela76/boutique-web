@@ -7,7 +7,6 @@ import { ChoiceChips } from "@/components/shared/ChoiceChips";
 import { FormError } from "@/components/shared/FormError";
 import { FormFooter } from "@/components/shared/FormFooter";
 import { FormSection } from "@/components/shared/FormSection";
-import { SearchSelect } from "@/components/shared/SearchSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -98,10 +97,10 @@ export function ExpenseForm({ expense }: { expense?: Expense }) {
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
       <FormSection>
         <div className="flex flex-col gap-1.5">
-          <SearchSelect
+          <ChoiceChips
             label={t("categorie")}
-            placeholder={t("categoriePlaceholder")}
-            options={options}
+            hideLabel
+            options={options.map((o) => ({ value: o.id, label: o.label }))}
             value={values.categoryId}
             onChange={(categoryId) => setValues({ ...values, categoryId })}
             invalid={errors.categoryId !== undefined}
@@ -109,15 +108,23 @@ export function ExpenseForm({ expense }: { expense?: Expense }) {
           <FormError message={message("categoryId")} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="depense-montant">{t("montant")}</Label>
-          <Input
-            id="depense-montant"
-            inputMode="numeric"
-            className="h-11"
-            value={values.montant}
-            aria-invalid={errors.montant !== undefined}
-            onChange={(event) => setValues({ ...values, montant: event.target.value })}
-          />
+          <Label htmlFor="depense-montant" className="sr-only">
+            {t("montant")}
+          </Label>
+          <span className="flex items-baseline gap-2 border-b-2 border-primary">
+            <input
+              id="depense-montant"
+              inputMode="numeric"
+              placeholder={t("montantPlaceholder")}
+              className="min-h-14 min-w-0 flex-1 bg-transparent text-[28px] font-extrabold tabular-nums outline-none placeholder:text-muted-foreground"
+              value={values.montant}
+              aria-invalid={errors.montant !== undefined}
+              onChange={(event) => setValues({ ...values, montant: event.target.value })}
+            />
+            <span aria-hidden className="text-sm font-medium text-muted-foreground">
+              GNF
+            </span>
+          </span>
           <FormError message={message("montant")} />
         </div>
         <ChoiceChips
@@ -139,10 +146,14 @@ export function ExpenseForm({ expense }: { expense?: Expense }) {
           <FormError message={message("date")} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="depense-description">{t("description")}</Label>
+          <Label htmlFor="depense-description" className="sr-only">
+            {t("description")}
+          </Label>
           <Input
             id="depense-description"
-            className="h-11"
+            variant="soft"
+            className="h-12"
+            placeholder={t("descriptionPlaceholder")}
             maxLength={250}
             value={values.description}
             onChange={(event) =>

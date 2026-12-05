@@ -229,6 +229,7 @@ function CancelSheet({
             id="motif-annulation"
             value={motif}
             maxLength={250}
+            placeholder={t("exemple")}
             onChange={(event) => setMotif(event.target.value)}
             aria-invalid={error !== null}
           />
@@ -238,6 +239,7 @@ function CancelSheet({
           type="submit"
           size="lg"
           variant="destructive"
+          className="bg-destructive-muted text-destructive hover:bg-destructive-muted/80"
           disabled={cancel.isPending || localPending}
         >
           {cancel.isPending || localPending ? t("enCours") : t("valider")}

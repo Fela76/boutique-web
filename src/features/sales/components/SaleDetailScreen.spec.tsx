@@ -99,12 +99,9 @@ describe("SaleDetailScreen", () => {
       await screen.findByRole("button", { name: "Annuler la vente" }),
     );
     const dialog = await screen.findByRole("dialog");
-    await userEvent.type(
-      within(dialog).getByLabelText("Motif de l'annulation *"),
-      "Mauvais article",
-    );
+    await userEvent.type(within(dialog).getByLabelText("Motif *"), "Mauvais article");
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Annuler cette vente" }),
+      within(dialog).getByRole("button", { name: "Annuler la vente" }),
     );
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -125,7 +122,7 @@ describe("SaleDetailScreen", () => {
     );
     const dialog = await screen.findByRole("dialog");
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Annuler cette vente" }),
+      within(dialog).getByRole("button", { name: "Annuler la vente" }),
     );
 
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(
@@ -143,12 +140,9 @@ describe("SaleDetailScreen", () => {
       await screen.findByRole("button", { name: "Annuler la vente" }),
     );
     const dialog = await screen.findByRole("dialog");
-    await userEvent.type(
-      within(dialog).getByLabelText("Motif de l'annulation *"),
-      "Erreur",
-    );
+    await userEvent.type(within(dialog).getByLabelText("Motif *"), "Erreur");
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Annuler cette vente" }),
+      within(dialog).getByRole("button", { name: "Annuler la vente" }),
     );
 
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("déjà annulée");

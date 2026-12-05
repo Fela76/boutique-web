@@ -163,15 +163,18 @@ export function CheckoutScreen() {
             data-testid="checkout-total"
             className="text-[40px] font-extrabold leading-tight tabular-nums tracking-[-0.02em] text-white"
           >
-            {formatGNF(view.total)}
+            {formatGNF(view.total).replace(/\sGNF$/, "")}{" "}
+            <span className="text-lg font-bold text-sidebar-foreground">GNF</span>
           </p>
-          {view.remise > 0 ? (
-            <p className="text-sm">
-              {t("paiement.sousTotal", { montant: formatGNF(subtotal) })}
-              {" · "}
-              {t("paiement.remiseLigne", { montant: formatGNF(view.remise) })}
-            </p>
-          ) : null}
+          <p className="mt-1 border-t border-white/20 pt-2 text-sm">
+            {t("paiement.sousTotal", { montant: formatGNF(subtotal) })}
+            {view.remise > 0 ? (
+              <>
+                {" · "}
+                {t("paiement.remiseLigne", { montant: formatGNF(view.remise) })}
+              </>
+            ) : null}
+          </p>
         </div>
       </section>
 
@@ -194,7 +197,6 @@ export function CheckoutScreen() {
           {t("paiement.moyenTitre")}
         </h2>
         <MethodCards value={first} onChange={setMethod} />
-        <SplitRows state={state} montants={view.montants} onChange={setState} />
       </section>
 
       {!hasCash && state.rows.length === 1 ? (
@@ -224,6 +226,8 @@ export function CheckoutScreen() {
           <QuickCash exact={view.total} onPick={(amount) => setCash(String(amount))} />
         </section>
       ) : null}
+
+      <SplitRows state={state} montants={view.montants} onChange={setState} />
 
       {view.totals === null ? (
         <FormError message={t("paiement.depasse")} />

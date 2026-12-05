@@ -2,6 +2,7 @@
 
 import { Check, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useId } from "react";
 import { ChoiceChips } from "@/components/shared/ChoiceChips";
 import { PAYMENT_METHODS, type PaymentMethod } from "@/components/shared/PaymentSheet";
 import { Input } from "@/components/ui/input";
@@ -12,7 +13,7 @@ import { MAX_PAYMENTS, type CheckoutState } from "../lib/checkout-model";
 
 /** Pastille de marque de chaque moyen de paiement. */
 const MARKS: Record<PaymentMethod, { label: string; className: string }> = {
-  ESPECES: { label: "GNF", className: "bg-primary text-primary-foreground" },
+  ESPECES: { label: "GNF", className: "bg-success-muted text-success" },
   ORANGE_MONEY: { label: "OM", className: "bg-brand-orange-money text-white" },
   MTN_MOMO: { label: "MTN", className: "bg-brand-mtn text-black" },
 };
@@ -46,14 +47,14 @@ export function MethodCards({
             aria-checked={on}
             onClick={() => onChange(method)}
             className={cn(
-              "press relative flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-[20px] border-2 bg-card px-2 py-3 text-sm font-bold",
+              "press relative flex min-h-[88px] flex-col items-start justify-between gap-2 rounded-[20px] border-2 bg-card p-3 text-left text-sm font-bold",
               on ? "border-primary" : "border-border",
             )}
           >
             <span
               aria-hidden
               className={cn(
-                "flex size-9 items-center justify-center rounded-full text-xs font-extrabold",
+                "flex h-7 min-w-10 items-center justify-center rounded-[9px] px-1.5 text-xs font-extrabold",
                 MARKS[method].className,
               )}
             >
@@ -89,6 +90,27 @@ export function AmountField({
   onChange: (value: string) => void;
   big?: boolean;
 }) {
+  const id = useId();
+  if (big) {
+    return (
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={id}>{label}</Label>
+        <span className="flex items-baseline gap-2 border-b-2 border-primary">
+          <input
+            id={id}
+            inputMode="numeric"
+            value={value}
+            placeholder={placeholder ?? "0"}
+            onChange={(event) => onChange(event.target.value)}
+            className="min-h-14 min-w-0 flex-1 bg-transparent text-[32px] font-extrabold tabular-nums outline-none placeholder:text-subtle"
+          />
+          <span aria-hidden className="text-sm font-medium text-muted-foreground">
+            GNF
+          </span>
+        </span>
+      </div>
+    );
+  }
   return (
     <Label className="flex flex-col gap-1.5">
       {label}
@@ -97,7 +119,6 @@ export function AmountField({
         value={value}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
-        className={cn(big && "min-h-14 text-2xl font-extrabold tabular-nums")}
       />
     </Label>
   );
@@ -115,7 +136,7 @@ export function QuickCash({
   const chip =
     "press min-h-11 rounded-full border border-border-strong bg-card px-4 text-sm font-bold tabular-nums";
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="grid grid-cols-3 gap-2">
       <button type="button" className={chip} onClick={() => onPick(exact)}>
         {t("exact")}
       </button>
@@ -126,7 +147,7 @@ export function QuickCash({
           className={chip}
           onClick={() => onPick(amount)}
         >
-          {formatGNF(amount)}
+          {formatGNF(amount).replace(/\sGNF$/, "")}
         </button>
       ))}
     </div>
