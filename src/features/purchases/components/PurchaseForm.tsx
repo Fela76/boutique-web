@@ -246,7 +246,7 @@ export function PurchaseForm({
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
         onAdd={(product, packagings) => {
-          setLines((current) => [...current, newLine(product, packagings)]);
+          setLines((current) => [newLine(product, packagings), ...current]);
           setSheetOpen(false);
         }}
       />
