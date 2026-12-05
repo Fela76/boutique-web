@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useEffect, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -230,8 +230,7 @@ describe("SellScreen", () => {
     );
     expect(await getDb().sales.count()).toBe(0);
 
-    await userEvent.click(screen.getByRole("button", { name: /Choisir un client/ }));
-    await userEvent.click(await screen.findByText("Mariam Camara"));
+    await userEvent.click(screen.getByRole("button", { name: "Mariam Camara" }));
     await userEvent.click(screen.getByRole("button", { name: /^Valider/ }));
 
     expect(await screen.findByText("Vente enregistrée")).toBeInTheDocument();
@@ -269,6 +268,70 @@ describe("SellScreen", () => {
     const ops = await db.outbox.toArray();
     expect(ops.map((o) => o.type)).toEqual(["customer.create", "sale.create"]);
     expect(ops[1]?.payload).toMatchObject({ customerId: customer?.id });
+  });
+
+  it("« Nouveau client » : nom et téléphone, le client est choisi et mis en file", async () => {
+    setup();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
+    await screen.findByRole("heading", { name: "Encaisser" });
+    const montant = screen.getByLabelText("Montant donné par le client (GNF)");
+    await userEvent.clear(montant);
+    await userEvent.type(montant, "500");
+    await userEvent.click(screen.getByRole("button", { name: "Nouveau client" }));
+    const sheet = await screen.findByRole("dialog");
+    await userEvent.type(within(sheet).getByLabelText("Nom *"), "Kadiatou Sylla");
+    await userEvent.type(
+      within(sheet).getByLabelText("Téléphone (facultatif)"),
+      "622 00 11 22",
+    );
+    await userEvent.click(within(sheet).getByRole("button", { name: "Créer le client" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "Kadiatou Sylla" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    const [op] = await getDb().outbox.toArray();
+    expect(op?.type).toBe("customer.create");
+    expect(op?.payload).toMatchObject({
+      nom: "Kadiatou Sylla",
+      telephone: "622 00 11 22",
+    });
+  });
+
+  it("« Nouveau client » : un téléphone déjà connu est signalé et rien n'est créé", async () => {
+    setup();
+    await getDb().customers.put({
+      id: "k-fode",
+      nom: "Fodé Diallo",
+      telephone: "628 11 22 33",
+    });
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
+    await screen.findByRole("heading", { name: "Encaisser" });
+    const montant = screen.getByLabelText("Montant donné par le client (GNF)");
+    await userEvent.clear(montant);
+    await userEvent.type(montant, "500");
+    await userEvent.click(await screen.findByRole("button", { name: "Nouveau client" }));
+    const sheet = await screen.findByRole("dialog");
+    await userEvent.type(within(sheet).getByLabelText("Nom *"), "Autre Fodé");
+    await userEvent.type(
+      within(sheet).getByLabelText("Téléphone (facultatif)"),
+      "62811 2233",
+    );
+
+    expect(within(sheet).getByRole("alert")).toHaveTextContent(
+      "Ce numéro est déjà celui de Fodé Diallo.",
+    );
+    expect(within(sheet).getByRole("button", { name: "Créer le client" })).toBeDisabled();
+    expect(await getDb().outbox.count()).toBe(0);
   });
 
   it("paiement partagé : espèces et Orange Money", async () => {
