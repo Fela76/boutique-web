@@ -34,7 +34,7 @@ export function ProductFormScreen({ id }: { id?: string }) {
     return (
       <>
         {header}
-        <ProductForm />
+        <ProductForm initialCode={searchParams.get("codeBarres") ?? ""} />
       </>
     );
   }

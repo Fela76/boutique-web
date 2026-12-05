@@ -105,6 +105,14 @@ describe("ProductForm — création", () => {
   beforeEach(() => replace.mockReset());
   afterEach(() => vi.unstubAllGlobals());
 
+  it("remplit le code-barres quand le scanner l'a déjà lu", async () => {
+    baseApi();
+    renderWithProviders(<ProductForm initialCode="6001234567890" />);
+    expect(
+      await screen.findByLabelText("Code-barres", { selector: "#codeBarres" }),
+    ).toHaveValue("6001234567890");
+  });
+
   it("crée un produit, puis ouvre sa fiche", async () => {
     const { calls } = baseApi();
     renderWithProviders(<ProductForm />);
