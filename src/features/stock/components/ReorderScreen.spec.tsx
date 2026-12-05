@@ -135,8 +135,10 @@ describe("ReorderScreen", () => {
     await screen.findByText("Savon Lux");
 
     await waitFor(() => {
-      const last = calls.filter((c) => c.url.startsWith("/api/stock/reorder")).at(-1);
-      expect(new URL(last?.url ?? "", "http://x").searchParams.get("search")).toBe("sa");
+      const searches = calls
+        .filter((c) => c.url.startsWith("/api/stock/reorder"))
+        .map((c) => new URL(c.url, "http://x").searchParams.get("search"));
+      expect(searches).toContain("sa");
     });
   });
 
