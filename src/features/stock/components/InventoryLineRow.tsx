@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { CategoryTile } from "@/components/shared/CategoryTile";
 import { parseQuantityInput, sanitizeQuantityInput } from "@/lib/domain/quantity-input";
 import { formatGNF, formatQuantity } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -46,7 +47,13 @@ export function InventoryLineRow({
   }
 
   return (
-    <li className="flex min-h-16 items-center gap-3 py-3">
+    <li className="flex min-h-16 items-center gap-2.5 rounded-card border border-border bg-card p-3 shadow-card">
+      <CategoryTile
+        categoryId={line.categorie?.id ?? null}
+        categoryName={line.categorie?.nom ?? null}
+        imageUrl={line.imageUrl ?? null}
+        className="size-11 rounded-[14px]"
+      />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{line.nom}</span>
         <span className="block truncate text-sm text-muted-foreground tabular-nums">
@@ -79,12 +86,12 @@ export function InventoryLineRow({
             onKeyDown={(event) => {
               if (event.key === "Enter") event.currentTarget.blur();
             }}
-            className="min-h-11 w-24 rounded-[14px] bg-muted px-3 text-right text-base tabular-nums"
+            className="min-h-11 w-[68px] rounded-[14px] border border-border bg-background px-3 text-center text-base font-semibold tabular-nums"
           />
           <button
             type="button"
             onClick={() => onRemove(line.productId)}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted"
+            className="press flex -mr-1.5 -ml-1 size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground"
           >
             <X className="size-5" aria-hidden />
             <span className="sr-only">{t("retirer", { nom: line.nom })}</span>

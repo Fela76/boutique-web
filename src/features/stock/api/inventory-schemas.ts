@@ -24,6 +24,8 @@ export type InventorySummary = z.infer<typeof inventorySummarySchema>;
 export const inventoryLineSchema = z.object({
   productId: z.string(),
   nom: z.string(),
+  imageUrl: z.string().nullable().optional(),
+  categorie: z.object({ id: z.string(), nom: z.string() }).nullable().optional(),
   unite: z.string(),
   decimale: z.boolean(),
   quantiteTheorique: z.number(),

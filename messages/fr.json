@@ -882,7 +882,7 @@
         "ajouter": "Ajouter"
       },
       "ligne": {
-        "stock": "Stock attendu : {quantite} {unite}",
+        "stock": "Théorique {quantite} {unite}",
         "aucunEcart": "Aucun écart",
         "compte": "Quantité comptée de {nom}",
         "retirer": "Retirer {nom}"

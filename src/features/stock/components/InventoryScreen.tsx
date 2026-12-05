@@ -29,7 +29,7 @@ function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div className="relative min-w-0">
       <p className="text-xs">{label}</p>
-      <p className="truncate text-lg font-extrabold text-sidebar-active tabular-nums">
+      <p className="whitespace-nowrap text-lg font-extrabold text-sidebar-active tabular-nums">
         {value}
       </p>
     </div>
@@ -130,7 +130,7 @@ function Session({ inventory }: { inventory: InventoryDetail }) {
         backHref="/stock/inventaires"
       />
       <div className="flex flex-col gap-4">
-        <Card className="hero-surface grid grid-cols-3 gap-3 border-0 bg-transparent p-4">
+        <Card className="hero-surface flex justify-between gap-3 border-0 bg-transparent p-4">
           <Figure label={t("compte")} value={String(inventory.produits)} />
           <Figure label={t("ecarts")} value={String(inventory.nbEcarts)} />
           <Figure label={t("valeur")} value={formatGNF(inventory.totalEcart)} />
@@ -157,7 +157,7 @@ function Session({ inventory }: { inventory: InventoryDetail }) {
             {open ? t("vide") : t("videTermine")}
           </p>
         ) : (
-          <ul className="divide-y divide-border rounded-card border border-border bg-card px-3 shadow-card">
+          <ul className="flex flex-col gap-3">
             {inventory.lignes.map((line) => (
               <InventoryLineRow
                 // Recréée quand le serveur renvoie un autre chiffre : la saisie reprend la valeur enregistrée.
