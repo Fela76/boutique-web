@@ -51,7 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <main
           className={cn(
-            "animate-screen mx-auto w-full flex-1 p-4 pb-28 md:max-w-[760px] md:px-8 md:pb-24 xl:max-w-[1040px] xl:px-10 xl:py-8",
+            "animate-screen mx-auto w-full flex-1 p-4 pb-28 md:max-w-[760px] md:px-10 md:pb-24 md:pt-10 xl:max-w-[1040px] xl:px-10 xl:py-8",
             fullBleed &&
               "max-w-none p-0 pb-0 md:max-w-none md:p-0 md:pb-0 xl:max-w-none xl:p-0",
             wide && "md:max-w-none xl:max-w-none",
