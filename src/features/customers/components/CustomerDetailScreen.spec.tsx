@@ -109,9 +109,9 @@ describe("CustomerDetailScreen", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "Remboursement" }));
     const dialog = await screen.findByRole("dialog");
-    await userEvent.type(within(dialog).getByLabelText("Montant payé (GNF)"), "5000");
+    await userEvent.type(within(dialog).getByLabelText("Montant"), "5000");
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Enregistrer le paiement" }),
+      within(dialog).getByRole("button", { name: "Enregistrer le remboursement" }),
     );
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -133,9 +133,9 @@ describe("CustomerDetailScreen", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "Remboursement" }));
     const dialog = await screen.findByRole("dialog");
-    await userEvent.type(within(dialog).getByLabelText("Montant payé (GNF)"), "15000");
+    await userEvent.type(within(dialog).getByLabelText("Montant"), "15000");
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Enregistrer le paiement" }),
+      within(dialog).getByRole("button", { name: "Enregistrer le remboursement" }),
     );
 
     expect(

@@ -83,32 +83,38 @@ const callsTo = (calls: { url: string }[], path: string) =>
 describe("ReportsScreen", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("ventes : total, encaissé, crédit, remises, marge, par moyen, vendeur et jour", async () => {
+  it("une seule page : ventes, encaissé, dépenses et dettes clients", async () => {
     setup();
 
-    const total = (await screen.findByText("Total des ventes"))
-      .parentElement as HTMLElement;
-    expect(plain(total.textContent)).toContain("450 000 GNF");
-    expect(plain(total.textContent)).toContain("12 ventes");
     for (const [label, value] of [
-      ["Encaissé", "400 000 GNF"],
-      ["À crédit", "60 000 GNF"],
-      ["Remises", "5 000 GNF"],
-      ["Marge estimée", "120 000 GNF"],
+      ["Ventes", "450 000"],
+      ["Encaissé", "400 000"],
+      ["Dépenses", "280 000"],
+      ["Dettes clients", "50 000"],
     ] as const) {
-      expect(
-        plain((screen.getByText(label).parentElement as HTMLElement).textContent),
-      ).toContain(value);
+      const tile = (await screen.findByText(label, { selector: "p" }))
+        .parentElement as HTMLElement;
+      await waitFor(() => expect(plain(tile.textContent)).toContain(value));
     }
-    expect(screen.getByText("Espèces")).toBeInTheDocument();
-    expect(screen.getByText("Orange Money")).toBeInTheDocument();
+  });
+
+  it("par moyen de paiement (avec le crédit) et par vendeur", async () => {
+    setup();
+
+    const methods = (
+      await screen.findByRole("heading", { name: "Par moyen de paiement" })
+    ).parentElement?.parentElement as HTMLElement;
+    expect(within(methods).getByText("Espèces")).toBeInTheDocument();
+    expect(within(methods).getByText("Orange Money")).toBeInTheDocument();
+    expect(
+      plain(within(methods).getByText("Crédit").parentElement?.textContent ?? ""),
+    ).toContain("60 000 GNF");
     expect(screen.getByText("Aminata")).toBeInTheDocument();
-    expect(screen.getByText("02/12/2026")).toBeInTheDocument();
   });
 
   it("meilleures ventes : par montant, puis par quantité", async () => {
     const { calls } = setup();
-    expect(await screen.findByText("1. Savon Lux")).toBeInTheDocument();
+    expect(await screen.findByText("Savon Lux")).toBeInTheDocument();
     expect(
       plain((screen.getByText("40 vendus").closest("li") as HTMLElement).textContent),
     ).toContain("100 000 GNF");
@@ -124,7 +130,7 @@ describe("ReportsScreen", () => {
 
   it("demande la période choisie à l'API : ce mois par défaut, puis aujourd'hui", async () => {
     const { calls } = setup();
-    await screen.findByText("Total des ventes");
+    await screen.findByText("Savon Lux");
     const first = callsTo(calls, "sales")[0];
     expect(first?.searchParams.get("from")).toMatch(/-01$/);
 
@@ -136,87 +142,62 @@ describe("ReportsScreen", () => {
     });
   });
 
-  it("stock : valeur, pertes par motif avec leur total, produits qui dorment", async () => {
-    setup("?rapport=stock");
+  it("stock : valeur, marge réelle, pertes par motif avec leur total, produits qui dorment", async () => {
+    setup();
 
     const value = (await screen.findByText("Valeur du stock"))
       .parentElement as HTMLElement;
-    expect(plain(value.textContent)).toContain("900 000 GNF");
-    expect(plain(value.textContent)).toContain("50 produits");
-    expect(
-      screen.getByText("Pertes de la période : 4 500 GNF".replace(/ /g, " "), {
-        exact: false,
-      }),
-    ).toBeInTheDocument();
-    const loss = screen.getByText("Produit endommagé").closest("li") as HTMLElement;
+    expect(plain(value.textContent)).toContain("900 000");
+    const margin = screen.getByText("Marge réelle").parentElement as HTMLElement;
+    await waitFor(() => expect(plain(margin.textContent)).toContain("26,7 %"));
+    expect(plain(margin.textContent)).toContain("120 000 GNF");
+    const loss = (await screen.findByText("Produit endommagé"))
+      .parentElement as HTMLElement;
     expect(plain(loss.textContent)).toContain("4 500 GNF");
     const sleeper = screen.getByText("Vieux stock").closest("li") as HTMLElement;
     expect(plain(sleeper.textContent)).toContain("jamais vendu");
     expect(plain(sleeper.textContent)).toContain("80 000 GNF");
   });
 
-  it("dépenses : total et totaux par catégorie", async () => {
-    setup("?rapport=depenses");
+  it("un lien vers l'historique des ventes", async () => {
+    setup();
 
-    const total = (await screen.findByText("Total des dépenses"))
-      .parentElement as HTMLElement;
-    expect(plain(total.textContent)).toContain("280 000 GNF");
-    const row = screen.getByText("Loyer").closest("li") as HTMLElement;
-    expect(plain(row.textContent)).toContain("250 000 GNF");
+    expect(
+      await screen.findByRole("link", { name: "Historique des ventes" }),
+    ).toHaveAttribute("href", "/ventes/historique");
   });
 
-  it("dettes : total dû et plus gros débiteurs, sans choix de période", async () => {
-    setup("?rapport=dettes");
+  it("le bouton PDF exporte les ventes de la période choisie", async () => {
+    setup("?periode=jour");
 
-    const total = (await screen.findByText("Total dû par les clients"))
-      .parentElement as HTMLElement;
-    expect(plain(total.textContent)).toContain("50 000 GNF");
-    expect(screen.getByRole("link", { name: "Mariam Camara" })).toHaveAttribute(
-      "href",
-      "/clients/c1",
-    );
-    expect(screen.queryByRole("radio", { name: "Cette année" })).not.toBeInTheDocument();
-  });
-
-  it("exporte le rapport affiché en PDF ou Excel, avec la période choisie", async () => {
-    setup("?rapport=stock&periode=jour");
-
-    const pdf = await screen.findByRole("link", { name: "Exporter en PDF" });
-    const url = new URL(pdf.getAttribute("href") ?? "", "http://x");
-    expect(url.pathname).toBe("/api/reports/stock");
+    const pdf = await screen.findAllByRole("link", { name: "Exporter en PDF" });
+    const url = new URL(pdf[0]?.getAttribute("href") ?? "", "http://x");
+    expect(url.pathname).toBe("/api/reports/sales");
     expect(url.searchParams.get("format")).toBe("pdf");
     expect(url.searchParams.get("from")).toBe(url.searchParams.get("to"));
-    expect(pdf).toHaveAttribute("download", "rapport-stock.pdf");
-    const excel = screen.getByRole("link", { name: "Exporter en Excel" });
+  });
+
+  it("chaque rapport s'exporte en PDF ou Excel ; les dettes sans période", async () => {
+    setup();
+
+    const debts = await screen.findByRole("link", {
+      name: "Exporter en PDF · Dettes",
+    });
+    const url = new URL(debts.getAttribute("href") ?? "", "http://x");
+    expect(url.pathname).toBe("/api/reports/debts");
+    expect([...url.searchParams.keys()]).toEqual(["format"]);
+    const excel = screen.getByRole("link", { name: "Exporter en Excel · Stock" });
     expect(
       new URL(excel.getAttribute("href") ?? "", "http://x").searchParams.get("format"),
     ).toBe("xlsx");
   });
 
-  it("l'export des dettes n'envoie pas de période (l'API la refuserait)", async () => {
-    setup("?rapport=dettes");
-
-    const pdf = await screen.findByRole("link", { name: "Exporter en PDF" });
-    const url = new URL(pdf.getAttribute("href") ?? "", "http://x");
-    expect(url.pathname).toBe("/api/reports/debts");
-    expect([...url.searchParams.keys()]).toEqual(["format"]);
-  });
-
   it("une erreur de chargement est dite", async () => {
     setup("", { "GET /api/reports/sales": apiError(500, "INTERNAL", "Erreur") });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
+    expect(await screen.findAllByRole("alert")).not.toHaveLength(0);
+    expect((await screen.findAllByRole("alert"))[0]).toHaveTextContent(
       "Impossible de charger le rapport des ventes.",
     );
-  });
-
-  it("changer de rapport affiche l'autre", async () => {
-    setup();
-    await screen.findByText("Total des ventes");
-
-    await userEvent.click(screen.getByRole("radio", { name: "Dépenses" }));
-
-    expect(await screen.findByText("Total des dépenses")).toBeInTheDocument();
-    expect(within(document.body).queryByText("Total des ventes")).not.toBeInTheDocument();
   });
 });

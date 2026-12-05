@@ -128,7 +128,11 @@ export function CorrectionSheet({
         noValidate
       >
         <p className="text-sm text-muted-foreground tabular-nums">
-          {t("stockActuel", { stock: formatQuantity(product.stock), unite: unit })}
+          {t("stockActuel", {
+            nom: product.nom,
+            stock: formatQuantity(product.stock),
+            unite: unit,
+          })}
         </p>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="correction-counted">{t("compte")}</Label>
@@ -136,6 +140,7 @@ export function CorrectionSheet({
             id="correction-counted"
             inputMode="decimal"
             placeholder="0"
+            className="h-14 bg-muted text-[22px] font-bold"
             value={counted}
             onChange={(event) =>
               setCounted(
@@ -158,18 +163,17 @@ export function CorrectionSheet({
           value={reason}
           onChange={setReason}
         />
-        {reason === "AUTRE" ? (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="correction-precision">{t("precision")}</Label>
-            <Input
-              id="correction-precision"
-              maxLength={200}
-              placeholder={t("precisionExemple")}
-              value={precision}
-              onChange={(event) => setPrecision(event.target.value)}
-            />
-          </div>
-        ) : null}
+        <p className="-mt-2 text-[13px] text-muted-foreground">{t("historique")}</p>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="correction-precision">{t("precision")}</Label>
+          <Input
+            id="correction-precision"
+            maxLength={200}
+            placeholder={t("precisionExemple")}
+            value={precision}
+            onChange={(event) => setPrecision(event.target.value)}
+          />
+        </div>
         <FormError message={error} />
       </form>
     </FullScreenSheet>

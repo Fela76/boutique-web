@@ -56,15 +56,15 @@ describe("CorrectionSheet", () => {
   it("montre le stock actuel et calcule l'écart pendant la saisie, avec sa valeur", async () => {
     setup();
 
-    expect(screen.getByText("Stock actuel : 34 pièces")).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText("Stock compté *"), "30");
+    expect(screen.getByText("Savon Lux · stock actuel 34 pièces")).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Stock compté"), "30");
 
     expect(plain(screen.getByText(/Écart/).textContent)).toBe("Écart : −4 · 8 000 GNF");
   });
 
   it("un excédent compté donne un écart positif ; un stock égal, pas de valeur", async () => {
     setup();
-    const field = screen.getByLabelText("Stock compté *");
+    const field = screen.getByLabelText("Stock compté");
 
     await userEvent.type(field, "36");
     expect(plain(screen.getByText(/Écart/).textContent)).toBe("Écart : +2 · 4 000 GNF");
@@ -76,7 +76,7 @@ describe("CorrectionSheet", () => {
 
   it("envoie la quantité comptée et le motif, puis prévient l'écran", async () => {
     const { api, onCorrected } = setup();
-    await userEvent.type(screen.getByLabelText("Stock compté *"), "30");
+    await userEvent.type(screen.getByLabelText("Stock compté"), "30");
     await userEvent.click(screen.getByRole("radio", { name: "Comptage" }));
 
     await userEvent.click(save());
@@ -92,7 +92,7 @@ describe("CorrectionSheet", () => {
 
   it("compter zéro est permis", async () => {
     const { api, onCorrected } = setup();
-    await userEvent.type(screen.getByLabelText("Stock compté *"), "0");
+    await userEvent.type(screen.getByLabelText("Stock compté"), "0");
     await userEvent.click(screen.getByRole("radio", { name: "Produit manquant" }));
 
     await userEvent.click(save());
@@ -111,7 +111,7 @@ describe("CorrectionSheet", () => {
       "Indiquez le stock compté.",
     );
 
-    await userEvent.type(screen.getByLabelText("Stock compté *"), "30");
+    await userEvent.type(screen.getByLabelText("Stock compté"), "30");
     await userEvent.click(save());
     expect(await screen.findByRole("alert")).toHaveTextContent("Choisissez un motif.");
 
@@ -121,13 +121,16 @@ describe("CorrectionSheet", () => {
 
   it("« Autre » demande une précision, qui part avec la correction", async () => {
     const { api, onCorrected } = setup();
-    await userEvent.type(screen.getByLabelText("Stock compté *"), "30");
+    await userEvent.type(screen.getByLabelText("Stock compté"), "30");
     await userEvent.click(screen.getByRole("radio", { name: "Autre" }));
 
     await userEvent.click(save());
     expect(await screen.findByRole("alert")).toHaveTextContent("Précisez le motif.");
 
-    await userEvent.type(screen.getByLabelText("Précision *"), "Carton compté deux fois");
+    await userEvent.type(
+      screen.getByLabelText("Précision (obligatoire si « Autre »)"),
+      "Carton compté deux fois",
+    );
     await userEvent.click(save());
 
     await waitFor(() => expect(onCorrected).toHaveBeenCalled());
@@ -139,7 +142,7 @@ describe("CorrectionSheet", () => {
 
   it("une unité entière n'accepte pas de virgule", async () => {
     setup();
-    const field = screen.getByLabelText("Stock compté *");
+    const field = screen.getByLabelText("Stock compté");
 
     await userEvent.type(field, "2,5");
 
@@ -150,7 +153,7 @@ describe("CorrectionSheet", () => {
     const { onCorrected } = setup(savon, {
       "POST /api/stock/corrections": apiError(500, "INTERNAL", "Erreur"),
     });
-    await userEvent.type(screen.getByLabelText("Stock compté *"), "30");
+    await userEvent.type(screen.getByLabelText("Stock compté"), "30");
     await userEvent.click(screen.getByRole("radio", { name: "Comptage" }));
 
     await userEvent.click(save());

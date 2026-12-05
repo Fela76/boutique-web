@@ -1,7 +1,6 @@
 "use client";
 
-import { Download } from "lucide-react";
-import Link from "next/link";
+import { Download, FileText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useState } from "react";
@@ -9,13 +8,11 @@ import { ChoiceChips } from "@/components/shared/ChoiceChips";
 import { FilterableList } from "@/components/shared/list/FilterableList";
 import type { FilterGroup, FilterValues } from "@/components/shared/list/types";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
-import { StatusBadge } from "@/components/shared/StatusBadge";
-import { SummaryCard } from "@/components/shared/SummaryCard";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
-import { formatDate, formatDateTime, formatGNF } from "@/lib/format";
+import { formatDate, formatGNF } from "@/lib/format";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { useSales, useSalesSummary, useSellerChoices } from "../api/queries";
 import type { SaleListItem } from "../api/schemas";
@@ -29,6 +26,7 @@ import {
   toApiQuery,
   type Period,
 } from "../lib/history-query";
+import { SaleRow } from "./SaleRow";
 
 const PARAMS = {
   q: parseAsString.withDefault(""),
@@ -124,13 +122,19 @@ export function SalesHistoryScreen() {
 
   return (
     <>
-      <ScreenHeader title={t("titre")} subtitle={t("sousTitre")} backHref="/plus" />
+      <ScreenHeader
+        title={t("titre")}
+        subtitle={t("ventes", { count: total })}
+        backHref="/plus"
+      />
       <div className="mb-4 flex flex-col gap-3">
         <ChoiceChips
           label={t("periode.titre")}
           options={PERIODS.map((value) => ({ value, label: t(`periode.${value}`) }))}
           value={period}
           onChange={(value) => void setState({ periode: value })}
+          hideLabel
+          scroll
         />
         {period === "perso" ? (
           <div className="grid grid-cols-2 gap-3">
@@ -159,16 +163,12 @@ export function SalesHistoryScreen() {
       </div>
 
       {summary.data !== undefined ? (
-        <SummaryCard
-          className="mb-4"
-          label={t("resume.titre", { count: summary.data.nombre })}
-          value={formatGNF(summary.data.total)}
-          hint={t("resume.detail", {
-            encaisse: formatGNF(summary.data.encaisse),
-            credit: formatGNF(summary.data.credit),
-            remises: formatGNF(summary.data.remises),
-          })}
-        />
+        <section className="hero-surface mb-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-card p-4 shadow-card">
+          <Stat label={t("resume.total")} value={formatGNF(summary.data.total)} />
+          <Stat label={t("resume.encaisse")} value={formatGNF(summary.data.encaisse)} />
+          <Stat label={t("resume.credit")} value={formatGNF(summary.data.credit)} />
+          <Stat label={t("resume.remises")} value={formatGNF(summary.data.remises)} />
+        </section>
       ) : null}
 
       {canExport ? <ExportLinks query={query} /> : null}
@@ -243,23 +243,41 @@ function ExportLinks({ query }: { query: Record<string, string | number | undefi
     return `/api/sales/export?${search.toString()}`;
   };
   const className =
-    "inline-flex min-h-11 items-center gap-2 rounded-md border border-border bg-background px-4 text-sm font-medium hover:bg-muted";
+    "press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-[15px] font-semibold hover:bg-muted";
   return (
-    <div className="mb-4 flex flex-wrap gap-2">
-      <a className={className} href={params("pdf")} download="ventes.pdf">
-        <Download className="size-4" aria-hidden />
-        {t("pdf")}
+    <div className="mb-4 grid grid-cols-2 gap-3">
+      <a
+        className={className}
+        href={params("pdf")}
+        download="ventes.pdf"
+        aria-label={t("pdf")}
+      >
+        <FileText className="size-4" aria-hidden />
+        PDF
       </a>
-      <a className={className} href={params("xlsx")} download="ventes.xlsx">
+      <a
+        className={className}
+        href={params("xlsx")}
+        download="ventes.xlsx"
+        aria-label={t("excel")}
+      >
         <Download className="size-4" aria-hidden />
-        {t("excel")}
+        Excel
       </a>
     </div>
   );
 }
 
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="relative min-w-0">
+      <p className="text-xs">{label}</p>
+      <p className="truncate text-lg font-extrabold tabular-nums text-white">{value}</p>
+    </div>
+  );
+}
+
 function HistoryRow({ sale, showDay }: { sale: SaleListItem; showDay: boolean }) {
-  const t = useTranslations("historique");
   return (
     <div>
       {showDay ? (
@@ -267,31 +285,7 @@ function HistoryRow({ sale, showDay }: { sale: SaleListItem; showDay: boolean })
           {formatDate(sale.occurredAt)}
         </p>
       ) : null}
-      <Link
-        href={`/ventes/${sale.id}`}
-        className={`flex min-h-16 items-center gap-3 py-3 ${sale.statut === "ANNULEE" ? "opacity-60" : ""}`}
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold">{sale.numero}</span>
-          <span className="block truncate text-sm text-muted-foreground">
-            {[
-              formatDateTime(sale.occurredAt),
-              sale.client ?? t("sansClient"),
-              sale.vendeur,
-            ].join(" · ")}
-          </span>
-        </span>
-        <span className="flex shrink-0 flex-col items-end gap-1">
-          <span className="font-bold tabular-nums">{formatGNF(sale.total)}</span>
-          {sale.statut === "ANNULEE" ? (
-            <StatusBadge tone="danger">{t("annulee")}</StatusBadge>
-          ) : sale.resteDu > 0 ? (
-            <StatusBadge tone="warning">
-              {t("credit", { montant: formatGNF(sale.resteDu) })}
-            </StatusBadge>
-          ) : null}
-        </span>
-      </Link>
+      <SaleRow sale={sale} />
     </div>
   );
 }

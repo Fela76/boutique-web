@@ -26,6 +26,8 @@ export function parsePaymentAmount(text: string): number | null {
 export function PaymentSheet({
   open,
   title,
+  subtitle,
+  submitLabel,
   resteDu,
   pending,
   error,
@@ -34,6 +36,10 @@ export function PaymentSheet({
 }: {
   open: boolean;
   title: string;
+  /** Sous le titre ; par défaut « Reste dû : … ». */
+  subtitle?: string;
+  /** Texte du bouton ; par défaut « Enregistrer le paiement ». */
+  submitLabel?: string;
   /** Le plafond du paiement, GNF. */
   resteDu: number;
   pending: boolean;
@@ -75,7 +81,7 @@ export function PaymentSheet({
           className="w-full"
           disabled={pending}
         >
-          {pending ? t("enCours") : t("valider")}
+          {pending ? t("enCours") : (submitLabel ?? t("valider"))}
         </Button>
       }
     >
@@ -86,7 +92,7 @@ export function PaymentSheet({
         noValidate
       >
         <p className="text-sm text-muted-foreground tabular-nums">
-          {t("resteDu", { montant: formatGNF(resteDu) })}
+          {subtitle ?? t("resteDu", { montant: formatGNF(resteDu) })}
         </p>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="payment-amount">{t("montant")}</Label>
@@ -95,6 +101,7 @@ export function PaymentSheet({
               id="payment-amount"
               inputMode="numeric"
               placeholder="0"
+              className="h-14 flex-1 bg-muted text-[22px] font-bold"
               value={text}
               aria-invalid={localError !== null}
               onChange={(event) => setText(event.target.value.replace(/[^\d\s]/g, ""))}
@@ -102,7 +109,7 @@ export function PaymentSheet({
             <Button
               type="button"
               variant="outline"
-              className="shrink-0 rounded-full"
+              className="h-14 shrink-0 rounded-full"
               onClick={() => setText(String(resteDu))}
             >
               {t("toutPayer")}
@@ -117,6 +124,8 @@ export function PaymentSheet({
           }))}
           value={moyen}
           onChange={setMoyen}
+          tone="success"
+          hideLabel
         />
         <FormError message={localError ?? error} />
       </form>

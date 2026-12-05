@@ -53,7 +53,7 @@ export function LoginScreen({ expired = false }: { expired?: boolean }) {
     <main className="animate-screen relative flex min-h-dvh flex-col bg-muted lg:flex-row">
       <ThemeToggle className="absolute right-4 top-4 z-20 border border-white/25 bg-white/15 text-white hover:bg-white/25 lg:border-border-strong lg:bg-card lg:text-foreground lg:hover:bg-muted" />
 
-      <section className="hero-surface relative flex flex-col items-center px-6 pb-24 pt-16 text-center md:pb-28 md:pt-10 lg:w-1/2 lg:items-start lg:justify-center lg:px-16 lg:pb-16 lg:pt-16 lg:text-left">
+      <section className="hero-surface hero-flat relative flex flex-col items-center px-6 pb-24 pt-16 text-center md:pb-28 md:pt-10 lg:w-1/2 lg:items-start lg:justify-center lg:px-16 lg:pb-16 lg:pt-16 lg:text-left">
         <div className="relative flex flex-col items-center gap-3 lg:items-start lg:gap-4">
           <span
             aria-hidden

@@ -76,7 +76,7 @@ describe("SupplierDetailScreen", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "Payer" }));
     const dialog = await screen.findByRole("dialog");
-    await userEvent.type(within(dialog).getByLabelText("Montant payé (GNF)"), "60000");
+    await userEvent.type(within(dialog).getByLabelText("Montant"), "60000");
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Enregistrer le paiement" }),
     );
@@ -96,7 +96,7 @@ describe("SupplierDetailScreen", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "Payer" }));
     const dialog = await screen.findByRole("dialog");
-    await userEvent.type(within(dialog).getByLabelText("Montant payé (GNF)"), "100001");
+    await userEvent.type(within(dialog).getByLabelText("Montant"), "100001");
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Enregistrer le paiement" }),
     );
