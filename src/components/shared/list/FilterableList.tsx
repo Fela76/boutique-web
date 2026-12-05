@@ -54,7 +54,7 @@ export function FilterableList<T>(props: FilterableListProps<T>) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-2">
-        <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-[15px] bg-muted px-4">
+        <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-[14px] border border-border bg-card px-3.5">
           <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <input
             type="search"
@@ -62,7 +62,7 @@ export function FilterableList<T>(props: FilterableListProps<T>) {
             onChange={(event) => props.onSearchChange(event.target.value)}
             placeholder={props.searchPlaceholder}
             aria-label={props.searchPlaceholder}
-            className="min-w-0 flex-1 bg-transparent text-base font-medium outline-none placeholder:text-subtle"
+            className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-subtle"
           />
         </label>
         {props.filterGroups.length > 0 ? (
@@ -107,7 +107,7 @@ export function FilterableList<T>(props: FilterableListProps<T>) {
           <select
             value={props.sortValue}
             onChange={(event) => props.onSortChange(event.target.value)}
-            className="min-h-11 max-w-44 rounded-full border border-border-strong bg-card px-3 text-sm text-foreground"
+            className="min-h-11 max-w-44 rounded-xl border border-border bg-card px-3 text-[13px] text-foreground"
           >
             {props.sortOptions.map((option) => (
               <option key={option.value} value={option.value}>

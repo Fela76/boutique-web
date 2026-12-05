@@ -10,6 +10,7 @@ export function WatchRow({
   label,
   note,
   highlighted,
+  tone = "warning",
 }: {
   href: string;
   icon: ReactNode;
@@ -17,6 +18,8 @@ export function WatchRow({
   note: string;
   /** Mise en avant (il y a quelque chose à traiter) : fond beige et flèche bleu nuit. */
   highlighted: boolean;
+  /** Couleur de l'icône quand la rangée n'est pas mise en avant. */
+  tone?: "warning" | "danger";
 }) {
   return (
     <Link
@@ -30,14 +33,18 @@ export function WatchRow({
         aria-hidden
         className={cn(
           "flex size-10 shrink-0 items-center justify-center rounded-full",
-          highlighted ? "bg-primary text-accent" : "bg-muted text-warning",
+          highlighted
+            ? "bg-primary text-accent"
+            : tone === "danger"
+              ? "bg-muted text-destructive"
+              : "bg-muted text-warning",
         )}
       >
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-extrabold">{label}</span>
-        <span className="block truncate text-xs text-muted-foreground">{note}</span>
+        <span className="block truncate text-[15px] font-semibold">{label}</span>
+        <span className="block truncate text-[13px] text-muted-foreground">{note}</span>
       </span>
       <span
         aria-hidden

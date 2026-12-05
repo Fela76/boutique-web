@@ -1,7 +1,8 @@
-import { ArrowLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 interface ScreenHeaderProps {
   title: string;
@@ -22,16 +23,21 @@ export function ScreenHeader({ title, subtitle, backHref, action }: ScreenHeader
           href={backHref}
           className="press flex size-11 shrink-0 items-center justify-center rounded-full border border-border-strong bg-card"
         >
-          <ArrowLeft className="size-5" aria-hidden />
+          <ChevronLeft className="size-6" aria-hidden />
           <span className="sr-only">{t("retour")}</span>
         </Link>
       ) : null}
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-[22px] font-bold leading-tight xl:text-[26px] xl:font-extrabold xl:tracking-[-0.025em]">
+        <h1
+          className={cn(
+            "truncate font-bold leading-tight xl:text-[26px] xl:font-extrabold xl:tracking-[-0.025em]",
+            backHref === undefined ? "text-[26px]" : "text-[22px]",
+          )}
+        >
           {title}
         </h1>
         {subtitle !== undefined ? (
-          <p className="truncate text-sm text-muted-foreground">{subtitle}</p>
+          <p className="truncate text-[13px] text-muted-foreground">{subtitle}</p>
         ) : null}
       </div>
       {action}

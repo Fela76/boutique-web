@@ -105,7 +105,7 @@ describe("ProductsScreen", () => {
     expect(savonRow).toHaveAttribute("href", "/produits/p1");
     expect(within(savonRow as HTMLElement).getByText(/Hygiène/)).toBeInTheDocument();
     expect(within(savonRow as HTMLElement).getByText("34 pièces")).toBeInTheDocument();
-    expect(within(savonRow as HTMLElement).getByText("En stock")).toBeInTheDocument();
+    expect(within(savonRow as HTMLElement).getByText("Normal")).toBeInTheDocument();
 
     const eauRow = screen.getByText("Eau 1,5 l").closest("a") as HTMLElement;
     expect(within(eauRow).getByText(/Sans catégorie/)).toBeInTheDocument();

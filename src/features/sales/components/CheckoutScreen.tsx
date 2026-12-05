@@ -1,7 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
@@ -147,7 +147,7 @@ export function CheckoutScreen() {
           onClick={() => router.push("/vente")}
           className="press flex size-11 shrink-0 items-center justify-center rounded-full border border-border-strong bg-card"
         >
-          <ArrowLeft className="size-5" aria-hidden />
+          <ChevronLeft className="size-6" aria-hidden />
           <span className="sr-only">{t("paiement.retour")}</span>
         </button>
         <h1 className="min-w-0 flex-1 truncate text-[22px] font-bold xl:text-[26px] xl:font-extrabold">

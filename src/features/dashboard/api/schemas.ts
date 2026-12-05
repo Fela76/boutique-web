@@ -21,6 +21,8 @@ export const dashboardSchema = z.object({
       statut: z.enum(["VALIDEE", "ANNULEE"]),
       total: z.number(),
       occurredAt: z.string(),
+      clientNom: z.string().nullable().optional(),
+      moyen: z.enum(["ESPECES", "ORANGE_MONEY", "MTN_MOMO"]).nullable().optional(),
     }),
   ),
 });

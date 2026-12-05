@@ -113,7 +113,7 @@ describe("StockScreen", () => {
     expect(row).toHaveAttribute("href", "/produits/p1");
     expect(within(row).getByText("1 carton + 10 pièces · seuil 5")).toBeInTheDocument();
     expect(within(row).getByText("34 pièces")).toBeInTheDocument();
-    expect(within(row).getByText("En stock")).toBeInTheDocument();
+    expect(within(row).getByText("Normal")).toBeInTheDocument();
 
     const faible = screen.getByText("Yaourt").closest("a") as HTMLElement;
     expect(within(faible).getByText("Stock faible")).toBeInTheDocument();

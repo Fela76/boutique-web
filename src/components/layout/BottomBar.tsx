@@ -43,12 +43,14 @@ export function BottomBar({ user, onScan }: { user: NavUser; onScan: () => void 
         href={tab.href}
         aria-current={on ? "page" : undefined}
         className={cn(
-          "press flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[11px] leading-tight transition-colors duration-200",
+          "press flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-0.5 text-center text-[10px] leading-tight transition-colors duration-200",
           on ? "font-extrabold text-accent" : "font-semibold text-sidebar-foreground",
         )}
       >
         <tab.icon className="size-6 shrink-0" aria-hidden />
-        <span className="max-w-full break-words">{t(`menu.${tab.label}`)}</span>
+        <span className="max-w-full break-words min-[360px]:whitespace-nowrap">
+          {t(`menu.${tab.label}`)}
+        </span>
       </Link>
     );
   }

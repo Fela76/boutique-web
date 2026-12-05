@@ -40,6 +40,8 @@ const dashboard: Dashboard = {
       statut: "VALIDEE",
       total: 15_000,
       occurredAt: "2026-12-02T09:15:00.000Z",
+      clientNom: "Aminata K.",
+      moyen: "ORANGE_MONEY",
     },
     {
       id: "s2",
@@ -47,6 +49,8 @@ const dashboard: Dashboard = {
       statut: "ANNULEE",
       total: 4_000,
       occurredAt: "2026-12-02T08:00:00.000Z",
+      clientNom: null,
+      moyen: "ESPECES",
     },
   ],
 };
@@ -71,7 +75,7 @@ describe("AccueilScreen", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("encaissé (avec les dettes remboursées), bénéfice estimé, crédit et dépenses", async () => {
+  it("ventes, encaissé et bénéfice estimé : les trois chiffres du design", async () => {
     currentUser = base;
     stubApi({ "GET /api/reports/dashboard": dashboard });
     renderWithProviders(<AccueilScreen />);
@@ -79,10 +83,7 @@ describe("AccueilScreen", () => {
     const figure = async (label: string) =>
       plain(((await screen.findByText(label)).parentElement as HTMLElement).textContent);
     expect(await figure("Encaissé")).toContain("400 000 GNF");
-    expect(await figure("Encaissé")).toContain("dont 10 000 GNF de dettes remboursées");
     expect(await figure("Bénéfice estimé")).toContain("120 000 GNF");
-    expect(await figure("Vendu à crédit")).toContain("60 000 GNF");
-    expect(await figure("Dépenses du jour")).toContain("30 000 GNF");
   });
 
   it("actions rapides : Vendre et Historique", async () => {
@@ -124,21 +125,19 @@ describe("AccueilScreen", () => {
       .closest("a") as HTMLElement;
     expect(verifier).toHaveAttribute("href", "/ventes/a-verifier");
     expect(within(verifier).getByText("3 après synchronisation")).toBeInTheDocument();
-    const peremption = screen.getByText("Bientôt périmés").closest("a") as HTMLElement;
-    expect(
-      within(peremption).getByText("Aucun produit proche de la péremption"),
-    ).toBeInTheDocument();
+    expect(screen.queryByText("Bientôt périmés")).not.toBeInTheDocument();
   });
 
-  it("dernières ventes : numéro, total, et « Annulée » pour une vente annulée", async () => {
+  it("dernières ventes : total, heure · client · moyen, et « Annulée » pour une vente annulée", async () => {
     currentUser = base;
     stubApi({ "GET /api/reports/dashboard": dashboard });
     renderWithProviders(<AccueilScreen />);
 
-    const row = (await screen.findByText(/A1-000042/)).closest("a") as HTMLElement;
+    const row = (await screen.findByText(/Aminata K./)).closest("a") as HTMLElement;
+    expect(within(row).getByText(/Orange Money/)).toBeInTheDocument();
     expect(row).toHaveAttribute("href", "/ventes/s1");
     expect(plain(within(row).getByText(/15\s000/).textContent)).toBe("15 000 GNF");
-    const cancelled = screen.getByText(/A1-000041/).closest("a") as HTMLElement;
+    const cancelled = screen.getByText("Annulée").closest("a") as HTMLElement;
     expect(within(cancelled).getByText("Annulée")).toBeInTheDocument();
   });
 

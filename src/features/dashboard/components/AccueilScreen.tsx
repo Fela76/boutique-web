@@ -4,7 +4,7 @@ import {
   Bell,
   ClipboardCheck,
   History,
-  Hourglass,
+  Menu,
   Package,
   ShoppingBag,
   TriangleAlert,
@@ -15,13 +15,16 @@ import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { StatCard } from "@/components/shared/StatCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { Card, CardTitle } from "@/components/ui/card";
 import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { formatGNF, formatTime, hourInConakry } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useDashboard } from "../api/useDashboard";
 import { SaleMark, WatchRow } from "./AccueilParts";
+
+/** Une partie de la feuille claire : à plat sur téléphone, en carte sur ordinateur. */
+const SECTION =
+  "flex flex-col gap-1 xl:rounded-card xl:border xl:border-border xl:bg-card xl:p-4 xl:shadow-card";
 
 /** Initiales pour l'avatar : « Fodé Camara » → « FC ». */
 function initials(name: string): string {
@@ -40,6 +43,7 @@ function initials(name: string): string {
  */
 export function AccueilScreen() {
   const t = useTranslations("accueil");
+  const tp = useTranslations("paiement");
   const router = useRouter();
   const { data: user } = useCurrentUser();
   const isSeller = user !== undefined && !can(user, "reports.read");
@@ -61,7 +65,14 @@ export function AccueilScreen() {
       <section className="hero-surface px-4 pb-14 pt-4 text-white md:px-8 xl:px-[max(40px,calc((100%-1040px)/2))] xl:pt-8">
         <div className="relative flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[15px] font-extrabold md:max-w-24 xl:max-w-none">
+            <Link
+              href="/plus"
+              aria-label={t("menu")}
+              className="press -ml-2 flex size-11 items-center justify-center text-accent md:hidden"
+            >
+              <Menu className="size-6" aria-hidden />
+            </Link>
+            <p className="max-md:hidden text-[15px] font-bold md:max-w-24 xl:max-w-none">
               {t("tableauDeBord")}
             </p>
             <div className="flex items-center gap-2">
@@ -126,32 +137,12 @@ export function AccueilScreen() {
                   tone="onNavy"
                   label={t("encaisse")}
                   value={formatGNF(data.encaisse)}
-                  hint={
-                    data.remboursements > 0
-                      ? t("dontRemboursements", {
-                          montant: formatGNF(data.remboursements),
-                        })
-                      : undefined
-                  }
                 />
                 <StatCard
                   tone="onNavy"
                   highlight
                   label={t("benefice")}
                   value={formatGNF(data.beneficeEstime)}
-                  hint={t("beneficeNote")}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2.5">
-                <StatCard
-                  tone="onNavy"
-                  label={t("credit")}
-                  value={formatGNF(data.ventes.credit)}
-                />
-                <StatCard
-                  tone="onNavy"
-                  label={t("depenses")}
-                  value={formatGNF(data.depenses)}
                 />
               </div>
             </>
@@ -179,12 +170,16 @@ export function AccueilScreen() {
       </section>
 
       {data !== undefined ? (
-        <div className="-mt-8 rounded-t-[32px] bg-background px-4 pb-28 pt-5 md:px-6 md:pb-24 xl:px-[max(32px,calc((100%-1040px)/2))]">
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            <Card className="flex flex-col gap-1 p-4">
+        <div className="relative -mt-8 rounded-t-[32px] bg-background px-4 pb-28 pt-6 md:px-6 md:pb-24 xl:px-[max(32px,calc((100%-1040px)/2))]">
+          <span
+            aria-hidden
+            className="absolute left-1/2 top-2.5 h-1 w-10 -translate-x-1/2 rounded-full bg-border-strong md:hidden"
+          />
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:gap-4">
+            <section className={SECTION}>
               <div className="mb-1 flex items-center justify-between gap-3">
-                <CardTitle>{t("aSurveiller")}</CardTitle>
-                <Link href="/stock" className="text-xs font-extrabold">
+                <h2 className="text-xl font-bold">{t("aSurveiller")}</h2>
+                <Link href="/stock" className="text-[13px] font-semibold text-primary">
                   {t("voirLeStock")}
                 </Link>
               </div>
@@ -201,13 +196,7 @@ export function AccueilScreen() {
                 label={t("epuises")}
                 note={t("epuisesNote", { count: data.aSurveiller.epuises })}
                 highlighted={false}
-              />
-              <WatchRow
-                href="/stock"
-                icon={<Hourglass className="size-5" />}
-                label={t("bientotPerimes")}
-                note={t("bientotPerimesNote", { count: data.aSurveiller.bientotPerimes })}
-                highlighted={false}
+                tone="danger"
               />
               <WatchRow
                 href="/ventes/a-verifier"
@@ -216,12 +205,12 @@ export function AccueilScreen() {
                 note={t("ventesAVerifierNote", { count: toCheck })}
                 highlighted={toCheck > 0}
               />
-            </Card>
+            </section>
 
-            <Card className="flex flex-col gap-1 p-4">
+            <section className={SECTION}>
               <div className="mb-1 flex items-center justify-between gap-3">
-                <CardTitle>{t("dernieresVentes")}</CardTitle>
-                <Link href="/ventes" className="text-xs font-extrabold">
+                <h2 className="text-xl font-bold">{t("dernieresVentes")}</h2>
+                <Link href="/ventes" className="text-[13px] font-semibold text-primary">
                   {t("toutVoir")}
                 </Link>
               </div>
@@ -237,11 +226,19 @@ export function AccueilScreen() {
                       >
                         <SaleMark cancelled={sale.statut === "ANNULEE"} />
                         <span className="min-w-0 flex-1">
-                          <span className="block font-extrabold tabular-nums">
+                          <span className="block text-[15px] font-semibold tabular-nums">
                             {formatGNF(sale.total)}
                           </span>
-                          <span className="block truncate text-xs text-muted-foreground">
-                            {formatTime(sale.occurredAt)} · {sale.numero}
+                          <span className="block truncate text-[13px] text-muted-foreground">
+                            {[
+                              formatTime(sale.occurredAt),
+                              sale.clientNom ?? null,
+                              sale.moyen === null || sale.moyen === undefined
+                                ? null
+                                : tp(`moyens.${sale.moyen}`),
+                            ]
+                              .filter((part) => part !== null)
+                              .join(" · ")}
                           </span>
                         </span>
                         {sale.statut === "ANNULEE" ? (
@@ -252,7 +249,7 @@ export function AccueilScreen() {
                   ))}
                 </ul>
               )}
-            </Card>
+            </section>
           </div>
         </div>
       ) : null}
