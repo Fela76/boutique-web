@@ -138,7 +138,7 @@ export function CheckoutScreen() {
         ? t("paiement.validerCredit")
         : t("paiement.valider");
   const card =
-    "flex flex-col gap-3 rounded-[22px] border border-border bg-card p-4 shadow-card";
+    "flex flex-col gap-3 rounded-card border border-border bg-card p-4 shadow-card";
 
   return (
     <form

@@ -1,7 +1,7 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
-/** Carte du design : fond `card`, arrondi de 22 px, bordure fine, ombre très légère. */
+/** Carte du design : fond `card`, arrondi de 18 px, bordure fine, ombre douce. */
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div

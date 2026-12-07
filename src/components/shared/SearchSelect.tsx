@@ -50,7 +50,7 @@ export function SearchSelect(props: SearchSelectProps) {
         disabled={props.disabled}
         onClick={() => setOpen(true)}
         className={cn(
-          "flex min-h-[52px] w-full items-center justify-between gap-2 rounded-[14px] border border-border bg-background px-3.5 text-left text-[16px] disabled:opacity-50",
+          "flex min-h-[52px] w-full items-center justify-between gap-2 rounded-2xl border border-border bg-card px-4 text-left shadow-card text-[16px] disabled:opacity-50",
           props.invalid && "border-destructive",
         )}
       >
