@@ -77,3 +77,44 @@ export function SaleMark({ cancelled }: { cancelled: boolean }) {
     </span>
   );
 }
+
+/**
+ * Les trois chiffres du jour dans un seul conteneur. Sur téléphone, les ventes
+ * en grand sur toute la largeur, puis l'encaissé et le bénéfice côte à côte
+ * (les gros montants tiennent même à 320 px) ; à partir de la tablette, trois
+ * colonnes égales.
+ */
+export function DayFigures({
+  labels,
+  ventes,
+  encaisse,
+  benefice,
+}: {
+  labels: { ventes: string; encaisse: string; benefice: string };
+  ventes: string;
+  encaisse: string;
+  benefice: string;
+}) {
+  return (
+    <div className="grid grid-cols-2 overflow-hidden rounded-card border border-white/15 bg-white/10 text-white md:grid-cols-3">
+      <div className="col-span-2 min-w-0 border-b border-white/15 px-4 py-3.5 md:col-span-1 md:border-b-0 md:border-r">
+        <p className="text-xs font-semibold text-sidebar-foreground">{labels.ventes}</p>
+        <p className="mt-0.5 text-[28px] font-extrabold leading-tight tracking-[-0.02em] tabular-nums md:text-xl">
+          {ventes}
+        </p>
+      </div>
+      <div className="min-w-0 border-r border-white/15 px-4 py-3">
+        <p className="text-xs font-semibold text-sidebar-foreground">{labels.encaisse}</p>
+        <p className="mt-0.5 text-[17px] font-extrabold tabular-nums md:text-xl">
+          {encaisse}
+        </p>
+      </div>
+      <div className="min-w-0 px-4 py-3">
+        <p className="text-xs font-semibold text-sidebar-foreground">{labels.benefice}</p>
+        <p className="mt-0.5 text-[17px] font-extrabold text-accent tabular-nums md:text-xl">
+          {benefice}
+        </p>
+      </div>
+    </div>
+  );
+}

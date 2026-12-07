@@ -24,7 +24,7 @@ describe("Button", () => {
 describe("Input", () => {
   it("garde un champ simple sans icône", () => {
     renderWithProviders(<Input aria-label="Nom" />);
-    expect(screen.getByRole("textbox", { name: "Nom" })).toHaveClass("bg-background");
+    expect(screen.getByRole("textbox", { name: "Nom" })).toHaveClass("bg-card");
   });
 
   it("place l'icône à gauche et la cache aux lecteurs d'écran", () => {

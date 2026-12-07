@@ -13,14 +13,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
-import { StatCard } from "@/components/shared/StatCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { formatGNF, formatTime, hourInConakry } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useDashboard } from "../api/useDashboard";
-import { SaleMark, WatchRow } from "./AccueilParts";
+import { DayFigures, SaleMark, WatchRow } from "./AccueilParts";
 
 /** Une partie de la feuille claire : à plat sur téléphone, en carte sur ordinateur. */
 const SECTION =
@@ -124,26 +123,16 @@ export function AccueilScreen() {
               className="h-24 animate-pulse rounded-[18px] bg-white/10"
             />
           ) : (
-            <>
-              <div className="grid grid-cols-3 gap-2.5">
-                <StatCard
-                  tone="onNavy"
-                  label={t("statVentes")}
-                  value={formatGNF(data.ventes.total)}
-                />
-                <StatCard
-                  tone="onNavy"
-                  label={t("encaisse")}
-                  value={formatGNF(data.encaisse)}
-                />
-                <StatCard
-                  tone="onNavy"
-                  highlight
-                  label={t("benefice")}
-                  value={formatGNF(data.beneficeEstime)}
-                />
-              </div>
-            </>
+            <DayFigures
+              labels={{
+                ventes: t("statVentes"),
+                encaisse: t("encaisse"),
+                benefice: t("benefice"),
+              }}
+              ventes={formatGNF(data.ventes.total)}
+              encaisse={formatGNF(data.encaisse)}
+              benefice={formatGNF(data.beneficeEstime)}
+            />
           )}
 
           <div>
