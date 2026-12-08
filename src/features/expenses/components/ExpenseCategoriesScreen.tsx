@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus, Tag } from "lucide-react";
+import { AddButton } from "@/components/shared/AddButton";
+import { Tag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { FormError } from "@/components/shared/FormError";
@@ -34,16 +35,7 @@ export function ExpenseCategoriesScreen() {
       <ScreenHeader
         title={t("titre")}
         backHref="/depenses"
-        action={
-          <button
-            type="button"
-            onClick={() => setEditing("new")}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
-          >
-            <Plus className="size-5" aria-hidden />
-            <span className="sr-only">{t("ajouter")}</span>
-          </button>
-        }
+        action={<AddButton onClick={() => setEditing("new")} label={t("ajouter")} />}
       />
       {categories.isPending ? null : categories.isError ? (
         <p role="alert" className="text-destructive">

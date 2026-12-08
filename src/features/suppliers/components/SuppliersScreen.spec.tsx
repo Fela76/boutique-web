@@ -4,6 +4,10 @@ import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { pageOf, stubApi } from "@/test/fake-api";
 import { renderWithProviders } from "@/test/render";
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+}));
+
 import type { Supplier } from "../api/schemas";
 import { SuppliersScreen } from "./SuppliersScreen";
 
@@ -126,12 +130,17 @@ describe("SuppliersScreen", () => {
     }
   });
 
-  it("le bouton « + » mène au formulaire", async () => {
+  it("le bouton « + » ouvre le formulaire dans une fenêtre", async () => {
     setup();
 
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Nouveau fournisseur" }),
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Nouveau fournisseur" });
     expect(
-      await screen.findByRole("link", { name: "Nouveau fournisseur" }),
-    ).toHaveAttribute("href", "/fournisseurs/nouveau");
+      within(dialog).getAllByRole("textbox", { name: /Nom/ })[0],
+    ).toBeInTheDocument();
   });
 
   it("aucun fournisseur : message simple", async () => {

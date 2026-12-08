@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { AddButton } from "@/components/shared/AddButton";
+
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
@@ -74,15 +75,11 @@ export function InventoriesScreen() {
         subtitle={t("sousTitre")}
         backHref="/stock"
         action={
-          <button
-            type="button"
+          <AddButton
             disabled={create.isPending}
             onClick={startInventory}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50"
-          >
-            <Plus className="size-5" aria-hidden />
-            <span className="sr-only">{t("nouveau")}</span>
-          </button>
+            label={t("nouveau")}
+          />
         }
       />
       {error !== null ? (

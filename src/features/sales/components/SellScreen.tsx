@@ -27,8 +27,7 @@ import { QuickAdd } from "./QuickAdd";
 import { ReceiptView } from "./ReceiptView";
 
 /** Largeur de la colonne du panier, fixe à droite dès la tablette (seul le calcul change). */
-const CART_WIDTH =
-  "[--cart-w:clamp(280px,calc((100vw-92px)*0.34),380px)] xl:[--cart-w:clamp(280px,calc((100vw-236px)*0.34),380px)]";
+const CART_WIDTH = "[--cart-w:clamp(280px,calc((100vw-var(--side-w,92px))*0.34),380px)]";
 
 /** Écran « Vendre » : chercher ou scanner, remplir le panier, encaisser. Tout marche sans réseau. */
 export function SellScreen() {
@@ -171,7 +170,7 @@ export function SellScreen() {
               <ScreenHeader
                 title={t("titre")}
                 subtitle={user?.nom}
-                action={<ConnectionIndicator />}
+                action={wide ? undefined : <ConnectionIndicator />}
               />
             </div>
           )}
@@ -196,7 +195,7 @@ export function SellScreen() {
       {wide ? (
         <aside
           aria-labelledby="panier-titre"
-          className="fixed inset-y-0 right-0 z-20 flex w-[var(--cart-w)] flex-col border-l border-border bg-card"
+          className="fixed bottom-0 right-0 top-16 z-20 flex w-[var(--cart-w)] flex-col border-l border-border bg-card"
         >
           <div className="px-5 pb-2 pt-5">{cartTitle}</div>
           <div className="flex-1 overflow-y-auto px-4 pb-4">{cart}</div>

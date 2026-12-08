@@ -1,6 +1,7 @@
 "use client";
 
-import { FileUp, Plus, ScanBarcode, Tag, Truck } from "lucide-react";
+import { AddButton } from "@/components/shared/AddButton";
+import { FileUp, ScanBarcode, Tag, Truck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -113,13 +114,7 @@ export function ProductsScreen() {
               <span className="sr-only">{tScan("bouton")}</span>
             </button>
             {can(user, "products.write") ? (
-              <Link
-                href="/produits/nouveau"
-                className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
-              >
-                <Plus className="size-5" aria-hidden />
-                <span className="sr-only">{t("ajouter")}</span>
-              </Link>
+              <AddButton href="/produits/nouveau" label={t("ajouter")} />
             ) : null}
           </div>
         }

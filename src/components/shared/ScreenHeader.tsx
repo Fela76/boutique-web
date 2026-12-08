@@ -29,7 +29,11 @@ export function ScreenHeader({
       {backHref !== undefined || closeHref !== undefined ? (
         <Link
           href={closeHref ?? backHref ?? "/"}
-          className="press flex size-11 shrink-0 items-center justify-center rounded-full border border-border-strong bg-card"
+          className={cn(
+            "press flex size-11 shrink-0 items-center justify-center rounded-full border border-border-strong bg-card",
+            // « Plus » n'existe que sur téléphone : ailleurs, le menu est déjà là.
+            closeHref === undefined && backHref === "/plus" && "md:hidden",
+          )}
         >
           {closeHref !== undefined ? (
             <X className="size-5" aria-hidden />

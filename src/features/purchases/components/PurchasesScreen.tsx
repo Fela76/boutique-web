@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus, Truck, Users } from "lucide-react";
+import { AddButton } from "@/components/shared/AddButton";
+import { Truck, Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
@@ -68,15 +69,7 @@ export function PurchasesScreen() {
         title={t("titre")}
         subtitle={t("sousTitre")}
         backHref="/plus"
-        action={
-          <Link
-            href="/achats/nouveau"
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
-          >
-            <Plus className="size-5" aria-hidden />
-            <span className="sr-only">{t("nouveau")}</span>
-          </Link>
-        }
+        action={<AddButton href="/achats/nouveau" label={t("nouveau")} />}
       />
       <div className="mb-4 grid grid-cols-2 gap-2.5">
         {[

@@ -1,31 +1,19 @@
 "use client";
 
-import {
-  Bell,
-  ClipboardCheck,
-  History,
-  Menu,
-  Package,
-  ShoppingBag,
-  TriangleAlert,
-} from "lucide-react";
+import { Bell, History, Menu, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
-import { StatusBadge } from "@/components/shared/StatusBadge";
 import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
-import { formatGNF, formatTime, hourInConakry } from "@/lib/format";
+import { formatGNF, hourInConakry } from "@/lib/format";
+import { useMediaQuery } from "@/lib/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { useDashboard } from "../api/useDashboard";
-import { DayFigures, SaleMark, WatchRow } from "./AccueilParts";
-
-/** Une partie de la feuille claire : à plat sur téléphone, en carte sur ordinateur. */
-const SECTION = "flex flex-col gap-2";
-/** Liste encadrée aux lignes séparées, comme sur l'écran « Plus ». */
-const LIST =
-  "divide-y divide-border rounded-card border border-border bg-card px-4 shadow-card";
+import { AccueilDesktop } from "./AccueilDesktop";
+import { DayFigures } from "./AccueilParts";
+import { DayLists } from "./DayLists";
 
 /** Initiales pour l'avatar : « Fodé Camara » → « FC ». */
 function initials(name: string): string {
@@ -44,8 +32,8 @@ function initials(name: string): string {
  */
 export function AccueilScreen() {
   const t = useTranslations("accueil");
-  const tp = useTranslations("paiement");
   const router = useRouter();
+  const wideScreen = useMediaQuery("(min-width: 768px)");
   const { data: user } = useCurrentUser();
   const isSeller = user !== undefined && !can(user, "reports.read");
   const dashboard = useDashboard(user !== undefined && !isSeller);
@@ -61,19 +49,28 @@ export function AccueilScreen() {
   const toCheck = data?.aSurveiller.ventesAVerifier ?? 0;
   const greeting = hourInConakry(new Date()) < 17 ? "salutationMatin" : "salutationSoir";
 
+  if (wideScreen) {
+    return (
+      <AccueilDesktop
+        greeting={t(greeting, { nom: firstName })}
+        data={data}
+        failed={dashboard.isError}
+      />
+    );
+  }
+
   return (
     <div className="animate-screen">
-      <section className="hero-surface hero-flat px-4 pb-14 pt-4 text-white md:px-8 md:pt-12 xl:px-[max(40px,calc((100%-1040px)/2))]">
+      <section className="hero-surface hero-flat px-4 pb-14 pt-4 text-white">
         <div className="relative flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
             <Link
               href="/plus"
               aria-label={t("menu")}
-              className="press -ml-2 flex size-11 items-center justify-center text-accent md:hidden"
+              className="press -ml-2 flex size-11 items-center justify-center text-accent"
             >
               <Menu className="size-6" aria-hidden />
             </Link>
-            <p className="max-md:hidden text-base font-bold">{t("tableauDeBord")}</p>
             <div className="flex items-center gap-2">
               <Link
                 href="/ventes/a-verifier"
@@ -159,89 +156,12 @@ export function AccueilScreen() {
       </section>
 
       {data !== undefined ? (
-        <div className="relative -mt-8 rounded-t-modal bg-background px-4 pb-28 pt-6 md:px-8 md:pb-24 md:pt-8 xl:px-[max(32px,calc((100%-1040px)/2))]">
+        <div className="relative -mt-8 rounded-t-modal bg-background px-4 pb-28 pt-6">
           <span
             aria-hidden
-            className="absolute left-1/2 top-2.5 h-1 w-10 -translate-x-1/2 rounded-full bg-border-strong md:hidden"
+            className="absolute left-1/2 top-2.5 h-1 w-10 -translate-x-1/2 rounded-full bg-border-strong"
           />
-          <div className="grid grid-cols-1 gap-6 md:gap-5 xl:grid-cols-2 xl:gap-4">
-            <section className={SECTION}>
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-base font-bold">{t("aSurveiller")}</h2>
-                <Link href="/stock" className="text-sm font-semibold text-primary">
-                  {t("voirLeStock")}
-                </Link>
-              </div>
-              <div className={LIST}>
-                <WatchRow
-                  href="/stock/a-commander"
-                  icon={<TriangleAlert className="size-6" />}
-                  label={t("stockFaible")}
-                  note={t("stockFaibleNote", { count: data.aSurveiller.stockFaible })}
-                  highlighted={false}
-                />
-                <WatchRow
-                  href="/stock/a-commander"
-                  icon={<Package className="size-6" />}
-                  label={t("epuises")}
-                  note={t("epuisesNote", { count: data.aSurveiller.epuises })}
-                  highlighted={false}
-                  tone="danger"
-                />
-                <WatchRow
-                  href="/ventes/a-verifier"
-                  icon={<ClipboardCheck className="size-6" />}
-                  label={t("ventesAVerifier")}
-                  note={t("ventesAVerifierNote", { count: toCheck })}
-                  highlighted={toCheck > 0}
-                />
-              </div>
-            </section>
-
-            <section className={SECTION}>
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-base font-bold">{t("dernieresVentes")}</h2>
-                <Link href="/ventes" className="text-sm font-semibold text-primary">
-                  {t("toutVoir")}
-                </Link>
-              </div>
-              {data.dernieresVentes.length === 0 ? (
-                <p className="py-2 text-sm text-muted-foreground">{t("aucuneVente")}</p>
-              ) : (
-                <ul className={LIST}>
-                  {data.dernieresVentes.map((sale) => (
-                    <li key={sale.id}>
-                      <Link
-                        href={`/ventes/${sale.id}`}
-                        className="press flex min-h-16 items-center gap-3.5 py-3"
-                      >
-                        <SaleMark cancelled={sale.statut === "ANNULEE"} />
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-base font-semibold tabular-nums">
-                            {formatGNF(sale.total)}
-                          </span>
-                          <span className="block truncate text-sm text-muted-foreground">
-                            {[
-                              formatTime(sale.occurredAt),
-                              sale.clientNom ?? null,
-                              sale.moyen === null || sale.moyen === undefined
-                                ? null
-                                : tp(`moyens.${sale.moyen}`),
-                            ]
-                              .filter((part) => part !== null)
-                              .join(" · ")}
-                          </span>
-                        </span>
-                        {sale.statut === "ANNULEE" ? (
-                          <StatusBadge tone="danger">{t("annulee")}</StatusBadge>
-                        ) : null}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </div>
+          <DayLists data={data} />
         </div>
       ) : null}
     </div>
@@ -265,7 +185,7 @@ function QuickAction({
     <Link
       href={href}
       className={cn(
-        "press flex min-h-[120px] md:min-h-[138px] flex-col justify-between rounded-card p-4",
+        "press flex min-h-[120px] flex-col justify-between rounded-card p-4",
         primary
           ? "bg-accent text-accent-foreground"
           : "border border-white/20 text-white",

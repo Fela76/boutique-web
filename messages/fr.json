@@ -72,7 +72,10 @@
     "scannerCourt": "Scanner",
     "retour": "Retour",
     "fermer": "Fermer",
-    "fermerFenetre": "Fermer la fenêtre"
+    "fermerFenetre": "Fermer la fenêtre",
+    "reduire": "Réduire le menu",
+    "agrandir": "Agrandir le menu",
+    "historiqueCourt": "Historique"
   },
   "theme": {
     "passerSombre": "Passer en mode sombre",
@@ -305,7 +308,12 @@
     "dernieresVentes": "Dernières ventes",
     "toutVoir": "Tout voir",
     "aucuneVente": "Aucune vente pour le moment.",
-    "annulee": "Annulée"
+    "annulee": "Annulée",
+    "nouvelleVente": "Nouvelle vente",
+    "statDepenses": "Dépenses",
+    "dontCredit": "dont {montant} à crédit",
+    "beneficeAide": "D'après le coût de revient",
+    "depensesAide": "Saisies aujourd'hui"
   },
   "rapports": {
     "titre": "Rapports",
@@ -955,7 +963,8 @@
         "email": "Cette adresse e-mail n'est pas valide.",
         "generale": "Impossible d'enregistrer le fournisseur."
       }
-    }
+    },
+    "cree": "{nom} ajouté aux fournisseurs"
   },
   "anomalies": {
     "titre": "Ventes à vérifier",
@@ -1198,7 +1207,8 @@
       "resteDu": "Reste dû",
       "solde": "Soldé",
       "imprimer": "Imprimer"
-    }
+    },
+    "cree": "{nom} ajouté aux clients"
   },
   "achats": {
     "titre": "Achats",
@@ -1498,5 +1508,20 @@
       "synchronisation": "Envoi des opérations",
       "reglages": "Boutique, thème, mot de passe"
     }
+  },
+  "entete": {
+    "compte": "Mon compte"
+  },
+  "fil": {
+    "titre": "Fil d'Ariane",
+    "detail": "Détail",
+    "nouveau": "Nouveau",
+    "modifier": "Modifier",
+    "encaisser": "Encaisser",
+    "recu": "Reçu",
+    "receptionner": "Réceptionner",
+    "importer": "Importer",
+    "sortie": "Sortie hors vente",
+    "motDePasse": "Mot de passe"
   }
 }

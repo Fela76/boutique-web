@@ -294,3 +294,93 @@ export function isFormPath(pathname: string): boolean {
 export function showsFloatingScan(pathname: string): boolean {
   return !NO_SCAN_PATTERNS.some((pattern) => pattern.test(pathname));
 }
+
+export interface SideGroup {
+  title: (typeof MORE_GROUPS)[number]["title"];
+  items: NavItem[];
+}
+
+/** Menu latéral : les mêmes familles que « Plus » ; Accueil et Vendre restent en tête. */
+const SIDE_LABELS: readonly { title: SideGroup["title"]; labels: readonly NavLabel[] }[] =
+  [
+    { title: "ventes", labels: ["ventesDuJour", "mesVentes", "historique", "clients"] },
+    {
+      title: "stock",
+      labels: [
+        "produits",
+        "categories",
+        "stock",
+        "aCommander",
+        "inventaires",
+        "mouvements",
+      ],
+    },
+    { title: "achats", labels: ["achats", "fournisseurs", "depenses"] },
+    { title: "gestion", labels: ["rapports", "utilisateurs", "synchro", "reglages"] },
+  ];
+
+/** Le vendeur garde son menu court ; l'administrateur a aussi les sous-écrans. */
+export function sideNav(user: NavUser): { top: NavItem[]; groups: SideGroup[] } {
+  const pool = user.role === "ADMIN" ? [...MAIN_NAV, ...MORE_TILES] : MAIN_NAV;
+  const pick = (labels: readonly NavLabel[]): NavItem[] =>
+    visibleItems(
+      user,
+      labels.flatMap((label) => {
+        const item = pool.find((candidate) => candidate.label === label);
+        return item === undefined ? [] : [item];
+      }),
+    );
+  return {
+    top: pick(["accueil", "vendre"]),
+    groups: SIDE_LABELS.map(({ title, labels }) => ({
+      title,
+      items: pick(labels),
+    })).filter((group) => group.items.length > 0),
+  };
+}
+
+/** Le lien le plus précis pour la page : « Historique » plutôt que « Ventes du jour ». */
+export function activeHref(
+  pathname: string,
+  hrefs: readonly string[],
+): string | undefined {
+  return hrefs
+    .filter((href) => isActive(pathname, href))
+    .sort((a, b) => b.length - a.length)[0];
+}
+
+export interface Crumb {
+  /** Clé complète dans `messages/fr.json`. */
+  label: string;
+  href: string;
+}
+
+const SEGMENT_LABELS: Readonly<Record<string, string>> = {
+  nouveau: "fil.nouveau",
+  modifier: "fil.modifier",
+  encaisser: "fil.encaisser",
+  recu: "fil.recu",
+  receptionner: "fil.receptionner",
+  importer: "fil.importer",
+  sortie: "fil.sortie",
+  categories: "menu.categories",
+  "a-verifier": "menu.aVerifier",
+  "changer-mot-de-passe": "fil.motDePasse",
+};
+
+/** Fil d'Ariane d'une adresse : « Stock / Inventaires / Détail ». */
+export function breadcrumbs(pathname: string): Crumb[] {
+  const segments = pathname.split("/").filter((part) => part !== "");
+  const known = [...MAIN_NAV, ...MORE_TILES];
+  return segments.map((segment, i) => {
+    const href = `/${segments.slice(0, i + 1).join("/")}`;
+    const item = known.find((candidate) => candidate.href === href);
+    return {
+      label:
+        item !== undefined
+          ? `menu.${item.label}`
+          : (SEGMENT_LABELS[segment] ?? "fil.detail"),
+      href,
+    };
+  });
+}

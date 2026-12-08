@@ -4,8 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { FormError } from "@/components/shared/FormError";
-import { FormFooter } from "@/components/shared/FormFooter";
-import { FormSection } from "@/components/shared/FormSection";
+import { FormLayout } from "@/components/shared/FormLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,7 +44,14 @@ function Field({
  * Formulaire d'une fiche fournisseur (FRN-01) : le nom est le seul champ obligatoire.
  * Un numéro de téléphone déjà utilisé par une autre fiche est signalé, jamais refusé.
  */
-export function SupplierForm({ supplier }: { supplier?: Supplier }) {
+export function SupplierForm({
+  supplier,
+  onDone,
+}: {
+  supplier?: Supplier;
+  /** Formulaire ouvert en fenêtre : on reste sur la liste au lieu d'ouvrir la fiche. */
+  onDone?: (saved: Supplier) => void;
+}) {
   const t = useTranslations("fournisseurs.formulaire");
   const router = useRouter();
   const create = useCreateSupplier();
@@ -73,7 +79,8 @@ export function SupplierForm({ supplier }: { supplier?: Supplier }) {
     if (Object.keys(found).length > 0) return;
     const payload = toPayload(values);
     const options = {
-      onSuccess: (saved: Supplier) => router.push(`/fournisseurs/${saved.id}`),
+      onSuccess: (saved: Supplier) =>
+        onDone === undefined ? router.push(`/fournisseurs/${saved.id}`) : onDone(saved),
       onError: () => setFormError(t("erreurs.generale")),
     };
     if (supplier === undefined) {
@@ -90,7 +97,21 @@ export function SupplierForm({ supplier }: { supplier?: Supplier }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-      <FormSection>
+      <FormLayout
+        inModal={onDone !== undefined}
+        footer={
+          <div className="flex flex-col gap-2">
+            <FormError message={formError} />
+            <Button type="submit" size="lg" className="w-full" disabled={saving}>
+              {saving
+                ? t("enCours")
+                : supplier === undefined
+                  ? t("creer")
+                  : t("enregistrer")}
+            </Button>
+          </div>
+        }
+      >
         <Field label={t("nom")} id="supplier-nom" error={message("nom")}>
           <Input
             id="supplier-nom"
@@ -159,13 +180,7 @@ export function SupplierForm({ supplier }: { supplier?: Supplier }) {
             onChange={set("email")}
           />
         </Field>
-      </FormSection>
-      <FormError message={formError} />
-      <FormFooter>
-        <Button type="submit" size="lg" className="w-full" disabled={saving}>
-          {saving ? t("enCours") : supplier === undefined ? t("creer") : t("enregistrer")}
-        </Button>
-      </FormFooter>
+      </FormLayout>
     </form>
   );
 }

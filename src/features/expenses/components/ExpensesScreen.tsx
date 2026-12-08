@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { AddButton } from "@/components/shared/AddButton";
+
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
@@ -89,15 +90,7 @@ export function ExpensesScreen() {
         title={t("titre")}
         subtitle={period === "mois" ? monthLabel(now) : t(`periode.${period}`)}
         backHref="/plus"
-        action={
-          <Link
-            href="/depenses/nouveau"
-            className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
-          >
-            <Plus className="size-5" aria-hidden />
-            <span className="sr-only">{t("ajouter")}</span>
-          </Link>
-        }
+        action={<AddButton href="/depenses/nouveau" label={t("ajouter")} />}
       />
       {summary.data !== undefined ? (
         <SummaryCard
