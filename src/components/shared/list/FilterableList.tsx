@@ -58,7 +58,7 @@ export function FilterableList<T>(props: FilterableListProps<T>) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-2">
-        <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-[14px] border border-border bg-card px-3.5">
+        <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-[14px] border border-border bg-card px-3">
           <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <input
             type="search"
@@ -74,7 +74,7 @@ export function FilterableList<T>(props: FilterableListProps<T>) {
           <Button
             type="button"
             variant="outline"
-            className="min-h-12 shrink-0"
+            className="min-h-12 shrink-0 gap-1.5 px-3.5 text-sm"
             onClick={() => setFiltersOpen(true)}
           >
             <SlidersHorizontal className="size-4" aria-hidden />

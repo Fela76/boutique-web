@@ -1,20 +1,13 @@
 "use client";
 
-import {
-  ClipboardCheck,
-  ClipboardList,
-  PackageMinus,
-  ShoppingBag,
-  type LucideIcon,
-} from "lucide-react";
-import Link from "next/link";
+import { ClipboardCheck, ClipboardList, PackageMinus, ShoppingBag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
 import { FilterableList } from "@/components/shared/list/FilterableList";
 import type { FilterGroup, FilterValues } from "@/components/shared/list/types";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
+import { ShortcutTile } from "@/components/shared/ShortcutTile";
 import { SummaryCard } from "@/components/shared/SummaryCard";
-import { Card } from "@/components/ui/card";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { formatGNF } from "@/lib/format";
 import { useStockList, useStockSummary } from "../api/queries";
@@ -30,36 +23,6 @@ const FILTER_PARAMS = {
   peremption: parseAsString,
   tri: parseAsString.withDefault(DEFAULT_SORT),
 };
-
-function Tile({
-  href,
-  icon: Icon,
-  label,
-  hint,
-}: {
-  href: string;
-  icon: LucideIcon;
-  label: string;
-  hint: string;
-}) {
-  return (
-    <Link href={href} className="press block">
-      <Card className="flex h-full items-center gap-3 rounded-[18px] p-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-muted text-primary">
-          <Icon className="size-5" aria-hidden />
-        </span>
-        <span className="min-w-0">
-          <span className="block break-words leading-tight text-sm font-bold">
-            {label}
-          </span>
-          <span className="block break-words leading-tight text-xs text-muted-foreground">
-            {hint}
-          </span>
-        </span>
-      </Card>
-    </Link>
-  );
-}
 
 /**
  * Écran Stock (STK-01, STK-09) : valeur au coût de revient, par catégorie,
@@ -135,34 +98,32 @@ export function StockScreen() {
             {t("erreurResume")}
           </p>
         ) : null}
-        <div className="grid grid-cols-2 gap-3">
-          <Tile
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <ShortcutTile
             href="/stock/a-commander"
             icon={ShoppingBag}
             label={t("tuiles.aCommander")}
-            hint={
-              figures === undefined
-                ? ""
-                : t("tuiles.produits", { count: figures.aCommander })
-            }
+            {...(figures === undefined
+              ? {}
+              : {
+                  count: figures.aCommander,
+                  countLabel: t("tuiles.produits", { count: figures.aCommander }),
+                })}
           />
-          <Tile
+          <ShortcutTile
             href="/stock/inventaires"
             icon={ClipboardCheck}
             label={t("tuiles.inventaire")}
-            hint={t("tuiles.inventaireAide")}
           />
-          <Tile
+          <ShortcutTile
             href="/stock/mouvements"
             icon={ClipboardList}
             label={t("tuiles.mouvements")}
-            hint={t("tuiles.mouvementsAide")}
           />
-          <Tile
+          <ShortcutTile
             href="/stock/sortie"
             icon={PackageMinus}
             label={t("tuiles.sortie")}
-            hint={t("tuiles.sortieAide")}
           />
         </div>
       </div>

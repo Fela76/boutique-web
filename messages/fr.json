@@ -234,7 +234,9 @@
       "idle": "Tout est à jour",
       "syncing": "Synchronisation en cours…",
       "offline": "Hors ligne : les opérations partiront au retour d'Internet",
-      "error": "Le serveur n'a pas répondu : nouvelle tentative automatique"
+      "error": "Le serveur n'a pas répondu : nouvelle tentative automatique",
+      "attente": "Des opérations restent à envoyer",
+      "refus": "{count, plural, one {# opération refusée par le serveur} other {# opérations refusées par le serveur}}"
     },
     "file": {
       "titre": "{count, plural, =0 {Aucune opération en attente} one {# opération en attente} other {# opérations en attente}}",
@@ -260,7 +262,17 @@
       "purchase_receive": "Réception",
       "supplier_payment": "Paiement fournisseur"
     },
-    "deconnexionBloquee": "Des opérations attendent d'être envoyées : la déconnexion est impossible tant qu'elles ne sont pas parties. Connectez-vous à Internet puis réessayez."
+    "deconnexionBloquee": "Des opérations attendent d'être envoyées : la déconnexion est impossible tant qu'elles ne sont pas parties. Connectez-vous à Internet puis réessayez.",
+    "alerteRefus": "Le serveur a refusé ce qui est listé ci-dessous : le motif est écrit en rouge. Corrigez la cause puis touchez « Réessayer », ou supprimez l'opération si elle n'a plus lieu d'être.",
+    "deconnexionRefus": "La déconnexion est impossible : le serveur a refusé des opérations. Lisez le motif ci-dessous, puis réessayez ou supprimez-les.",
+    "supprimer": {
+      "bouton": "Supprimer",
+      "titre": "Supprimer cette opération ?",
+      "message": "Elle ne sera jamais enregistrée sur le serveur. Notez-la d'abord si vous devez la refaire.",
+      "confirmer": "Supprimer définitivement",
+      "motifVente": "Refusée par le serveur"
+    },
+    "venteResume": "{n, plural, one {# article} other {# articles}} · {total}"
   },
   "accueil": {
     "tableauDeBord": "Tableau de bord",
@@ -403,7 +415,9 @@
     "titre": "Utilisateurs",
     "ajouterTitre": "Ajouter un utilisateur",
     "rechercher": "Nom ou identifiant",
-    "tri": { "nom": "Nom A → Z" },
+    "tri": {
+      "nom": "Nom A → Z"
+    },
     "ajouter": "Ajouter un vendeur",
     "nom": "Nom",
     "identifiant": "Identifiant",
@@ -465,9 +479,7 @@
     "rechercher": "Nom ou code-barres",
     "aucun": "Aucun produit pour le moment.",
     "categories": "Catégories",
-    "gerer": "Gérer",
     "aCommander": "À commander",
-    "aCommanderAide": "Réapprovisionner",
     "filtre": {
       "categorie": "Catégorie",
       "etatStock": "État du stock",
@@ -822,11 +834,8 @@
         "aCommander": "À commander",
         "produits": "{count, plural, =0 {Aucun produit} one {# produit} other {# produits}}",
         "inventaire": "Inventaire",
-        "inventaireAide": "Compter le stock",
         "mouvements": "Mouvements",
-        "mouvementsAide": "Qui, quand, motif",
-        "sortie": "Sortie hors vente",
-        "sortieAide": "Casse, pertes, retours"
+        "sortie": "Sortie hors vente"
       }
     },
     "aCommander": {
@@ -878,7 +887,7 @@
       "valeur": "Valeur",
       "vide": "Ajoutez les produits que vous comptez : par recherche ou en scannant.",
       "videTermine": "Aucun produit n'a été compté.",
-      "valider": "Valider l'inventaire et ajuster le stock",
+      "valider": "Valider l'inventaire",
       "abandonner": "Abandonner cet inventaire",
       "valide": "Inventaire validé · stock ajusté.",
       "abandonne": "Inventaire abandonné : le stock n'a pas été touché.",

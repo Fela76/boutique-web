@@ -1,6 +1,7 @@
 import type { BoutiqueDb } from "./db";
 import { resetCatalogIndex } from "./local-catalog";
 import { enqueue } from "./outbox";
+import { SYNC_CURSOR } from "./sync-engine";
 
 /** Qui fait l'opération, sur quel appareil : ce que le serveur recevra avec elle. */
 export interface Actor {
@@ -126,4 +127,35 @@ export async function queueStockCorrection(
   });
   resetCatalogIndex();
   return { ecart };
+}
+
+/**
+ * Abandonne une opération que le serveur a refusée (sinon elle bloque la déconnexion pour toujours).
+ * La copie locale est remise d'aplomb : la vente est marquée annulée, le client inconnu du serveur est
+ * retiré, et le prochain envoi recopie tout le stock depuis le serveur.
+ */
+export async function discardRejected(
+  db: BoutiqueDb,
+  input: { opId: string; motif: string; now?: Date },
+): Promise<boolean> {
+  const now = input.now ?? new Date();
+  const discarded = await db.transaction(
+    "rw",
+    [db.outbox, db.sales, db.customers, db.meta],
+    async () => {
+      const op = await db.outbox.where("opId").equals(input.opId).first();
+      if (op?.seq === undefined || op.status !== "rejected") return false;
+      await db.outbox.delete(op.seq);
+      if (op.type === "sale.create") {
+        await db.sales.update(op.entityId, {
+          annulee: { motif: input.motif, le: now.toISOString() },
+        });
+      }
+      if (op.type === "customer.create") await db.customers.delete(op.entityId);
+      await db.meta.delete(SYNC_CURSOR);
+      return true;
+    },
+  );
+  if (discarded) resetCatalogIndex();
+  return discarded;
 }
