@@ -3,11 +3,26 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { ConnectionIndicator } from "@/components/shared/ConnectionIndicator";
 import { LogoutButton } from "@/components/shared/LogoutButton";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
-import { MORE_GROUPS, MORE_TILES, visibleItems, type NavItem } from "@/config/navigation";
+import {
+  MORE_GROUPS,
+  MORE_TILES,
+  visibleItems,
+  type NavItem,
+  type NavLabel,
+} from "@/config/navigation";
+import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
+
+const IN_STOCK_CARD: readonly NavLabel[] = [
+  "stock",
+  "aCommander",
+  "inventaires",
+  "mouvements",
+];
 
 /** Initiales pour l'avatar : « Fodé Camara » → « FC ». */
 function initials(name: string): string {
@@ -21,15 +36,20 @@ function initials(name: string): string {
 
 /**
  * Écran « Plus » du téléphone : le profil au centre, puis les modules en listes
- * groupées (icône, nom, courte explication, chevron).
+ * groupées (icône, nom, courte explication, chevron). `stock` est la carte mise
+ * en avant, fournie par la page : ses écrans ne sont alors pas répétés en liste.
  */
-export function MoreScreen() {
+export function MoreScreen({ stock }: { stock?: ReactNode }) {
   const t = useTranslations();
   const { data: user } = useCurrentUser();
   const visible = user === undefined ? [] : visibleItems(user, MORE_TILES);
+  const featured = stock !== undefined && user !== undefined && can(user, "stock.read");
   const groups = MORE_GROUPS.map((group) => ({
     title: group.title,
-    items: group.labels.flatMap((label) => visible.filter((i) => i.label === label)),
+    heading: featured && group.title === "stock" ? "catalogue" : group.title,
+    items: group.labels
+      .filter((label) => !(featured && IN_STOCK_CARD.includes(label)))
+      .flatMap((label) => visible.filter((i) => i.label === label)),
   })).filter((group) => group.items.length > 0);
 
   return (
@@ -56,6 +76,7 @@ export function MoreScreen() {
             </Link>
           </div>
         ) : null}
+        {stock}
         {groups.map((group) => (
           <section
             key={group.title}
@@ -63,7 +84,7 @@ export function MoreScreen() {
             className="flex flex-col gap-2"
           >
             <h2 id={`plus-${group.title}`} className="text-base font-bold">
-              {t(`plus.groupes.${group.title}`)}
+              {t(`plus.groupes.${group.heading}`)}
             </h2>
             <ul className="divide-y divide-border rounded-card border border-border bg-card px-4 shadow-card">
               {group.items.map((item) => (
