@@ -1532,5 +1532,9 @@
     "importer": "Importer",
     "sortie": "Sortie hors vente",
     "motDePasse": "Mot de passe"
+  },
+  "motDePasseVisible": {
+    "afficher": "Afficher le mot de passe",
+    "masquer": "Masquer le mot de passe"
   }
 }
