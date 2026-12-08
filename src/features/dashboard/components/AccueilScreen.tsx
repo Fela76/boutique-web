@@ -4,7 +4,7 @@ import { Bell, History, Menu, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { formatGNF, hourInConakry } from "@/lib/format";
@@ -30,7 +30,7 @@ function initials(name: string): string {
  * actions rapides), partie basse sur panneau clair (à surveiller, dernières ventes). Le vendeur
  * n'a pas d'accueil : il arrive sur la vente.
  */
-export function AccueilScreen() {
+export function AccueilScreen({ stock }: { stock?: ReactNode }) {
   const t = useTranslations("accueil");
   const router = useRouter();
   const wideScreen = useMediaQuery("(min-width: 768px)");
@@ -55,6 +55,7 @@ export function AccueilScreen() {
         greeting={t(greeting, { nom: firstName })}
         data={data}
         failed={dashboard.isError}
+        stock={stock}
       />
     );
   }

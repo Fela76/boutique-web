@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl";
 import { activeHref, MAIN_NAV, visibleItems, type NavUser } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { BrandMark } from "./BrandMark";
+import { StockBadge } from "./StockBadge";
+import { useStockAlerts } from "./use-stock-alerts";
 
 /**
  * Rail de 92 px (tablette, ou menu réduit sur ordinateur) : logo et pied fixes ;
@@ -23,6 +25,7 @@ export function SideRail({
 }) {
   const t = useTranslations();
   const pathname = usePathname();
+  const alerts = useStockAlerts(user);
   const items = visibleItems(user, MAIN_NAV);
   const current = activeHref(
     pathname,
@@ -50,10 +53,14 @@ export function SideRail({
               <li key={item.label}>
                 <Link
                   href={item.href}
-                  aria-label={t(`menu.${item.label}`)}
+                  aria-label={
+                    item.label === "stock" && alerts > 0
+                      ? `${t("menu.stock")}, ${t("navigation.aCommander", { count: alerts })}`
+                      : t(`menu.${item.label}`)
+                  }
                   aria-current={on ? "page" : undefined}
                   className={cn(
-                    "press flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-field px-1 text-center text-[10.5px] leading-tight transition-colors duration-200",
+                    "press relative flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-field px-1 text-center text-[10.5px] leading-tight transition-colors duration-200",
                     on
                       ? "bg-sidebar-active font-extrabold text-sidebar-active-foreground"
                       : "font-semibold text-sidebar-foreground hover:bg-sidebar-foreground/10",
@@ -61,6 +68,9 @@ export function SideRail({
                 >
                   <item.icon className="size-[22px]" aria-hidden />
                   {t(`menuCourt.${item.label}`)}
+                  {item.label === "stock" ? (
+                    <StockBadge count={alerts} className="absolute right-2 top-1" />
+                  ) : null}
                 </Link>
               </li>
             );

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { formatGNF } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Dashboard } from "../api/schemas";
@@ -26,10 +27,13 @@ export function AccueilDesktop({
   greeting,
   data,
   failed,
+  stock,
 }: {
   greeting: string;
   data: Dashboard | undefined;
   failed: boolean;
+  /** Carte « Stock » fournie par la page. */
+  stock?: ReactNode;
 }) {
   const t = useTranslations("accueil");
   return (
@@ -108,7 +112,7 @@ export function AccueilDesktop({
               tone="bg-cat-1 text-cat-1-fg"
             />
           </div>
-          <DayLists data={data} />
+          <DayLists data={data} stock={stock} />
         </>
       )}
     </div>

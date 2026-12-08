@@ -3,6 +3,7 @@
 import { ClipboardCheck, Package, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatGNF, formatTime } from "@/lib/format";
 import type { Dashboard } from "../api/schemas";
@@ -13,45 +14,57 @@ const SECTION = "flex flex-col gap-2";
 const LIST =
   "divide-y divide-border rounded-card border border-border bg-card px-4 shadow-card";
 
-/** « À surveiller » et « Dernières ventes » : côte à côte sur ordinateur. */
-export function DayLists({ data }: { data: Dashboard }) {
+/**
+ * « À surveiller » et « Dernières ventes » : côte à côte sur ordinateur. Avec la
+ * carte `stock`, les alertes de stock sont dans la carte, pas répétées en liste.
+ */
+export function DayLists({ data, stock }: { data: Dashboard; stock?: ReactNode }) {
   const t = useTranslations("accueil");
   const tp = useTranslations("paiement");
   const toCheck = data.aSurveiller.ventesAVerifier;
   return (
     <div className="grid grid-cols-1 gap-6 md:gap-5 xl:grid-cols-2 xl:gap-4">
-      <section className={SECTION}>
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-base font-bold">{t("aSurveiller")}</h2>
-          <Link href="/stock" className="text-sm font-semibold text-primary">
-            {t("voirLeStock")}
-          </Link>
-        </div>
-        <div className={LIST}>
-          <WatchRow
-            href="/stock/a-commander"
-            icon={<TriangleAlert className="size-6" />}
-            label={t("stockFaible")}
-            note={t("stockFaibleNote", { count: data.aSurveiller.stockFaible })}
-            highlighted={false}
-          />
-          <WatchRow
-            href="/stock/a-commander"
-            icon={<Package className="size-6" />}
-            label={t("epuises")}
-            note={t("epuisesNote", { count: data.aSurveiller.epuises })}
-            highlighted={false}
-            tone="danger"
-          />
-          <WatchRow
-            href="/ventes/a-verifier"
-            icon={<ClipboardCheck className="size-6" />}
-            label={t("ventesAVerifier")}
-            note={t("ventesAVerifierNote", { count: toCheck })}
-            highlighted={toCheck > 0}
-          />
-        </div>
-      </section>
+      <div className="flex flex-col gap-4">
+        {stock}
+        <section className={SECTION}>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-bold">{t("aSurveiller")}</h2>
+            {stock === undefined ? (
+              <Link href="/stock" className="text-sm font-semibold text-primary">
+                {t("voirLeStock")}
+              </Link>
+            ) : null}
+          </div>
+          <div className={LIST}>
+            {stock === undefined ? (
+              <>
+                <WatchRow
+                  href="/stock/a-commander"
+                  icon={<TriangleAlert className="size-6" />}
+                  label={t("stockFaible")}
+                  note={t("stockFaibleNote", { count: data.aSurveiller.stockFaible })}
+                  highlighted={false}
+                />
+                <WatchRow
+                  href="/stock/a-commander"
+                  icon={<Package className="size-6" />}
+                  label={t("epuises")}
+                  note={t("epuisesNote", { count: data.aSurveiller.epuises })}
+                  highlighted={false}
+                  tone="danger"
+                />
+              </>
+            ) : null}
+            <WatchRow
+              href="/ventes/a-verifier"
+              icon={<ClipboardCheck className="size-6" />}
+              label={t("ventesAVerifier")}
+              note={t("ventesAVerifierNote", { count: toCheck })}
+              highlighted={toCheck > 0}
+            />
+          </div>
+        </section>
+      </div>
 
       <section className={SECTION}>
         <div className="flex items-center justify-between gap-3">

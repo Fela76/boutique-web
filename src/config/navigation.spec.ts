@@ -31,12 +31,12 @@ const labels = (items: readonly { label: string }[]): string[] =>
   items.map((item) => item.label);
 
 describe("menu tablette et ordinateur", () => {
-  it("administrateur : les 11 entrées du design v19, dans l'ordre", () => {
+  it("administrateur : les 11 entrées du design v19, le stock avant les ventes", () => {
     expect(labels(visibleItems(admin, MAIN_NAV))).toEqual([
       "accueil",
       "vendre",
-      "ventesDuJour",
       "stock",
+      "ventesDuJour",
       "produits",
       "clients",
       "achats",

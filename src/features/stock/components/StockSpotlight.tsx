@@ -51,7 +51,7 @@ const SHORTCUTS: readonly {
 ];
 
 /**
- * Le stock mis en avant sur « Plus » : sa valeur, ce qui manque (épuisés, stock
+ * Le stock mis en avant (« Plus » et tableau de bord) : sa valeur, ce qui manque (épuisés, stock
  * faible) et les gestes courants, sans avoir à chercher dans les listes. Hors
  * ligne, les chiffres s'effacent mais les raccourcis restent.
  */
@@ -108,7 +108,7 @@ function Spotlight({ user }: { user: SessionUser }) {
         </div>
       ) : null}
 
-      <ul className="relative grid grid-cols-2 gap-2">
+      <ul className="relative grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-2">
         {SHORTCUTS.filter((shortcut) => can(user, shortcut.permission)).map(
           (shortcut) => (
             <li key={shortcut.href}>

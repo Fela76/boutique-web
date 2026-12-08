@@ -66,11 +66,12 @@ export interface NavUser {
 
 /**
  * Menu de la tablette et de l'ordinateur (rail et menu latéral), dans l'ordre
- * du design v19. L'interface cache ce que le rôle ne permet pas ; l'API décide.
+ * du design v19 (le stock remonté avant les ventes). L'interface cache ce que le rôle ne permet pas ; l'API décide.
  */
 export const MAIN_NAV: readonly NavItem[] = [
   { href: "/accueil", label: "accueil", icon: House, permission: "reports.read" },
   { href: "/vente", label: "vendre", icon: ShoppingBag, permission: "sales.create" },
+  { href: "/stock", label: "stock", icon: Layers, permission: "stock.read" },
   { href: "/ventes", label: "ventesDuJour", icon: History, permission: "sales.read-all" },
   {
     href: "/ventes",
@@ -79,7 +80,6 @@ export const MAIN_NAV: readonly NavItem[] = [
     permission: "sales.read-own",
     hideWith: "sales.read-all",
   },
-  { href: "/stock", label: "stock", icon: Layers, permission: "stock.read" },
   { href: "/produits", label: "produits", icon: Package, permission: "products.read" },
   { href: "/clients", label: "clients", icon: Users, permission: "customers.read" },
   { href: "/achats", label: "achats", icon: Truck, permission: "purchases.manage" },
@@ -300,21 +300,21 @@ export interface SideGroup {
   items: NavItem[];
 }
 
-/** Menu latéral : les mêmes familles que « Plus » ; Accueil et Vendre restent en tête. */
+/** Menu latéral : les familles de « Plus », le stock en premier après Accueil et Vendre. */
 const SIDE_LABELS: readonly { title: SideGroup["title"]; labels: readonly NavLabel[] }[] =
   [
-    { title: "ventes", labels: ["ventesDuJour", "mesVentes", "historique", "clients"] },
     {
       title: "stock",
       labels: [
+        "stock",
         "produits",
         "categories",
-        "stock",
         "aCommander",
         "inventaires",
         "mouvements",
       ],
     },
+    { title: "ventes", labels: ["ventesDuJour", "mesVentes", "historique", "clients"] },
     { title: "achats", labels: ["achats", "fournisseurs", "depenses"] },
     { title: "gestion", labels: ["rapports", "utilisateurs", "synchro", "reglages"] },
   ];
@@ -330,13 +330,15 @@ export function sideNav(user: NavUser): { top: NavItem[]; groups: SideGroup[] } 
         return item === undefined ? [] : [item];
       }),
     );
-  return {
-    top: pick(["accueil", "vendre"]),
-    groups: SIDE_LABELS.map(({ title, labels }) => ({
-      title,
-      items: pick(labels),
-    })).filter((group) => group.items.length > 0),
-  };
+  const groups = SIDE_LABELS.map(({ title, labels }) => ({
+    title,
+    items: pick(labels),
+  })).filter((group) => group.items.length > 0);
+  // Qui ne gère pas le stock (vendeur) garde ses ventes avant les produits.
+  if (!can(user, "stock.read")) {
+    groups.sort((a, b) => Number(b.title === "ventes") - Number(a.title === "ventes"));
+  }
+  return { top: pick(["accueil", "vendre"]), groups };
 }
 
 /** Le lien le plus précis pour la page : « Historique » plutôt que « Ventes du jour ». */
