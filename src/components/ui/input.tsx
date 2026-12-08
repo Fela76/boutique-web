@@ -1,5 +1,6 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { PasswordInput } from "./password-input";
 
 const BASE =
   "w-full text-foreground placeholder:text-subtle focus-visible:outline-2 focus-visible:outline-primary aria-invalid:outline-2 aria-invalid:outline-destructive";
@@ -15,9 +16,12 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   variant?: "form" | "soft";
 }
 
-/** Champ du design, icône optionnelle à gauche. */
+/** Champ du design, icône optionnelle à gauche ; un mot de passe a son bouton « œil ». */
 export function Input({ className, icon, variant = "form", ...props }: InputProps) {
   const field = variant === "soft" ? SOFT : FORM;
+  if (props.type === "password") {
+    return <PasswordInput className={cn(field, className)} icon={icon} {...props} />;
+  }
   if (icon === undefined) {
     return <input className={cn(field, className)} {...props} />;
   }
