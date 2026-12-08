@@ -27,7 +27,7 @@ export function SupplierRow({ supplier }: { supplier: Supplier }) {
     >
       <span
         aria-hidden
-        className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-muted text-sm font-bold text-primary"
+        className="flex size-11 shrink-0 items-center justify-center rounded-field bg-muted text-sm font-bold text-primary"
       >
         {initials(supplier.nom)}
       </span>

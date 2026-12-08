@@ -36,7 +36,7 @@ export function QuickAdd({
 
   return (
     <section aria-labelledby="ajout-rapide" className="flex flex-col gap-2.5">
-      <h2 id="ajout-rapide" className="text-lg font-bold">
+      <h2 id="ajout-rapide" className="text-base font-bold">
         {t("ajoutRapide")}
       </h2>
       <div
@@ -51,7 +51,7 @@ export function QuickAdd({
           tile={
             <span
               aria-hidden
-              className="flex size-10 items-center justify-center rounded-xl bg-muted"
+              className="flex size-10 items-center justify-center rounded-field bg-muted"
             >
               <LayoutGrid className="size-5" />
             </span>
@@ -67,7 +67,7 @@ export function QuickAdd({
               <CategoryTile
                 categoryId={category.id}
                 categoryName={category.nom}
-                className="size-10 rounded-xl"
+                className="size-10 rounded-field"
               />
             }
           />
@@ -110,7 +110,7 @@ function CategoryChip({
       aria-pressed={selected}
       onClick={onSelect}
       className={cn(
-        "press flex w-[76px] shrink-0 flex-col items-center gap-1.5 rounded-[22px] border-2 px-0.5 pb-1.5 pt-1 transition-colors",
+        "press flex w-[76px] shrink-0 flex-col items-center gap-1.5 rounded-card border-2 px-0.5 pb-1.5 pt-1 transition-colors",
         selected ? "border-primary" : "border-transparent",
       )}
     >
@@ -141,14 +141,14 @@ function ProductCard({
         type="button"
         aria-label={t("ajouter", { nom: product.nom })}
         onClick={() => onChoose(entry, null)}
-        className="press flex w-full flex-col gap-2 rounded-[20px] bg-card p-2 pb-2.5 text-left shadow-card"
+        className="press flex w-full flex-col gap-2 rounded-card border border-border bg-card p-2 pb-2.5 text-left shadow-card"
       >
         <span className="relative block">
           <CategoryTile
             categoryId={product.categoryId}
             categoryName={categoryName}
             imageUrl={product.imageUrl ?? null}
-            className="h-24 w-full rounded-[15px] bg-muted text-foreground"
+            className="h-24 w-full rounded-field bg-muted text-foreground"
             iconClassName="size-7"
           />
           <span

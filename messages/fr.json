@@ -140,12 +140,6 @@
       "actives": "Actives",
       "annulees": "Annulées"
     },
-    "tri": {
-      "recent": "Plus récentes d'abord",
-      "ancien": "Plus anciennes d'abord",
-      "grand": "Montant le plus haut",
-      "petit": "Montant le plus bas"
-    },
     "formulaire": {
       "titreNouveau": "Nouvelle dépense",
       "titreModifier": "Modifier la dépense",
@@ -415,9 +409,6 @@
     "titre": "Utilisateurs",
     "ajouterTitre": "Ajouter un utilisateur",
     "rechercher": "Nom ou identifiant",
-    "tri": {
-      "nom": "Nom A → Z"
-    },
     "ajouter": "Ajouter un vendeur",
     "nom": "Nom",
     "identifiant": "Identifiant",
@@ -457,11 +448,8 @@
     "appliquer": "Appliquer",
     "toutEffacer": "Tout effacer",
     "tous": "Tous",
-    "effacer": "Effacer",
     "effacerFiltres": "Effacer les filtres",
-    "info": "{shown} sur {total}",
     "voirPlus": "Voir plus · {shown} sur {total}",
-    "trier": "Trier",
     "chargement": "Chargement…",
     "aucunResultat": "Aucun résultat pour ces filtres",
     "erreur": "Impossible de charger la liste.",
@@ -492,13 +480,6 @@
       "FAIBLE": "Stock faible",
       "EPUISE": "Épuisé",
       "NEGATIF": "Stock négatif"
-    },
-    "tri": {
-      "nomAsc": "Nom A → Z",
-      "nomDesc": "Nom Z → A",
-      "prixAsc": "Prix croissant",
-      "prixDesc": "Prix décroissant",
-      "recents": "Plus récents"
     },
     "fiche": {
       "titre": "Fiche produit",
@@ -716,10 +697,6 @@
         "7j": "7 derniers jours",
         "30j": "30 derniers jours"
       },
-      "tri": {
-        "recents": "Plus récents",
-        "anciens": "Plus anciens"
-      },
       "type": {
         "VENTE": "Vente",
         "ANNULATION_VENTE": "Annulation de vente",
@@ -825,11 +802,6 @@
         "etat": "État du stock",
         "peremption": "Péremption"
       },
-      "tri": {
-        "stockAsc": "Stock le plus bas",
-        "stockDesc": "Stock le plus haut",
-        "nomAsc": "Nom A → Z"
-      },
       "tuiles": {
         "aCommander": "À commander",
         "produits": "{count, plural, =0 {Aucun produit} one {# produit} other {# produits}}",
@@ -854,10 +826,7 @@
       "creerAchat": "Créer l'achat",
       "filtres": "Filtres",
       "fournisseur": "Fournisseur",
-      "effacer": "Effacer",
-      "compteurFiltre": "{count} sur {total, plural, one {# produit} other {# produits}}",
-      "tri": "Trier par",
-      "triStock": "Stock le plus bas"
+      "effacer": "Effacer"
     },
     "inventaires": {
       "titre": "Inventaires",
@@ -874,10 +843,6 @@
       },
       "filtre": {
         "statut": "État"
-      },
-      "tri": {
-        "recents": "Plus récents",
-        "anciens": "Plus anciens"
       },
       "chargement": "Chargement…",
       "introuvable": "Cet inventaire n'existe pas.",
@@ -944,10 +909,6 @@
       "statut": "Statut",
       "actifs": "Actifs",
       "desactives": "Désactivés"
-    },
-    "tri": {
-      "nom": "Nom A → Z",
-      "dette": "Reste dû le plus haut"
     },
     "fiche": {
       "titre": "Fiche fournisseur",
@@ -1097,12 +1058,6 @@
       "moyen": "10 000 à 50 000 GNF",
       "grand": "Plus de 50 000 GNF"
     },
-    "tri": {
-      "recent": "Plus récentes d'abord",
-      "ancien": "Plus anciennes d'abord",
-      "grand": "Montant le plus haut",
-      "petit": "Montant le plus bas"
-    },
     "export": {
       "pdf": "Exporter en PDF",
       "excel": "Exporter en Excel"
@@ -1134,9 +1089,6 @@
       "statut": "Statut",
       "validees": "Validées",
       "annulees": "Annulées"
-    },
-    "tri": {
-      "recent": "Plus récentes d'abord"
     },
     "detail": {
       "titre": "Vente",
@@ -1191,10 +1143,6 @@
       "statut": "Statut",
       "actifs": "Actifs",
       "desactives": "Désactivés"
-    },
-    "tri": {
-      "nom": "Nom A → Z",
-      "dette": "Dette la plus haute"
     },
     "fiche": {
       "titre": "Fiche client",
@@ -1281,9 +1229,6 @@
     "periode": {
       "7j": "7 derniers jours",
       "30j": "30 derniers jours"
-    },
-    "tri": {
-      "recents": "Plus récents"
     },
     "detail": {
       "titre": "Détail de l'achat",

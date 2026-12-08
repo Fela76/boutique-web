@@ -65,17 +65,15 @@ function DeviceRow(props: {
     <li className="flex min-h-16 items-center gap-3 py-3">
       <span
         aria-hidden
-        className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-muted text-muted-foreground"
+        className="flex size-7 shrink-0 items-center justify-center text-primary"
       >
-        <Smartphone className="size-5" />
+        <Smartphone className="size-6" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">
           {device.code} · {device.nom}
         </span>
-        <span className="block truncate text-[13px] text-muted-foreground">
-          {props.seen}
-        </span>
+        <span className="block truncate text-sm text-muted-foreground">{props.seen}</span>
       </span>
       {props.current ? (
         <StatusBadge tone="success">{t("cetAppareil")}</StatusBadge>

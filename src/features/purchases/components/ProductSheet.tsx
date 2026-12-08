@@ -43,7 +43,7 @@ export function ProductSheet({
   return (
     <FullScreenSheet open={open} title={t("titre")} onClose={onClose}>
       <div className="flex flex-col gap-3">
-        <label className="flex min-h-12 items-center gap-2 rounded-[15px] bg-muted px-4">
+        <label className="flex min-h-12 items-center gap-2 rounded-field bg-muted px-4">
           <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <input
             type="search"

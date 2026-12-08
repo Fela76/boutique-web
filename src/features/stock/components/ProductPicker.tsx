@@ -40,7 +40,7 @@ export function ProductPicker({
         aria-labelledby={`${fieldId}-label ${fieldId}-value`}
         onClick={() => setOpen(true)}
         className={cn(
-          "flex min-h-11 w-full items-center justify-between gap-2 rounded-[14px] bg-muted px-3 text-left text-base",
+          "flex min-h-11 w-full items-center justify-between gap-2 rounded-field bg-muted px-3 text-left text-base",
           invalid && "border-destructive",
         )}
       >
@@ -54,7 +54,7 @@ export function ProductPicker({
       </button>
       <FullScreenSheet open={open} title={t("produit")} onClose={() => setOpen(false)}>
         <div className="flex flex-col gap-3">
-          <label className="flex min-h-12 items-center gap-2 rounded-[15px] bg-muted px-4">
+          <label className="flex min-h-12 items-center gap-2 rounded-field bg-muted px-4">
             <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
             <input
               type="search"

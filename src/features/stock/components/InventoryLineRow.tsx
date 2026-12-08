@@ -52,7 +52,7 @@ export function InventoryLineRow({
         categoryId={line.categorie?.id ?? null}
         categoryName={line.categorie?.nom ?? null}
         imageUrl={line.imageUrl ?? null}
-        className="size-11 rounded-[14px]"
+        className="size-11 rounded-field"
       />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{line.nom}</span>
@@ -86,7 +86,7 @@ export function InventoryLineRow({
             onKeyDown={(event) => {
               if (event.key === "Enter") event.currentTarget.blur();
             }}
-            className="min-h-11 w-[68px] rounded-[14px] border border-border bg-background px-3 text-center text-base font-semibold tabular-nums"
+            className="min-h-11 w-[68px] rounded-field border border-border bg-background px-3 text-center text-base font-semibold tabular-nums"
           />
           <button
             type="button"

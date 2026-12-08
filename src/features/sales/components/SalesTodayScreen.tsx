@@ -109,7 +109,7 @@ export function SalesTodayScreen() {
       {isAdmin ? (
         <Link
           href="/ventes/historique"
-          className="press mb-4 flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-[15px] font-bold shadow-card"
+          className="press mb-4 flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-base font-bold shadow-card"
         >
           <History className="size-5" aria-hidden />
           {t("historique")}
@@ -190,9 +190,6 @@ export function SalesTodayScreen() {
         onFiltersChange={(values: FilterValues) =>
           void setState({ statut: values.statut ?? null })
         }
-        sortValue="recent"
-        sortOptions={[{ value: "recent", label: t("tri.recent") }]}
-        onSortChange={() => undefined}
         onClear={() => {
           setProduct(null);
           void setState({ q: "", statut: null });

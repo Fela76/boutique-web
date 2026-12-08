@@ -47,14 +47,14 @@ export function MethodCards({
             aria-checked={on}
             onClick={() => onChange(method)}
             className={cn(
-              "press relative flex min-h-[88px] flex-col items-start justify-between gap-2 rounded-[20px] border-2 bg-card p-3 text-left text-sm font-bold",
+              "press relative flex min-h-[88px] flex-col items-start justify-between gap-2 rounded-card border-2 bg-card p-3 text-left text-sm font-bold",
               on ? "border-primary" : "border-border",
             )}
           >
             <span
               aria-hidden
               className={cn(
-                "flex h-7 min-w-10 items-center justify-center rounded-[9px] px-1.5 text-xs font-extrabold",
+                "flex h-7 min-w-10 items-center justify-center rounded-tile px-1.5 text-xs font-extrabold",
                 MARKS[method].className,
               )}
             >
@@ -184,7 +184,7 @@ export function SplitRows({
         return (
           <div
             key={index}
-            className="flex flex-col gap-3 rounded-[20px] border border-border bg-card p-4"
+            className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
           >
             <div className="flex items-start justify-between gap-2">
               <ChoiceChips

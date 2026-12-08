@@ -202,12 +202,12 @@ function Session({ inventory }: { inventory: InventoryDetail }) {
         ) : inventory.statut === "VALIDE" ? (
           <p
             role="status"
-            className="rounded-[18px] bg-success-muted p-3 text-sm font-semibold text-success"
+            className="rounded-card bg-success-muted p-3 text-sm font-semibold text-success"
           >
             {t("valide")}
           </p>
         ) : (
-          <p role="status" className="rounded-[18px] bg-muted p-3 text-sm font-semibold">
+          <p role="status" className="rounded-card bg-muted p-3 text-sm font-semibold">
             {t("abandonne")}
           </p>
         )}

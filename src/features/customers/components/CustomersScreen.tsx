@@ -11,7 +11,7 @@ import { SummaryCard } from "@/components/shared/SummaryCard";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { formatGNF } from "@/lib/format";
 import { useCustomers, useCustomersSummary } from "../api/queries";
-import { DEFAULT_SORT, SORTS, toApiQuery } from "../lib/customers-query";
+import { DEFAULT_SORT, toApiQuery } from "../lib/customers-query";
 import { CustomerRow } from "./CustomerRow";
 
 const FILTER_PARAMS = {
@@ -89,12 +89,6 @@ export function CustomersScreen() {
         onFiltersChange={(values: FilterValues) =>
           void setState({ dette: values.dette ?? null, statut: values.statut ?? null })
         }
-        sortValue={state.tri in SORTS ? state.tri : DEFAULT_SORT}
-        sortOptions={[
-          { value: "nom-asc", label: t("tri.nom") },
-          { value: "dette-desc", label: t("tri.dette") },
-        ]}
-        onSortChange={(value) => void setState({ tri: value })}
         onClear={() => void setState({ q: "", dette: null, statut: null })}
         hasMore={customers.hasNextPage}
         loadingMore={customers.isFetchingNextPage}

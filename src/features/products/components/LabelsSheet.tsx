@@ -59,7 +59,7 @@ function LabelsForm({
           {[0, 1, 2, 3].map((i) => (
             <div
               key={i}
-              className="flex flex-col items-center gap-1 rounded-xl bg-card px-2 py-2.5 text-center"
+              className="flex flex-col items-center gap-1 rounded-field bg-card px-2 py-2.5 text-center"
             >
               <span className="w-full truncate text-xs">{preview.nom}</span>
               <span className="text-sm font-bold">{formatGNF(preview.prix)}</span>
@@ -84,7 +84,7 @@ function LabelsForm({
             <label
               key={choice.id ?? "produit"}
               className={cn(
-                "flex min-h-11 items-center gap-3 rounded-[14px] border px-3",
+                "flex min-h-11 items-center gap-3 rounded-field border px-3",
                 packagingId === choice.id
                   ? "border-primary bg-muted"
                   : "border-border bg-card",

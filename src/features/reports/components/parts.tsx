@@ -19,7 +19,7 @@ export function Panel({
       className="rounded-card border border-border bg-card p-4 shadow-card"
     >
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id={id} className="text-[17px] font-extrabold">
+        <h2 id={id} className="text-base font-bold">
           {title}
         </h2>
         {aside}
@@ -87,7 +87,7 @@ export function BarRow({
 }) {
   return (
     <li className="py-1.5">
-      <div className="flex items-baseline justify-between gap-3 text-[15px]">
+      <div className="flex items-baseline justify-between gap-3 text-base">
         <span className="min-w-0 truncate font-medium">{label}</span>
         <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
           {value}
@@ -121,7 +121,7 @@ export function ListRow({
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{label}</span>
         {sub !== undefined ? (
-          <span className="block truncate text-[13px] text-muted-foreground">{sub}</span>
+          <span className="block truncate text-sm text-muted-foreground">{sub}</span>
         ) : null}
       </span>
       <span className="shrink-0 font-bold tabular-nums">{value}</span>

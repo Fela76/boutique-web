@@ -29,10 +29,10 @@ export function ShortcutTile({
 }: ShortcutTileProps) {
   return (
     <Link href={href} className="press block min-w-0">
-      <Card className="flex h-full flex-col items-center justify-center gap-2 rounded-[18px] px-2 py-3 text-center">
+      <Card className="flex h-full flex-col items-center justify-center gap-2 rounded-card px-2 py-3 text-center">
         <span
           className={cn(
-            "relative flex size-11 shrink-0 items-center justify-center rounded-[14px]",
+            "relative flex size-11 shrink-0 items-center justify-center rounded-field",
             tone,
           )}
         >

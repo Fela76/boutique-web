@@ -62,13 +62,13 @@ export function ChangePasswordScreen() {
     <div className="mx-auto flex w-full max-w-md flex-col gap-4">
       <span
         aria-hidden
-        className="flex size-[60px] items-center justify-center rounded-[18px] bg-muted text-primary"
+        className="flex size-[60px] items-center justify-center rounded-card bg-muted text-primary"
       >
         <Lock className="size-6" />
       </span>
       <div>
         <h1 className="text-[26px] font-bold leading-tight">{t("titre")}</h1>
-        <p className="mt-1 text-[15px] text-muted-foreground">{t("explication")}</p>
+        <p className="mt-1 text-base text-muted-foreground">{t("explication")}</p>
       </div>
       <Card className="rounded-card p-4">
         <form

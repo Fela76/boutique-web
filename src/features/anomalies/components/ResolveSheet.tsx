@@ -77,7 +77,7 @@ function Body({ anomaly, onClose }: { anomaly: Anomaly; onClose: () => void }) {
             return (
               <div
                 key={product.productId}
-                className="flex flex-col gap-1.5 rounded-xl border p-3"
+                className="flex flex-col gap-1.5 rounded-field border p-3"
               >
                 <Label htmlFor={`compte-${product.productId}`}>
                   {t("corriger.compte", {

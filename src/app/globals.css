@@ -155,8 +155,9 @@
   --shadow-card: var(--card-shadow);
   --shadow-modal: var(--modal-shadow);
   --radius-pill: 999px;
-  --radius-field: 1rem;
-  --radius-modal: 1.75rem;
+  --radius-tile: 0.625rem;
+  --radius-field: 0.75rem;
+  --radius-modal: 1.375rem;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-active: var(--sidebar-active);
@@ -164,7 +165,7 @@
   --color-hero-from: var(--hero-from);
   --color-hero-to: var(--hero-to);
   --radius-md: var(--radius);
-  --radius-card: 1.125rem;
+  --radius-card: 0.875rem;
   /* `--font-manrope` et `--font-geist-mono` viennent de next/font (app/layout.tsx). */
   --font-sans:
     var(--font-manrope), "Manrope", system-ui, -apple-system, "Segoe UI", Roboto,

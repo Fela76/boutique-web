@@ -55,7 +55,7 @@ export function MovementRow({ movement }: { movement: Movement }) {
       <span
         aria-hidden
         className={cn(
-          "flex size-11 shrink-0 items-center justify-center rounded-[14px]",
+          "flex size-11 shrink-0 items-center justify-center rounded-field",
           tone.icon,
         )}
       >

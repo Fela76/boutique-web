@@ -35,7 +35,7 @@ export function Receipt({
     <article
       id="recu"
       data-format={format}
-      className="mx-auto flex w-full max-w-sm flex-col gap-3 rounded-[22px] border border-border bg-card p-5 text-sm shadow-card"
+      className="mx-auto flex w-full max-w-sm flex-col gap-3 rounded-card border border-border bg-card p-5 text-sm shadow-card"
     >
       <header className="flex flex-col gap-0.5 text-center">
         <p className="text-[17px] font-bold">{shop?.nom ?? "Boutik"}</p>
@@ -47,12 +47,12 @@ export function Receipt({
         ) : null}
       </header>
       <div className="flex flex-col gap-0.5 border-t border-dashed border-border-strong pt-3 text-center">
-        <p className="font-mono text-[13px] font-semibold">
+        <p className="font-mono text-sm font-semibold">
           {numero === null
             ? t("titreProvisoire", { ref: provisionalRef(sale.id) })
             : t("titre", { numero })}
         </p>
-        <p className="font-mono text-[13px] text-muted-foreground">
+        <p className="font-mono text-sm text-muted-foreground">
           {formatDateTime(sale.occurredAt)}
         </p>
         {sale.customerNom !== null ? (

@@ -54,10 +54,10 @@ export function CartList(props: CartListProps) {
 
   if (props.lines.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 rounded-[20px] border-[1.5px] border-dashed border-disabled px-5 py-6 text-center">
+      <div className="flex flex-col items-center gap-2 rounded-card border-[1.5px] border-dashed border-disabled px-5 py-6 text-center">
         <span
           aria-hidden
-          className="flex size-12 items-center justify-center rounded-2xl bg-card text-foreground"
+          className="flex size-12 items-center justify-center rounded-card bg-card text-foreground"
         >
           <ScanLine className="size-5" />
         </span>
@@ -70,7 +70,7 @@ export function CartList(props: CartListProps) {
     <ul
       ref={listRef}
       className={cn(
-        "rounded-[20px] bg-card px-3.5 py-1 shadow-card",
+        "rounded-card border border-border bg-card px-4 py-1 shadow-card",
         props.boxed && "max-h-[min(17rem,34dvh)] overflow-y-auto",
       )}
     >
@@ -102,11 +102,11 @@ function CartRow({
         categoryId={category.id}
         categoryName={category.nom}
         imageUrl={category.imageUrl}
-        className="size-[42px] shrink-0 rounded-xl"
+        className="size-[42px] shrink-0 rounded-field"
       />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-semibold leading-tight">{line.nom}</p>
-        <p className="truncate text-[13px] text-muted-foreground">
+        <p className="truncate text-base font-semibold leading-tight">{line.nom}</p>
+        <p className="truncate text-sm text-muted-foreground">
           {formatGNF(line.prixUnitaire)} / {line.libelle}
         </p>
         {others.length > 0 ? (
@@ -131,7 +131,7 @@ function CartRow({
           </div>
         ) : null}
         <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          <p className="whitespace-nowrap text-[15px] font-extrabold tabular-nums">
+          <p className="whitespace-nowrap text-base font-extrabold tabular-nums">
             {formatGNF(safeAmount(line))}
           </p>
           <div className="ml-auto flex items-center rounded-full bg-muted p-0.5">

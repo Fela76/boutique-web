@@ -125,7 +125,7 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
           </div>
           <div
             className={cn(
-              "flex w-full flex-col gap-0.5 rounded-[16px] p-3.5",
+              "flex w-full flex-col gap-0.5 rounded-card p-3.5",
               customer.dette > 0
                 ? "bg-destructive-muted text-destructive"
                 : "bg-success-muted text-success",
@@ -192,7 +192,7 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
         {customer.observations !== null ? (
           <section className="rounded-card border border-border bg-card p-3.5 shadow-card">
             <h3 className="text-xs text-muted-foreground">{t("observations")}</h3>
-            <p className="mt-0.5 text-[15px]">{customer.observations}</p>
+            <p className="mt-0.5 text-base">{customer.observations}</p>
           </section>
         ) : null}
 
@@ -283,7 +283,7 @@ function History({ customer }: { customer: CustomerDetail }) {
               <span
                 aria-hidden
                 className={cn(
-                  "flex size-10 shrink-0 items-center justify-center rounded-[12px]",
+                  "flex size-10 shrink-0 items-center justify-center rounded-tile",
                   entry.tone === "refund"
                     ? "bg-success-muted text-success"
                     : "bg-muted text-muted-foreground",
@@ -297,7 +297,7 @@ function History({ customer }: { customer: CustomerDetail }) {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{entry.title}</span>
-                <span className="block truncate text-[13px] text-muted-foreground">
+                <span className="block truncate text-sm text-muted-foreground">
                   {[formatDateTime(entry.at), entry.note]
                     .filter((part): part is string => part !== null)
                     .join(" · ")}

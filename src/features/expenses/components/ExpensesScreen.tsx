@@ -133,14 +133,6 @@ export function ExpensesScreen() {
             statut: values.statut ?? null,
           })
         }
-        sortValue={state.tri in SORTS ? state.tri : "date-desc"}
-        sortOptions={[
-          { value: "date-desc", label: t("tri.recent") },
-          { value: "date-asc", label: t("tri.ancien") },
-          { value: "montant-desc", label: t("tri.grand") },
-          { value: "montant-asc", label: t("tri.petit") },
-        ]}
-        onSortChange={(value) => void setState({ tri: value })}
         onClear={() =>
           void setState({ q: "", periode: DEFAULT_PERIOD, categorie: null, statut: null })
         }

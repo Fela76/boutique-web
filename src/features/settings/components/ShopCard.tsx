@@ -21,12 +21,12 @@ export function ShopCard({ boutique }: { boutique: Boutique }) {
         <img
           src={boutique.logoUrl}
           alt=""
-          className="size-14 shrink-0 rounded-[14px] object-cover"
+          className="size-14 shrink-0 rounded-field object-cover"
         />
       ) : (
         <span
           aria-hidden
-          className="flex size-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[14px] border border-dashed border-border-strong text-[11px] text-subtle"
+          className="flex size-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-field border border-dashed border-border-strong text-[11px] text-subtle"
         >
           <ImageIcon className="size-4" />
           {t("logo")}
@@ -35,7 +35,7 @@ export function ShopCard({ boutique }: { boutique: Boutique }) {
       <div className="min-w-0 flex-1">
         <h2 className="truncate text-base font-bold">{boutique.nom}</h2>
         {details !== "" ? (
-          <p className="truncate text-[13px] text-muted-foreground">{details}</p>
+          <p className="truncate text-sm text-muted-foreground">{details}</p>
         ) : null}
       </div>
     </section>

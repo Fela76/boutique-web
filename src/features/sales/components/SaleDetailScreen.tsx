@@ -22,7 +22,7 @@ import { SaleDetailView } from "./SaleDetailView";
 
 /** « Annuler la vente » : la pilule rose du design. */
 const CANCEL_CLASS =
-  "press mt-1 flex min-h-12 w-full items-center justify-center rounded-full bg-destructive-muted text-[15px] font-bold text-destructive";
+  "press mt-1 flex min-h-12 w-full items-center justify-center rounded-full bg-destructive-muted text-base font-bold text-destructive";
 
 /** « Mouvements de stock liés » : où retrouver ce que la vente a sorti du stock. */
 function LinkedMovements() {
@@ -30,7 +30,7 @@ function LinkedMovements() {
   return (
     <section className="flex flex-col gap-2">
       <h2 className="px-1 text-base font-bold">{t("mouvementsLies")}</h2>
-      <p className="rounded-card border border-border bg-card p-3.5 text-[13px] text-muted-foreground shadow-card">
+      <p className="rounded-card border border-border bg-card p-3.5 text-sm text-muted-foreground shadow-card">
         {t("mouvementsLiesNote")}
       </p>
     </section>
@@ -119,7 +119,7 @@ function Detail({ sale }: { sale: Sale }) {
       {cancelled && sale.annulation !== null ? (
         <p
           role="status"
-          className="mb-4 mx-auto max-w-sm rounded-[18px] bg-destructive-muted p-3 text-sm text-destructive"
+          className="mb-4 mx-auto max-w-sm rounded-card bg-destructive-muted p-3 text-sm text-destructive"
         >
           <span className="font-semibold">{t("annulee")}</span>{" "}
           {t("annulation", {
@@ -257,13 +257,13 @@ function LocalDetail({ sale }: { sale: LocalSale }) {
   return (
     <>
       <ScreenHeader title={t("titre")} backHref="/ventes" />
-      <p className="mb-3 rounded-[14px] bg-warning-muted p-3 text-sm font-semibold text-warning">
+      <p className="mb-3 rounded-field bg-warning-muted p-3 text-sm font-semibold text-warning">
         {t("enAttente")}
       </p>
       {sale.annulee !== undefined ? (
         <p
           role="status"
-          className="mb-4 mx-auto max-w-sm rounded-[18px] bg-destructive-muted p-3 text-sm text-destructive"
+          className="mb-4 mx-auto max-w-sm rounded-card bg-destructive-muted p-3 text-sm text-destructive"
         >
           <span className="font-semibold">{t("annulee")}</span>{" "}
           {t("annulationLocale", {

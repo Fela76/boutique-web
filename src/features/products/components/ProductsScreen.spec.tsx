@@ -111,7 +111,6 @@ describe("ProductsScreen", () => {
     expect(within(eauRow).getByText(/Sans catégorie/)).toBeInTheDocument();
     expect(within(eauRow).getByText("Stock faible")).toBeInTheDocument();
     expect(screen.getByText("2 produits")).toBeInTheDocument();
-    expect(screen.getByText("2 sur 2")).toBeInTheDocument();
   });
 
   it("interroge l'API : produits actifs, triés par nom, 20 par page", async () => {
@@ -420,7 +419,6 @@ describe("ProductsScreen — scan et copie de l'appareil", () => {
 
     expect(await screen.findByText("Produit 1")).toBeInTheDocument();
     expect(screen.getByText("Produit 3")).toBeInTheDocument();
-    expect(screen.getByText("3 sur 3")).toBeInTheDocument();
     expect(
       screen.getByText(/Pas de connexion : les produits viennent de la copie/),
     ).toHaveTextContent("01/12/2026");
@@ -443,7 +441,6 @@ describe("ProductsScreen — scan et copie de l'appareil", () => {
       expect(screen.queryByText("Produit 1")).not.toBeInTheDocument();
       expect(screen.getByText("Produit 3")).toBeInTheDocument();
     });
-    expect(screen.getByText("1 sur 1")).toBeInTheDocument();
   });
 
   it("sans réseau et sans copie : l'avis explique quoi faire, et aucune fausse liste", async () => {

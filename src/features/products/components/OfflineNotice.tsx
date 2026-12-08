@@ -16,7 +16,7 @@ export function OfflineNotice() {
   return (
     <p
       role="status"
-      className="mb-3 flex items-start gap-2 rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
+      className="mb-3 flex items-start gap-2 rounded-card bg-warning-muted p-3 text-sm text-warning"
     >
       <CloudOff className="mt-0.5 size-4 shrink-0" aria-hidden />
       {syncedAt === null

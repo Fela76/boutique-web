@@ -65,7 +65,7 @@ export function ExpenseCategoriesScreen() {
                   !category.actif && "opacity-60",
                 )}
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-muted text-primary">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-field bg-muted text-primary">
                   <Tag className="size-5" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">

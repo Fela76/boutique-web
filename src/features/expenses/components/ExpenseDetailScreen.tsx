@@ -74,7 +74,7 @@ function Fiche({ expense }: { expense: Expense }) {
         {expense.annulation !== null ? (
           <p
             role="status"
-            className="rounded-[18px] bg-destructive-muted p-3 text-sm text-destructive"
+            className="rounded-card bg-destructive-muted p-3 text-sm text-destructive"
           >
             <span className="font-semibold">{t("annulee")}</span>{" "}
             {t("annulation", {

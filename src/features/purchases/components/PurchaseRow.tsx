@@ -34,10 +34,10 @@ export function PurchaseRow({ purchase }: { purchase: PurchaseSummary }) {
     >
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex items-baseline justify-between gap-3">
-          <span className="min-w-0 truncate text-[15px] font-bold">
+          <span className="min-w-0 truncate text-base font-bold">
             {supplierLabel(purchase, t("fournisseurNonPrecise"))}
           </span>
-          <span className="shrink-0 text-[15px] font-bold tabular-nums">
+          <span className="shrink-0 text-base font-bold tabular-nums">
             {formatGNF(purchase.totalMarchandise)}
           </span>
         </span>

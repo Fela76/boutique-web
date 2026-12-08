@@ -162,7 +162,7 @@ export function SaleDetailView({
           <img
             src={qr}
             alt={tr("qr")}
-            className="size-[76px] shrink-0 rounded-[10px] border border-border"
+            className="size-[76px] shrink-0 rounded-tile border border-border"
           />
           <p className="text-[13px] text-muted-foreground">{t("qrAide")}</p>
         </section>

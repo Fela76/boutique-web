@@ -74,7 +74,7 @@ export function CreateUserForm({ onCreated }: { onCreated?: () => void } = {}) {
         <Label htmlFor="role">{t("role")}</Label>
         <select
           id="role"
-          className="min-h-[52px] rounded-[15px] bg-muted px-4 font-medium"
+          className="min-h-[52px] rounded-field bg-muted px-4 font-medium"
           {...form.register("role")}
         >
           <option value="VENDEUR">{t("roles.VENDEUR")}</option>

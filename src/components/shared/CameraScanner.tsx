@@ -127,7 +127,7 @@ export function CameraScanner({ onDetect }: { onDetect: (code: string) => void }
     <div className="flex flex-col gap-3">
       <div
         className={cn(
-          "relative h-[220px] w-full overflow-hidden rounded-[22px] bg-[radial-gradient(circle_at_50%_40%,var(--sidebar),black)]",
+          "relative h-[220px] w-full overflow-hidden rounded-card bg-[radial-gradient(circle_at_50%_40%,var(--sidebar),black)]",
           failed && "hidden",
         )}
       >
@@ -141,7 +141,7 @@ export function CameraScanner({ onDetect }: { onDetect: (code: string) => void }
         {/* Cadre de visée : le code doit s'y trouver. Quatre coins, et un trait rouge de lecture. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute left-1/2 top-[44%] h-[120px] w-[240px] max-w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border-[3px] border-white/15"
+          className="pointer-events-none absolute left-1/2 top-[44%] h-[120px] w-[240px] max-w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-field border-[3px] border-white/15"
         >
           {CORNERS.map((corner) => (
             <span key={corner} className={cn("absolute size-7 border-accent", corner)} />

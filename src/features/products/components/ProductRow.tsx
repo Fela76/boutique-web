@@ -34,7 +34,7 @@ export function ProductRow({ product }: { product: Product }) {
         categoryId={product.categorie?.id ?? null}
         categoryName={product.categorie?.nom ?? null}
         imageUrl={product.imageUrl ?? null}
-        className="size-11 rounded-[14px]"
+        className="size-11 rounded-field"
       />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{product.nom}</span>

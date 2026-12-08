@@ -21,7 +21,7 @@ export function InventoryRow({ inventory }: { inventory: InventorySummary }) {
     >
       <span
         aria-hidden
-        className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-muted text-primary"
+        className="flex size-11 shrink-0 items-center justify-center rounded-field bg-muted text-primary"
       >
         <FileText className="size-5" />
       </span>

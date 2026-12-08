@@ -24,7 +24,7 @@ export function FormSection({
         <div>
           <h2 className="text-base font-bold">{title}</h2>
           {hint !== undefined ? (
-            <p className="text-[13px] text-muted-foreground">{hint}</p>
+            <p className="text-sm text-muted-foreground">{hint}</p>
           ) : null}
         </div>
       ) : null}

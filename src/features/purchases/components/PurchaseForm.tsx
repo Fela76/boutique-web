@@ -134,7 +134,7 @@ export function PurchaseForm({
 
       <section className="flex flex-col gap-3" aria-label={t("produits")}>
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-[17px] font-extrabold">{t("produits")}</h2>
+          <h2 className="text-base font-bold">{t("produits")}</h2>
           {lines.length > 0 ? (
             <span className="text-sm text-muted-foreground">
               {t("nombreProduits", { count: lines.length })}
@@ -195,7 +195,7 @@ export function PurchaseForm({
           {untrackableDebt(values.supplierId, total, paid) ? (
             <p
               role="status"
-              className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
+              className="rounded-card bg-warning-muted p-3 text-sm text-warning"
             >
               {t("avertissementNonSuivi")}
             </p>

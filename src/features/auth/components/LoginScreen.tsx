@@ -57,7 +57,7 @@ export function LoginScreen({ expired = false }: { expired?: boolean }) {
         <div className="relative flex flex-col items-center gap-3 lg:items-start lg:gap-4">
           <span
             aria-hidden
-            className="flex size-20 items-center justify-center rounded-[26px] bg-accent text-accent-foreground shadow-modal md:size-14 md:rounded-[18px] lg:size-[72px] lg:rounded-[22px]"
+            className="flex size-20 items-center justify-center rounded-card bg-accent text-accent-foreground shadow-modal md:size-14 md:rounded-card lg:size-[72px] lg:rounded-card"
           >
             <Store className="size-10 md:size-7 lg:size-9" />
           </span>
@@ -97,7 +97,7 @@ export function LoginScreen({ expired = false }: { expired?: boolean }) {
       </section>
 
       <div className="relative z-10 flex flex-1 justify-center px-4 pb-10 md:-mt-16 md:px-8 lg:mt-0 lg:w-1/2 lg:items-center lg:px-12 lg:pb-0">
-        <Card className="h-fit w-full max-w-[420px] rounded-[28px] p-6 shadow-modal max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none md:p-8">
+        <Card className="h-fit w-full max-w-[420px] rounded-modal p-6 shadow-modal max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none md:p-8">
           <CardTitle className="text-xl max-md:text-sm max-md:font-normal max-md:text-muted-foreground">
             {t("connexion.titre")}
           </CardTitle>
@@ -139,7 +139,7 @@ export function LoginScreen({ expired = false }: { expired?: boolean }) {
               {login.isPending ? t("connexion.enCours") : t("connexion.valider")}
             </Button>
           </form>
-          <p className="mt-4 text-center text-[13px] text-muted-foreground">
+          <p className="mt-4 text-center text-sm text-muted-foreground">
             {t("connexion.noteHorsLigne")}
           </p>
         </Card>

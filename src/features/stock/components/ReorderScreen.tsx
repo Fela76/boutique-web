@@ -41,7 +41,7 @@ function Line({ line }: { line: ReorderLine }) {
         categoryId={line.categorie?.id ?? null}
         categoryName={line.categorie?.nom ?? null}
         imageUrl={line.imageUrl ?? null}
-        className="size-11 rounded-[14px]"
+        className="size-11 rounded-field"
       />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{line.nom}</span>
@@ -85,7 +85,6 @@ export function ReorderScreen() {
     (group) =>
       supplierFilter === null || (group.fournisseurId ?? NO_SUPPLIER) === supplierFilter,
   );
-  const shown = groups.reduce((sum, group) => sum + group.produits, 0);
   const supplierOptions = (everything.data?.groupes ?? []).map((group) => ({
     value: group.fournisseurId ?? NO_SUPPLIER,
     label: group.fournisseur ?? t("sansFournisseur"),
@@ -102,7 +101,7 @@ export function ReorderScreen() {
       />
       <div className="flex flex-col gap-4">
         <div className="flex gap-2">
-          <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-full border border-border-strong bg-card px-4">
+          <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-field border border-border bg-card px-4">
             <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
             <input
               type="search"
@@ -110,7 +109,7 @@ export function ReorderScreen() {
               onChange={(event) => void setState({ q: event.target.value })}
               placeholder={t("rechercher")}
               aria-label={t("rechercher")}
-              className="min-w-0 flex-1 bg-transparent text-base outline-none"
+              className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-sm"
             />
           </label>
           <button
@@ -127,32 +126,6 @@ export function ReorderScreen() {
             ) : null}
           </button>
         </div>
-        {reorder.isSuccess && everything.isSuccess ? (
-          <div className="-mt-1 flex items-center gap-3 px-0.5 text-[13px] text-muted-foreground">
-            <span className="whitespace-nowrap tabular-nums">
-              {isFiltered
-                ? t("compteurFiltre", { count: shown, total: everything.data.produits })
-                : t("produits", { count: everything.data.produits })}
-            </span>
-            {supplierFilter !== null ? (
-              <button
-                type="button"
-                onClick={() => void setState({ fournisseur: null })}
-                className="font-semibold text-primary"
-              >
-                {t("effacer")}
-              </button>
-            ) : null}
-            <span className="flex-1" />
-            <select
-              aria-label={t("tri")}
-              defaultValue="stock"
-              className="h-9 max-w-[180px] min-w-0 rounded-[10px] border border-border bg-card px-2 text-[13px] text-foreground"
-            >
-              <option value="stock">{t("triStock")}</option>
-            </select>
-          </div>
-        ) : null}
         <FilterSheet
           open={filtersOpen}
           groups={[
@@ -204,7 +177,7 @@ export function ReorderScreen() {
             className="px-4 pt-4 pb-1"
           >
             <header className="flex items-center gap-3 pb-2">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-muted text-primary">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-field bg-muted text-primary">
                 <Truck className="size-5" aria-hidden />
               </span>
               <div className="min-w-0">

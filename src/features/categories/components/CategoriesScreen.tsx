@@ -68,17 +68,17 @@ export function CategoriesScreen() {
                 <CategoryTile
                   categoryId={category.id}
                   categoryName={category.nom}
-                  className="size-11 rounded-[14px]"
+                  className="size-11 rounded-field"
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{category.nom}</span>
-                  <span className="block text-[13px] text-muted-foreground">
+                  <span className="block text-sm text-muted-foreground">
                     {t("produits", { count: category.produits })}
                   </span>
                 </span>
                 <span
                   className={cn(
-                    "text-[13px] font-semibold",
+                    "text-sm font-semibold",
                     category.actif ? "text-success" : "text-muted-foreground",
                   )}
                 >

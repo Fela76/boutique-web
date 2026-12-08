@@ -46,7 +46,7 @@ export function ProductImageField({
           categoryId={null}
           categoryName={null}
           imageUrl={value === "" ? null : value}
-          className="size-20 shrink-0 rounded-[18px]"
+          className="size-20 shrink-0 rounded-card"
           iconClassName="size-8"
         />
         <div className="flex min-w-0 flex-1 flex-wrap gap-2">

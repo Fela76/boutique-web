@@ -53,7 +53,7 @@ export function ScreenHeader({
           {title}
         </h1>
         {subtitle !== undefined ? (
-          <p className="truncate text-[13px] text-muted-foreground">{subtitle}</p>
+          <p className="truncate text-sm text-muted-foreground">{subtitle}</p>
         ) : null}
       </div>
       {action}

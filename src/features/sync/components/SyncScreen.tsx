@@ -82,7 +82,7 @@ export function SyncScreen() {
         {blockedLogout ? (
           <p
             role="alert"
-            className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
+            className="rounded-card bg-warning-muted p-3 text-sm text-warning"
           >
             {rejected.length > 0 ? t("deconnexionRefus") : t("deconnexionBloquee")}
           </p>
@@ -90,13 +90,13 @@ export function SyncScreen() {
         {oldest !== null && isStale(oldest, new Date()) ? (
           <p
             role="alert"
-            className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
+            className="rounded-card bg-warning-muted p-3 text-sm text-warning"
           >
             {t("alerte24h")}
           </p>
         ) : null}
         {rejected.length > 0 && !blockedLogout ? (
-          <p className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning">
+          <p className="rounded-card bg-warning-muted p-3 text-sm text-warning">
             {t("alerteRefus")}
           </p>
         ) : null}

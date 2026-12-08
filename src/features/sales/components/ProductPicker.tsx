@@ -68,7 +68,7 @@ export function ProductPicker({
 
   if (index === null) {
     return (
-      <p role="alert" className="rounded-2xl bg-muted p-4 text-sm">
+      <p role="alert" className="rounded-card bg-muted p-4 text-sm">
         {t("sansCatalogue")}
       </p>
     );
@@ -83,7 +83,7 @@ export function ProductPicker({
   return (
     <section className="flex flex-col gap-2">
       <form onSubmit={submit} className="flex items-center gap-2.5" role="search">
-        <label className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-full bg-card px-4 shadow-card">
+        <label className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-field border border-border bg-card px-4 shadow-card">
           <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <input
             type="text"
@@ -117,11 +117,11 @@ export function ProductPicker({
 
       {searching && index !== undefined ? (
         results.length === 0 ? (
-          <p className="rounded-2xl bg-card p-4 text-[15px] text-muted-foreground shadow-card">
+          <p className="rounded-card border border-border bg-card p-4 text-base text-muted-foreground shadow-card">
             {t("aucunProduit")}
           </p>
         ) : (
-          <ul className="rounded-[20px] bg-card px-3.5 py-1 shadow-card">
+          <ul className="rounded-card border border-border bg-card px-4 py-1 shadow-card">
             {results.map((entry) => (
               <ResultRow
                 key={entry.product.id}
@@ -160,7 +160,7 @@ function ResultRow({
           categoryId={product.categoryId}
           categoryName={categoryName}
           imageUrl={product.imageUrl ?? null}
-          className="size-[42px] rounded-xl"
+          className="size-[42px] rounded-field"
         />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base font-semibold">{product.nom}</span>

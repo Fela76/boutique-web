@@ -33,16 +33,16 @@ function Line({ line }: { line: PurchaseLine }) {
   return (
     <li className="flex flex-col gap-1 rounded-card border border-border bg-card p-3.5 shadow-card">
       <span className="flex items-baseline justify-between gap-3">
-        <span className="min-w-0 truncate text-[15px] font-bold">{line.nom}</span>
-        <span className="shrink-0 text-[15px] font-bold tabular-nums">
+        <span className="min-w-0 truncate text-base font-bold">{line.nom}</span>
+        <span className="shrink-0 text-base font-bold tabular-nums">
           {formatGNF(line.coutTotal)}
         </span>
       </span>
-      <span className="text-[13px] text-muted-foreground tabular-nums">
+      <span className="text-sm text-muted-foreground tabular-nums">
         {entered(line, unitPrice)}
       </span>
       <span className="mt-0.5 flex items-center justify-between gap-2">
-        <span className="text-[13px] font-semibold tabular-nums">
+        <span className="text-sm font-semibold tabular-nums">
           {t("recu", {
             recu: formatQuantity(received),
             commande: formatQuantity(line.nbConditionnements),
@@ -118,7 +118,7 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
         <section className="hero-surface rounded-card p-4 shadow-card">
           <div className="relative flex flex-col gap-2.5">
             <div className="flex items-start justify-between gap-2">
-              <p className="text-[13px]">{tt("totalAchat")}</p>
+              <p className="text-sm">{tt("totalAchat")}</p>
               <StatusBadge tone={RECEPTION_TONES[purchase.statutReception]}>
                 {t(`reception.${purchase.statutReception}`)}
               </StatusBadge>
@@ -143,7 +143,7 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
           </div>
         </section>
         {purchase.fournisseur === null && purchase.resteDu > 0 ? (
-          <p className="rounded-[14px] bg-warning-muted p-3 text-sm text-warning">
+          <p className="rounded-field bg-warning-muted p-3 text-sm text-warning">
             {tt("nonSuivi")}
           </p>
         ) : null}
@@ -152,7 +152,7 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
           {purchase.statutReception !== "RECU" ? (
             <Link
               href={`/achats/${purchase.id}/receptionner`}
-              className="press flex min-h-12 flex-1 items-center justify-center rounded-full bg-primary px-4 text-[15px] font-bold text-primary-foreground"
+              className="press flex min-h-12 flex-1 items-center justify-center rounded-full bg-primary px-4 text-base font-bold text-primary-foreground"
             >
               {tt("receptionner")}
             </Link>
@@ -161,7 +161,7 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
             <button
               type="button"
               onClick={() => setPayOpen(true)}
-              className="press flex min-h-12 flex-1 items-center justify-center rounded-full border border-border-strong bg-card px-4 text-[15px] font-bold"
+              className="press flex min-h-12 flex-1 items-center justify-center rounded-full border border-border-strong bg-card px-4 text-base font-bold"
             >
               {tPay("payer")}
             </button>
@@ -225,7 +225,7 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
                 <li key={payment.id} className="flex items-center gap-3 py-3">
                   <span
                     aria-hidden
-                    className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-success-muted text-success"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-tile bg-success-muted text-success"
                   >
                     <Wallet className="size-5" />
                   </span>
@@ -233,7 +233,7 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
                     <span className="block font-bold tabular-nums">
                       {formatGNF(payment.montant)}
                     </span>
-                    <span className="block text-[13px] text-muted-foreground">
+                    <span className="block text-sm text-muted-foreground">
                       {formatDate(payment.occurredAt)} · {tt(`moyen.${payment.moyen}`)}
                     </span>
                   </span>
@@ -246,7 +246,7 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
         {purchase.fournisseur !== null ? (
           <Link
             href={`/fournisseurs/${purchase.fournisseur.id}`}
-            className="press flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card text-[15px] font-semibold shadow-card"
+            className="press flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card text-base font-semibold shadow-card"
           >
             <Truck className="size-[18px]" aria-hidden />
             {tt("voirFournisseur")}

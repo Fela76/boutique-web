@@ -150,7 +150,7 @@ export function CorrectionSheet({
           />
         </div>
         {gap !== null ? (
-          <p className="rounded-[14px] bg-muted p-3 text-sm font-semibold tabular-nums">
+          <p className="rounded-field bg-muted p-3 text-sm font-semibold tabular-nums">
             {t("ecart", { ecart: signed(gap) })}
             {cost !== undefined && gap !== 0
               ? ` · ${formatGNF(valueAtCost(Math.abs(gap), cost))}`
@@ -163,7 +163,7 @@ export function CorrectionSheet({
           value={reason}
           onChange={setReason}
         />
-        <p className="-mt-2 text-[13px] text-muted-foreground">{t("historique")}</p>
+        <p className="-mt-2 text-sm text-muted-foreground">{t("historique")}</p>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="correction-precision">{t("precision")}</Label>
           <Input

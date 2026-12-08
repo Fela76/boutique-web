@@ -87,7 +87,7 @@ export function ProductDetailScreen({ id }: { id: string }) {
         {corrected !== null ? (
           <p
             role="status"
-            className="rounded-[18px] bg-success-muted p-3 text-sm font-semibold text-success"
+            className="rounded-card bg-success-muted p-3 text-sm font-semibold text-success"
           >
             {corrected}
           </p>
@@ -195,7 +195,7 @@ function PriceCard({
           {packagings.map((packaging) => (
             <div
               key={packaging.id}
-              className="flex items-center gap-3 rounded-[14px] bg-muted px-3 py-2.5"
+              className="flex items-center gap-3 rounded-field bg-muted px-3 py-2.5"
             >
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">
