@@ -73,6 +73,8 @@ describe("SettingsScreen", () => {
     renderWithProviders(<SettingsScreen />);
 
     expect(await screen.findByText("Alimentation Bah & Frères")).toBeInTheDocument();
+    expect(screen.getByText("Fatou")).toBeInTheDocument();
+    expect(screen.getByText("Administrateur")).toBeInTheDocument();
     expect(screen.getByText("5 %")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Utilisateurs/ })).toHaveAttribute(
       "href",

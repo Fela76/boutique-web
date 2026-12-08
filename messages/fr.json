@@ -1515,7 +1515,8 @@
       "utilisateurs": "Vendeurs et accès",
       "synchronisation": "Envoi des opérations",
       "reglages": "Boutique, thème, mot de passe"
-    }
+    },
+    "mesReglagesAide": "Compte, boutique et thème"
   },
   "entete": {
     "compte": "Mon compte"
