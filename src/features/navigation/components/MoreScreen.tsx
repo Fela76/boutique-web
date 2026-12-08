@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -24,20 +24,10 @@ const IN_STOCK_CARD: readonly NavLabel[] = [
   "mouvements",
 ];
 
-/** Initiales pour l'avatar : « Fodé Camara » → « FC ». */
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter((word) => word !== "")
-    .slice(0, 2)
-    .map((word) => word.slice(0, 1).toUpperCase())
-    .join("");
-}
-
 /**
- * Écran « Plus » du téléphone : le profil au centre, puis les modules en listes
- * groupées (icône, nom, courte explication, chevron). `stock` est la carte mise
- * en avant, fournie par la page : ses écrans ne sont alors pas répétés en liste.
+ * Écran « Plus » du téléphone : le stock en avant, « Mes réglages » dessous, puis
+ * les modules en listes groupées (icône, nom, courte explication, chevron).
+ * `stock` est la carte fournie par la page : ses écrans ne sont pas répétés.
  */
 export function MoreScreen({ stock }: { stock?: ReactNode }) {
   const t = useTranslations();
@@ -49,6 +39,7 @@ export function MoreScreen({ stock }: { stock?: ReactNode }) {
     heading: featured && group.title === "stock" ? "catalogue" : group.title,
     items: group.labels
       .filter((label) => !(featured && IN_STOCK_CARD.includes(label)))
+      .filter((label) => label !== "reglages")
       .flatMap((label) => visible.filter((i) => i.label === label)),
   })).filter((group) => group.items.length > 0);
 
@@ -56,27 +47,8 @@ export function MoreScreen({ stock }: { stock?: ReactNode }) {
     <>
       <ScreenHeader title={t("menu.plus")} action={<ConnectionIndicator />} />
       <div className="mx-auto flex w-full max-w-[640px] flex-col gap-5">
-        {user !== undefined ? (
-          <div className="flex flex-col items-center gap-1 text-center">
-            <span
-              aria-hidden
-              className="flex size-20 items-center justify-center rounded-full bg-primary text-2xl font-bold text-primary-foreground"
-            >
-              {initials(user.nom)}
-            </span>
-            <p className="mt-2 max-w-full break-words text-xl font-bold">{user.nom}</p>
-            <p className="text-sm text-muted-foreground">
-              {t(`utilisateurs.roles.${user.role}`)}
-            </p>
-            <Link
-              href="/reglages"
-              className="press mt-2 flex min-h-11 items-center rounded-full border border-border-strong bg-card px-5 text-sm font-bold"
-            >
-              {t("plus.mesReglages")}
-            </Link>
-          </div>
-        ) : null}
         {stock}
+        {visible.some((item) => item.label === "reglages") ? <SettingsLink /> : null}
         {groups.map((group) => (
           <section
             key={group.title}
@@ -116,5 +88,32 @@ function Row({ item }: { item: NavItem }) {
         <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
       </Link>
     </li>
+  );
+}
+
+/** Accès aux réglages, bien visible : son compte, la boutique et le thème. */
+function SettingsLink() {
+  const t = useTranslations("plus");
+  return (
+    <Link
+      href="/reglages"
+      className="press flex min-h-16 items-center gap-3.5 rounded-card border border-border bg-card px-4 py-3 shadow-card"
+    >
+      <span
+        aria-hidden
+        className="flex size-12 shrink-0 items-center justify-center rounded-field bg-muted text-primary"
+      >
+        <SlidersHorizontal className="size-6" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-base font-bold leading-tight">
+          {t("mesReglages")}
+        </span>
+        <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">
+          {t("mesReglagesAide")}
+        </span>
+      </span>
+      <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+    </Link>
   );
 }
