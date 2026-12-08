@@ -1526,5 +1526,32 @@
     "disponible": "Une nouvelle version est prête.",
     "attendre": "Nouvelle version prête. Elle s’installera quand les {nombre} opération(s) en attente seront envoyées.",
     "appliquer": "Mettre à jour"
+  },
+  "plus": {
+    "mesReglages": "Mes réglages",
+    "groupes": {
+      "ventes": "Ventes",
+      "stock": "Produits et stock",
+      "achats": "Achats et dépenses",
+      "gestion": "Gestion"
+    },
+    "aide": {
+      "ventesDuJour": "Ce qui s'est vendu aujourd'hui",
+      "historique": "Toutes les ventes passées",
+      "clients": "Dettes et remboursements",
+      "produits": "Prix, photos et codes-barres",
+      "categories": "Ranger les produits",
+      "stock": "Quantités et valeur du stock",
+      "aCommander": "Produits à réapprovisionner",
+      "inventaires": "Compter le stock",
+      "mouvements": "Entrées et sorties du stock",
+      "achats": "Commandes et réceptions",
+      "fournisseurs": "Contacts et paiements",
+      "depenses": "Frais de la boutique",
+      "rapports": "Chiffres et bénéfices",
+      "utilisateurs": "Vendeurs et accès",
+      "synchronisation": "Envoi des opérations",
+      "reglages": "Boutique, thème, mot de passe"
+    }
   }
 }

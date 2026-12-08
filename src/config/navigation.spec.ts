@@ -3,6 +3,7 @@ import { PERMISSION_KEYS, type PermissionKey } from "@/lib/auth/permissions";
 import {
   isActive,
   MAIN_NAV,
+  MORE_GROUPS,
   MORE_TILES,
   PENDING_HREFS,
   phoneTabs,
@@ -104,5 +105,13 @@ describe("isActive", () => {
     expect(isActive("/produits/12", "/produits")).toBe(true);
     expect(isActive("/ventes", "/vente")).toBe(false);
     expect(isActive("/vente", "/ventes")).toBe(false);
+  });
+});
+
+describe("listes de l'écran « Plus »", () => {
+  it("chaque module est rangé dans une liste, une seule fois : aucun ne disparaît", () => {
+    const grouped = MORE_GROUPS.flatMap((group) => group.labels);
+
+    expect([...grouped].sort()).toEqual(MORE_TILES.map((tile) => tile.label).sort());
   });
 });
