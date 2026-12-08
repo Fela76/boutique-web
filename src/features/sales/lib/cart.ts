@@ -60,17 +60,17 @@ export function newCartLine(
   };
 }
 
-/** Ajoute une ligne ; le même article déjà présent voit sa quantité augmenter de 1. */
+/**
+ * Ajoute un article en tête du panier : le dernier ajouté se voit toujours en haut.
+ * S'il y est déjà, sa quantité augmente de 1 et sa ligne remonte.
+ */
 export function addToCart(lines: readonly CartLine[], line: CartLine): CartLine[] {
   const existing = lines.find((l) => l.key === line.key);
-  if (existing === undefined) {
-    return [...lines, line];
-  }
-  return lines.map((l) =>
-    l.key === line.key
-      ? { ...l, quantiteSaisie: roundQuantity(l.quantiteSaisie + 1) }
-      : l,
-  );
+  const first =
+    existing === undefined
+      ? line
+      : { ...existing, quantiteSaisie: roundQuantity(existing.quantiteSaisie + 1) };
+  return [first, ...lines.filter((l) => l.key !== line.key)];
 }
 
 /** Change la quantité d'une ligne ; une quantité nulle ou absente retire la ligne. */

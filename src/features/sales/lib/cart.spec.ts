@@ -75,6 +75,18 @@ describe("panier", () => {
     expect(cart[0]?.quantiteSaisie).toBe(2);
   });
 
+  it("le dernier article ajouté est en haut, même s'il était déjà au panier", () => {
+    const unite = newCartLine(savon, piece, null);
+    const gros = newCartLine(savon, piece, carton);
+
+    const both = addToCart(addToCart([], unite), gros);
+    expect(both.map((l) => l.key)).toEqual(["p1|c1", "p1"]);
+
+    const again = addToCart(both, unite);
+    expect(again.map((l) => l.key)).toEqual(["p1", "p1|c1"]);
+    expect(again[0]?.quantiteSaisie).toBe(2);
+  });
+
   it("l'unité et le carton d'un même produit sont deux lignes", () => {
     const cart = addToCart(
       addToCart([], newCartLine(savon, piece, null)),

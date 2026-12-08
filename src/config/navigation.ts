@@ -174,6 +174,30 @@ export const MORE_TILES: readonly NavItem[] = [
   },
 ];
 
+/** Les modules de « Plus » rangés en listes, dans l'ordre d'affichage. */
+export const MORE_GROUPS: readonly {
+  title: "ventes" | "stock" | "achats" | "gestion";
+  labels: readonly NavLabel[];
+}[] = [
+  { title: "ventes", labels: ["ventesDuJour", "historique", "clients"] },
+  {
+    title: "stock",
+    labels: [
+      "produits",
+      "categories",
+      "stock",
+      "aCommander",
+      "inventaires",
+      "mouvements",
+    ],
+  },
+  { title: "achats", labels: ["achats", "fournisseurs", "depenses"] },
+  {
+    title: "gestion",
+    labels: ["rapports", "utilisateurs", "synchronisation", "reglages"],
+  },
+];
+
 /** Écrans qui existent déjà ; tout autre lien du menu mène à « Bientôt disponible ». */
 const IMPLEMENTED_HREFS: readonly string[] = [
   "/accueil",
