@@ -898,6 +898,13 @@
         "entier": "Ce produit se compte en entiers.",
         "generale": "Impossible d'enregistrer. Réessayez."
       }
+    },
+    "miseEnAvant": {
+      "titre": "Stock",
+      "aide": "Quantités et valeur du stock",
+      "valeur": "Valeur : {montant}",
+      "epuises": "Épuisés",
+      "faibles": "Stock faible"
     }
   },
   "fournisseurs": {
@@ -1488,7 +1495,8 @@
       "ventes": "Ventes",
       "stock": "Produits et stock",
       "achats": "Achats et dépenses",
-      "gestion": "Gestion"
+      "gestion": "Gestion",
+      "catalogue": "Produits"
     },
     "aide": {
       "ventesDuJour": "Ce qui s'est vendu aujourd'hui",
