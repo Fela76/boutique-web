@@ -40,6 +40,23 @@ describe("AccueilDesktop (tablette et ordinateur)", () => {
     }
   });
 
+  it("avec la carte Stock, ses alertes ne sont pas répétées en liste", () => {
+    renderWithProviders(
+      <AccueilDesktop
+        greeting="Bonjour"
+        data={data}
+        failed={false}
+        stock={<p>Carte stock</p>}
+      />,
+    );
+
+    expect(screen.getByText("Carte stock")).toBeInTheDocument();
+    expect(screen.queryByText("Épuisés")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Ventes à vérifier", { selector: "span" }),
+    ).toBeInTheDocument();
+  });
+
   it("une erreur de chargement est dite", () => {
     renderWithProviders(<AccueilDesktop greeting="Bonjour" data={undefined} failed />);
 

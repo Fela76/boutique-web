@@ -12,6 +12,8 @@ import { TopBar } from "./TopBar";
 
 let pathname = "/accueil";
 const onScan = vi.fn();
+let stockAlerts = 0;
+vi.mock("./use-stock-alerts", () => ({ useStockAlerts: () => stockAlerts }));
 const noop = () => undefined;
 vi.mock("next/navigation", () => ({
   usePathname: () => pathname,
@@ -59,6 +61,7 @@ function linkNames(nav: HTMLElement): string[] {
 
 beforeEach(() => {
   pathname = "/accueil";
+  stockAlerts = 0;
 });
 
 describe("BottomBar (téléphone)", () => {
@@ -126,9 +129,9 @@ describe("Sidebar (ordinateur)", () => {
     expect(linkNames(nav).slice(0, 5)).toEqual([
       "Accueil",
       "Vendre",
-      "Ventes du jour",
-      "Historique",
-      "Clients",
+      "Stock",
+      "Produits",
+      "Catégories",
     ]);
     expect(linkNames(nav)).toContain("Fournisseurs");
     expect(within(nav).getAllByRole("button")).toHaveLength(4);
@@ -161,6 +164,28 @@ describe("Sidebar (ordinateur)", () => {
     renderWithProviders(<Sidebar user={vendeur} onCollapse={noop} />);
     const nav = screen.getByRole("navigation", { name: "Menu principal" });
     expect(linkNames(nav)).toEqual(["Vendre", "Mes ventes", "Produits", "Réglages"]);
+  });
+});
+
+describe("alertes de stock dans le menu", () => {
+  it("le nombre de produits à commander suit « Stock », même famille repliée", async () => {
+    stockAlerts = 3;
+    const user = userEvent.setup();
+    renderWithProviders(<Sidebar user={admin} onCollapse={noop} />);
+    expect(
+      screen.getByRole("link", { name: /Stock.*3 produits à commander/ }),
+    ).toHaveAttribute("href", "/stock");
+    const group = screen.getByRole("button", { name: "Stock et produits" });
+    await user.click(group);
+    expect(group).toHaveAccessibleName(/3 produits à commander/);
+  });
+
+  it("le rail de la tablette l'annonce aussi", () => {
+    stockAlerts = 1;
+    renderWithProviders(<SideRail user={admin} onExpand={noop} />);
+    expect(
+      screen.getByRole("link", { name: "Stock, 1 produit à commander" }),
+    ).toBeInTheDocument();
   });
 });
 

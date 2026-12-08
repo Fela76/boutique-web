@@ -75,7 +75,8 @@
     "fermerFenetre": "Fermer la fenêtre",
     "reduire": "Réduire le menu",
     "agrandir": "Agrandir le menu",
-    "historiqueCourt": "Historique"
+    "historiqueCourt": "Historique",
+    "aCommander": "{count, plural, one {# produit à commander} other {# produits à commander}}"
   },
   "theme": {
     "passerSombre": "Passer en mode sombre",
@@ -1493,7 +1494,7 @@
     "mesReglages": "Mes réglages",
     "groupes": {
       "ventes": "Ventes",
-      "stock": "Produits et stock",
+      "stock": "Stock et produits",
       "achats": "Achats et dépenses",
       "gestion": "Gestion",
       "catalogue": "Produits"

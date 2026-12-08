@@ -23,6 +23,8 @@ import {
 import { useBoutiqueInfo } from "@/features/sales/api/useBoutiqueInfo";
 import { cn } from "@/lib/utils";
 import { BrandMark } from "./BrandMark";
+import { StockBadge } from "./StockBadge";
+import { useStockAlerts } from "./use-stock-alerts";
 
 const GROUP_ICONS: Record<SideGroup["title"], LucideIcon> = {
   ventes: ReceiptText,
@@ -47,6 +49,7 @@ export function Sidebar({
   const t = useTranslations();
   const pathname = usePathname();
   const boutique = useBoutiqueInfo();
+  const alerts = useStockAlerts(user);
   const { top, groups } = sideNav(user);
   const current = activeHref(
     pathname,
@@ -74,6 +77,7 @@ export function Sidebar({
               ? t("navigation.historiqueCourt")
               : t(`menu.${item.label}`)}
           </span>
+          {item.label === "stock" ? <StockBadge count={alerts} /> : null}
         </Link>
       </li>
     );
@@ -124,6 +128,7 @@ export function Sidebar({
                 <span className="min-w-0 flex-1 truncate">
                   {t(`plus.groupes.${group.title}`)}
                 </span>
+                {!open && group.title === "stock" ? <StockBadge count={alerts} /> : null}
                 <ChevronDown
                   className={cn(
                     "size-4 shrink-0 transition-transform duration-200",
