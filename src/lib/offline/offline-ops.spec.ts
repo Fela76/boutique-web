@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { BoutiqueDb, type LocalSale } from "./db";
 import {
   cancelSaleLocally,
+  discardRejected,
   queueCustomerPayment,
   queueStockCorrection,
 } from "./offline-ops";
@@ -133,5 +134,47 @@ describe("opérations de l'admin sans réseau", () => {
         payload: { productId: "p1", quantiteComptee: 5, motif: "COMPTAGE" },
       });
     });
+  });
+});
+
+describe("abandonner une opération refusée", () => {
+  let db: BoutiqueDb;
+  beforeEach(() => {
+    db = new BoutiqueDb(`test-${crypto.randomUUID()}`);
+  });
+  afterEach(async () => {
+    await db.delete();
+  });
+
+  it("ne touche pas à une opération qui attend encore d'être envoyée", async () => {
+    const opId = await enqueue(db, {
+      type: "sale.create",
+      entityId: "s1",
+      userId: "u1",
+      deviceId: "d1",
+      payload: {},
+    });
+
+    expect(await discardRejected(db, { opId, motif: "Refusée" })).toBe(false);
+    expect(await db.outbox.count()).toBe(1);
+  });
+
+  it("vente refusée : retirée de la file, marquée annulée, stock à recopier du serveur", async () => {
+    await db.sales.put(sale);
+    await db.meta.put({ key: "sync.cursor", value: "42" });
+    const opId = await enqueue(db, {
+      type: "sale.create",
+      entityId: "s1",
+      userId: "u1",
+      deviceId: "d1",
+      payload: {},
+    });
+    await db.outbox.where("opId").equals(opId).modify({ status: "rejected" });
+
+    expect(await discardRejected(db, { opId, motif: "Refusée" })).toBe(true);
+
+    expect(await db.outbox.count()).toBe(0);
+    expect((await db.sales.get("s1"))?.annulee?.motif).toBe("Refusée");
+    expect(await db.meta.get("sync.cursor")).toBeUndefined();
   });
 });

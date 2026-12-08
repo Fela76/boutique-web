@@ -107,9 +107,7 @@ describe("InventoryScreen", () => {
     expect(
       screen.getByRole("button", { name: "Scanner un article" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Valider l'inventaire et ajuster le stock" }),
-    ).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Valider l'inventaire" })).toBeEnabled();
     expect(
       screen.getByRole("button", { name: "Abandonner cet inventaire" }),
     ).toBeInTheDocument();
@@ -309,7 +307,7 @@ describe("InventoryScreen", () => {
 
       await userEvent.click(
         await screen.findByRole("button", {
-          name: "Valider l'inventaire et ajuster le stock",
+          name: "Valider l'inventaire",
         }),
       );
       const dialog = await screen.findByRole("dialog");
@@ -339,7 +337,7 @@ describe("InventoryScreen", () => {
 
       await userEvent.click(
         await screen.findByRole("button", {
-          name: "Valider l'inventaire et ajuster le stock",
+          name: "Valider l'inventaire",
         }),
       );
       await userEvent.click(
@@ -355,7 +353,7 @@ describe("InventoryScreen", () => {
 
       expect(
         await screen.findByRole("button", {
-          name: "Valider l'inventaire et ajuster le stock",
+          name: "Valider l'inventaire",
         }),
       ).toBeDisabled();
     });
@@ -371,7 +369,7 @@ describe("InventoryScreen", () => {
       expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
       expect(
         screen.queryByRole("button", {
-          name: "Valider l'inventaire et ajuster le stock",
+          name: "Valider l'inventaire",
         }),
       ).not.toBeInTheDocument();
     });
@@ -387,7 +385,7 @@ describe("InventoryScreen", () => {
 
       await userEvent.click(
         await screen.findByRole("button", {
-          name: "Valider l'inventaire et ajuster le stock",
+          name: "Valider l'inventaire",
         }),
       );
       const dialog = await screen.findByRole("dialog");

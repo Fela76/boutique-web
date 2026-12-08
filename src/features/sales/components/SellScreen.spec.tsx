@@ -169,7 +169,7 @@ describe("SellScreen", () => {
     expect(await screen.findByLabelText("Quantité de Savon Lux")).toBeInTheDocument();
   });
 
-  it("retirer une ligne vide le panier et bloque « Encaisser »", async () => {
+  it("retirer la dernière ligne vide le panier et fait disparaître « Encaisser »", async () => {
     setup();
 
     await userEvent.click(
@@ -178,7 +178,8 @@ describe("SellScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Retirer Savon Lux" }));
 
     expect(screen.getByText("Scannez un article")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Encaisser" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Encaisser" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Vendre" })).toBeInTheDocument();
   });
 
   it("encaisse en espèces avec la monnaie : vente, stock et file d'attente écrits ensemble", async () => {

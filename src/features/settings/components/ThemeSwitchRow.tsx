@@ -40,7 +40,7 @@ export function ThemeSwitchRow() {
         >
           <span
             className={cn(
-              "size-6 rounded-full bg-background shadow transition-transform",
+              "size-6 rounded-full bg-background shadow-card transition-transform",
               dark && "translate-x-5",
             )}
           />

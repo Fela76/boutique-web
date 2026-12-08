@@ -9,7 +9,7 @@ import { useState } from "react";
 import { FilterableList } from "@/components/shared/list/FilterableList";
 import type { FilterGroup, FilterValues } from "@/components/shared/list/types";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
-import { Card } from "@/components/ui/card";
+import { ShortcutTile } from "@/components/shared/ShortcutTile";
 import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
@@ -133,30 +133,13 @@ export function ProductsScreen() {
       <ScanSheet open={scanOpen} onClose={() => setScanOpen(false)} />
       {can(user, "products.write") ? (
         <div className="mb-3 grid grid-cols-2 gap-3">
-          <Link href="/stock/a-commander" className="press block">
-            <Card className="flex h-full items-center gap-3 rounded-[18px] p-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-cat-1 text-cat-1-fg">
-                <Truck className="size-5" aria-hidden />
-              </span>
-              <span>
-                <span className="block text-sm font-bold">{t("aCommander")}</span>
-                <span className="block text-xs text-muted-foreground">
-                  {t("aCommanderAide")}
-                </span>
-              </span>
-            </Card>
-          </Link>
-          <Link href="/produits/categories" className="press block">
-            <Card className="flex h-full items-center gap-3 rounded-[18px] p-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-muted text-primary">
-                <Tag className="size-5" aria-hidden />
-              </span>
-              <span>
-                <span className="block text-sm font-bold">{t("categories")}</span>
-                <span className="block text-xs text-muted-foreground">{t("gerer")}</span>
-              </span>
-            </Card>
-          </Link>
+          <ShortcutTile
+            href="/stock/a-commander"
+            icon={Truck}
+            label={t("aCommander")}
+            tone="bg-cat-1 text-cat-1-fg"
+          />
+          <ShortcutTile href="/produits/categories" icon={Tag} label={t("categories")} />
         </div>
       ) : null}
       {can(user, "products.write") ? (

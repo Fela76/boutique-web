@@ -2,7 +2,7 @@
 
 import { Minus, Plus, ScanLine, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CategoryTile } from "@/components/shared/CategoryTile";
 import { parseQuantityInput, sanitizeQuantityInput } from "@/lib/domain/quantity-input";
 import { formatGNF, formatQuantity } from "@/lib/format";
@@ -23,6 +23,8 @@ interface CartListProps {
   /** Conditionnements vendables d'un produit (carton, sac…). */
   packagingsOf: (productId: string) => readonly LocalPackaging[];
   onAddPackaging: (productId: string, packaging: LocalPackaging) => void;
+  /** Téléphone : le panier défile dans sa boîte, la liste des produits reste juste dessous. */
+  boxed?: boolean;
 }
 
 /**
@@ -32,6 +34,24 @@ interface CartListProps {
  */
 export function CartList(props: CartListProps) {
   const t = useTranslations("vente");
+  const listRef = useRef<HTMLUListElement>(null);
+  const previous = useRef(new Map<string, number>());
+
+  // L'article qu'on vient d'ajouter se montre dans la boîte, sans faire bouger la page.
+  useEffect(() => {
+    const index = props.lines.findIndex(
+      (line) => line.quantiteSaisie > (previous.current.get(line.key) ?? 0),
+    );
+    previous.current = new Map(props.lines.map((l) => [l.key, l.quantiteSaisie]));
+    const list = listRef.current;
+    const row = list?.children[index];
+    if (!list || !row) return;
+    const box = list.getBoundingClientRect();
+    const target = row.getBoundingClientRect();
+    if (target.bottom > box.bottom) list.scrollTop += target.bottom - box.bottom;
+    else if (target.top < box.top) list.scrollTop -= box.top - target.top;
+  }, [props.lines]);
+
   if (props.lines.length === 0) {
     return (
       <div className="flex flex-col items-center gap-2 rounded-[20px] border-[1.5px] border-dashed border-disabled px-5 py-6 text-center">
@@ -47,7 +67,13 @@ export function CartList(props: CartListProps) {
     );
   }
   return (
-    <ul className="rounded-[20px] bg-card px-3.5 py-1 shadow-card">
+    <ul
+      ref={listRef}
+      className={cn(
+        "rounded-[20px] bg-card px-3.5 py-1 shadow-card",
+        props.boxed && "max-h-[min(17rem,34dvh)] overflow-y-auto",
+      )}
+    >
       {props.lines.map((line) => (
         <CartRow key={line.key} line={line} {...props} />
       ))}
@@ -71,16 +97,16 @@ function CartRow({
   const lastOne = line.quantiteSaisie <= 1;
 
   return (
-    <li className="flex flex-wrap items-center gap-x-2.5 gap-y-2 border-b border-border py-3 last:border-b-0">
+    <li className="flex items-start gap-2.5 border-b border-border py-2.5 last:border-b-0">
       <CategoryTile
         categoryId={category.id}
         categoryName={category.nom}
         imageUrl={category.imageUrl}
-        className="size-[42px] rounded-xl"
+        className="size-[42px] shrink-0 rounded-xl"
       />
-      <div className="min-w-[120px] flex-1">
-        <p className="truncate text-[15px] font-semibold">{line.nom}</p>
-        <p className="text-[13px] text-muted-foreground">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[15px] font-semibold leading-tight">{line.nom}</p>
+        <p className="truncate text-[13px] text-muted-foreground">
           {formatGNF(line.prixUnitaire)} / {line.libelle}
         </p>
         {others.length > 0 ? (
@@ -104,38 +130,42 @@ function CartRow({
             ))}
           </div>
         ) : null}
-        <p className="mt-1 text-[15px] font-extrabold tabular-nums">
-          {formatGNF(safeAmount(line))}
-        </p>
-      </div>
-      <div className="ml-auto flex items-center gap-0.5 rounded-[14px] bg-muted p-[3px]">
-        <button
-          type="button"
-          aria-label={
-            lastOne ? t("retirer", { nom: line.nom }) : t("diminuer", { nom: line.nom })
-          }
-          onClick={() =>
-            lastOne
-              ? onRemove(line.key)
-              : onQuantity(line.key, Math.max(1, line.quantiteSaisie - 1))
-          }
-          className="press flex h-11 w-9 items-center justify-center rounded-full bg-card"
-        >
-          {lastOne ? (
-            <Trash2 className="size-4 text-destructive" aria-hidden />
-          ) : (
-            <Minus className="size-4" aria-hidden />
-          )}
-        </button>
-        <QuantityField line={line} onQuantity={onQuantity} />
-        <button
-          type="button"
-          aria-label={t("augmenter", { nom: line.nom })}
-          onClick={() => onQuantity(line.key, line.quantiteSaisie + 1)}
-          className="press flex h-11 w-9 items-center justify-center rounded-full bg-card"
-        >
-          <Plus className="size-4" aria-hidden />
-        </button>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <p className="whitespace-nowrap text-[15px] font-extrabold tabular-nums">
+            {formatGNF(safeAmount(line))}
+          </p>
+          <div className="ml-auto flex items-center rounded-full bg-muted p-0.5">
+            <button
+              type="button"
+              aria-label={
+                lastOne
+                  ? t("retirer", { nom: line.nom })
+                  : t("diminuer", { nom: line.nom })
+              }
+              onClick={() =>
+                lastOne
+                  ? onRemove(line.key)
+                  : onQuantity(line.key, Math.max(1, line.quantiteSaisie - 1))
+              }
+              className="press flex size-11 items-center justify-center rounded-full bg-card"
+            >
+              {lastOne ? (
+                <Trash2 className="size-4 text-destructive" aria-hidden />
+              ) : (
+                <Minus className="size-4" aria-hidden />
+              )}
+            </button>
+            <QuantityField line={line} onQuantity={onQuantity} />
+            <button
+              type="button"
+              aria-label={t("augmenter", { nom: line.nom })}
+              onClick={() => onQuantity(line.key, line.quantiteSaisie + 1)}
+              className="press flex size-11 items-center justify-center rounded-full bg-card"
+            >
+              <Plus className="size-4" aria-hidden />
+            </button>
+          </div>
+        </div>
       </div>
     </li>
   );
@@ -177,7 +207,7 @@ function QuantityField({
           onQuantity(line.key, parsed);
         }
       }}
-      className="h-11 w-11 bg-transparent text-center text-base font-bold tabular-nums outline-none"
+      className="h-11 w-10 bg-transparent text-center text-base font-bold tabular-nums outline-none"
     />
   );
 }

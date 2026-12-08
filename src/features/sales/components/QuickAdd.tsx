@@ -136,33 +136,33 @@ function ProductCard({
   const t = useTranslations("vente");
   const { product } = entry;
   return (
-    <li className="relative">
+    <li className="relative min-w-0">
       <button
         type="button"
         aria-label={t("ajouter", { nom: product.nom })}
         onClick={() => onChoose(entry, null)}
         className="press flex w-full flex-col gap-2 rounded-[20px] bg-card p-2 pb-2.5 text-left shadow-card"
       >
-        <CategoryTile
-          categoryId={product.categoryId}
-          categoryName={categoryName}
-          imageUrl={product.imageUrl ?? null}
-          className="h-24 w-full rounded-[15px] bg-muted text-foreground"
-          iconClassName="size-7"
-        />
-        <span className="line-clamp-2 h-[34px] px-0.5 text-[13px] font-semibold leading-tight">
-          {product.nom}
-        </span>
-        <span className="flex items-center justify-between gap-1 px-0.5">
-          <span className="whitespace-nowrap text-[13px] font-bold tabular-nums">
-            {formatGNF(product.prixVente)}
-          </span>
+        <span className="relative block">
+          <CategoryTile
+            categoryId={product.categoryId}
+            categoryName={categoryName}
+            imageUrl={product.imageUrl ?? null}
+            className="h-24 w-full rounded-[15px] bg-muted text-foreground"
+            iconClassName="size-7"
+          />
           <span
             aria-hidden
-            className="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-muted"
+            className="absolute bottom-1 right-1 flex size-7 items-center justify-center rounded-full border border-border bg-card"
           >
-            <Plus className="size-3.5" />
+            <Plus className="size-4" />
           </span>
+        </span>
+        <span className="line-clamp-2 h-[34px] break-words px-0.5 text-[13px] font-semibold leading-tight">
+          {product.nom}
+        </span>
+        <span className="whitespace-nowrap px-0.5 text-xs font-bold tabular-nums min-[420px]:text-[13px]">
+          {formatGNF(product.prixVente)}
         </span>
       </button>
       {count > 0 ? (

@@ -6,15 +6,19 @@ import { Check, RefreshCw, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import * as z from "zod";
+import { Modal } from "@/components/shared/Modal";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
+import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import { keys } from "@/lib/api/query-keys";
 import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatGNF } from "@/lib/format";
 import { getDb, type OperationStatus, type OutboxOperation } from "@/lib/offline/db";
+import { discardRejected } from "@/lib/offline/offline-ops";
 import { getSyncRuntime } from "@/lib/offline/sync-runtime";
 import { useSyncState } from "@/lib/offline/use-sync-runtime";
 import { isStale } from "../lib/stale";
@@ -44,10 +48,32 @@ export function SyncScreen() {
     queryFn: () => api.get("/anomalies/summary", summarySchema),
     enabled: canCheck,
   });
-  const oldest = operations.map((op) => op.occurredAt).sort()[0] ?? null;
+  const [toDiscard, setToDiscard] = useState<OutboxOperation | null>(null);
+  const rejected = operations.filter((op) => op.status === "rejected");
+  // Seules celles qui attendent le réseau : une opération refusée n'attend plus Internet.
+  const oldest =
+    operations
+      .filter((op) => op.status !== "rejected")
+      .map((op) => op.occurredAt)
+      .sort()[0] ?? null;
   const failed = operations.filter(
     (op) => op.status === "error" || op.status === "rejected",
   );
+  // « Tout est à jour » seulement quand la file est vraiment vide.
+  const upToDate = state.phase === "idle" && operations.length === 0;
+  // Un refus se dit toujours, même si le réseau est coupé entre-temps.
+  const headline =
+    rejected.length > 0 && state.phase !== "syncing"
+      ? t("phase.refus", { count: rejected.length })
+      : state.phase === "idle" && !upToDate
+        ? t("phase.attente")
+        : t(`phase.${state.phase}`);
+
+  async function discard(op: OutboxOperation): Promise<void> {
+    await discardRejected(getDb(), { opId: op.opId, motif: t("supprimer.motifVente") });
+    setToDiscard(null);
+    await getSyncRuntime().syncNow();
+  }
 
   return (
     <>
@@ -58,7 +84,7 @@ export function SyncScreen() {
             role="alert"
             className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning"
           >
-            {t("deconnexionBloquee")}
+            {rejected.length > 0 ? t("deconnexionRefus") : t("deconnexionBloquee")}
           </p>
         ) : null}
         {oldest !== null && isStale(oldest, new Date()) ? (
@@ -69,6 +95,11 @@ export function SyncScreen() {
             {t("alerte24h")}
           </p>
         ) : null}
+        {rejected.length > 0 && !blockedLogout ? (
+          <p className="rounded-[18px] bg-warning-muted p-3 text-sm text-warning">
+            {t("alerteRefus")}
+          </p>
+        ) : null}
 
         <section className="hero-surface rounded-card p-5 shadow-card">
           <div className="relative flex flex-col gap-3">
@@ -76,7 +107,7 @@ export function SyncScreen() {
               aria-hidden
               className="flex size-[52px] items-center justify-center rounded-full bg-white/15"
             >
-              {state.phase === "idle" && failed.length === 0 ? (
+              {upToDate ? (
                 <Check className="size-6" />
               ) : state.phase === "syncing" ? (
                 <RefreshCw className="size-6 animate-spin" />
@@ -85,9 +116,7 @@ export function SyncScreen() {
               )}
             </span>
             <div>
-              <p className="text-[22px] font-bold leading-tight text-white">
-                {t(`phase.${state.phase}`)}
-              </p>
+              <p className="text-[22px] font-bold leading-tight text-white">{headline}</p>
               <p className="text-sm">
                 {state.lastSyncAt === null
                   ? t("jamais")
@@ -119,6 +148,21 @@ export function SyncScreen() {
           </div>
         </section>
 
+        <section aria-labelledby="file-titre" className="flex flex-col gap-2">
+          <h2 id="file-titre" className="text-base font-bold">
+            {t("file.titre", { count: operations.length })}
+          </h2>
+          {operations.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("file.vide")}</p>
+          ) : (
+            <ul className="divide-y divide-border rounded-card border border-border bg-card px-4 shadow-card">
+              {operations.map((op) => (
+                <OperationRow key={op.opId} op={op} onDiscard={setToDiscard} />
+              ))}
+            </ul>
+          )}
+        </section>
+
         {canCheck ? (
           <Link
             href="/ventes/a-verifier"
@@ -132,42 +176,74 @@ export function SyncScreen() {
             </StatusBadge>
           </Link>
         ) : null}
-
-        <section aria-labelledby="file-titre" className="flex flex-col gap-2">
-          <h2 id="file-titre" className="text-base font-bold">
-            {t("file.titre", { count: operations.length })}
-          </h2>
-          {operations.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("file.vide")}</p>
-          ) : (
-            <ul className="divide-y divide-border rounded-card border border-border bg-card px-4 shadow-card">
-              {operations.map((op) => (
-                <OperationRow key={op.opId} op={op} />
-              ))}
-            </ul>
-          )}
-        </section>
       </div>
+      <Modal
+        open={toDiscard !== null}
+        title={t("supprimer.titre")}
+        onClose={() => setToDiscard(null)}
+        actions={
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={() => {
+              if (toDiscard !== null) void discard(toDiscard);
+            }}
+          >
+            {t("supprimer.confirmer")}
+          </Button>
+        }
+      >
+        <p className="text-sm">{t("supprimer.message")}</p>
+      </Modal>
     </>
   );
 }
 
-function OperationRow({ op }: { op: OutboxOperation }) {
+function OperationRow({
+  op,
+  onDiscard,
+}: {
+  op: OutboxOperation;
+  onDiscard: (op: OutboxOperation) => void;
+}) {
   const t = useTranslations("synchro");
+  const sale = useLiveQuery(
+    () => (op.type === "sale.create" ? getDb().sales.get(op.entityId) : undefined),
+    [op.type, op.entityId],
+    undefined,
+  );
   return (
-    <li className="flex items-start justify-between gap-3 py-3">
-      <span className="min-w-0">
-        <span className="block font-semibold">
-          {t(`types.${op.type.replace(".", "_")}`)}
+    <li className="py-3">
+      <div className="flex items-start justify-between gap-3">
+        <span className="min-w-0">
+          <span className="block font-semibold">
+            {t(`types.${op.type.replace(".", "_")}`)}
+          </span>
+          {sale !== undefined ? (
+            <span className="block text-sm">
+              {t("venteResume", { n: sale.lignes.length, total: formatGNF(sale.total) })}
+            </span>
+          ) : null}
+          <span className="block text-sm text-muted-foreground">
+            {formatDateTime(op.occurredAt)}
+          </span>
+          {op.lastError !== null ? (
+            <span className="block break-words text-sm text-destructive">
+              {op.lastError}
+            </span>
+          ) : null}
         </span>
-        <span className="block text-sm text-muted-foreground">
-          {formatDateTime(op.occurredAt)}
-        </span>
-        {op.lastError !== null ? (
-          <span className="block text-sm text-destructive">{op.lastError}</span>
-        ) : null}
-      </span>
-      <StatusBadge tone={TONES[op.status]}>{t(`statut.${op.status}`)}</StatusBadge>
+        <StatusBadge tone={TONES[op.status]}>{t(`statut.${op.status}`)}</StatusBadge>
+      </div>
+      {op.status === "rejected" ? (
+        <button
+          type="button"
+          onClick={() => onDiscard(op)}
+          className="press min-h-11 text-sm font-semibold text-destructive"
+        >
+          {t("supprimer.bouton")}
+        </button>
+      ) : null}
     </li>
   );
 }

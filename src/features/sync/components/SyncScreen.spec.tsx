@@ -104,6 +104,32 @@ describe("SyncScreen", () => {
     });
   });
 
+  it("une opération refusée n'est pas « à jour » et peut être supprimée après confirmation", async () => {
+    const db = getDb();
+    const opId = await enqueue(db, { ...base, type: "customer.create", entityId: "c1" });
+    await db.customers.put({ id: "c1", nom: "Doublon", telephone: null });
+    await db.outbox
+      .where("opId")
+      .equals(opId)
+      .modify({ status: "rejected", lastError: "Refusé." });
+    stubApi({ "GET /api/auth/me": me(["sync.push"]) });
+    renderWithProviders(<SyncScreen />);
+
+    expect(
+      await screen.findByText("1 opération refusée par le serveur"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Tout est à jour")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Supprimer" }));
+    expect(await db.outbox.count()).toBe(1);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Supprimer définitivement" }),
+    );
+
+    await waitFor(async () => expect(await db.outbox.count()).toBe(0));
+    expect(await db.customers.get("c1")).toBeUndefined();
+  });
+
   it("alerte quand une opération attend depuis plus de 24 heures (SYN-08)", async () => {
     await enqueue(getDb(), {
       ...base,
