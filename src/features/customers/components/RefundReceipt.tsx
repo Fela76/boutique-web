@@ -26,7 +26,7 @@ export function RefundReceipt({
         id="recu"
         data-format="ticket"
         role="status"
-        className="rounded-xl border bg-card p-4 text-sm"
+        className="rounded-field border bg-card p-4 text-sm"
       >
         <p className="text-center text-base font-bold">{t("titre")}</p>
         <p className="text-center text-xs text-muted-foreground">

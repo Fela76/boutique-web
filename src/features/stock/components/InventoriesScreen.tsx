@@ -12,7 +12,7 @@ import { isApiError } from "@/lib/api/errors";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { useCreateInventory, useInventories } from "../api/inventory-queries";
 import { INVENTORY_STATUSES } from "../api/inventory-schemas";
-import { DEFAULT_SORT, SORTS, toApiQuery } from "../lib/inventories-query";
+import { DEFAULT_SORT, toApiQuery } from "../lib/inventories-query";
 import { InventoryRow } from "./InventoryRow";
 
 const FILTER_PARAMS = {
@@ -106,12 +106,6 @@ export function InventoriesScreen() {
         onFiltersChange={(values: FilterValues) =>
           void setState({ statut: values.statut ?? null })
         }
-        sortValue={state.tri in SORTS ? state.tri : DEFAULT_SORT}
-        sortOptions={[
-          { value: "recents", label: t("tri.recents") },
-          { value: "anciens", label: t("tri.anciens") },
-        ]}
-        onSortChange={(value) => void setState({ tri: value })}
         onClear={() => void setState({ q: "", statut: null })}
         hasMore={inventories.hasNextPage}
         loadingMore={inventories.isFetchingNextPage}

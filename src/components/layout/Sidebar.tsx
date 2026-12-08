@@ -50,7 +50,7 @@ export function Sidebar({ user }: { user: SessionUser }) {
                   href={item.href}
                   aria-current={on ? "page" : undefined}
                   className={cn(
-                    "press flex min-h-11 items-center gap-3 rounded-[14px] px-3 text-[15px] transition-colors duration-200",
+                    "press flex min-h-11 items-center gap-3 rounded-field px-3 text-base transition-colors duration-200",
                     on
                       ? "bg-sidebar-active font-extrabold text-sidebar-active-foreground"
                       : "font-medium text-sidebar-foreground hover:bg-sidebar-foreground/10",

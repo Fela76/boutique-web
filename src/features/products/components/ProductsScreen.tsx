@@ -18,7 +18,7 @@ import { useKeyboardScanner } from "@/lib/scan/use-keyboard-scanner";
 import { STOCK_STATES } from "../api/schemas";
 import { useCategories, useProducts } from "../api/queries";
 import { useProductScan } from "../api/useProductScan";
-import { DEFAULT_SORT, SORTS, toApiQuery } from "../lib/list-query";
+import { DEFAULT_SORT, toApiQuery } from "../lib/list-query";
 import { scanMessageKey } from "../lib/scan-lookup";
 import { OfflineNotice } from "./OfflineNotice";
 import { ProductRow } from "./ProductRow";
@@ -126,7 +126,7 @@ export function ProductsScreen() {
       />
       {online ? null : <OfflineNotice />}
       {scanMessage !== null ? (
-        <p role="status" className="mb-3 rounded-[14px] bg-muted p-3 text-sm">
+        <p role="status" className="mb-3 rounded-field bg-muted p-3 text-sm">
           {scanMessage}
         </p>
       ) : null}
@@ -145,7 +145,7 @@ export function ProductsScreen() {
       {can(user, "products.write") ? (
         <Link
           href="/produits/importer"
-          className="press mb-3 flex min-h-11 items-center gap-2 text-[13px] font-semibold text-primary"
+          className="press mb-3 flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"
         >
           <FileUp className="size-4" aria-hidden />
           {t("importer")} · {t("importerAide")}
@@ -167,15 +167,6 @@ export function ProductsScreen() {
           statut: state.statut,
         }}
         onFiltersChange={applyFilters}
-        sortValue={state.tri in SORTS ? state.tri : DEFAULT_SORT}
-        sortOptions={[
-          { value: "nom-asc", label: t("tri.nomAsc") },
-          { value: "nom-desc", label: t("tri.nomDesc") },
-          { value: "prix-asc", label: t("tri.prixAsc") },
-          { value: "prix-desc", label: t("tri.prixDesc") },
-          { value: "recents", label: t("tri.recents") },
-        ]}
-        onSortChange={(value) => void setState({ tri: value })}
         onClear={() =>
           void setState({ q: "", categorie: null, etat: null, statut: null })
         }

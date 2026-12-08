@@ -25,7 +25,6 @@ function setup(overrides: Partial<Parameters<typeof FilterableList<Item>>[0]> = 
   const handlers = {
     onSearchChange: vi.fn(),
     onFiltersChange: vi.fn(),
-    onSortChange: vi.fn(),
     onClear: vi.fn(),
     onLoadMore: vi.fn(),
     onRetry: vi.fn(),
@@ -44,11 +43,6 @@ function setup(overrides: Partial<Parameters<typeof FilterableList<Item>>[0]> = 
       searchPlaceholder="Nom ou code-barres"
       filterGroups={groups}
       filterValues={{} as FilterValues}
-      sortValue="nom-asc"
-      sortOptions={[
-        { value: "nom-asc", label: "Nom A → Z" },
-        { value: "recents", label: "Plus récents" },
-      ]}
       hasMore={false}
       loadingMore={false}
       emptyMessage="Aucun produit pour le moment."
@@ -60,33 +54,21 @@ function setup(overrides: Partial<Parameters<typeof FilterableList<Item>>[0]> = 
 }
 
 describe("FilterableList", () => {
-  it("montre les éléments et « 2 sur 20 »", () => {
+  it("montre les éléments, sans ligne de compteur ni de tri", () => {
     setup();
     expect(screen.getByText("Savon")).toBeInTheDocument();
     expect(screen.getByText("Riz")).toBeInTheDocument();
-    expect(screen.getByText("2 sur 20")).toBeInTheDocument();
+    expect(screen.queryByText("2 sur 20")).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   });
 
-  it("transmet la recherche et le tri", async () => {
-    const { onSearchChange, onSortChange } = setup();
+  it("transmet la recherche", async () => {
+    const { onSearchChange } = setup();
     await userEvent.type(
       screen.getByRole("searchbox", { name: "Nom ou code-barres" }),
       "s",
     );
     expect(onSearchChange).toHaveBeenCalledWith("s");
-    await userEvent.selectOptions(screen.getByRole("combobox"), "recents");
-    expect(onSortChange).toHaveBeenCalledWith("recents");
-  });
-
-  it("n'affiche « Effacer » que lorsqu'il y a une recherche ou un filtre", () => {
-    setup();
-    expect(screen.queryByRole("button", { name: "Effacer" })).not.toBeInTheDocument();
-  });
-
-  it("« Effacer » vide la recherche et les filtres", async () => {
-    const { onClear } = setup({ searchValue: "sav" });
-    await userEvent.click(screen.getByRole("button", { name: "Effacer" }));
-    expect(onClear).toHaveBeenCalled();
   });
 
   it("applique les filtres choisis dans la feuille et montre leur nombre", async () => {

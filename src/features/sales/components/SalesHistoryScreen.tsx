@@ -21,7 +21,6 @@ import {
   DEFAULT_PERIOD,
   DEFAULT_SORT,
   PERIODS,
-  SORTS,
   isPeriod,
   toApiQuery,
   type Period,
@@ -201,14 +200,6 @@ export function SalesHistoryScreen() {
             vendeur: values.vendeur ?? null,
           })
         }
-        sortValue={state.tri in SORTS ? state.tri : DEFAULT_SORT}
-        sortOptions={[
-          { value: "date-desc", label: t("tri.recent") },
-          { value: "date-asc", label: t("tri.ancien") },
-          { value: "total-desc", label: t("tri.grand") },
-          { value: "total-asc", label: t("tri.petit") },
-        ]}
-        onSortChange={(value) => void setState({ tri: value })}
         onClear={() =>
           void setState({
             q: "",
@@ -243,7 +234,7 @@ function ExportLinks({ query }: { query: Record<string, string | number | undefi
     return `/api/sales/export?${search.toString()}`;
   };
   const className =
-    "press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-[15px] font-semibold hover:bg-muted";
+    "press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-base font-semibold hover:bg-muted";
   return (
     <div className="mb-4 grid grid-cols-2 gap-3">
       <a

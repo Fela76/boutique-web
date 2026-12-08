@@ -9,7 +9,7 @@ import type { FilterGroup, FilterValues } from "@/components/shared/list/types";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { useSuppliers } from "../api/queries";
-import { DEFAULT_SORT, SORTS, toApiQuery } from "../lib/suppliers-query";
+import { DEFAULT_SORT, toApiQuery } from "../lib/suppliers-query";
 import { SupplierRow } from "./SupplierRow";
 
 const FILTER_PARAMS = {
@@ -78,12 +78,6 @@ export function SuppliersScreen() {
         onFiltersChange={(values: FilterValues) =>
           void setState({ dette: values.dette ?? null, statut: values.statut ?? null })
         }
-        sortValue={state.tri in SORTS ? state.tri : DEFAULT_SORT}
-        sortOptions={[
-          { value: "nom-asc", label: t("tri.nom") },
-          { value: "dette-desc", label: t("tri.dette") },
-        ]}
-        onSortChange={(value) => void setState({ tri: value })}
         onClear={() => void setState({ q: "", dette: null, statut: null })}
         hasMore={suppliers.hasNextPage}
         loadingMore={suppliers.isFetchingNextPage}

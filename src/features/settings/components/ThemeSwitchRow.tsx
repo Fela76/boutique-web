@@ -14,13 +14,13 @@ export function ThemeSwitchRow() {
     <div className="flex min-h-[68px] items-center gap-3 rounded-card border border-border bg-card p-3.5 shadow-card">
       <span
         aria-hidden
-        className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-muted text-muted-foreground"
+        className="flex size-7 shrink-0 items-center justify-center text-primary"
       >
-        {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
+        {dark ? <Sun className="size-6" /> : <Moon className="size-6" />}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">{t("titre")}</span>
-        <span className="block text-[13px] text-muted-foreground">
+        <span className="block text-sm text-muted-foreground">
           {dark ? t("sombreActif") : t("clairActif")}
         </span>
       </span>

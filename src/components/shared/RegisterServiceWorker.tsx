@@ -51,7 +51,7 @@ export function RegisterServiceWorker() {
   return (
     <div
       role="status"
-      className="fixed inset-x-4 bottom-20 z-50 flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 text-sm text-foreground shadow-card md:bottom-4 md:left-auto md:max-w-sm"
+      className="fixed inset-x-4 bottom-20 z-50 flex items-center justify-between gap-3 rounded-field border border-border bg-card p-3 text-sm text-foreground shadow-card md:bottom-4 md:left-auto md:max-w-sm"
     >
       <span>{blocked ? t("attendre", { nombre: pending }) : t("disponible")}</span>
       <button

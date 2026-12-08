@@ -37,7 +37,7 @@ export function SideRail({ user }: { user: NavUser }) {
                   aria-label={t(`menu.${item.label}`)}
                   aria-current={on ? "page" : undefined}
                   className={cn(
-                    "press flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-[14px] px-1 text-center text-[10.5px] leading-tight transition-colors duration-200",
+                    "press flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-field px-1 text-center text-[10.5px] leading-tight transition-colors duration-200",
                     on
                       ? "bg-sidebar-active font-extrabold text-sidebar-active-foreground"
                       : "font-semibold text-sidebar-foreground hover:bg-sidebar-foreground/10",

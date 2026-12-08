@@ -86,7 +86,7 @@ export function PurchasesScreen() {
           <Link
             key={href}
             href={href}
-            className="press flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-3 text-[15px] font-semibold shadow-card"
+            className="press flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-3 text-base font-semibold shadow-card"
           >
             <Icon className="size-[18px]" aria-hidden />
             {label}
@@ -115,9 +115,6 @@ export function PurchasesScreen() {
             periode: values.periode ?? null,
           })
         }
-        sortValue="recents"
-        sortOptions={[{ value: "recents", label: t("tri.recents") }]}
-        onSortChange={() => undefined}
         onClear={() =>
           void setState({
             q: "",

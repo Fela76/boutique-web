@@ -36,8 +36,8 @@ export function SupplierPurchases({ supplierId }: { supplierId: string }) {
           className="press flex flex-col gap-1 rounded-card border border-border bg-card p-3.5 shadow-card"
         >
           <span className="flex items-baseline justify-between gap-3">
-            <span className="text-[15px] font-bold">{purchase.numero}</span>
-            <span className="text-[15px] font-bold tabular-nums">
+            <span className="text-base font-bold">{purchase.numero}</span>
+            <span className="text-base font-bold tabular-nums">
               {formatGNF(purchase.totalMarchandise)}
             </span>
           </span>

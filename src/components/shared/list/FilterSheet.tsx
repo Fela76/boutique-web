@@ -51,7 +51,7 @@ function FilterForm({
     <div className="flex flex-col gap-4">
       {groups.map((group) => (
         <fieldset key={group.id} className="flex flex-col gap-2">
-          <legend className="mb-1 text-[13px] font-semibold text-muted-foreground">
+          <legend className="mb-1 text-sm font-semibold text-muted-foreground">
             {group.label}
           </legend>
           <div className="flex flex-wrap gap-2">

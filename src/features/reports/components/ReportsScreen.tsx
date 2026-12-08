@@ -58,7 +58,7 @@ export function ReportsScreen() {
               aria-checked={value === period}
               onClick={() => void setState({ periode: value })}
               className={cn(
-                "press min-h-11 rounded-full px-1 text-[13px] font-semibold",
+                "press min-h-11 rounded-full px-1 text-sm font-semibold",
                 value === period
                   ? "bg-card text-foreground shadow-card"
                   : "text-muted-foreground",

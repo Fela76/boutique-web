@@ -82,7 +82,7 @@ export function ExpenseForm({ expense }: { expense?: Expense }) {
       <div className="flex flex-col gap-4">
         <p
           role="status"
-          className="rounded-[18px] bg-success-muted p-3 font-semibold text-success"
+          className="rounded-card bg-success-muted p-3 font-semibold text-success"
         >
           {t("enAttente")}
         </p>

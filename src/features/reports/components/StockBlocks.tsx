@@ -46,7 +46,7 @@ export function StockBlocks({ period }: { period: PeriodQuery }) {
       <Panel
         title={t("pertesTitre")}
         aside={
-          <span className="text-[15px] font-bold tabular-nums text-destructive">
+          <span className="text-base font-bold tabular-nums text-destructive">
             {formatGNF(data.totalPertes)}
           </span>
         }

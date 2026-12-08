@@ -115,7 +115,7 @@ export function SellScreen() {
   );
   const cartTitle = (
     <div className="flex items-baseline justify-between gap-3">
-      <h2 id="panier-titre" className="text-lg font-bold">
+      <h2 id="panier-titre" className="text-base font-bold">
         {t("panier")}
       </h2>
       {count > 0 ? (
@@ -151,7 +151,7 @@ export function SellScreen() {
         {/* Téléphone : l'en-tête reste en haut. Dès qu'un article est au panier, il laisse la place au total et à « Encaisser ». */}
         <div className="max-md:sticky max-md:top-0 max-md:z-30 max-md:-mx-4 max-md:-mt-4 max-md:bg-background max-md:px-4 max-md:pb-2 max-md:pt-[max(1rem,env(safe-area-inset-top))]">
           {!wide && count > 0 ? (
-            <div className="flex min-h-[58px] items-center gap-3 rounded-full border border-border bg-card py-1 pl-5 pr-1 shadow-card">
+            <div className="flex min-h-[58px] items-center gap-3 rounded-card border border-border bg-card py-1 pl-4 pr-1 shadow-card">
               <h1 className="sr-only">{t("titre")}</h1>
               <p className="min-w-0 flex-1">
                 <span className="block text-xs text-muted-foreground">

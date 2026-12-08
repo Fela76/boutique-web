@@ -110,14 +110,14 @@ function Fiche({ supplier }: { supplier: Supplier }) {
           <div className="flex items-center gap-3.5">
             <span
               aria-hidden
-              className="flex size-14 shrink-0 items-center justify-center rounded-[16px] bg-muted text-lg font-bold text-primary"
+              className="flex size-14 shrink-0 items-center justify-center rounded-card bg-muted text-lg font-bold text-primary"
             >
               {initials(supplier.nom)}
             </span>
             <div className="min-w-0">
               <h2 className="text-lg font-bold leading-tight">{supplier.nom}</h2>
               {supplier.contact !== null ? (
-                <p className="text-[13px] text-muted-foreground">{supplier.contact}</p>
+                <p className="text-sm text-muted-foreground">{supplier.contact}</p>
               ) : null}
               {supplier.actif ? null : <StatusBadge>{t("desactive")}</StatusBadge>}
             </div>
@@ -138,13 +138,13 @@ function Fiche({ supplier }: { supplier: Supplier }) {
           </ul>
           <div
             className={cn(
-              "rounded-[16px] p-3.5",
+              "rounded-card p-3.5",
               supplier.dette > 0 ? "bg-destructive-muted" : "bg-success-muted",
             )}
           >
             <p
               className={cn(
-                "text-[13px]",
+                "text-sm",
                 supplier.dette > 0 ? "text-destructive" : "text-success",
               )}
             >
@@ -157,7 +157,7 @@ function Fiche({ supplier }: { supplier: Supplier }) {
           {paid !== null ? (
             <p
               role="status"
-              className="rounded-[14px] bg-success-muted p-3 text-sm font-semibold text-success"
+              className="rounded-field bg-success-muted p-3 text-sm font-semibold text-success"
             >
               {paid}
             </p>
@@ -171,7 +171,7 @@ function Fiche({ supplier }: { supplier: Supplier }) {
             <Link
               href={`/achats/nouveau?fournisseur=${supplier.id}`}
               className={cn(
-                "press flex min-h-12 items-center justify-center rounded-full border border-border-strong bg-card px-4 text-[15px] font-semibold",
+                "press flex min-h-12 items-center justify-center rounded-full border border-border-strong bg-card px-4 text-base font-semibold",
                 supplier.dette > 0 ? "" : "col-span-2",
               )}
             >
@@ -187,7 +187,7 @@ function Fiche({ supplier }: { supplier: Supplier }) {
           type="button"
           disabled={update.isPending}
           onClick={toggleActive}
-          className="press min-h-11 text-[15px] font-semibold text-destructive disabled:opacity-50"
+          className="press min-h-11 text-base font-semibold text-destructive disabled:opacity-50"
         >
           {supplier.actif ? t("desactiver") : t("reactiver")}
         </button>

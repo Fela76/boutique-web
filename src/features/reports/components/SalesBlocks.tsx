@@ -135,7 +135,7 @@ function TopProducts({ period }: { period: PeriodQuery }) {
               role="radio"
               aria-checked={by === value}
               onClick={() => setBy(value)}
-              className={`press min-h-8 rounded-full px-3 text-[13px] font-semibold ${
+              className={`press min-h-8 rounded-full px-3 text-sm font-semibold ${
                 by === value ? "bg-primary text-primary-foreground" : "bg-muted"
               }`}
             >

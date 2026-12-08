@@ -15,5 +15,5 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
 }
 
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h2 className={cn("text-[17px] font-extrabold", className)} {...props} />;
+  return <h2 className={cn("text-base font-bold", className)} {...props} />;
 }

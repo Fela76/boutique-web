@@ -36,7 +36,7 @@ export function PackagingEditor({
     <section className="flex flex-col gap-3 rounded-card border border-border bg-card p-4 shadow-card">
       <div>
         <h3 className="text-base font-bold">{t("titre")}</h3>
-        <p className="text-[13px] text-muted-foreground">{t("aide")}</p>
+        <p className="text-sm text-muted-foreground">{t("aide")}</p>
       </div>
       {drafts.map((draft) => {
         const rowErrors = errors[draft.key] ?? {};

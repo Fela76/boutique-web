@@ -12,7 +12,7 @@ import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { formatGNF } from "@/lib/format";
 import { useStockList, useStockSummary } from "../api/queries";
 import { STOCK_STATES } from "../api/schemas";
-import { DEFAULT_SORT, SORTS, toApiQuery } from "../lib/stock-list-query";
+import { DEFAULT_SORT, toApiQuery } from "../lib/stock-list-query";
 import { CategoryBars } from "./CategoryBars";
 import { StockRow } from "./StockRow";
 
@@ -143,13 +143,6 @@ export function StockScreen() {
           peremption: state.peremption,
         }}
         onFiltersChange={applyFilters}
-        sortValue={state.tri in SORTS ? state.tri : DEFAULT_SORT}
-        sortOptions={[
-          { value: "stock-asc", label: t("tri.stockAsc") },
-          { value: "stock-desc", label: t("tri.stockDesc") },
-          { value: "nom-asc", label: t("tri.nomAsc") },
-        ]}
-        onSortChange={(value) => void setState({ tri: value })}
         onClear={() =>
           void setState({ q: "", categorie: null, etat: null, peremption: null })
         }

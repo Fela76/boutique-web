@@ -207,7 +207,7 @@ function NewCustomerSheet({
         {duplicate !== null ? (
           <p
             role="alert"
-            className="rounded-[14px] bg-warning-muted p-3 text-sm font-semibold"
+            className="rounded-field bg-warning-muted p-3 text-sm font-semibold"
           >
             {t("clientDoublon", { nom: duplicate.nom })}
           </p>

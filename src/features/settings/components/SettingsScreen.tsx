@@ -74,16 +74,14 @@ export function SettingsScreen() {
               <Link href={href} className="press flex min-h-16 items-center gap-3 py-3">
                 <span
                   aria-hidden
-                  className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-muted text-muted-foreground"
+                  className="flex size-7 shrink-0 items-center justify-center text-primary"
                 >
-                  <Icon className="size-5" />
+                  <Icon className="size-6" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{label}</span>
                   {hint !== undefined ? (
-                    <span className="block text-[13px] text-muted-foreground">
-                      {hint}
-                    </span>
+                    <span className="block text-sm text-muted-foreground">{hint}</span>
                   ) : null}
                 </span>
                 <ChevronRight className="size-5 shrink-0 text-subtle" aria-hidden />

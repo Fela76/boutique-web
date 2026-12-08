@@ -17,7 +17,7 @@ export function LogoutButton({ tinted = false }: { tinted?: boolean }) {
       type="button"
       onClick={() => void logout()}
       className={cn(
-        "press flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-destructive",
+        "press flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full text-base font-semibold text-destructive",
         tinted ? "bg-destructive-muted" : "border border-border bg-card shadow-card",
       )}
     >

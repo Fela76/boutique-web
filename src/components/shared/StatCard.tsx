@@ -29,7 +29,7 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "min-w-0 rounded-[18px] px-3.5 py-3",
+        "min-w-0 rounded-card px-3.5 py-3",
         tone === "plain" && "border border-border bg-card shadow-card",
         tone === "hero" && "hero-surface shadow-card",
         tone === "onNavy" && "border border-white/15 bg-white/10 text-white",
@@ -46,7 +46,7 @@ export function StatCard({
       </p>
       <p
         className={cn(
-          "relative mt-0.5 whitespace-nowrap text-[15px] font-extrabold tabular-nums",
+          "relative mt-0.5 whitespace-nowrap text-base font-extrabold tabular-nums",
           highlight && "text-accent",
         )}
       >

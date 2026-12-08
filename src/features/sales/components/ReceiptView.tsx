@@ -86,7 +86,7 @@ function ActionTile({
       type="button"
       onClick={onClick}
       className={cn(
-        "press flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-[22px] text-sm font-semibold shadow-card",
+        "press flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-card text-sm font-semibold shadow-card",
         brand
           ? "bg-brand-whatsapp text-black"
           : "border border-border bg-card text-foreground",

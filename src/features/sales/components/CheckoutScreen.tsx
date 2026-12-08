@@ -160,7 +160,7 @@ export function CheckoutScreen() {
         <ConnectionIndicator />
       </header>
 
-      <section className="hero-surface rounded-[26px] p-5 shadow-card">
+      <section className="hero-surface rounded-card p-5 shadow-card">
         <div className="relative flex flex-col gap-1">
           <p className="text-sm font-semibold">{t("paiement.total")}</p>
           <p
@@ -238,7 +238,7 @@ export function CheckoutScreen() {
       ) : view.totals.monnaieRendue > 0 ? (
         <p
           role="status"
-          className="flex items-center justify-between gap-3 rounded-[22px] bg-success-muted p-4 text-success"
+          className="flex items-center justify-between gap-3 rounded-card bg-success-muted p-4 text-success"
         >
           <span className="font-semibold">{t("paiement.monnaieTitre")}</span>
           <span className="text-2xl font-extrabold tabular-nums">

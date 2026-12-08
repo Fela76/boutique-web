@@ -33,7 +33,7 @@ export function StockRow({ item }: { item: StockItem }) {
         categoryId={item.categorie?.id ?? null}
         categoryName={item.categorie?.nom ?? null}
         imageUrl={item.imageUrl ?? null}
-        className="size-11 rounded-[14px]"
+        className="size-11 rounded-field"
       />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{item.nom}</span>

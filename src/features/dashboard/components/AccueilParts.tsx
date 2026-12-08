@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Rangée de « À surveiller » : pastille d'icône, titre, précision, flèche ronde. */
+/** Rangée de « À surveiller » : icône, titre, précision, flèche. */
 export function WatchRow({
   href,
   icon,
@@ -16,47 +16,33 @@ export function WatchRow({
   icon: ReactNode;
   label: string;
   note: string;
-  /** Mise en avant (il y a quelque chose à traiter) : fond beige et flèche bleu nuit. */
+  /** Il y a quelque chose à traiter : l'explication passe en gras et à la couleur du texte. */
   highlighted: boolean;
-  /** Couleur de l'icône quand la rangée n'est pas mise en avant. */
   tone?: "warning" | "danger";
 }) {
   return (
-    <Link
-      href={href}
-      className={cn(
-        "press flex min-h-14 items-center gap-3 rounded-2xl px-2.5 py-2 transition-colors",
-        highlighted && "bg-muted",
-      )}
-    >
+    <Link href={href} className="press flex min-h-16 items-center gap-3.5 py-3">
       <span
         aria-hidden
         className={cn(
-          "flex size-10 shrink-0 items-center justify-center rounded-full",
-          highlighted
-            ? "bg-primary text-accent"
-            : tone === "danger"
-              ? "bg-muted text-destructive"
-              : "bg-muted text-warning",
+          "flex size-10 shrink-0 items-center justify-center",
+          tone === "danger" ? "text-destructive" : "text-warning",
         )}
       >
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-semibold">{label}</span>
-        <span className="block truncate text-[13px] text-muted-foreground">{note}</span>
+        <span className="block truncate text-base font-semibold">{label}</span>
+        <span
+          className={cn(
+            "block truncate text-sm",
+            highlighted ? "font-bold text-foreground" : "text-muted-foreground",
+          )}
+        >
+          {note}
+        </span>
       </span>
-      <span
-        aria-hidden
-        className={cn(
-          "flex size-8 shrink-0 items-center justify-center rounded-full border",
-          highlighted
-            ? "border-primary bg-primary text-primary-foreground"
-            : "border-border-strong bg-card",
-        )}
-      >
-        <ChevronRight className="size-4" />
-      </span>
+      <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
     </Link>
   );
 }

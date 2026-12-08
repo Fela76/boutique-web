@@ -17,7 +17,7 @@ export function DiscountCeiling({ value, canEdit }: { value: number; canEdit: bo
   return (
     <section className="flex items-center gap-3 rounded-card border border-border bg-card p-3.5 shadow-card">
       <div className="min-w-0 flex-1">
-        <h2 className="text-[15px] font-bold leading-snug">{t("titre")}</h2>
+        <h2 className="text-base font-bold leading-snug">{t("titre")}</h2>
         <p className="text-xs text-muted-foreground">{t("aide")}</p>
       </div>
       <div className="flex shrink-0 items-center gap-1 rounded-full bg-muted p-1">
@@ -32,7 +32,7 @@ export function DiscountCeiling({ value, canEdit }: { value: number; canEdit: bo
         </button>
         <output
           aria-live="polite"
-          className="w-12 text-center text-[15px] font-bold tabular-nums"
+          className="w-12 text-center text-base font-bold tabular-nums"
         >
           {value} %
         </output>

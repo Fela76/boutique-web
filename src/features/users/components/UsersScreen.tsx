@@ -57,9 +57,6 @@ export function UsersScreen() {
         filterGroups={[]}
         filterValues={{}}
         onFiltersChange={() => undefined}
-        sortValue="nom"
-        sortOptions={[{ value: "nom", label: t("tri.nom") }]}
-        onSortChange={() => undefined}
         onClear={() => void setQ(null)}
         hasMore={false}
         loadingMore={false}

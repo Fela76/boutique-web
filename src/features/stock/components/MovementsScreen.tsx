@@ -14,7 +14,6 @@ import { MOVEMENT_TYPES } from "../api/schemas";
 import {
   DEFAULT_SORT,
   PERIODS,
-  SORTS,
   toApiQuery,
   type PeriodKey,
 } from "../lib/movements-query";
@@ -82,13 +81,13 @@ export function MovementsScreen() {
       {can(user, "stock.adjust") ? (
         <Link
           href="/stock/sortie"
-          className="press mb-4 flex min-h-12 items-center justify-center rounded-full border border-border-strong bg-card px-4 text-[15px] font-bold shadow-card"
+          className="press mb-4 flex min-h-12 items-center justify-center rounded-full border border-border-strong bg-card px-4 text-base font-bold shadow-card"
         >
           {t("nouvelleSortie")}
         </Link>
       ) : null}
       {state.produit !== null ? (
-        <p className="mb-3 flex items-center gap-2 rounded-[18px] bg-muted p-3 text-sm">
+        <p className="mb-3 flex items-center gap-2 rounded-card bg-muted p-3 text-sm">
           <span className="min-w-0 flex-1 truncate">
             {t("duProduit", { nom: productName ?? t("ceProduit") })}
           </span>
@@ -117,12 +116,6 @@ export function MovementsScreen() {
           periode: state.periode,
         }}
         onFiltersChange={applyFilters}
-        sortValue={state.tri in SORTS ? state.tri : DEFAULT_SORT}
-        sortOptions={[
-          { value: "recents", label: t("tri.recents") },
-          { value: "anciens", label: t("tri.anciens") },
-        ]}
-        onSortChange={(value) => void setState({ tri: value })}
         onClear={() =>
           void setState({
             q: "",

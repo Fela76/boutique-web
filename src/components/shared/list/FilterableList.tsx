@@ -6,12 +6,7 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FilterSheet } from "./FilterSheet";
-import {
-  countActiveFilters,
-  type FilterGroup,
-  type FilterValues,
-  type SortOption,
-} from "./types";
+import { countActiveFilters, type FilterGroup, type FilterValues } from "./types";
 
 interface FilterableListProps<T> {
   items: readonly T[];
@@ -30,9 +25,6 @@ interface FilterableListProps<T> {
   filterGroups: readonly FilterGroup[];
   filterValues: FilterValues;
   onFiltersChange: (values: FilterValues) => void;
-  sortValue: string;
-  sortOptions: readonly SortOption[];
-  onSortChange: (value: string) => void;
   /** Efface la recherche et les filtres. */
   onClear: () => void;
   hasMore: boolean;
@@ -45,7 +37,7 @@ interface FilterableListProps<T> {
 
 /**
  * Liste du design, commune à tous les écrans (produits, clients, stock…) :
- * recherche, bouton Filtres avec pastille, « 8 sur 20 », tri, « Voir plus »,
+ * recherche, bouton Filtres avec pastille, « Voir plus »,
  * et les états chargement, vide et erreur. Elle ne connaît ni l'API ni le
  * métier : l'écran lui donne les éléments et reçoit les choix.
  */
@@ -58,7 +50,7 @@ export function FilterableList<T>(props: FilterableListProps<T>) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-2">
-        <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-[14px] border border-border bg-card px-3">
+        <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-field border border-border bg-card px-3">
           <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <input
             type="search"
@@ -66,7 +58,7 @@ export function FilterableList<T>(props: FilterableListProps<T>) {
             onChange={(event) => props.onSearchChange(event.target.value)}
             placeholder={props.searchPlaceholder}
             aria-label={props.searchPlaceholder}
-            className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-subtle"
+            className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-sm placeholder:text-subtle"
           />
           {props.searchAction}
         </label>
@@ -89,38 +81,6 @@ export function FilterableList<T>(props: FilterableListProps<T>) {
             ) : null}
           </Button>
         ) : null}
-      </div>
-
-      <div className="flex items-center gap-3 px-0.5 text-sm text-muted-foreground">
-        {props.status === "ready" ? (
-          <span className="tabular-nums">
-            {t("info", { shown: props.items.length, total: props.total })}
-          </span>
-        ) : null}
-        {isFiltered ? (
-          <button
-            type="button"
-            onClick={props.onClear}
-            className="min-h-11 font-semibold text-foreground"
-          >
-            {t("effacer")}
-          </button>
-        ) : null}
-        <span className="flex-1" />
-        <label className="flex items-center gap-2">
-          <span className="sr-only">{t("trier")}</span>
-          <select
-            value={props.sortValue}
-            onChange={(event) => props.onSortChange(event.target.value)}
-            className="min-h-11 max-w-44 rounded-xl border border-border bg-card px-3 text-[13px] text-foreground"
-          >
-            {props.sortOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
       </div>
 
       {props.status === "loading" ? <Skeleton /> : null}

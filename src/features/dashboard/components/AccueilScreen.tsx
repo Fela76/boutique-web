@@ -22,8 +22,10 @@ import { useDashboard } from "../api/useDashboard";
 import { DayFigures, SaleMark, WatchRow } from "./AccueilParts";
 
 /** Une partie de la feuille claire : à plat sur téléphone, en carte sur ordinateur. */
-const SECTION =
-  "flex flex-col gap-1 md:rounded-card md:border md:border-border md:bg-card md:p-5 md:shadow-card";
+const SECTION = "flex flex-col gap-2";
+/** Liste encadrée aux lignes séparées, comme sur l'écran « Plus ». */
+const LIST =
+  "divide-y divide-border rounded-card border border-border bg-card px-4 shadow-card";
 
 /** Initiales pour l'avatar : « Fodé Camara » → « FC ». */
 function initials(name: string): string {
@@ -71,7 +73,7 @@ export function AccueilScreen() {
             >
               <Menu className="size-6" aria-hidden />
             </Link>
-            <p className="max-md:hidden text-[15px] font-bold">{t("tableauDeBord")}</p>
+            <p className="max-md:hidden text-base font-bold">{t("tableauDeBord")}</p>
             <div className="flex items-center gap-2">
               <Link
                 href="/ventes/a-verifier"
@@ -120,7 +122,7 @@ export function AccueilScreen() {
             <div
               role="status"
               aria-label={t("chargement")}
-              className="h-24 animate-pulse rounded-[18px] bg-white/10"
+              className="h-24 animate-pulse rounded-card bg-white/10"
             />
           ) : (
             <DayFigures
@@ -136,7 +138,7 @@ export function AccueilScreen() {
           )}
 
           <div>
-            <h2 className="mb-2.5 text-[17px] font-extrabold">{t("actionsRapides")}</h2>
+            <h2 className="mb-2.5 text-base font-bold">{t("actionsRapides")}</h2>
             <div className="grid grid-cols-2 gap-3">
               <QuickAction
                 href="/vente"
@@ -157,66 +159,68 @@ export function AccueilScreen() {
       </section>
 
       {data !== undefined ? (
-        <div className="relative -mt-8 rounded-t-[32px] bg-background px-4 pb-28 pt-6 md:px-8 md:pb-24 md:pt-8 xl:px-[max(32px,calc((100%-1040px)/2))]">
+        <div className="relative -mt-8 rounded-t-modal bg-background px-4 pb-28 pt-6 md:px-8 md:pb-24 md:pt-8 xl:px-[max(32px,calc((100%-1040px)/2))]">
           <span
             aria-hidden
             className="absolute left-1/2 top-2.5 h-1 w-10 -translate-x-1/2 rounded-full bg-border-strong md:hidden"
           />
           <div className="grid grid-cols-1 gap-6 md:gap-5 xl:grid-cols-2 xl:gap-4">
             <section className={SECTION}>
-              <div className="mb-1 flex items-center justify-between gap-3">
-                <h2 className="text-xl font-bold">{t("aSurveiller")}</h2>
-                <Link href="/stock" className="text-[13px] font-semibold text-primary">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-base font-bold">{t("aSurveiller")}</h2>
+                <Link href="/stock" className="text-sm font-semibold text-primary">
                   {t("voirLeStock")}
                 </Link>
               </div>
-              <WatchRow
-                href="/stock/a-commander"
-                icon={<TriangleAlert className="size-5" />}
-                label={t("stockFaible")}
-                note={t("stockFaibleNote", { count: data.aSurveiller.stockFaible })}
-                highlighted={false}
-              />
-              <WatchRow
-                href="/stock/a-commander"
-                icon={<Package className="size-5" />}
-                label={t("epuises")}
-                note={t("epuisesNote", { count: data.aSurveiller.epuises })}
-                highlighted={false}
-                tone="danger"
-              />
-              <WatchRow
-                href="/ventes/a-verifier"
-                icon={<ClipboardCheck className="size-5" />}
-                label={t("ventesAVerifier")}
-                note={t("ventesAVerifierNote", { count: toCheck })}
-                highlighted={toCheck > 0}
-              />
+              <div className={LIST}>
+                <WatchRow
+                  href="/stock/a-commander"
+                  icon={<TriangleAlert className="size-6" />}
+                  label={t("stockFaible")}
+                  note={t("stockFaibleNote", { count: data.aSurveiller.stockFaible })}
+                  highlighted={false}
+                />
+                <WatchRow
+                  href="/stock/a-commander"
+                  icon={<Package className="size-6" />}
+                  label={t("epuises")}
+                  note={t("epuisesNote", { count: data.aSurveiller.epuises })}
+                  highlighted={false}
+                  tone="danger"
+                />
+                <WatchRow
+                  href="/ventes/a-verifier"
+                  icon={<ClipboardCheck className="size-6" />}
+                  label={t("ventesAVerifier")}
+                  note={t("ventesAVerifierNote", { count: toCheck })}
+                  highlighted={toCheck > 0}
+                />
+              </div>
             </section>
 
             <section className={SECTION}>
-              <div className="mb-1 flex items-center justify-between gap-3">
-                <h2 className="text-xl font-bold">{t("dernieresVentes")}</h2>
-                <Link href="/ventes" className="text-[13px] font-semibold text-primary">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-base font-bold">{t("dernieresVentes")}</h2>
+                <Link href="/ventes" className="text-sm font-semibold text-primary">
                   {t("toutVoir")}
                 </Link>
               </div>
               {data.dernieresVentes.length === 0 ? (
                 <p className="py-2 text-sm text-muted-foreground">{t("aucuneVente")}</p>
               ) : (
-                <ul>
+                <ul className={LIST}>
                   {data.dernieresVentes.map((sale) => (
                     <li key={sale.id}>
                       <Link
                         href={`/ventes/${sale.id}`}
-                        className="press flex min-h-14 items-center gap-3 rounded-2xl px-2.5 py-2"
+                        className="press flex min-h-16 items-center gap-3.5 py-3"
                       >
                         <SaleMark cancelled={sale.statut === "ANNULEE"} />
                         <span className="min-w-0 flex-1">
-                          <span className="block text-[15px] font-semibold tabular-nums">
+                          <span className="block text-base font-semibold tabular-nums">
                             {formatGNF(sale.total)}
                           </span>
-                          <span className="block truncate text-[13px] text-muted-foreground">
+                          <span className="block truncate text-sm text-muted-foreground">
                             {[
                               formatTime(sale.occurredAt),
                               sale.clientNom ?? null,
@@ -261,7 +265,7 @@ function QuickAction({
     <Link
       href={href}
       className={cn(
-        "press flex min-h-[120px] md:min-h-[138px] flex-col justify-between rounded-[22px] p-4",
+        "press flex min-h-[120px] md:min-h-[138px] flex-col justify-between rounded-card p-4",
         primary
           ? "bg-accent text-accent-foreground"
           : "border border-white/20 text-white",

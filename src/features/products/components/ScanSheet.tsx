@@ -72,13 +72,13 @@ function ScanBody({ onClose }: { onClose: () => void }) {
           {t("recherche")}
         </p>
       ) : null}
-      <p className="rounded-xl bg-muted px-3 py-2.5 text-sm text-muted-foreground">
+      <p className="rounded-field bg-muted px-3 py-2.5 text-sm text-muted-foreground">
         {t("lecteur")}
       </p>
       {failure !== null ? (
         <div
           role="alert"
-          className="flex flex-col gap-3 rounded-[18px] border-[1.5px] border-destructive/40 bg-destructive-muted p-3.5"
+          className="flex flex-col gap-3 rounded-card border-[1.5px] border-destructive/40 bg-destructive-muted p-3.5"
         >
           <p className="text-[17px] font-bold text-destructive">
             {failure.kind === "error" ? t("erreurTitre") : t("introuvableTitre")}
