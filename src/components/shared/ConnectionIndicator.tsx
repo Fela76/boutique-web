@@ -9,8 +9,7 @@ import { useSyncState } from "@/lib/offline/use-sync-runtime";
 import { cn } from "@/lib/utils";
 
 /** État de connexion toujours visible, avec les opérations en attente (OFF-02). */
-/** `compact` : icône seule (rail de la tablette), le texte reste pour les lecteurs d'écran. */
-export function ConnectionIndicator({ compact = false }: { compact?: boolean }) {
+export function ConnectionIndicator() {
   const t = useTranslations("connexionReseau");
   const online = useOnlineStatus();
   const pending = usePendingOperations();
@@ -21,7 +20,7 @@ export function ConnectionIndicator({ compact = false }: { compact?: boolean }) 
       <span
         role="status"
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold",
+          "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold",
           failed
             ? "bg-destructive-muted text-destructive"
             : online
@@ -30,15 +29,13 @@ export function ConnectionIndicator({ compact = false }: { compact?: boolean }) 
         )}
       >
         {failed ? (
-          <TriangleAlert className="size-4" aria-hidden />
+          <TriangleAlert className="size-3.5" aria-hidden />
         ) : online ? (
-          <Wifi className="size-4" aria-hidden />
+          <Wifi className="size-3.5" aria-hidden />
         ) : (
-          <CloudOff className="size-4" aria-hidden />
+          <CloudOff className="size-3.5" aria-hidden />
         )}
-        <span className={compact ? "sr-only" : undefined}>
-          {failed ? t("erreur") : online ? t("enLigne") : t("horsLigne")}
-        </span>
+        <span>{failed ? t("erreur") : online ? t("enLigne") : t("horsLigne")}</span>
         {pending > 0 ? <span className="font-semibold">· {pending}</span> : null}
       </span>
     </Link>

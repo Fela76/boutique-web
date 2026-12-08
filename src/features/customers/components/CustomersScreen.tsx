@@ -1,7 +1,11 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import Link from "next/link";
+import { AddButton } from "@/components/shared/AddButton";
+import { Modal } from "@/components/shared/Modal";
+import { useToast } from "@/components/shared/Toast";
+import { CustomerForm } from "./CustomerForm";
+import { useState } from "react";
+
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
 import { FilterableList } from "@/components/shared/list/FilterableList";
@@ -28,6 +32,8 @@ const FILTER_PARAMS = {
 export function CustomersScreen() {
   const t = useTranslations("clients");
   const [state, setState] = useQueryStates(FILTER_PARAMS);
+  const [adding, setAdding] = useState(false);
+  const toast = useToast();
   const search = useDebouncedValue(state.q, 300);
   const customers = useCustomers(toApiQuery(state, search));
   const summary = useCustomersSummary();
@@ -57,15 +63,7 @@ export function CustomersScreen() {
       <ScreenHeader
         title={t("titre")}
         subtitle={t("sousTitre")}
-        action={
-          <Link
-            href="/clients/nouveau"
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
-          >
-            <Plus className="size-5" aria-hidden />
-            <span className="sr-only">{t("ajouter")}</span>
-          </Link>
-        }
+        action={<AddButton label={t("ajouter")} onClick={() => setAdding(true)} />}
       />
       {summary.data !== undefined ? (
         <SummaryCard
@@ -96,6 +94,18 @@ export function CustomersScreen() {
         onRetry={() => void customers.refetch()}
         emptyMessage={t("aucun")}
       />
+      <Modal
+        open={adding}
+        title={t("formulaire.titreNouveau")}
+        onClose={() => setAdding(false)}
+      >
+        <CustomerForm
+          onDone={(saved) => {
+            setAdding(false);
+            toast.show(t("cree", { nom: saved.nom }));
+          }}
+        />
+      </Modal>
     </>
   );
 }

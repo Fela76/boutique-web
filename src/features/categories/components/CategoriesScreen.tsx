@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { AddButton } from "@/components/shared/AddButton";
+
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { CategoryTile } from "@/components/shared/CategoryTile";
@@ -33,14 +34,7 @@ export function CategoriesScreen() {
         backHref="/plus"
         action={
           canWrite ? (
-            <button
-              type="button"
-              onClick={() => setEditing("new")}
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
-            >
-              <Plus className="size-5" aria-hidden />
-              <span className="sr-only">{t("ajouter")}</span>
-            </button>
+            <AddButton onClick={() => setEditing("new")} label={t("ajouter")} />
           ) : undefined
         }
       />

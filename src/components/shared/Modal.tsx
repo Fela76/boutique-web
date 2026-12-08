@@ -48,7 +48,7 @@ export function Modal({ open, title, onClose, children, actions }: ModalProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(event) => event.stopPropagation()}
-        className="animate-sheet flex max-h-[92dvh] w-full flex-col rounded-t-modal bg-card shadow-modal md:max-w-[560px] md:rounded-modal"
+        className="animate-sheet flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-modal bg-card shadow-modal md:max-w-[560px] md:rounded-modal"
       >
         <span
           aria-hidden
@@ -62,7 +62,7 @@ export function Modal({ open, title, onClose, children, actions }: ModalProps) {
             type="button"
             onClick={onClose}
             autoFocus
-            className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-muted max-md:sr-only"
+            className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-muted"
           >
             <X className="size-5" aria-hidden />
             <span className="sr-only">{t("fermerFenetre")}</span>

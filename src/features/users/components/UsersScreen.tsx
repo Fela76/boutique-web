@@ -1,7 +1,7 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import Link from "next/link";
+import { AddButton } from "@/components/shared/AddButton";
+
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryState } from "nuqs";
 import { FilterableList } from "@/components/shared/list/FilterableList";
@@ -36,13 +36,7 @@ export function UsersScreen() {
         title={t("titre")}
         backHref="/reglages"
         action={
-          <Link
-            href="/reglages/utilisateurs/nouveau"
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
-          >
-            <Plus className="size-5" aria-hidden />
-            <span className="sr-only">{t("ajouterTitre")}</span>
-          </Link>
+          <AddButton href="/reglages/utilisateurs/nouveau" label={t("ajouterTitre")} />
         }
       />
       <FilterableList

@@ -1,7 +1,11 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import Link from "next/link";
+import { AddButton } from "@/components/shared/AddButton";
+import { Modal } from "@/components/shared/Modal";
+import { useToast } from "@/components/shared/Toast";
+import { SupplierForm } from "./SupplierForm";
+import { useState } from "react";
+
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
 import { FilterableList } from "@/components/shared/list/FilterableList";
@@ -26,6 +30,8 @@ const FILTER_PARAMS = {
 export function SuppliersScreen() {
   const t = useTranslations("fournisseurs");
   const [state, setState] = useQueryStates(FILTER_PARAMS);
+  const [adding, setAdding] = useState(false);
+  const toast = useToast();
   const search = useDebouncedValue(state.q, 300);
   const suppliers = useSuppliers(toApiQuery(state, search));
 
@@ -54,15 +60,7 @@ export function SuppliersScreen() {
       <ScreenHeader
         title={t("titre")}
         backHref="/plus"
-        action={
-          <Link
-            href="/fournisseurs/nouveau"
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
-          >
-            <Plus className="size-5" aria-hidden />
-            <span className="sr-only">{t("ajouter")}</span>
-          </Link>
-        }
+        action={<AddButton label={t("ajouter")} onClick={() => setAdding(true)} />}
       />
       <FilterableList
         items={items}
@@ -85,6 +83,18 @@ export function SuppliersScreen() {
         onRetry={() => void suppliers.refetch()}
         emptyMessage={t("aucun")}
       />
+      <Modal
+        open={adding}
+        title={t("formulaire.titreNouveau")}
+        onClose={() => setAdding(false)}
+      >
+        <SupplierForm
+          onDone={(saved) => {
+            setAdding(false);
+            toast.show(t("cree", { nom: saved.nom }));
+          }}
+        />
+      </Modal>
     </>
   );
 }

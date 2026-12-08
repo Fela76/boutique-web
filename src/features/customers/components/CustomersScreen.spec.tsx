@@ -4,6 +4,10 @@ import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { pageOf, stubApi } from "@/test/fake-api";
 import { renderWithProviders } from "@/test/render";
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+}));
+
 import type { Customer } from "../api/schemas";
 import { CustomersScreen } from "./CustomersScreen";
 
@@ -131,13 +135,13 @@ describe("CustomersScreen", () => {
     }
   });
 
-  it("le bouton « + » mène au formulaire", async () => {
+  it("le bouton « + » ouvre le formulaire dans une fenêtre", async () => {
     setup();
 
-    expect(await screen.findByRole("link", { name: "Nouveau client" })).toHaveAttribute(
-      "href",
-      "/clients/nouveau",
-    );
+    await userEvent.click(await screen.findByRole("button", { name: "Nouveau client" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Nouveau client" });
+    expect(within(dialog).getByRole("textbox", { name: /Nom/ })).toBeInTheDocument();
   });
 
   it("aucun client : message simple", async () => {

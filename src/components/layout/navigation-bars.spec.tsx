@@ -8,9 +8,11 @@ import { renderWithProviders } from "@/test/render";
 import { BottomBar } from "./BottomBar";
 import { Sidebar } from "./Sidebar";
 import { SideRail } from "./SideRail";
+import { TopBar } from "./TopBar";
 
 let pathname = "/accueil";
 const onScan = vi.fn();
+const noop = () => undefined;
 vi.mock("next/navigation", () => ({
   usePathname: () => pathname,
   useRouter: () => ({ replace: vi.fn() }),
@@ -103,37 +105,93 @@ describe("BottomBar (téléphone)", () => {
 
 describe("SideRail (tablette)", () => {
   it("vendeur : Vendre, Mes ventes, Produits, Réglages", () => {
-    renderWithProviders(<SideRail user={vendeur} />);
+    renderWithProviders(<SideRail user={vendeur} onExpand={noop} />);
     const nav = screen.getByRole("navigation", { name: "Menu principal" });
     expect(linkNames(nav)).toEqual(["Vendre", "Mes ventes", "Produits", "Réglages"]);
   });
 
-  it("propose le bouton clair / sombre et la déconnexion", () => {
-    renderWithProviders(<SideRail user={admin} />);
-    expect(
-      screen.getByRole("button", { name: /mode sombre|mode clair/ }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Se déconnecter" })).toBeInTheDocument();
+  it("le pied du rail agrandit le menu", async () => {
+    const user = userEvent.setup();
+    const onExpand = vi.fn();
+    renderWithProviders(<SideRail user={admin} onExpand={onExpand} />);
+    await user.click(screen.getByRole("button", { name: "Agrandir le menu" }));
+    expect(onExpand).toHaveBeenCalledOnce();
   });
 });
 
 describe("Sidebar (ordinateur)", () => {
-  it("administrateur : les 11 entrées, le nom et le rôle", () => {
-    renderWithProviders(<Sidebar user={admin} />);
+  it("administrateur : Accueil et Vendre en tête, puis les familles", () => {
+    renderWithProviders(<Sidebar user={admin} onCollapse={noop} />);
     const nav = screen.getByRole("navigation", { name: "Menu principal" });
-    expect(linkNames(nav)).toHaveLength(11);
-    expect(screen.getByText("Fatou")).toBeInTheDocument();
-    expect(screen.getByText("Administrateur")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /mode sombre|mode clair/ }),
-    ).toBeInTheDocument();
+    expect(linkNames(nav).slice(0, 5)).toEqual([
+      "Accueil",
+      "Vendre",
+      "Ventes du jour",
+      "Historique",
+      "Clients",
+    ]);
+    expect(linkNames(nav)).toContain("Fournisseurs");
+    expect(within(nav).getAllByRole("button")).toHaveLength(4);
+  });
+
+  it("une famille se replie et se rouvre", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Sidebar user={admin} onCollapse={noop} />);
+    const group = screen.getByRole("button", { name: "Achats et dépenses" });
+    expect(group).toHaveAttribute("aria-expanded", "true");
+    await user.click(group);
+    expect(screen.queryByRole("link", { name: "Fournisseurs" })).not.toBeInTheDocument();
+    await user.click(group);
+    expect(screen.getByRole("link", { name: "Fournisseurs" })).toBeInTheDocument();
+  });
+
+  it("n'allume que l'entrée la plus précise", () => {
+    pathname = "/ventes/historique";
+    renderWithProviders(<Sidebar user={admin} onCollapse={noop} />);
+    expect(screen.getByRole("link", { name: "Historique" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("link", { name: "Ventes du jour" })).not.toHaveAttribute(
+      "aria-current",
+    );
   });
 
   it("vendeur : 4 entrées seulement", () => {
-    renderWithProviders(<Sidebar user={vendeur} />);
+    renderWithProviders(<Sidebar user={vendeur} onCollapse={noop} />);
     const nav = screen.getByRole("navigation", { name: "Menu principal" });
     expect(linkNames(nav)).toEqual(["Vendre", "Mes ventes", "Produits", "Réglages"]);
+  });
+});
+
+describe("TopBar (tablette et ordinateur)", () => {
+  it("dit où l'on est", () => {
+    pathname = "/stock/inventaires";
+    renderWithProviders(<TopBar user={vendeur} />);
+    const trail = screen.getByRole("navigation", { name: "Fil d'Ariane" });
+    expect(within(trail).getByRole("link", { name: "Stock" })).toHaveAttribute(
+      "href",
+      "/stock",
+    );
+    expect(within(trail).getByText("Inventaires")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("thème, et menu du compte avec le nom, le rôle et la déconnexion", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<TopBar user={vendeur} />);
+    expect(
+      screen.getByRole("button", { name: /mode sombre|mode clair/ }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Mon compte" }));
     expect(screen.getByText("Vendeur")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Mes réglages" })).toHaveAttribute(
+      "href",
+      "/reglages",
+    );
+    expect(screen.getByRole("button", { name: "Se déconnecter" })).toBeInTheDocument();
   });
 });
 

@@ -6,11 +6,14 @@ import { FloatingScanButton } from "@/components/shared/FloatingScanButton";
 import { isFormPath, showsFloatingScan } from "@/config/navigation";
 import { ScanSheet } from "@/features/products/components/ScanSheet";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { useMediaQuery } from "@/lib/hooks/use-media-query";
+import { useSidebarCollapsed } from "@/lib/layout/use-sidebar-collapsed";
 import { useSyncRuntime } from "@/lib/offline/use-sync-runtime";
 import { cn } from "@/lib/utils";
 import { BottomBar } from "./BottomBar";
 import { Sidebar } from "./Sidebar";
 import { SideRail } from "./SideRail";
+import { TopBar } from "./TopBar";
 
 const CHANGE_PASSWORD_PATH = "/changer-mot-de-passe";
 /** L'Accueil gère lui-même ses marges et son en-tête : plein cadre. */
@@ -22,8 +25,8 @@ const FOCUS_PATHS = ["/vente/encaisser"];
 
 /**
  * Cadre des écrans connectés, une seule application sur trois largeurs :
- * barre du bas (téléphone), rail de 92 px (tablette), menu latéral de 236 px
- * (ordinateur). Le menu est filtré par rôle et permissions.
+ * barre du bas (téléphone), rail de 92 px (tablette), menu latéral de 260 px
+ * (ordinateur), avec une barre du haut dès la tablette. Le menu suit le rôle.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -40,18 +43,52 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [user, pathname, router]);
 
   const [scanOpen, setScanOpen] = useState(false);
+  const wideScreen = useMediaQuery("(min-width: 768px)");
+  const desktop = useMediaQuery("(min-width: 1280px)");
+  const [collapsed, setCollapsed] = useSidebarCollapsed();
+  // Tablette : le menu complet s'ouvre par-dessus l'écran ; changer de page le referme.
+  const [drawerOn, setDrawerOn] = useState<string | null>(null);
+  const drawer = !desktop && drawerOn === pathname;
   const fullBleed = FULL_BLEED_PATHS.includes(pathname);
   const wide = WIDE_PATHS.includes(pathname);
   const focus = FOCUS_PATHS.includes(pathname) || isFormPath(pathname);
 
   return (
-    <div className="flex min-h-dvh">
-      {user !== undefined ? <SideRail user={user} /> : null}
-      {user !== undefined ? <Sidebar user={user} /> : null}
+    <div
+      className={cn(
+        "flex min-h-dvh [--side-w:0px] md:[--side-w:92px]",
+        !collapsed && "xl:[--side-w:260px]",
+      )}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setDrawerOn(null);
+      }}
+    >
+      {user !== undefined ? (
+        <SideRail
+          user={user}
+          onExpand={() => (desktop ? setCollapsed(false) : setDrawerOn(pathname))}
+          className={cn("md:flex", !collapsed && "xl:hidden")}
+        />
+      ) : null}
+      {drawer ? (
+        <div
+          aria-hidden
+          onClick={() => setDrawerOn(null)}
+          className="fixed inset-0 z-40 bg-overlay"
+        />
+      ) : null}
+      {user !== undefined ? (
+        <Sidebar
+          user={user}
+          onCollapse={() => (desktop ? setCollapsed(true) : setDrawerOn(null))}
+          className={cn(!collapsed && "xl:flex", drawer && "fixed left-0 z-50 flex")}
+        />
+      ) : null}
       <div className="flex min-w-0 flex-1 flex-col">
+        {user !== undefined && wideScreen ? <TopBar user={user} /> : null}
         <main
           className={cn(
-            "animate-screen mx-auto w-full flex-1 p-4 pb-28 md:max-w-[760px] md:px-10 md:pb-24 md:pt-10 xl:max-w-[1040px] xl:px-10 xl:py-8",
+            "animate-screen mx-auto w-full flex-1 p-4 pb-28 md:max-w-[760px] md:px-10 md:pb-24 md:pt-6 xl:max-w-[1040px] xl:px-10 xl:py-6",
             fullBleed &&
               "max-w-none p-0 pb-0 md:max-w-none md:p-0 md:pb-0 xl:max-w-none xl:p-0",
             wide && "md:max-w-none xl:max-w-none",
@@ -69,8 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           className={cn(
             "max-md:hidden",
             // Sur Vendre, le bouton se place à gauche du panier fixe.
-            wide &&
-              "md:right-[calc(clamp(280px,(100vw-92px)*0.34,380px)+24px)] xl:right-[calc(clamp(280px,(100vw-236px)*0.34,380px)+24px)]",
+            wide && "md:right-[calc(clamp(280px,(100vw-var(--side-w))*0.34,380px)+24px)]",
           )}
         />
       ) : null}

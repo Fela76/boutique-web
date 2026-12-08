@@ -279,3 +279,33 @@ body {
     display: none;
   }
 }
+
+/* Barres de défilement : fines, arrondies, sans flèches ni fond. */
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+  }
+  .scrollbar-on-navy::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--sidebar-foreground) 25%, transparent);
+  }
+}
+/* Firefox */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent)
+      transparent;
+  }
+  .scrollbar-on-navy {
+    scrollbar-color: color-mix(in srgb, var(--sidebar-foreground) 25%, transparent)
+      transparent;
+  }
+}
