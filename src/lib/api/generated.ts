@@ -1505,6 +1505,11 @@ export interface components {
             seuilAlerte: number;
             codeBarres: string | null;
             imageUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Date d’ajout du produit.
+             */
+            createdAt: string;
             /** @description Stock en unité de base. */
             stock: number;
             /** @description Conditionnements actifs, du plus petit au plus grand. */

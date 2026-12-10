@@ -55,6 +55,17 @@ export function suggestedCost(
   return unit === undefined || unit <= 0 ? null : unit * quantiteBase;
 }
 
+/**
+ * La ligne après un changement de « Acheté par » : un prix proposé par l’application
+ * suit le nouveau contenu ; un prix tapé par le commerçant reste tel quel.
+ */
+export function withPackaging(line: LineDraft, packagingId: string | null): LineDraft {
+  const next = { ...line, packagingId };
+  const proposed = suggestedCost(line.product, perPackaging(line));
+  if (proposed === null || line.cout !== String(proposed)) return next;
+  return { ...next, cout: String(suggestedCost(line.product, perPackaging(next))) };
+}
+
 /** Un montant saisi : « 252 000 » ou « 252000 ». */
 export function parseAmountInput(text: string): number | null {
   const cleaned = text.replace(/\s/g, "");

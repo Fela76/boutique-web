@@ -147,6 +147,21 @@ export function toUnitPrice(text: string, quantite: number): string {
   return amount === null || quantite <= 1 ? text : String(Math.round(amount / quantite));
 }
 
+/**
+ * Quand on passe de « 1 pièce » à « 1 carton », le prix déjà enregistré est converti ;
+ * un montant tapé par le commerçant reste tel quel.
+ */
+export function rebasePrice(
+  text: string,
+  saved: number | undefined,
+  from: number,
+  to: number,
+): string {
+  return saved !== undefined && parseAmount(text) === saved * from
+    ? String(saved * to)
+    : text;
+}
+
 // ── Conditionnements ─────────────────────────────────────────────────────────
 
 /** Une ligne de l'éditeur. `key` ne sert qu'à React ; `id` existe si elle vient de l'API. */

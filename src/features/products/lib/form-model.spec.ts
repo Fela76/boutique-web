@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Packaging, Product } from "../api/schemas";
 import {
+  rebasePrice,
   draftsFromPackagings,
   EMPTY_VALUES,
   newDraft,
@@ -236,5 +237,18 @@ describe("conditionnements", () => {
       { id: "k1", nom: "Carton", quantiteBase: 24, prixVente: 58000, codeBarres: "600" },
       { nom: "Pack", quantiteBase: 6, prixVente: null, codeBarres: null },
     ]);
+  });
+});
+
+describe("rebasePrice", () => {
+  it("convertit le prix enregistré quand on passe de la pièce au carton, et retour", () => {
+    expect(rebasePrice("1800", 1800, 1, 24)).toBe("43200");
+    expect(rebasePrice("43200", 1800, 24, 1)).toBe("1800");
+  });
+
+  it("laisse tel quel un montant tapé par le commerçant, ou un produit nouveau", () => {
+    expect(rebasePrice("40000", 1800, 1, 24)).toBe("40000");
+    expect(rebasePrice("1800", undefined, 1, 24)).toBe("1800");
+    expect(rebasePrice("", 1800, 1, 24)).toBe("");
   });
 });
