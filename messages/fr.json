@@ -527,7 +527,7 @@
       "corrigerStock": "Corriger le stock"
     },
     "formulaire": {
-      "optionsAide": "Vente en carton ou en sac, prix d'achat",
+      "optionsAide": "Prix d'achat, vente en carton ou en sac",
       "titreNouveau": "Nouveau produit",
       "titreModifier": "Modifier le produit",
       "nom": "Nom du produit *",
