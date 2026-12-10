@@ -116,18 +116,17 @@ describe("PurchaseDetailScreen", () => {
   it("un achat pas encore entièrement reçu propose « Réceptionner »", async () => {
     setup();
 
-    expect(
-      await screen.findByRole("link", { name: "La marchandise est arrivée" }),
-    ).toHaveAttribute("href", "/achats/a1/receptionner");
+    expect(await screen.findByRole("link", { name: "J'ai reçu" })).toHaveAttribute(
+      "href",
+      "/achats/a1/receptionner",
+    );
   });
 
   it("un achat entièrement reçu n'a plus de bouton « Réceptionner »", async () => {
     setup({ ...detail, statutReception: "RECU" });
 
     await screen.findByRole("heading", { name: "ACH-0012" });
-    expect(
-      screen.queryByRole("link", { name: "La marchandise est arrivée" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "J'ai reçu" })).not.toBeInTheDocument();
   });
 
   it("les réceptions : date, frais, ce qui est arrivé et son coût de revient", async () => {

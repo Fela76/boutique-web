@@ -41,7 +41,7 @@ function toProduct(entry: CatalogEntry, index: CatalogIndex): Product {
     actif: product.actif,
     stock: entry.stock,
     etatStock: entry.state,
-    createdAt: "",
+    createdAt: entry.product.createdAt ?? "",
   };
 }
 
@@ -63,7 +63,10 @@ export async function localProductsPage(
           ...(query.etatStock !== undefined
             ? { stockState: query.etatStock as Product["etatStock"] }
             : {}),
-          sortBy: query.sortBy === "prixVente" ? "prixVente" : "nom",
+          sortBy:
+            query.sortBy === "prixVente" || query.sortBy === "createdAt"
+              ? query.sortBy
+              : "nom",
           sortOrder: query.sortOrder === "desc" ? "desc" : "asc",
           skip: (page - 1) * PAGE_SIZE,
           take: PAGE_SIZE,

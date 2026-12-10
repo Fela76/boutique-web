@@ -13,9 +13,19 @@ import { summarizeLine, type LineDraft, type LineError } from "../lib/purchase-d
 /** Garde les chiffres d'un montant, avec ou sans espaces. */
 const digitsOnly = (text: string): string => text.replace(/[^\d\s]/g, "");
 
+/** Une ligne du résumé : ce que c'est à gauche, le chiffre à droite. */
+function SummaryRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-right font-bold">{value}</dd>
+    </div>
+  );
+}
+
 /**
  * Une ligne de l'achat, saisie dans un conditionnement : « 10 cartons de 24 à
- * 252 000 » donne « = 240 pièces · 10 500 / pièce » et le total de la ligne.
+ * 252 000 » donne 240 pièces en stock, 10 500 la pièce et le total de la ligne.
  */
 export function LineCard({
   line,
@@ -134,15 +144,20 @@ export function LineCard({
         </p>
       ) : null}
       {summary !== null ? (
-        <p className="rounded-card bg-muted p-3 text-sm font-semibold tabular-nums">
-          {t("resume", {
-            quantite: formatQuantity(summary.quantite),
-            unite: plural(inSentence(unit)),
-            uneUnite: inSentence(unit),
-            parUnite: formatGNF(summary.coutUnitaire),
-            total: formatGNF(summary.coutTotal),
-          })}
-        </p>
+        <dl className="flex flex-col gap-1.5 rounded-card bg-muted p-3 text-sm tabular-nums">
+          <SummaryRow
+            label={t("resumeStock")}
+            value={t("resumeQuantite", {
+              quantite: formatQuantity(summary.quantite),
+              unites: summary.quantite > 1 ? plural(inSentence(unit)) : inSentence(unit),
+            })}
+          />
+          <SummaryRow
+            label={t("resumeUnite", { unite: inSentence(unit) })}
+            value={formatGNF(summary.coutUnitaire)}
+          />
+          <SummaryRow label={t("resumeTotal")} value={formatGNF(summary.coutTotal)} />
+        </dl>
       ) : null}
     </Card>
   );

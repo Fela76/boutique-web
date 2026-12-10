@@ -9938,6 +9938,11 @@
           "actif": {
             "type": "boolean",
             "description": "Un produit désactivé est envoyé avec `actif: false`."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date d’ajout : la liste hors ligne montre le dernier en haut."
           }
         },
         "required": [
@@ -9950,7 +9955,8 @@
           "seuilAlerte",
           "codeBarres",
           "imageUrl",
-          "actif"
+          "actif",
+          "createdAt"
         ]
       },
       "PullPackagingDto": {

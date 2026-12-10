@@ -87,7 +87,7 @@ describe("PurchaseForm", () => {
   beforeEach(() => push.mockReset());
   afterEach(() => vi.unstubAllGlobals());
 
-  it("ajoute un produit, le choisit en carton, et montre « = 240 pièces · 10 500 / unité »", async () => {
+  it("ajoute un produit, le choisit en carton, et dit ce qui entre en stock, le prix par pièce et le total", async () => {
     setup();
     await addProduct("Savon Lux");
 
@@ -98,9 +98,11 @@ describe("PurchaseForm", () => {
       "252000",
     );
 
-    expect(plain(screen.getByText(/= 240/).textContent)).toBe(
-      "= 240 pièces · 10 500 GNF par pièce · total 2 520 000 GNF",
-    );
+    const valueOf = (label: string) =>
+      plain(screen.getByText(label).nextElementSibling?.textContent ?? "");
+    expect(valueOf("Entre dans le stock")).toBe("240 pièces");
+    expect(valueOf("Prix d'achat par pièce")).toBe("10 500 GNF");
+    expect(valueOf("Total à payer")).toBe("2 520 000 GNF");
     expect(
       plain(screen.getByText("Total de l'achat").nextElementSibling?.textContent ?? ""),
     ).toBe("2 520 000 GNF");

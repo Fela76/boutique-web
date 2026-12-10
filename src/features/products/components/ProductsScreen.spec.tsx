@@ -113,15 +113,15 @@ describe("ProductsScreen", () => {
     expect(screen.getByText("2 produits")).toBeInTheDocument();
   });
 
-  it("interroge l'API : produits actifs, triés par nom, 20 par page", async () => {
+  it("interroge l'API : produits actifs, les derniers ajoutés d'abord, 20 par page", async () => {
     const { calls } = setup();
     await screen.findByText("Savon Lux 125 g");
 
     const [first] = productCalls(calls);
     expect(Object.fromEntries(first?.searchParams ?? [])).toEqual({
       actif: "true",
-      sortBy: "nom",
-      sortOrder: "asc",
+      sortBy: "createdAt",
+      sortOrder: "desc",
       page: "1",
       limit: "20",
     });

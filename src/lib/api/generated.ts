@@ -2867,6 +2867,11 @@ export interface components {
             imageUrl: string | null;
             /** @description Un produit désactivé est envoyé avec `actif: false`. */
             actif: boolean;
+            /**
+             * Format: date-time
+             * @description Date d’ajout : la liste hors ligne montre le dernier en haut.
+             */
+            createdAt: string;
         };
         PullPackagingDto: {
             /** Format: uuid */
