@@ -95,7 +95,7 @@ describe("PurchaseDetailScreen", () => {
 
     const row = (await screen.findByText("Savon Lux")).closest("li") as HTMLElement;
     expect(
-      within(row).getByText(/10 Carton × 252\s000 GNF · 1 Carton = 24 pièce/),
+      within(row).getByText(/10 cartons × 252\s000 GNF · 1 carton = 24 pièces/),
     ).toBeInTheDocument();
     expect(within(row).getByText("Reçu 4 / 10")).toBeInTheDocument();
     expect(within(row).getByText("6 en attente")).toBeInTheDocument();
