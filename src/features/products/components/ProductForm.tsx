@@ -354,6 +354,19 @@ export function ProductForm({
           form.formState.errors.datePeremption !== undefined
         }
       >
+        {showPurchasePrice ? (
+          <FormSection>
+            <PurchasePriceField
+              unitName={unitName}
+              bases={bases}
+              basis={basis}
+              onBasisChange={setBasis}
+              error={fieldMessage("prixAchat")}
+              input={form.register("prixAchat")}
+            />
+          </FormSection>
+        ) : null}
+
         <PackagingEditor
           drafts={drafts}
           onChange={setDrafts}
@@ -361,40 +374,25 @@ export function ProductForm({
           unitName={unitName}
         />
 
-        {showPurchasePrice || isEdit ? (
+        {isEdit ? (
           <FormSection>
-            {showPurchasePrice ? (
-              <PurchasePriceField
-                unitName={unitName}
-                bases={bases}
-                basis={basis}
-                onBasisChange={setBasis}
-                error={fieldMessage("prixAchat")}
-                input={form.register("prixAchat")}
+            <FormField
+              label={t("peremption")}
+              id="datePeremption"
+              error={fieldMessage("datePeremption")}
+            >
+              <Input
+                id="datePeremption"
+                type="date"
+                {...form.register("datePeremption")}
+              />
+            </FormField>
+            {canManageSuppliers ? (
+              <SupplierField
+                value={supplierId}
+                onChange={(id) => form.setValue("supplierId", id, { shouldDirty: true })}
               />
             ) : null}
-            {isEdit ? (
-              <FormField
-                label={t("peremption")}
-                id="datePeremption"
-                error={fieldMessage("datePeremption")}
-              >
-                <Input
-                  id="datePeremption"
-                  type="date"
-                  {...form.register("datePeremption")}
-                />
-              </FormField>
-            ) : null}
-          </FormSection>
-        ) : null}
-
-        {isEdit && canManageSuppliers ? (
-          <FormSection>
-            <SupplierField
-              value={supplierId}
-              onChange={(id) => form.setValue("supplierId", id, { shouldDirty: true })}
-            />
           </FormSection>
         ) : null}
       </MoreOptions>
