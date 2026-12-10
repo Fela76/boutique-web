@@ -26,6 +26,8 @@ export interface LocalProduct {
   /** Image du produit (chemin ou adresse) ; absente sur les anciennes copies. */
   imageUrl?: string | null;
   actif: boolean;
+  /** Date d'ajout (ISO) ; absente sur les anciennes copies. */
+  createdAt?: string;
 }
 
 /** Unité de base (pièce, kg…). `decimale` autorise 2,5 (RG-17). */

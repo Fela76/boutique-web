@@ -37,6 +37,7 @@ export const pullSchema = z.object({
       seuilAlerte: z.number(),
       codeBarres: z.string().nullable(),
       imageUrl: z.string().nullable().optional(),
+      createdAt: z.string().optional(),
       actif: z.boolean(),
     }),
   ),

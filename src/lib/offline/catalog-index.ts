@@ -10,7 +10,7 @@ export interface CatalogEntry {
   state: StockState;
 }
 
-export type CatalogSortKey = "nom" | "prixVente";
+export type CatalogSortKey = "nom" | "prixVente" | "createdAt";
 
 export interface CatalogQuery {
   /** Nom, début de nom ou code (du produit ou d'un conditionnement), sans accent ni casse. */
@@ -62,7 +62,9 @@ function compare(a: Indexed, b: Indexed, sortBy: CatalogSortKey, sign: 1 | -1): 
   const byField =
     sortBy === "prixVente"
       ? a.product.prixVente - b.product.prixVente
-      : a.name.localeCompare(b.name, "fr");
+      : sortBy === "createdAt"
+        ? (a.product.createdAt ?? "").localeCompare(b.product.createdAt ?? "")
+        : a.name.localeCompare(b.name, "fr");
   return byField !== 0 ? byField * sign : a.name.localeCompare(b.name, "fr");
 }
 

@@ -527,6 +527,7 @@
       "corrigerStock": "Corriger le stock"
     },
     "formulaire": {
+      "optionsAide": "Vente en carton ou en sac, prix d'achat",
       "titreNouveau": "Nouveau produit",
       "titreModifier": "Modifier le produit",
       "nom": "Nom du produit *",
@@ -1278,7 +1279,7 @@
         "ORANGE_MONEY": "Orange Money",
         "MTN_MOMO": "MTN MoMo"
       },
-      "receptionner": "La marchandise est arrivée",
+      "receptionner": "J'ai reçu",
       "receptions": "Arrivages",
       "frais": "Transport et frais {montant}",
       "coutRevient": "{montant} / unité"
@@ -1321,7 +1322,10 @@
         "quantite": "Combien de {noms} ?",
         "prix": "Prix payé pour 1 {nom} (GNF)",
         "peremption": "Date de péremption (facultatif)",
-        "resume": "= {quantite} {unite} · {parUnite} par {uneUnite} · total {total}",
+        "resumeStock": "Entre dans le stock",
+        "resumeQuantite": "{quantite} {unites}",
+        "resumeUnite": "Prix d'achat par {unite}",
+        "resumeTotal": "Total à payer",
         "erreurs": {
           "quantite": "Indiquez la quantité.",
           "entier": "Cette quantité se compte en entiers.",
@@ -1338,7 +1342,7 @@
       "arrivee": "La marchandise est arrivée ?",
       "arriveeOui": "Oui, tout est là",
       "arriveeNon": "Pas encore",
-      "arriveePlusTard": "Quand elle arrivera, ouvrez cet achat et touchez « La marchandise est arrivée ».",
+      "arriveePlusTard": "Quand elle arrivera, ouvrez cet achat et touchez « J'ai reçu ».",
       "frais": "Transport et frais (GNF)",
       "fraisAide": "Facultatif. Ils sont ajoutés au coût des produits.",
       "paiement": "Combien avez-vous payé ?",

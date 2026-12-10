@@ -241,6 +241,18 @@ export function ProductForm({
           />
         </FormField>
 
+        <ProductImageField
+          value={imageUrl}
+          onChange={(url) => form.setValue("imageUrl", url, { shouldDirty: true })}
+        />
+
+        <CategoryField
+          value={categoryId}
+          onChange={(id) => form.setValue("categoryId", id, { shouldDirty: true })}
+        />
+      </FormSection>
+
+      <FormSection>
         {isEdit ? (
           <div className="flex flex-col gap-1">
             <span className="text-sm font-medium">{t("unite")}</span>
@@ -294,6 +306,22 @@ export function ProductForm({
             {t("avertissementMarge")}
           </p>
         ) : null}
+
+        <FormField
+          label={t("seuil", {
+            unites: unitName === "" ? "" : plural(inSentence(unitName)),
+          })}
+          id="seuilAlerte"
+          error={fieldMessage("seuilAlerte")}
+        >
+          <Input
+            id="seuilAlerte"
+            inputMode="decimal"
+            placeholder={t("seuilPlaceholder")}
+            aria-invalid={form.formState.errors.seuilAlerte !== undefined}
+            {...form.register("seuilAlerte")}
+          />
+        </FormField>
       </FormSection>
 
       <BarcodeSection
@@ -318,11 +346,11 @@ export function ProductForm({
       />
 
       <MoreOptions
+        hint={t("optionsAide")}
         defaultOpen={isEdit || notice !== null}
         forceOpen={
           Object.keys(packagingErrors).length > 0 ||
           form.formState.errors.prixAchat !== undefined ||
-          form.formState.errors.seuilAlerte !== undefined ||
           form.formState.errors.datePeremption !== undefined
         }
       >
@@ -333,65 +361,42 @@ export function ProductForm({
           unitName={unitName}
         />
 
-        <FormSection>
-          {showPurchasePrice ? (
-            <PurchasePriceField
-              unitName={unitName}
-              bases={bases}
-              basis={basis}
-              onBasisChange={setBasis}
-              error={fieldMessage("prixAchat")}
-              input={form.register("prixAchat")}
-            />
-          ) : null}
-          <FormField
-            label={t("seuil", {
-              unites: unitName === "" ? "" : plural(inSentence(unitName)),
-            })}
-            id="seuilAlerte"
-            error={fieldMessage("seuilAlerte")}
-          >
-            <Input
-              id="seuilAlerte"
-              inputMode="decimal"
-              placeholder={t("seuilPlaceholder")}
-              aria-invalid={form.formState.errors.seuilAlerte !== undefined}
-              {...form.register("seuilAlerte")}
-            />
-          </FormField>
-          {isEdit ? (
-            <FormField
-              label={t("peremption")}
-              id="datePeremption"
-              error={fieldMessage("datePeremption")}
-            >
-              <Input
-                id="datePeremption"
-                type="date"
-                {...form.register("datePeremption")}
+        {showPurchasePrice || isEdit ? (
+          <FormSection>
+            {showPurchasePrice ? (
+              <PurchasePriceField
+                unitName={unitName}
+                bases={bases}
+                basis={basis}
+                onBasisChange={setBasis}
+                error={fieldMessage("prixAchat")}
+                input={form.register("prixAchat")}
               />
-            </FormField>
-          ) : null}
-        </FormSection>
+            ) : null}
+            {isEdit ? (
+              <FormField
+                label={t("peremption")}
+                id="datePeremption"
+                error={fieldMessage("datePeremption")}
+              >
+                <Input
+                  id="datePeremption"
+                  type="date"
+                  {...form.register("datePeremption")}
+                />
+              </FormField>
+            ) : null}
+          </FormSection>
+        ) : null}
 
-        <FormSection>
-          <CategoryField
-            value={categoryId}
-            onChange={(id) => form.setValue("categoryId", id, { shouldDirty: true })}
-          />
-
-          <ProductImageField
-            value={imageUrl}
-            onChange={(url) => form.setValue("imageUrl", url, { shouldDirty: true })}
-          />
-
-          {isEdit && canManageSuppliers ? (
+        {isEdit && canManageSuppliers ? (
+          <FormSection>
             <SupplierField
               value={supplierId}
               onChange={(id) => form.setValue("supplierId", id, { shouldDirty: true })}
             />
-          ) : null}
-        </FormSection>
+          </FormSection>
+        ) : null}
       </MoreOptions>
 
       <FormFooter>

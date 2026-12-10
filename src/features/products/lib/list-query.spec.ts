@@ -34,7 +34,7 @@ describe("toApiQuery", () => {
     expect(toApiQuery({ ...base, statut: "actifs" }, "").actif).toBe(true);
   });
 
-  it("traduit chaque tri en champ et sens, et retombe sur nom A → Z si le tri est inconnu", () => {
+  it("traduit chaque tri en champ et sens, et retombe sur les derniers ajoutés si le tri est inconnu", () => {
     expect(toApiQuery({ ...base, tri: "prix-desc" }, "")).toMatchObject({
       sortBy: "prixVente",
       sortOrder: "desc",
@@ -44,8 +44,8 @@ describe("toApiQuery", () => {
       sortOrder: "desc",
     });
     expect(toApiQuery({ ...base, tri: "n'importe quoi" }, "")).toMatchObject({
-      sortBy: "nom",
-      sortOrder: "asc",
+      sortBy: "createdAt",
+      sortOrder: "desc",
     });
   });
 });

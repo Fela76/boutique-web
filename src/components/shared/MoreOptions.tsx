@@ -14,8 +14,11 @@ export function MoreOptions({
   children,
   defaultOpen = false,
   forceOpen = false,
+  hint,
 }: {
   children: ReactNode;
+  /** Ce qu'on trouve à l'intérieur, dit sous le bouton. */
+  hint?: string;
   defaultOpen?: boolean;
   /** Une erreur se trouve à l'intérieur : on ne la cache pas. */
   forceOpen?: boolean;
@@ -36,6 +39,9 @@ export function MoreOptions({
         {t("plusOptions")}
         <ChevronDown className={cn("size-4", shown && "rotate-180")} aria-hidden />
       </Button>
+      {hint !== undefined && !shown ? (
+        <p className="-mt-2 text-center text-xs text-muted-foreground">{hint}</p>
+      ) : null}
       <div hidden={!shown}>
         <div className="flex flex-col gap-3.5">{children}</div>
       </div>

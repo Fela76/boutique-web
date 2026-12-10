@@ -11,7 +11,7 @@ export const SORTS = {
 } as const;
 
 export type SortKey = keyof typeof SORTS;
-export const DEFAULT_SORT: SortKey = "nom-asc";
+export const DEFAULT_SORT: SortKey = "recents";
 
 export function isSortKey(value: string): value is SortKey {
   return value in SORTS;

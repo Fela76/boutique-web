@@ -158,6 +158,7 @@ async function applyPull(db: BoutiqueDb, page: Pull, now: Date): Promise<void> {
           seuilAlerte: p.seuilAlerte,
           codeBarres: p.codeBarres,
           imageUrl: p.imageUrl ?? null,
+          createdAt: p.createdAt,
           actif: p.actif,
         })),
       );
