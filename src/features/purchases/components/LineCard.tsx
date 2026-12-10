@@ -8,7 +8,12 @@ import { Label } from "@/components/ui/label";
 import { sanitizeQuantityInput } from "@/lib/domain/quantity-input";
 import { formatGNF, formatQuantity } from "@/lib/format";
 import { inSentence, plural } from "@/lib/text/plural";
-import { summarizeLine, type LineDraft, type LineError } from "../lib/purchase-draft";
+import {
+  summarizeLine,
+  withPackaging,
+  type LineDraft,
+  type LineError,
+} from "../lib/purchase-draft";
 
 /** Garde les chiffres d'un montant, avec ou sans espaces. */
 const digitsOnly = (text: string): string => text.replace(/[^\d\s]/g, "");
@@ -70,10 +75,9 @@ export function LineCard({
           id={`${idPrefix}-cond`}
           value={line.packagingId ?? ""}
           onChange={(event) =>
-            onChange({
-              ...line,
-              packagingId: event.target.value === "" ? null : event.target.value,
-            })
+            onChange(
+              withPackaging(line, event.target.value === "" ? null : event.target.value),
+            )
           }
           className="min-h-11 w-full rounded-field bg-muted px-3 text-base"
         >

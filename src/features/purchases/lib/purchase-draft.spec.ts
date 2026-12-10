@@ -9,6 +9,7 @@ import {
   totalOf,
   untrackableDebt,
   validateLine,
+  withPackaging,
   type FormValues,
 } from "./purchase-draft";
 
@@ -197,5 +198,23 @@ describe("untrackableDebt (RG-23)", () => {
     expect(untrackableDebt("s1", 100_000, 0)).toBe(false);
     expect(untrackableDebt(null, 100_000, 100_000)).toBe(false);
     expect(untrackableDebt(null, 0, 0)).toBe(false);
+  });
+});
+
+describe("withPackaging", () => {
+  const ligne = (cout: string) =>
+    newLine({ ...savon, coutRevient: 2000 }, [carton], { cout });
+
+  it("le prix proposé suit le nouveau contenu, dans les deux sens", () => {
+    const enCarton = withPackaging(ligne("2000"), "k1");
+    expect(enCarton.cout).toBe("48000");
+    expect(withPackaging(enCarton, null).cout).toBe("2000");
+  });
+
+  it("un prix tapé par le commerçant reste tel quel", () => {
+    expect(withPackaging(ligne("45000"), "k1")).toMatchObject({
+      packagingId: "k1",
+      cout: "45000",
+    });
   });
 });

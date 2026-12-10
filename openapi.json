@@ -6356,6 +6356,11 @@
             "type": "string",
             "nullable": true
           },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date d’ajout du produit."
+          },
           "stock": {
             "type": "number",
             "description": "Stock en unité de base."
@@ -6378,6 +6383,7 @@
           "seuilAlerte",
           "codeBarres",
           "imageUrl",
+          "createdAt",
           "stock",
           "conditionnements"
         ]

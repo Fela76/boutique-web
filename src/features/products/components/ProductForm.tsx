@@ -29,6 +29,7 @@ import {
   draftsFromPackagings,
   EMPTY_VALUES,
   purchaseBases,
+  rebasePrice,
   sellsBelowPurchase,
   toCreatePayload,
   toPackagingPayloads,
@@ -119,6 +120,13 @@ export function ProductForm({
 
   const showPurchasePrice =
     !isEdit || product.prixAchat !== undefined || can(user, "products.read-cost");
+
+  function changeBasis(key: string): void {
+    const next = bases.find((candidate) => candidate.key === key)?.quantite ?? 1;
+    const typed = form.getValues("prixAchat");
+    form.setValue("prixAchat", rebasePrice(typed, product?.prixAchat, perBasis, next));
+    setBasis(key);
+  }
 
   function fieldMessage(name: keyof ProductFormValues): string | null {
     const error = form.formState.errors[name];
@@ -360,7 +368,7 @@ export function ProductForm({
               unitName={unitName}
               bases={bases}
               basis={basis}
-              onBasisChange={setBasis}
+              onBasisChange={changeBasis}
               error={fieldMessage("prixAchat")}
               input={form.register("prixAchat")}
             />
