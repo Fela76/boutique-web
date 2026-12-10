@@ -498,17 +498,17 @@
       "desactive": "Produit désactivé",
       "sansCategorie": "Sans catégorie",
       "venduEn": "vendu en {unite}",
-      "prixDetail": "Prix détail",
+      "prixDetail": "Prix de vente",
       "prixParUnite": "{prix} / {unite}",
       "corriger": "Corriger",
       "sortie": "Sortie",
       "etiquette": "Étiquette",
       "auPanier": "Au panier",
-      "conditionnements": "Conditionnements (prix de gros)",
+      "conditionnements": "Vente en gros",
       "soitParUnite": "soit {prix} / {unite}",
       "sansPrixDeGros": "Prix de l'unité × {quantite}",
       "prixAchat": "Prix d'achat",
-      "coutRevient": "Coût de revient",
+      "coutRevient": "Coût réel (transport compris)",
       "marge": "Marge",
       "stock": "Stock disponible",
       "seuil": "Seuil d'alerte : {seuil}",
@@ -544,16 +544,16 @@
         "retirer": "Retirer",
         "erreur": "Cette image ne peut pas être utilisée. Essayez une autre photo."
       },
-      "unite": "Unité de vente",
+      "unite": "Vendu par",
       "unitePlaceholder": "Choisir une unité",
       "uniteFixe": "L'unité ne peut plus changer après la création : le stock est compté dedans.",
       "categorie": "Catégorie",
       "categoriePlaceholder": "Aucune catégorie",
       "categorieRetirer": "Retirer la catégorie",
-      "prixVente": "Prix de vente *",
-      "prixAchat": "Prix d'achat",
-      "seuil": "Seuil d'alerte",
-      "peremption": "Péremption",
+      "prixVente": "Prix de vente d'1 {nom} *",
+      "prixAchat": "Prix d'achat d'1 {nom}",
+      "seuil": "M'avertir quand il reste ({unites})",
+      "peremption": "Date de péremption",
       "codeBarres": "Code-barres",
       "codeBarresAide": "Scannez le code du fabricant ou saisissez-le.",
       "avertissementMarge": "Le prix de vente est inférieur au prix d'achat. Vous pouvez enregistrer quand même.",
@@ -574,26 +574,34 @@
       },
       "genererCode": "Générer un code interne",
       "genererCodeApres": "Générer un code",
-      "fournisseur": "Fournisseur principal",
+      "fournisseur": "Fournisseur habituel",
       "fournisseurPlaceholder": "Aucun fournisseur",
-      "fournisseurRetirer": "Retirer le fournisseur"
+      "fournisseurRetirer": "Retirer le fournisseur",
+      "uniteParDefaut": "unité",
+      "prixAchatPour": "Je connais le prix d'achat de",
+      "unPour": "1 {nom}",
+      "prixAchatAide": "Facultatif. Pour la marchandise que vous avez déjà ; ensuite le prix vient de vos achats."
     },
     "conditionnements": {
-      "titre": "Conditionnements",
-      "aide": "Par exemple : Carton = 24 pièces. Le stock reste compté à l'unité.",
-      "ajouter": "Ajouter un conditionnement",
+      "titre": "Vente en carton, sac ou paquet",
+      "aide": "Seulement si vous vendez aussi en gros. Exemple : 1 carton = 24 pièces.",
+      "ajouter": "Ajouter un carton, sac ou paquet",
       "retirer": "Retirer {nom}",
-      "nom": "Nom",
-      "quantite": "Nombre d'unités",
-      "prix": "Prix de gros (GNF)",
-      "code": "Code-barres",
+      "nom": "Nom (carton, sac, paquet…)",
+      "quantite": "Combien de {unites} dans 1 {nom} ?",
+      "prix": "Prix de vente d'1 {nom} (GNF)",
+      "code": "Code-barres du gros emballage ({nom})",
       "soit": "soit {prix} / {unite}",
       "erreurs": {
         "nom": "Indiquez un nom.",
         "quantite": "Un nombre entier supérieur à 1.",
         "prix": "Entrez un montant entier en GNF.",
         "doublon": "Deux conditionnements portent le même nom."
-      }
+      },
+      "nomExemple": "ex. Carton",
+      "nomParDefaut": "carton",
+      "uniteParDefaut": "unité",
+      "prixPlaceholder": "Facultatif"
     },
     "importer": "Importer",
     "importerAide": "Depuis Excel ou CSV",
@@ -1235,13 +1243,13 @@
       "NON_PAYE": "Non payé"
     },
     "reception": {
-      "RECU": "Reçu",
-      "PARTIEL": "Reçu en partie",
-      "EN_ATTENTE": "En attente"
+      "RECU": "Arrivé",
+      "PARTIEL": "Arrivé en partie",
+      "EN_ATTENTE": "Pas encore arrivé"
     },
     "filtre": {
       "paiement": "Paiement",
-      "reception": "Réception",
+      "reception": "Arrivée",
       "periode": "Période"
     },
     "periode": {
@@ -1256,11 +1264,11 @@
       "total": "Total",
       "totalAchat": "Total de l'achat",
       "paye": "Payé",
-      "resteDu": "Reste dû",
+      "resteDu": "Reste à payer",
       "enAttente": "{count} en attente",
       "voirFournisseur": "Voir la fiche fournisseur",
-      "nonSuivi": "Cet achat n'a pas de fiche fournisseur : le reste dû ne peut pas être suivi.",
-      "lignes": "Lignes",
+      "nonSuivi": "Cet achat n'a pas de fiche fournisseur : le reste à payer ne peut pas être suivi.",
+      "lignes": "Produits achetés",
       "paiements": "Paiements",
       "parUnite": "{montant} / unité",
       "recu": "Reçu {recu} / {commande}",
@@ -1270,9 +1278,9 @@
         "ORANGE_MONEY": "Orange Money",
         "MTN_MOMO": "MTN MoMo"
       },
-      "receptionner": "Réceptionner",
-      "receptions": "Réceptions",
-      "frais": "Frais {montant}",
+      "receptionner": "La marchandise est arrivée",
+      "receptions": "Arrivages",
+      "frais": "Transport et frais {montant}",
       "coutRevient": "{montant} / unité"
     },
     "formulaire": {
@@ -1280,21 +1288,21 @@
       "chargement": "Chargement…",
       "erreurPrerempli": "Impossible de préremplir l'achat : ajoutez les produits à la main.",
       "date": "Date de l'achat",
-      "fournisseur": "Fournisseur",
+      "fournisseur": "Chez qui avez-vous acheté ?",
       "fournisseurNonPrecise": "Fournisseur non précisé",
       "fournisseurRetirer": "Retirer le fournisseur",
-      "nomLibre": "Ou un nom libre",
+      "nomLibre": "Ou écrivez un nom",
       "nomLibreExemple": "ex. Marché de Madina",
       "produits": "Produits",
       "ajouterProduit": "Ajouter un produit",
       "aucunProduit": "Aucun produit ajouté pour le moment.",
       "nombreProduits": "{count, plural, one {# produit ajouté} other {# produits ajoutés}}",
       "total": "Total de l'achat",
-      "paye": "Payé maintenant (GNF)",
-      "moyen": "Moyen de paiement",
-      "resteDu": "Reste dû",
-      "avertissementNonSuivi": "Sans fiche fournisseur, le reste dû ne pourra pas être suivi. Vous pouvez enregistrer quand même.",
-      "notes": "Notes",
+      "paye": "Montant payé (GNF)",
+      "moyen": "Payé comment ?",
+      "resteDu": "Reste à payer",
+      "avertissementNonSuivi": "Sans fiche fournisseur, le reste à payer ne pourra pas être suivi. Vous pouvez enregistrer quand même.",
+      "notes": "Note (facultatif)",
       "enregistrer": "Enregistrer l'achat",
       "enCours": "Enregistrement…",
       "produit": {
@@ -1307,12 +1315,13 @@
       },
       "ligne": {
         "retirer": "Retirer {nom}",
-        "conditionnement": "Acheté en",
-        "uniteDeBase": "{unite} (unité)",
-        "quantite": "Quantité",
-        "prixUnite": "Prix de l'unité (GNF)",
-        "prixConditionnement": "Prix du conditionnement (GNF)",
-        "resume": "= {quantite} {unite} · {parUnite} / unité · {total}",
+        "conditionnement": "Acheté par",
+        "uniteDeBase": "{unite} (à l'unité)",
+        "optionConditionnement": "{nom} de {quantite} {unites}",
+        "quantite": "Combien de {noms} ?",
+        "prix": "Prix payé pour 1 {nom} (GNF)",
+        "peremption": "Date de péremption (facultatif)",
+        "resume": "= {quantite} {unite} · {parUnite} par {uneUnite} · total {total}",
         "erreurs": {
           "quantite": "Indiquez la quantité.",
           "entier": "Cette quantité se compte en entiers.",
@@ -1323,25 +1332,37 @@
         "aucuneLigne": "Ajoutez au moins un produit.",
         "paiementTrop": "Le montant payé dépasse le total de l'achat.",
         "entier": "Une quantité se compte en entiers pour ce produit.",
-        "generale": "Impossible d'enregistrer l'achat."
+        "generale": "Impossible d'enregistrer l'achat.",
+        "montantPaye": "Indiquez le montant payé."
+      },
+      "arrivee": "La marchandise est arrivée ?",
+      "arriveeOui": "Oui, tout est là",
+      "arriveeNon": "Pas encore",
+      "arriveePlusTard": "Quand elle arrivera, ouvrez cet achat et touchez « La marchandise est arrivée ».",
+      "frais": "Transport et frais (GNF)",
+      "fraisAide": "Facultatif. Ils sont ajoutés au coût des produits.",
+      "paiement": "Combien avez-vous payé ?",
+      "paiementChoix": {
+        "TOUT": "Tout",
+        "PARTIE": "Une partie",
+        "RIEN": "Rien"
       }
     },
     "receptionEcran": {
-      "titre": "Réceptionner",
+      "titre": "Marchandise arrivée",
       "chargement": "Chargement…",
       "introuvable": "Cet achat n'existe pas.",
       "erreur": "Impossible de charger l'achat.",
-      "tout": "Tout est déjà reçu.",
+      "tout": "Tout est déjà arrivé.",
       "date": "Date d'arrivée",
-      "frais": "Frais de cette réception (GNF)",
-      "fraisAide": "Transport, manutention… Ils sont répartis sur les produits reçus au prorata de leur valeur et entrent dans le coût de revient.",
-      "reste": "Reste à recevoir : {quantite} {unite}",
-      "resteCond": "soit {nb} {conditionnement}",
-      "recu": "Reçu maintenant ({unite})",
-      "recuMaintenant": "Reçu maintenant",
-      "complete": "Ligne complète",
-      "peremption": "Date de péremption",
-      "enregistrer": "Valider la réception",
+      "frais": "Transport et frais (GNF)",
+      "fraisAide": "Facultatif. Ils sont ajoutés au coût des produits reçus.",
+      "reste": "Attendu : {quantite} {unite}",
+      "resteCond": "Attendu : {nb} {noms} (soit {quantite} {unites})",
+      "recu": "Combien de {noms} sont arrivés ?",
+      "complete": "Tout est arrivé",
+      "peremption": "Date de péremption (facultatif)",
+      "enregistrer": "Valider l'arrivée",
       "enCours": "Enregistrement…",
       "erreurs": {
         "quantite": "Quantité invalide.",
@@ -1350,7 +1371,8 @@
         "depasseApi": "Une quantité dépasse ce qui reste à recevoir ({restant}).",
         "entier": "Ce produit se compte en entiers.",
         "generale": "Impossible d'enregistrer la réception."
-      }
+      },
+      "compterEn": "Compter plutôt en {noms}"
     }
   },
   "vente": {
@@ -1537,5 +1559,8 @@
   "motDePasseVisible": {
     "afficher": "Afficher le mot de passe",
     "masquer": "Masquer le mot de passe"
+  },
+  "commun": {
+    "plusOptions": "Plus d'options"
   }
 }

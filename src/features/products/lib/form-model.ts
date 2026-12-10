@@ -123,6 +123,30 @@ export function toUpdatePayload(values: ProductFormValues): ProductPayload {
   return sharedPayload(values);
 }
 
+/** Un carton, un sac… pour lequel on peut donner le prix d'achat. */
+export interface PurchaseBasis {
+  key: string;
+  nom: string;
+  quantite: number;
+}
+
+export function purchaseBases(drafts: readonly PackagingDraft[]): PurchaseBasis[] {
+  return drafts.flatMap((draft) => {
+    const quantite = parseQuantity(draft.quantiteBase);
+    return draft.nom.trim() !== "" &&
+      quantite !== null &&
+      isValidPackagingQuantity(quantite)
+      ? [{ key: draft.key, nom: draft.nom.trim(), quantite }]
+      : [];
+  });
+}
+
+/** Le prix saisi, ramené à une unité de base ; un texte invalide est rendu tel quel. */
+export function toUnitPrice(text: string, quantite: number): string {
+  const amount = parseAmount(text);
+  return amount === null || quantite <= 1 ? text : String(Math.round(amount / quantite));
+}
+
 // ── Conditionnements ─────────────────────────────────────────────────────────
 
 /** Une ligne de l'éditeur. `key` ne sert qu'à React ; `id` existe si elle vient de l'API. */

@@ -1,28 +1,23 @@
 "use client";
 
-import { ScanLine, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { CameraScanner } from "@/components/shared/CameraScanner";
 import { FormError } from "@/components/shared/FormError";
 import { FormFooter } from "@/components/shared/FormFooter";
 import { FormSection } from "@/components/shared/FormSection";
+import { MoreOptions } from "@/components/shared/MoreOptions";
 import { SearchSelect } from "@/components/shared/SearchSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { isApiError } from "@/lib/api/errors";
-import { cn } from "@/lib/utils";
+import { inSentence, plural } from "@/lib/text/plural";
 import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import type { Packaging, Product } from "../api/schemas";
 import {
-  useCategories,
-  useCreateCategory,
-  useCreateSupplierChoice,
-  useSupplierChoices,
   useCreateProduct,
   useCreateUnit,
   useGenerateInternalCode,
@@ -33,9 +28,11 @@ import {
 import {
   draftsFromPackagings,
   EMPTY_VALUES,
+  purchaseBases,
   sellsBelowPurchase,
   toCreatePayload,
   toPackagingPayloads,
+  toUnitPrice,
   toUpdatePayload,
   validatePackagings,
   validateProduct,
@@ -44,8 +41,13 @@ import {
   type PackagingErrors,
   type ProductFormValues,
 } from "../lib/form-model";
+import { BarcodeSection } from "./BarcodeSection";
+import { CategoryField } from "./CategoryField";
+import { FormField } from "./FormField";
 import { PackagingEditor } from "./PackagingEditor";
 import { ProductImageField } from "./ProductImageField";
+import { PurchasePriceField } from "./PurchasePriceField";
+import { SupplierField } from "./SupplierField";
 
 interface ProductFormProps {
   /** Absent : création. Présent : modification. */
@@ -84,16 +86,13 @@ export function ProductForm({
   const [formError, setFormError] = useState<string | null>(notice);
   const [saving, setSaving] = useState(false);
   const [wantInternalCode, setWantInternalCode] = useState(false);
-  const [scanning, setScanning] = useState(false);
+  /** Le carton pour lequel le prix d’achat est saisi ; `""` : l’unité. */
+  const [basis, setBasis] = useState("");
   const generateCode = useGenerateInternalCode();
 
   const units = useUnits();
-  const categories = useCategories();
   const createUnit = useCreateUnit();
-  const createCategory = useCreateCategory();
   const canManageSuppliers = can(user, "suppliers.manage");
-  const suppliers = useSupplierChoices(canManageSuppliers);
-  const createSupplier = useCreateSupplierChoice();
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
   const replacePackagings = useReplacePackagings();
@@ -107,6 +106,17 @@ export function ProductForm({
   const imageUrl = useWatch({ control: form.control, name: "imageUrl" });
   const unit = units.data?.find((candidate) => candidate.id === unitId);
   const unitName = product?.unite.nom ?? unit?.nom ?? "";
+  const bases = purchaseBases(drafts);
+  const perBasis = bases.find((candidate) => candidate.key === basis)?.quantite ?? 1;
+  const defaultUnitId = units.data?.find((u) => u.code === "PIECE" && u.actif)?.id;
+
+  // Le cas courant est préchoisi : on vend à la pièce.
+  useEffect(() => {
+    if (!isEdit && defaultUnitId !== undefined && form.getValues("unitId") === "") {
+      form.setValue("unitId", defaultUnitId);
+    }
+  }, [isEdit, defaultUnitId, form]);
+
   const showPurchasePrice =
     !isEdit || product.prixAchat !== undefined || can(user, "products.read-cost");
 
@@ -129,8 +139,9 @@ export function ProductForm({
     }
   }
 
-  const onSubmit = form.handleSubmit(async (submitted) => {
+  const onSubmit = form.handleSubmit(async (typed) => {
     setFormError(null);
+    const submitted = { ...typed, prixAchat: toUnitPrice(typed.prixAchat, perBasis) };
     const errors = validateProduct(submitted, unit?.decimale ?? product?.unite.decimale);
     const rowErrors = validatePackagings(drafts);
     for (const [name, code] of Object.entries(errors)) {
@@ -220,7 +231,7 @@ export function ProductForm({
     >
       <FormError message={formError} />
       <FormSection>
-        <Field label={t("nom")} id="nom" error={fieldMessage("nom")}>
+        <FormField label={t("nom")} id="nom" error={fieldMessage("nom")}>
           <Input
             id="nom"
             autoComplete="off"
@@ -228,12 +239,7 @@ export function ProductForm({
             aria-invalid={form.formState.errors.nom !== undefined}
             {...form.register("nom")}
           />
-        </Field>
-
-        <ProductImageField
-          value={imageUrl}
-          onChange={(url) => form.setValue("imageUrl", url, { shouldDirty: true })}
-        />
+        </FormField>
 
         {isEdit ? (
           <div className="flex flex-col gap-1">
@@ -263,67 +269,23 @@ export function ProductForm({
           </div>
         )}
 
-        <SearchSelect
-          label={t("categorie")}
-          placeholder={t("categoriePlaceholder")}
-          clearLabel={t("categorieRetirer")}
-          options={(categories.data ?? [])
-            .filter((c) => c.actif || c.id === categoryId)
-            .map((c) => ({ id: c.id, label: c.nom }))}
-          value={categoryId}
-          onChange={(id) => form.setValue("categoryId", id, { shouldDirty: true })}
-          onCreate={async (nom) => {
-            const created = await createCategory.mutateAsync(nom);
-            return { id: created.id, label: created.nom };
-          }}
-        />
-
-        {canManageSuppliers ? (
-          <SearchSelect
-            label={t("fournisseur")}
-            placeholder={t("fournisseurPlaceholder")}
-            clearLabel={t("fournisseurRetirer")}
-            options={(suppliers.data ?? [])
-              .filter((s) => s.actif || s.id === supplierId)
-              .map((s) => ({ id: s.id, label: s.nom }))}
-            value={supplierId}
-            onChange={(id) => form.setValue("supplierId", id, { shouldDirty: true })}
-            onCreate={async (nom) => {
-              const created = await createSupplier.mutateAsync(nom);
-              return { id: created.id, label: created.nom };
-            }}
+        <FormField
+          label={t("prixVente", { nom: inSentence(unitName) || t("uniteParDefaut") })}
+          id="prixVente"
+          error={fieldMessage("prixVente")}
+        >
+          <Input
+            id="prixVente"
+            inputMode="numeric"
+            placeholder={t("montantPlaceholder")}
+            aria-invalid={form.formState.errors.prixVente !== undefined}
+            {...form.register("prixVente")}
           />
-        ) : null}
-      </FormSection>
-
-      <FormSection>
-        <div className="grid grid-cols-2 gap-3.5">
-          <Field label={t("prixVente")} id="prixVente" error={fieldMessage("prixVente")}>
-            <Input
-              id="prixVente"
-              inputMode="numeric"
-              placeholder={t("montantPlaceholder")}
-              aria-invalid={form.formState.errors.prixVente !== undefined}
-              {...form.register("prixVente")}
-            />
-          </Field>
-          {showPurchasePrice ? (
-            <Field
-              label={t("prixAchat")}
-              id="prixAchat"
-              error={fieldMessage("prixAchat")}
-            >
-              <Input
-                id="prixAchat"
-                inputMode="numeric"
-                placeholder={t("montantPlaceholder")}
-                aria-invalid={form.formState.errors.prixAchat !== undefined}
-                {...form.register("prixAchat")}
-              />
-            </Field>
-          ) : null}
-        </div>
-        {sellsBelowPurchase({ prixVente, prixAchat }) ? (
+        </FormField>
+        {sellsBelowPurchase({
+          prixVente,
+          prixAchat: toUnitPrice(prixAchat, perBasis),
+        }) ? (
           <p
             role="status"
             className="flex items-start gap-2 rounded-card bg-warning-muted p-3 text-sm text-warning"
@@ -332,9 +294,63 @@ export function ProductForm({
             {t("avertissementMarge")}
           </p>
         ) : null}
+      </FormSection>
 
-        <div className="grid grid-cols-2 gap-3.5">
-          <Field label={t("seuil")} id="seuilAlerte" error={fieldMessage("seuilAlerte")}>
+      <BarcodeSection
+        input={form.register("codeBarres")}
+        error={fieldMessage("codeBarres")}
+        onDetect={(code) => form.setValue("codeBarres", code, { shouldDirty: true })}
+        generate={
+          isEdit
+            ? {
+                mode: "maintenant",
+                visible: product.codeBarres === null && codeBarres.trim() === "",
+                pending: generateCode.isPending,
+                onClick: () => void generateInternalCode(),
+              }
+            : {
+                mode: "apres",
+                checked: wantInternalCode && codeBarres.trim() === "",
+                disabled: codeBarres.trim() !== "",
+                onChange: setWantInternalCode,
+              }
+        }
+      />
+
+      <MoreOptions
+        defaultOpen={isEdit || notice !== null}
+        forceOpen={
+          Object.keys(packagingErrors).length > 0 ||
+          form.formState.errors.prixAchat !== undefined ||
+          form.formState.errors.seuilAlerte !== undefined ||
+          form.formState.errors.datePeremption !== undefined
+        }
+      >
+        <PackagingEditor
+          drafts={drafts}
+          onChange={setDrafts}
+          errors={packagingErrors}
+          unitName={unitName}
+        />
+
+        <FormSection>
+          {showPurchasePrice ? (
+            <PurchasePriceField
+              unitName={unitName}
+              bases={bases}
+              basis={basis}
+              onBasisChange={setBasis}
+              error={fieldMessage("prixAchat")}
+              input={form.register("prixAchat")}
+            />
+          ) : null}
+          <FormField
+            label={t("seuil", {
+              unites: unitName === "" ? "" : plural(inSentence(unitName)),
+            })}
+            id="seuilAlerte"
+            error={fieldMessage("seuilAlerte")}
+          >
             <Input
               id="seuilAlerte"
               inputMode="decimal"
@@ -342,90 +358,41 @@ export function ProductForm({
               aria-invalid={form.formState.errors.seuilAlerte !== undefined}
               {...form.register("seuilAlerte")}
             />
-          </Field>
-          <Field
-            label={t("peremption")}
-            id="datePeremption"
-            error={fieldMessage("datePeremption")}
-          >
-            <Input id="datePeremption" type="date" {...form.register("datePeremption")} />
-          </Field>
-        </div>
-      </FormSection>
-
-      <PackagingEditor
-        drafts={drafts}
-        onChange={setDrafts}
-        errors={packagingErrors}
-        unitName={unitName}
-      />
-
-      <FormSection>
-        <Field
-          label={t("codeBarres")}
-          id="codeBarres"
-          error={fieldMessage("codeBarres")}
-          hint={t("codeBarresAide")}
-        >
-          <Input
-            id="codeBarres"
-            autoComplete="off"
-            placeholder={t("codeBarresPlaceholder")}
-            className="font-mono tracking-wider"
-            aria-invalid={form.formState.errors.codeBarres !== undefined}
-            {...form.register("codeBarres")}
-          />
-        </Field>
-        {scanning ? (
-          <CameraScanner
-            onDetect={(code) => {
-              setScanning(false);
-              form.setValue("codeBarres", code, { shouldDirty: true });
-            }}
-          />
-        ) : null}
-        <div className="grid grid-cols-2 gap-2.5">
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-12"
-            onClick={() => setScanning((open) => !open)}
-          >
-            <ScanLine className="size-[18px]" aria-hidden />
-            {scanning ? t("scannerFermer") : t("scanner")}
-          </Button>
+          </FormField>
           {isEdit ? (
-            product.codeBarres === null && codeBarres.trim() === "" ? (
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-12"
-                disabled={generateCode.isPending}
-                onClick={() => void generateInternalCode()}
-              >
-                {t("genererCode")}
-              </Button>
-            ) : (
-              <span />
-            )
-          ) : (
-            <label
-              className={cn(
-                "press flex min-h-12 cursor-pointer items-center justify-center rounded-full border border-border-strong bg-card px-3 text-center text-sm font-semibold has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:disabled]:opacity-50",
-              )}
+            <FormField
+              label={t("peremption")}
+              id="datePeremption"
+              error={fieldMessage("datePeremption")}
             >
-              <input
-                type="checkbox"
-                className="sr-only"
-                checked={wantInternalCode && codeBarres.trim() === ""}
-                disabled={codeBarres.trim() !== ""}
-                onChange={(event) => setWantInternalCode(event.target.checked)}
+              <Input
+                id="datePeremption"
+                type="date"
+                {...form.register("datePeremption")}
               />
-              {t("genererCodeApres")}
-            </label>
-          )}
-        </div>
-      </FormSection>
+            </FormField>
+          ) : null}
+        </FormSection>
+
+        <FormSection>
+          <CategoryField
+            value={categoryId}
+            onChange={(id) => form.setValue("categoryId", id, { shouldDirty: true })}
+          />
+
+          <ProductImageField
+            value={imageUrl}
+            onChange={(url) => form.setValue("imageUrl", url, { shouldDirty: true })}
+          />
+
+          {isEdit && canManageSuppliers ? (
+            <SupplierField
+              value={supplierId}
+              onChange={(id) => form.setValue("supplierId", id, { shouldDirty: true })}
+            />
+          ) : null}
+        </FormSection>
+      </MoreOptions>
 
       <FormFooter>
         <Button type="submit" size="lg" className="w-full" disabled={saving}>
@@ -442,30 +409,5 @@ export function ProductForm({
         </Button>
       ) : null}
     </form>
-  );
-}
-
-function Field({
-  label,
-  id,
-  error,
-  hint,
-  children,
-}: {
-  label: string;
-  id: string;
-  error?: string | null;
-  hint?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      {children}
-      {hint !== undefined && !error ? (
-        <p className="text-xs text-muted-foreground">{hint}</p>
-      ) : null}
-      <FormError message={error ?? null} />
-    </div>
   );
 }

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { unitPriceFromPackaging } from "@/lib/domain/packaging";
 import { formatGNF } from "@/lib/format";
+import { inSentence, plural } from "@/lib/text/plural";
 import { parseAmount, parseQuantity } from "../lib/amounts";
 import { newDraft, type PackagingDraft, type PackagingErrors } from "../lib/form-model";
 
@@ -40,6 +41,9 @@ export function PackagingEditor({
       </div>
       {drafts.map((draft) => {
         const rowErrors = errors[draft.key] ?? {};
+        // Les libellés reprennent le nom saisi : « Prix de vente d’1 carton ».
+        const nom = inSentence(draft.nom) || t("nomParDefaut");
+        const unites = plural(inSentence(unitName) || t("uniteParDefaut"));
         return (
           <fieldset
             key={draft.key}
@@ -48,16 +52,17 @@ export function PackagingEditor({
             <legend className="sr-only">
               {draft.nom.trim() === "" ? t("titre") : draft.nom}
             </legend>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label={t("nom")} id={`nom-${draft.key}`}>
                 <Input
                   id={`nom-${draft.key}`}
                   value={draft.nom}
+                  placeholder={t("nomExemple")}
                   aria-invalid={rowErrors.nom === true || rowErrors.doublon === true}
                   onChange={(event) => update(draft.key, { nom: event.target.value })}
                 />
               </Field>
-              <Field label={t("quantite")} id={`quantite-${draft.key}`}>
+              <Field label={t("quantite", { unites, nom })} id={`quantite-${draft.key}`}>
                 <Input
                   id={`quantite-${draft.key}`}
                   inputMode="numeric"
@@ -68,18 +73,19 @@ export function PackagingEditor({
                   }
                 />
               </Field>
-              <Field label={t("prix")} id={`prix-${draft.key}`}>
+              <Field label={t("prix", { nom })} id={`prix-${draft.key}`}>
                 <Input
                   id={`prix-${draft.key}`}
                   inputMode="numeric"
                   value={draft.prixVente}
+                  placeholder={t("prixPlaceholder")}
                   aria-invalid={rowErrors.prix === true}
                   onChange={(event) =>
                     update(draft.key, { prixVente: event.target.value })
                   }
                 />
               </Field>
-              <Field label={t("code")} id={`code-${draft.key}`}>
+              <Field label={t("code", { nom })} id={`code-${draft.key}`}>
                 <Input
                   id={`code-${draft.key}`}
                   value={draft.codeBarres}

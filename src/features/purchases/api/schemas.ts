@@ -108,6 +108,9 @@ export interface PurchasePayload {
     packagingId: string | null;
     nbConditionnements: number;
     coutConditionnement: number;
+    datePeremption?: string;
   }[];
   paiement?: { montant: number; moyen: PaymentMethod };
+  /** Présent : la marchandise est déjà là. */
+  reception?: { frais?: number };
 }

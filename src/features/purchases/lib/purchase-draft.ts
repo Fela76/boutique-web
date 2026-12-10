@@ -15,6 +15,8 @@ export interface LineDraft {
   packagingId: string | null;
   nb: string;
   cout: string;
+  /** AAAA-MM-JJ, facultatif ; ne sert que si la marchandise est arrivée. */
+  datePeremption: string;
 }
 
 let nextKey = 0;
@@ -31,6 +33,7 @@ export function newLine(
     packagingId: null,
     nb: "",
     cout: "",
+    datePeremption: "",
     ...partial,
   };
 }
@@ -99,9 +102,27 @@ export interface FormValues {
   supplierId: string | null;
   fournisseurLibre: string;
   notes: string;
-  /** Texte saisi ; vide : rien n'est payé maintenant. */
+  paiement: PaymentChoice;
+  /** Montant saisi quand une partie seulement est payée. */
   paye: string;
   moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+  /** Toute la marchandise est déjà là. */
+  arrive: boolean;
+  /** Transport et frais, GNF ; vide : zéro. */
+  frais: string;
+}
+
+export const PAYMENT_CHOICES = ["TOUT", "PARTIE", "RIEN"] as const;
+export type PaymentChoice = (typeof PAYMENT_CHOICES)[number];
+
+/** Ce qui est payé maintenant, selon la réponse choisie. */
+export function paidAmount(
+  values: Pick<FormValues, "paiement" | "paye">,
+  total: number,
+): number {
+  if (values.paiement === "TOUT") return total;
+  if (values.paiement === "RIEN") return 0;
+  return parseAmountInput(values.paye) ?? 0;
 }
 
 /** Corps de `POST /purchases` à partir de la saisie ; les lignes doivent déjà être valides. */
@@ -109,7 +130,8 @@ export function toPayload(
   values: FormValues,
   lines: readonly LineDraft[],
 ): PurchasePayload {
-  const paid = parseAmountInput(values.paye);
+  const paid = paidAmount(values, totalOf(lines));
+  const frais = parseAmountInput(values.frais);
   const libre = values.fournisseurLibre.trim();
   const notes = values.notes.trim();
   return {
@@ -125,10 +147,12 @@ export function toPayload(
       packagingId: line.packagingId,
       nbConditionnements: parseQuantityInput(line.nb) ?? 0,
       coutConditionnement: parseAmountInput(line.cout) ?? 0,
+      ...(values.arrive && line.datePeremption !== ""
+        ? { datePeremption: line.datePeremption }
+        : {}),
     })),
-    ...(paid !== null && paid > 0
-      ? { paiement: { montant: paid, moyen: values.moyen } }
-      : {}),
+    ...(paid > 0 ? { paiement: { montant: paid, moyen: values.moyen } } : {}),
+    ...(values.arrive ? { reception: frais !== null && frais > 0 ? { frais } : {} } : {}),
   };
 }
 

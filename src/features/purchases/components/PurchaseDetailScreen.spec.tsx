@@ -75,7 +75,7 @@ describe("PurchaseDetailScreen", () => {
 
     expect(await screen.findByRole("heading", { name: "ACH-0012" })).toBeInTheDocument();
     expect(screen.getByText("01/12/2026 · Grossiste Diallo")).toBeInTheDocument();
-    expect(screen.getByText("Reçu en partie")).toBeInTheDocument();
+    expect(screen.getByText("Arrivé en partie")).toBeInTheDocument();
   });
 
   it("total, payé et reste dû", async () => {
@@ -86,7 +86,7 @@ describe("PurchaseDetailScreen", () => {
     ) as HTMLElement;
     expect(plain(total.textContent)).toContain("2 520 000 GNF");
     expect(
-      plain((screen.getByText("Reste dû").parentElement as HTMLElement).textContent),
+      plain((screen.getByText("Reste à payer").parentElement as HTMLElement).textContent),
     ).toContain("2 020 000 GNF");
   });
 
@@ -116,17 +116,18 @@ describe("PurchaseDetailScreen", () => {
   it("un achat pas encore entièrement reçu propose « Réceptionner »", async () => {
     setup();
 
-    expect(await screen.findByRole("link", { name: "Réceptionner" })).toHaveAttribute(
-      "href",
-      "/achats/a1/receptionner",
-    );
+    expect(
+      await screen.findByRole("link", { name: "La marchandise est arrivée" }),
+    ).toHaveAttribute("href", "/achats/a1/receptionner");
   });
 
   it("un achat entièrement reçu n'a plus de bouton « Réceptionner »", async () => {
     setup({ ...detail, statutReception: "RECU" });
 
     await screen.findByRole("heading", { name: "ACH-0012" });
-    expect(screen.queryByRole("link", { name: "Réceptionner" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "La marchandise est arrivée" }),
+    ).not.toBeInTheDocument();
   });
 
   it("les réceptions : date, frais, ce qui est arrivé et son coût de revient", async () => {
@@ -153,8 +154,8 @@ describe("PurchaseDetailScreen", () => {
     const reception = (await screen.findByText("02/12/2026")).closest(
       "li",
     ) as HTMLElement;
-    expect(plain(within(reception).getByText(/Frais/).textContent)).toBe(
-      "Frais 14 400 GNF",
+    expect(plain(within(reception).getByText(/Transport et frais/).textContent)).toBe(
+      "Transport et frais 14 400 GNF",
     );
     expect(within(reception).getByText(/Savon Lux · 144/)).toBeInTheDocument();
     expect(plain(within(reception).getByText(/10\s600/).textContent)).toBe(
@@ -197,7 +198,7 @@ describe("PurchaseDetailScreen", () => {
       moyen: "MTN_MOMO",
     });
     expect(
-      plain((screen.getByText("Reste dû").parentElement as HTMLElement).textContent),
+      plain((screen.getByText("Reste à payer").parentElement as HTMLElement).textContent),
     ).toContain("1 520 000 GNF");
   });
 
@@ -240,7 +241,7 @@ describe("PurchaseDetailScreen", () => {
     setup({ ...detail, fournisseur: null, fournisseurLibre: "Marché de Madina" });
 
     expect(
-      await screen.findByText(/le reste dû ne peut pas être suivi/),
+      await screen.findByText(/le reste à payer ne peut pas être suivi/),
     ).toBeInTheDocument();
     expect(screen.getByText(/Marché de Madina/)).toBeInTheDocument();
   });

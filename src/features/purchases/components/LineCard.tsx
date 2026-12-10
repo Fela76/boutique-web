@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { sanitizeQuantityInput } from "@/lib/domain/quantity-input";
 import { formatGNF, formatQuantity } from "@/lib/format";
+import { inSentence, plural } from "@/lib/text/plural";
 import { summarizeLine, type LineDraft, type LineError } from "../lib/purchase-draft";
 
 /** Garde les chiffres d'un montant, avec ou sans espaces. */
@@ -18,11 +19,14 @@ const digitsOnly = (text: string): string => text.replace(/[^\d\s]/g, "");
  */
 export function LineCard({
   line,
+  arrived,
   error,
   onChange,
   onRemove,
 }: {
   line: LineDraft;
+  /** La marchandise est là : on peut noter sa date de péremption. */
+  arrived: boolean;
   error: LineError | null;
   onChange: (next: LineDraft) => void;
   onRemove: () => void;
@@ -32,6 +36,9 @@ export function LineCard({
   const wholeOnly = line.packagingId !== null || !line.product.unite.decimale;
   const unit = line.product.unite.nom;
   const idPrefix = `line-${line.key}`;
+  const bought = inSentence(
+    line.packagings.find((p) => p.id === line.packagingId)?.nom ?? unit,
+  );
 
   return (
     <Card className="flex flex-col gap-3 p-4">
@@ -60,18 +67,24 @@ export function LineCard({
           }
           className="min-h-11 w-full rounded-field bg-muted px-3 text-base"
         >
-          <option value="">{t("uniteDeBase", { unite: unit })}</option>
+          <option value="">{t("uniteDeBase", { unite: inSentence(unit) })}</option>
           {line.packagings.map((packaging) => (
             <option key={packaging.id} value={packaging.id}>
-              {packaging.nom} ({formatQuantity(packaging.quantiteBase)})
+              {t("optionConditionnement", {
+                nom: inSentence(packaging.nom),
+                quantite: formatQuantity(packaging.quantiteBase),
+                unites: plural(inSentence(unit)),
+              })}
             </option>
           ))}
         </select>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 items-end gap-3">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-nb`}>{t("quantite")}</Label>
+          <Label htmlFor={`${idPrefix}-nb`}>
+            {t("quantite", { noms: plural(bought) })}
+          </Label>
           <Input
             id={`${idPrefix}-nb`}
             inputMode="decimal"
@@ -87,9 +100,7 @@ export function LineCard({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-cout`}>
-            {line.packagingId === null ? t("prixUnite") : t("prixConditionnement")}
-          </Label>
+          <Label htmlFor={`${idPrefix}-cout`}>{t("prix", { nom: bought })}</Label>
           <Input
             id={`${idPrefix}-cout`}
             inputMode="numeric"
@@ -103,6 +114,20 @@ export function LineCard({
         </div>
       </div>
 
+      {arrived ? (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${idPrefix}-peremption`}>{t("peremption")}</Label>
+          <Input
+            id={`${idPrefix}-peremption`}
+            type="date"
+            value={line.datePeremption}
+            onChange={(event) =>
+              onChange({ ...line, datePeremption: event.target.value })
+            }
+          />
+        </div>
+      ) : null}
+
       {error !== null ? (
         <p role="alert" className="text-sm text-destructive">
           {t(`erreurs.${error}`)}
@@ -112,7 +137,8 @@ export function LineCard({
         <p className="rounded-card bg-muted p-3 text-sm font-semibold tabular-nums">
           {t("resume", {
             quantite: formatQuantity(summary.quantite),
-            unite: unit,
+            unite: plural(inSentence(unit)),
+            uneUnite: inSentence(unit),
             parUnite: formatGNF(summary.coutUnitaire),
             total: formatGNF(summary.coutTotal),
           })}

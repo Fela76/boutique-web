@@ -100,40 +100,37 @@ describe("ReceptionScreen", () => {
     setup();
 
     expect(
-      await screen.findByText(/Reste à recevoir : 96 pièce · soit 4 Carton/),
+      await screen.findByText("Attendu : 4 cartons (soit 96 pièces)"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Reste à recevoir : 50 kg")).toBeInTheDocument();
+    expect(screen.getByText("Attendu : 50 kg")).toBeInTheDocument();
   });
 
-  it("« Ligne complète » remplit tout ce qui reste en un geste", async () => {
+  it("« Tout est arrivé » remplit tout ce qui reste en un geste", async () => {
     setup();
     await screen.findByRole("heading", { name: "Savon Lux" });
 
     // Chaque ligne a son bouton ; la première est celle du savon.
     await userEvent.click(
-      screen.getAllByRole("button", { name: "Ligne complète" })[0] as HTMLElement,
+      screen.getAllByRole("button", { name: "Tout est arrivé" })[0] as HTMLElement,
     );
 
-    expect(screen.getByLabelText("Reçu maintenant (pièce)")).toHaveValue("96");
-    expect(screen.getByLabelText("Reçu maintenant (kg)")).toHaveValue("");
+    expect(screen.getByLabelText("Combien de cartons sont arrivés ?")).toHaveValue("4");
+    expect(screen.getByLabelText("Combien de kg sont arrivés ?")).toHaveValue("");
   });
 
   it("enregistre seulement les lignes remplies, avec frais et péremption", async () => {
     const { calls } = setup();
     await screen.findByRole("heading", { name: "Savon Lux" });
     await userEvent.click(
-      screen.getAllByRole("button", { name: "Ligne complète" })[0] as HTMLElement,
+      screen.getAllByRole("button", { name: "Tout est arrivé" })[0] as HTMLElement,
     );
     await userEvent.type(
-      screen.getAllByLabelText("Date de péremption")[0] as HTMLElement,
+      screen.getAllByLabelText("Date de péremption (facultatif)")[0] as HTMLElement,
       "2027-03-31",
     );
-    await userEvent.type(
-      screen.getByLabelText("Frais de cette réception (GNF)"),
-      "14400",
-    );
+    await userEvent.type(screen.getByLabelText("Transport et frais (GNF)"), "14400");
 
-    await userEvent.click(screen.getByRole("button", { name: "Valider la réception" }));
+    await userEvent.click(screen.getByRole("button", { name: "Valider l'arrivée" }));
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/achats/a1"));
     expect(posts(calls)).toHaveLength(1);
@@ -147,7 +144,7 @@ describe("ReceptionScreen", () => {
     const { calls } = setup();
     await screen.findByRole("heading", { name: "Savon Lux" });
 
-    await userEvent.click(screen.getByRole("button", { name: "Valider la réception" }));
+    await userEvent.click(screen.getByRole("button", { name: "Valider l'arrivée" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("au moins une ligne");
     expect(posts(calls)).toEqual([]);
@@ -155,9 +152,12 @@ describe("ReceptionScreen", () => {
 
   it("plus que ce qui reste : refusé sur la ligne, rien n'est envoyé", async () => {
     const { calls } = setup();
-    await userEvent.type(await screen.findByLabelText("Reçu maintenant (pièce)"), "97");
+    await userEvent.type(
+      await screen.findByLabelText("Combien de cartons sont arrivés ?"),
+      "5",
+    );
 
-    await userEvent.click(screen.getByRole("button", { name: "Valider la réception" }));
+    await userEvent.click(screen.getByRole("button", { name: "Valider l'arrivée" }));
 
     expect(
       await screen.findByText("Plus que ce qui reste à recevoir."),
@@ -174,9 +174,12 @@ describe("ReceptionScreen", () => {
         { restant: 90 },
       ),
     });
-    await userEvent.type(await screen.findByLabelText("Reçu maintenant (pièce)"), "50");
+    await userEvent.type(
+      await screen.findByLabelText("Combien de cartons sont arrivés ?"),
+      "2",
+    );
 
-    await userEvent.click(screen.getByRole("button", { name: "Valider la réception" }));
+    await userEvent.click(screen.getByRole("button", { name: "Valider l'arrivée" }));
 
     expect(
       await screen.findByText(/dépasse ce qui reste à recevoir \(90\)/),
@@ -192,7 +195,7 @@ describe("ReceptionScreen", () => {
       }),
     );
 
-    expect(await screen.findByText("Tout est déjà reçu.")).toBeInTheDocument();
+    expect(await screen.findByText("Tout est déjà arrivé.")).toBeInTheDocument();
   });
 
   it("un achat inconnu : message clair", async () => {

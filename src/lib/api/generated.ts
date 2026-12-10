@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/health/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HealthController_live"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -2065,6 +2081,11 @@ export interface components {
              * @example 252000
              */
             coutConditionnement: number;
+            /**
+             * @description Date de péremption, prise en compte seulement si la marchandise est déjà arrivée (`reception`).
+             * @example 2027-03-31
+             */
+            datePeremption?: string;
         };
         InitialPaymentDto: {
             /**
@@ -2074,6 +2095,14 @@ export interface components {
             montant: number;
             /** @enum {string} */
             moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+        };
+        PurchaseArrivalDto: {
+            /**
+             * @description Transport et manutention, GNF (RG-22).
+             * @default 0
+             * @example 14400
+             */
+            frais: number;
         };
         CreatePurchaseDto: {
             /**
@@ -2092,6 +2121,8 @@ export interface components {
             lignes: components["schemas"]["PurchaseLineInputDto"][];
             /** @description Paiement fait à l’achat (ACH-02). */
             paiement?: components["schemas"]["InitialPaymentDto"];
+            /** @description Présent : toute la marchandise est déjà arrivée ; l’achat est reçu en entier dans la même opération. */
+            reception?: components["schemas"]["PurchaseArrivalDto"];
         };
         PurchaseLineDto: {
             /** Format: uuid */
@@ -3058,6 +3089,24 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HealthResponseDto"];
                 };
+            };
+        };
+    };
+    HealthController_live: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description L’API répond. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

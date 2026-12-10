@@ -13,24 +13,20 @@ import { Label } from "@/components/ui/label";
 import { isApiError } from "@/lib/api/errors";
 import { sanitizeQuantityInput } from "@/lib/domain/quantity-input";
 import { formatDate, formatQuantity } from "@/lib/format";
+import { inSentence, plural } from "@/lib/text/plural";
 import { usePurchase, useReceive } from "../api/queries";
 import type { PurchaseDetail, PurchaseLine } from "../api/schemas";
 import {
   completeDraft,
   EMPTY_DRAFT,
+  factorOf,
+  packagingFactor,
   remainingOf,
   toReceptionPayload,
   validateReceptionLine,
   type ReceptionDraft,
   type ReceptionLineError,
 } from "../lib/reception-draft";
-
-/** « soit 4 Carton » quand le reste est un nombre entier de conditionnements. */
-function inPackaging(line: PurchaseLine): { nb: number; nom: string } | null {
-  if (line.conditionnement === null || line.quantiteBaseParCond <= 1) return null;
-  const nb = remainingOf(line) / line.quantiteBaseParCond;
-  return Number.isInteger(nb) && nb > 0 ? { nb, nom: line.conditionnement } : null;
-}
 
 function LineCard({
   line,
@@ -45,52 +41,64 @@ function LineCard({
 }) {
   const t = useTranslations("achats.receptionEcran");
   const remaining = remainingOf(line);
-  const cond = inPackaging(line);
+  const factor = factorOf(line, draft);
+  const unit = inSentence(line.unite);
+  const cond = inSentence(line.conditionnement ?? "");
+  const noms = plural(factor > 1 ? cond : unit);
   const id = `reception-${line.id}`;
   return (
     <Card className="flex flex-col gap-3 p-4">
       <div className="min-w-0">
         <h3 className="truncate font-bold">{line.nom}</h3>
         <p className="text-sm text-muted-foreground tabular-nums">
-          {t("reste", { quantite: formatQuantity(remaining), unite: line.unite })}
-          {cond !== null
-            ? ` · ${t("resteCond", { nb: cond.nb, conditionnement: cond.nom })}`
-            : ""}
+          {factor > 1
+            ? t("resteCond", {
+                nb: formatQuantity(remaining / factor),
+                noms,
+                quantite: formatQuantity(remaining),
+                unites: plural(unit),
+              })
+            : t("reste", { quantite: formatQuantity(remaining), unite: plural(unit) })}
         </p>
       </div>
-      <div className="flex items-center gap-2">
-        <Label
-          htmlFor={`${id}-q`}
-          className="flex-1 whitespace-nowrap font-semibold max-[359px]:whitespace-normal"
-        >
-          {t("recuMaintenant")}
-          <span className="block text-xs font-normal text-muted-foreground">
-            ({line.unite})
-          </span>
-        </Label>
-        <Input
-          id={`${id}-q`}
-          inputMode="decimal"
-          placeholder="0"
-          aria-label={t("recu", { unite: line.unite })}
-          className="w-16 px-2 text-center font-semibold"
-          value={draft.quantite}
-          aria-invalid={error !== null}
-          onChange={(event) =>
-            onChange({
-              ...draft,
-              quantite: sanitizeQuantityInput(event.target.value, true),
-            })
-          }
-        />
-        <Button
-          type="button"
-          variant="ghost"
-          className="px-2 text-success"
-          onClick={() => onChange(completeDraft(line, draft))}
-        >
-          {t("complete")}
-        </Button>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`${id}-q`}>{t("recu", { noms })}</Label>
+        <div className="flex items-center gap-2">
+          <Input
+            id={`${id}-q`}
+            inputMode="decimal"
+            placeholder="0"
+            className="min-w-0 flex-1 font-semibold"
+            value={draft.quantite}
+            aria-invalid={error !== null}
+            onChange={(event) =>
+              onChange({
+                ...draft,
+                quantite: sanitizeQuantityInput(event.target.value, true),
+              })
+            }
+          />
+          <Button
+            type="button"
+            variant="outline"
+            className="shrink-0 rounded-full text-success"
+            onClick={() => onChange(completeDraft(line, draft))}
+          >
+            {t("complete")}
+          </Button>
+        </div>
+        {packagingFactor(line) > 1 ? (
+          <Button
+            type="button"
+            variant="ghost"
+            className="self-start px-0 text-sm"
+            onClick={() =>
+              onChange({ ...draft, quantite: "", enUnite: draft.enUnite !== true })
+            }
+          >
+            {t("compterEn", { noms: plural(factor > 1 ? unit : cond) })}
+          </Button>
+        ) : null}
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${id}-d`}>{t("peremption")}</Label>
