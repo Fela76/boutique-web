@@ -36,8 +36,11 @@ const values: FormValues = {
   supplierId: null,
   fournisseurLibre: "",
   notes: "",
+  paiement: "RIEN",
   paye: "",
   moyen: "ESPECES",
+  arrive: false,
+  frais: "",
 };
 
 describe("summarizeLine", () => {
@@ -146,13 +149,27 @@ describe("toPayload", () => {
 
   it("le paiement part s'il y a un montant, avec son moyen", () => {
     expect(
-      toPayload({ ...values, paye: "500 000", moyen: "ORANGE_MONEY" }, [
-        cartons("1", "10"),
-      ]),
+      toPayload(
+        { ...values, paiement: "PARTIE", paye: "500 000", moyen: "ORANGE_MONEY" },
+        [cartons("1", "10")],
+      ),
     ).toMatchObject({ paiement: { montant: 500_000, moyen: "ORANGE_MONEY" } });
     expect(toPayload({ ...values, paye: "0" }, [cartons("1", "10")])).not.toHaveProperty(
       "paiement",
     );
+  });
+
+  it("tout payé et déjà arrivé : le total part avec la réception et la péremption", () => {
+    const line = { ...cartons("2", "10"), datePeremption: "2027-03-31" };
+
+    expect(
+      toPayload({ ...values, paiement: "TOUT", arrive: true, frais: "5" }, [line]),
+    ).toMatchObject({
+      lignes: [{ datePeremption: "2027-03-31" }],
+      paiement: { montant: 20 },
+      reception: { frais: 5 },
+    });
+    expect(toPayload(values, [line]).lignes[0]).not.toHaveProperty("datePeremption");
   });
 
   it("garde les notes nettoyées et l'unité de base sans conditionnement", () => {

@@ -79,7 +79,7 @@ describe("PurchasesScreen", () => {
     expect(within(row).getByText(/Grossiste Diallo/)).toBeInTheDocument();
     expect(plain(within(row).getByText(/Reste/).textContent)).toBe("Reste 2 520 000 GNF");
     expect(within(row).getByText("Non payé")).toBeInTheDocument();
-    expect(within(row).getByText("En attente")).toBeInTheDocument();
+    expect(within(row).getByText("Pas encore arrivé")).toBeInTheDocument();
   });
 
   it("le nom libre, ou « Fournisseur non précisé » quand il n'y a rien", async () => {
@@ -88,13 +88,13 @@ describe("PurchasesScreen", () => {
     const row = (await screen.findByText(/ACH-0002/)).closest("a") as HTMLElement;
     expect(within(row).getByText(/Marché de Madina/)).toBeInTheDocument();
     expect(within(row).getByText("Payé")).toBeInTheDocument();
-    expect(within(row).getByText("Reçu")).toBeInTheDocument();
+    expect(within(row).getByText("Arrivé")).toBeInTheDocument();
     expect(within(row).queryByText(/Reste/)).not.toBeInTheDocument();
 
     const none = screen.getByText(/ACH-0003/).closest("a") as HTMLElement;
     expect(within(none).getByText(/Fournisseur non précisé/)).toBeInTheDocument();
     expect(within(none).getByText("Payé en partie")).toBeInTheDocument();
-    expect(within(none).getByText("Reçu en partie")).toBeInTheDocument();
+    expect(within(none).getByText("Arrivé en partie")).toBeInTheDocument();
   });
 
   it("interroge l'API : 20 par page, sans filtre", async () => {
@@ -132,8 +132,8 @@ describe("PurchasesScreen", () => {
     for (const name of [
       "Non payé",
       "Payé en partie",
-      "En attente",
-      "Reçu en partie",
+      "Pas encore arrivé",
+      "Arrivé en partie",
       "7 derniers jours",
     ]) {
       expect(within(dialog).getByRole("button", { name })).toBeInTheDocument();

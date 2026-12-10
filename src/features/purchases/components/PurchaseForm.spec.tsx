@@ -91,15 +91,15 @@ describe("PurchaseForm", () => {
     setup();
     await addProduct("Savon Lux");
 
-    await userEvent.selectOptions(screen.getByLabelText("Acheté en"), "k1");
-    await userEvent.type(screen.getByLabelText("Quantité"), "10");
+    await userEvent.selectOptions(screen.getByLabelText("Acheté par"), "k1");
+    await userEvent.type(screen.getByLabelText("Combien de cartons ?"), "10");
     await userEvent.type(
-      screen.getByLabelText("Prix du conditionnement (GNF)"),
+      screen.getByLabelText("Prix payé pour 1 carton (GNF)"),
       "252000",
     );
 
     expect(plain(screen.getByText(/= 240/).textContent)).toBe(
-      "= 240 pièce · 10 500 GNF / unité · 2 520 000 GNF",
+      "= 240 pièces · 10 500 GNF par pièce · total 2 520 000 GNF",
     );
     expect(
       plain(screen.getByText("Total de l'achat").nextElementSibling?.textContent ?? ""),
@@ -149,7 +149,7 @@ describe("PurchaseForm", () => {
 
   it("un conditionnement ne se compte pas en décimales", async () => {
     setup({}, true);
-    const field = screen.getByLabelText("Quantité");
+    const field = screen.getByLabelText("Combien de cartons ?");
 
     await userEvent.clear(field);
     await userEvent.type(field, "2,5");
@@ -161,39 +161,73 @@ describe("PurchaseForm", () => {
     setup();
     await addProduct("Riz en vrac");
 
-    await userEvent.type(screen.getByLabelText("Quantité"), "42,5");
+    await userEvent.type(screen.getByLabelText("Combien de kg ?"), "42,5");
 
-    expect(screen.getByLabelText("Quantité")).toHaveValue("42,5");
+    expect(screen.getByLabelText("Combien de kg ?")).toHaveValue("42,5");
   });
 
   it("avertit sans bloquer quand l'achat n'est pas soldé et n'a pas de fiche fournisseur (RG-23)", async () => {
     const { calls } = setup({}, true);
 
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Sans fiche fournisseur, le reste dû ne pourra pas être suivi.",
+      "Sans fiche fournisseur, le reste à payer ne pourra pas être suivi.",
     );
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer l'achat" }));
 
     await waitFor(() => expect(posts(calls)).toHaveLength(1));
   });
 
-  it("tout payé : plus d'avertissement ; le moyen de paiement apparaît dès qu'il y a un montant", async () => {
+  it("tout payé : plus d'avertissement ; le moyen de paiement apparaît", async () => {
     setup({}, true);
     expect(
-      screen.queryByRole("radiogroup", { name: "Moyen de paiement" }),
+      screen.queryByRole("radiogroup", { name: "Payé comment ?" }),
     ).not.toBeInTheDocument();
 
-    await userEvent.type(screen.getByLabelText("Payé maintenant (GNF)"), "2520000");
+    await userEvent.click(screen.getByRole("radio", { name: "Tout" }));
 
     expect(
-      screen.getByRole("radiogroup", { name: "Moyen de paiement" }),
+      screen.getByRole("radiogroup", { name: "Payé comment ?" }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Sans fiche fournisseur/)).not.toBeInTheDocument();
   });
 
-  it("envoie le paiement initial avec son moyen", async () => {
+  it("achat direct : arrivé et payé par défaut, tout part en une fois", async () => {
+    const { calls } = setup();
+    await addProduct("Savon Lux");
+    await userEvent.type(screen.getByLabelText("Combien de pièces ?"), "10");
+    await userEvent.type(screen.getByLabelText("Prix payé pour 1 pièce (GNF)"), "1000");
+    await userEvent.type(
+      screen.getByLabelText("Date de péremption (facultatif)"),
+      "2027-03-31",
+    );
+    await userEvent.type(screen.getByLabelText("Transport et frais (GNF)"), "500");
+
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer l'achat" }));
+
+    await waitFor(() => expect(posts(calls)).toHaveLength(1));
+    expect(posts(calls)[0]).toMatchObject({
+      body: {
+        lignes: [{ productId: "p1", datePeremption: "2027-03-31" }],
+        paiement: { montant: 10_000, moyen: "ESPECES" },
+        reception: { frais: 500 },
+      },
+    });
+  });
+
+  it("une commande (À commander) : ni arrivée ni payée tant qu'on ne le dit pas", async () => {
     const { calls } = setup({}, true);
-    await userEvent.type(screen.getByLabelText("Payé maintenant (GNF)"), "500000");
+
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer l'achat" }));
+
+    await waitFor(() => expect(posts(calls)).toHaveLength(1));
+    expect(posts(calls)[0]).not.toHaveProperty("body.paiement");
+    expect(posts(calls)[0]).not.toHaveProperty("body.reception");
+  });
+
+  it("envoie le paiement partiel avec son moyen", async () => {
+    const { calls } = setup({}, true);
+    await userEvent.click(screen.getByRole("radio", { name: "Une partie" }));
+    await userEvent.type(screen.getByLabelText("Montant payé (GNF)"), "500000");
     await userEvent.click(screen.getByRole("radio", { name: "Orange Money" }));
 
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer l'achat" }));
@@ -206,7 +240,8 @@ describe("PurchaseForm", () => {
 
   it("payer plus que le total est refusé avant l'envoi", async () => {
     const { calls } = setup({}, true);
-    await userEvent.type(screen.getByLabelText("Payé maintenant (GNF)"), "3000000");
+    await userEvent.click(screen.getByRole("radio", { name: "Une partie" }));
+    await userEvent.type(screen.getByLabelText("Montant payé (GNF)"), "3000000");
 
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer l'achat" }));
 
@@ -216,16 +251,18 @@ describe("PurchaseForm", () => {
 
   it("choisit un fournisseur : le nom libre disparaît, la fiche part avec l'achat", async () => {
     const { calls } = setup({}, true);
-    expect(screen.getByLabelText("Ou un nom libre")).toBeInTheDocument();
+    expect(screen.getByLabelText("Ou écrivez un nom")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: /Fournisseur/ }));
-    const dialog = await screen.findByRole("dialog", { name: "Fournisseur" });
+    await userEvent.click(screen.getByRole("button", { name: /Chez qui/ }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Chez qui avez-vous acheté ?",
+    });
     await userEvent.click(
       await within(dialog).findByRole("button", { name: "Grossiste Diallo" }),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 
-    expect(screen.queryByLabelText("Ou un nom libre")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Ou écrivez un nom")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer l'achat" }));
     await waitFor(() => expect(posts(calls)).toHaveLength(1));
     expect(posts(calls)[0]).toMatchObject({ body: { supplierId: "s1" } });
@@ -233,7 +270,7 @@ describe("PurchaseForm", () => {
 
   it("un nom libre part avec l'achat", async () => {
     const { calls } = setup({}, true);
-    await userEvent.type(screen.getByLabelText("Ou un nom libre"), "Marché de Madina");
+    await userEvent.type(screen.getByLabelText("Ou écrivez un nom"), "Marché de Madina");
 
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer l'achat" }));
 

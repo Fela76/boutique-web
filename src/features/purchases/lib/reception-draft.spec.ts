@@ -70,7 +70,11 @@ describe("validateReceptionLine", () => {
 });
 
 describe("toReceptionPayload", () => {
-  const lines = [{ id: "i1" }, { id: "i2" }, { id: "i3" }];
+  const lines = ["i1", "i2", "i3"].map((id) => ({
+    id,
+    quantite: 200,
+    quantiteRecue: 0,
+  }));
 
   it("ne garde que les lignes remplies, avec leur péremption", () => {
     expect(
@@ -101,5 +105,39 @@ describe("toReceptionPayload", () => {
         i1: { quantite: "1", datePeremption: "" },
       }),
     ).not.toHaveProperty("frais");
+  });
+});
+
+describe("compter en cartons", () => {
+  const cartons = {
+    id: "i1",
+    quantite: 240,
+    quantiteRecue: 144,
+    conditionnement: "Carton",
+    quantiteBaseParCond: 24,
+  };
+
+  it("4 cartons restants : « tout » écrit 4, et 96 pièces partent", () => {
+    const draft = completeDraft(cartons, EMPTY_DRAFT);
+    expect(draft.quantite).toBe("4");
+    expect(
+      toReceptionPayload({ date: "", frais: "" }, [cartons], { i1: draft }).lignes,
+    ).toEqual([{ purchaseItemId: "i1", quantite: 96 }]);
+  });
+
+  it("5 cartons dépassent, un demi-carton se compte à l'unité", () => {
+    expect(validateReceptionLine(cartons, { ...EMPTY_DRAFT, quantite: "5" }, false)).toBe(
+      "depasse",
+    );
+    expect(
+      validateReceptionLine(cartons, { ...EMPTY_DRAFT, quantite: "1,5" }, false),
+    ).toBe("quantite");
+    expect(
+      validateReceptionLine(
+        cartons,
+        { ...EMPTY_DRAFT, quantite: "12", enUnite: true },
+        false,
+      ),
+    ).toBeNull();
   });
 });

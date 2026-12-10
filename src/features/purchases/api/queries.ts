@@ -72,6 +72,9 @@ export function useCreatePurchase(): UseMutationResult<
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: keys.purchases.all }),
         queryClient.invalidateQueries({ queryKey: keys.suppliers.all }),
+        // Marchandise reçue ou fournisseur retenu : le stock et les fiches changent.
+        queryClient.invalidateQueries({ queryKey: keys.stock.all }),
+        queryClient.invalidateQueries({ queryKey: keys.products.all }),
       ]);
     },
   });

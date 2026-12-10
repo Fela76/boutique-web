@@ -157,7 +157,7 @@ describe("ProductDetailScreen", () => {
   it("l'admin voit le prix d'achat, le coût de revient et la marge", async () => {
     setup(savon);
 
-    const section = (await screen.findByText("Coût de revient")).closest(
+    const section = (await screen.findByText("Coût réel (transport compris)")).closest(
       "dl",
     ) as HTMLElement;
     expect(within(section).getByText("1 800 GNF")).toBeInTheDocument();
@@ -182,7 +182,7 @@ describe("ProductDetailScreen", () => {
     setup(withoutCosts(savon));
 
     await screen.findByRole("heading", { name: "Savon Lux 125 g" });
-    expect(screen.queryByText("Coût de revient")).not.toBeInTheDocument();
+    expect(screen.queryByText("Coût réel (transport compris)")).not.toBeInTheDocument();
     expect(screen.queryByText("Prix d'achat")).not.toBeInTheDocument();
     expect(screen.queryByText("Marge")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Modifier" })).not.toBeInTheDocument();
@@ -194,7 +194,7 @@ describe("ProductDetailScreen", () => {
     expect(await screen.findByText("Produit désactivé")).toBeInTheDocument();
     expect(screen.getByText(/Sans catégorie/)).toBeInTheDocument();
     expect(screen.getByText("Épuisé")).toBeInTheDocument();
-    expect(screen.queryByText(/Conditionnements/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Vente en gros/)).not.toBeInTheDocument();
   });
 
   it("produit introuvable : message clair", async () => {

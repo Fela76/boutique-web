@@ -15,20 +15,40 @@ export function remainingOf(
 
 /** Une ligne de la réception en cours de saisie : tout est du texte. */
 export interface ReceptionDraft {
-  /** Quantité reçue maintenant, en unité de base. */
+  /** Quantité reçue maintenant : en cartons (comme à l’achat) ou en unités, voir `factorOf`. */
   quantite: string;
+  /** Le commerçant préfère compter à l’unité (carton ouvert, abîmé…). */
+  enUnite?: boolean;
   /** AAAA-MM-JJ, facultatif. */
   datePeremption: string;
 }
 
 export const EMPTY_DRAFT: ReceptionDraft = { quantite: "", datePeremption: "" };
 
-/** « Ligne complète » : tout ce qui reste, en un geste. */
+type CountedLine = Pick<PurchaseLine, "quantite" | "quantiteRecue"> &
+  Partial<Pick<PurchaseLine, "conditionnement" | "quantiteBaseParCond">>;
+
+/** Unités par carton quand le reste est un nombre entier de cartons ; sinon 1. */
+export function packagingFactor(line: CountedLine): number {
+  const per = line.quantiteBaseParCond ?? 1;
+  if (line.conditionnement === null || line.conditionnement === undefined || per <= 1) {
+    return 1;
+  }
+  return Number.isInteger(remainingOf(line) / per) ? per : 1;
+}
+
+/** Combien vaut « 1 » tapé dans cette ligne, en unité de base. */
+export function factorOf(line: CountedLine, draft: ReceptionDraft | undefined): number {
+  return draft?.enUnite === true ? 1 : packagingFactor(line);
+}
+
+/** « Tout est arrivé » : tout ce qui reste, en un geste. */
 export function completeDraft(
-  line: Pick<PurchaseLine, "quantite" | "quantiteRecue">,
+  line: CountedLine,
   current: ReceptionDraft,
 ): ReceptionDraft {
-  return { ...current, quantite: String(remainingOf(line)).replace(".", ",") };
+  const count = remainingOf(line) / factorOf(line, current);
+  return { ...current, quantite: String(count).replace(".", ",") };
 }
 
 /** Le code de l'erreur est aussi la clé du texte : `achats.reception.erreurs.<code>`. */
@@ -36,15 +56,16 @@ export type ReceptionLineError = "quantite" | "depasse";
 
 /** Une ligne vide n'est pas reçue cette fois-ci ; une ligne remplie doit rester dans ce qui reste. */
 export function validateReceptionLine(
-  line: Pick<PurchaseLine, "quantite" | "quantiteRecue" | "nbConditionnements">,
+  line: CountedLine,
   draft: ReceptionDraft,
   decimale: boolean,
 ): ReceptionLineError | null {
   if (draft.quantite.trim() === "") return null;
   const value = parseQuantityInput(draft.quantite);
   if (value === null || value <= 0) return "quantite";
-  if (!decimale && !Number.isInteger(value)) return "quantite";
-  return Math.round(value * 1000) > Math.round(remainingOf(line) * 1000)
+  const factor = factorOf(line, draft);
+  if ((!decimale || factor > 1) && !Number.isInteger(value)) return "quantite";
+  return Math.round(value * factor * 1000) > Math.round(remainingOf(line) * 1000)
     ? "depasse"
     : null;
 }
@@ -65,7 +86,7 @@ export interface ReceptionPayload {
 /** Les lignes remplies seulement : on ne reçoit que ce qui est arrivé. */
 export function toReceptionPayload(
   values: ReceptionValues,
-  lines: readonly { id: string }[],
+  lines: readonly (CountedLine & { id: string })[],
   drafts: Readonly<Record<string, ReceptionDraft>>,
 ): ReceptionPayload {
   const frais = Number(values.frais.replace(/\s/g, ""));
@@ -79,7 +100,7 @@ export function toReceptionPayload(
       return [
         {
           purchaseItemId: line.id,
-          quantite,
+          quantite: quantite * factorOf(line, draft),
           ...(draft.datePeremption !== ""
             ? { datePeremption: draft.datePeremption }
             : {}),

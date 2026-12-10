@@ -74,22 +74,22 @@ describe("PurchaseFormScreen — préremplissage depuis « À commander »", () 
     expect(await screen.findByRole("heading", { name: "Savon Lux" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Riz en vrac" })).toBeInTheDocument();
     const [cartonSelect, riceSelect] = screen.getAllByLabelText(
-      "Acheté en",
+      "Acheté par",
     ) as HTMLSelectElement[];
     expect(cartonSelect?.value).toBe("k1");
     expect(riceSelect?.value).toBe("");
-    const quantities = screen.getAllByLabelText("Quantité") as HTMLInputElement[];
+    const quantities = screen.getAllByLabelText(/Combien de /) as HTMLInputElement[];
     expect(quantities.map((q) => q.value)).toEqual(["2", "20"]);
     // 2 000 le carton de 24 → 48 000 ; riz : prix d'achat 500 à l'unité.
-    expect(screen.getByLabelText("Prix du conditionnement (GNF)")).toHaveValue("48000");
-    expect(screen.getByLabelText("Prix de l'unité (GNF)")).toHaveValue("500");
+    expect(screen.getByLabelText("Prix payé pour 1 carton (GNF)")).toHaveValue("48000");
+    expect(screen.getByLabelText("Prix payé pour 1 kg (GNF)")).toHaveValue("500");
   });
 
   it("le fournisseur du groupe est déjà choisi", async () => {
     setup("?fournisseur=s1&l=p1~k1~2");
 
     await screen.findByRole("heading", { name: "Savon Lux" });
-    expect(screen.queryByLabelText("Ou un nom libre")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Ou écrivez un nom")).not.toBeInTheDocument();
   });
 
   it("sans paramètre : un formulaire vide, sans chargement", async () => {
