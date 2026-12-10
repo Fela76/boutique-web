@@ -9,16 +9,19 @@ import { PaymentSheet } from "@/components/shared/PaymentSheet";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { isApiError } from "@/lib/api/errors";
 import { formatDate, formatGNF, formatQuantity } from "@/lib/format";
+import { inSentence, plural } from "@/lib/text/plural";
 import { usePayPurchase, usePurchase } from "../api/queries";
 import type { PurchaseDetail, PurchaseLine } from "../api/schemas";
 import { RECEPTION_TONES, supplierLabel } from "./PurchaseRow";
 
 /** « 8 casiers × 93 600 · 1 casier = 24 pcs » : ce qui a été saisi, et ce que ça fait en unités. */
 function entered(line: PurchaseLine, unitPrice: string): string {
+  const named = (count: number, name: string): string =>
+    `${formatQuantity(count)} ${count > 1 ? plural(inSentence(name)) : inSentence(name)}`;
   if (line.conditionnement === null) {
-    return `${formatQuantity(line.nbConditionnements)} ${line.unite} × ${unitPrice}`;
+    return `${named(line.nbConditionnements, line.unite)} × ${unitPrice}`;
   }
-  return `${formatQuantity(line.nbConditionnements)} ${line.conditionnement} × ${unitPrice} · 1 ${line.conditionnement} = ${formatQuantity(line.quantiteBaseParCond)} ${line.unite}`;
+  return `${named(line.nbConditionnements, line.conditionnement)} × ${unitPrice} · 1 ${inSentence(line.conditionnement)} = ${named(line.quantiteBaseParCond, line.unite)}`;
 }
 
 function Line({ line }: { line: PurchaseLine }) {

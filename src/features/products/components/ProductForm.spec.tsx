@@ -154,7 +154,7 @@ describe("ProductForm — création", () => {
     renderWithProviders(<ProductForm />);
     await fillRequired();
     await userEvent.click(
-      screen.getByRole("button", { name: "Ajouter un carton, sac ou paquet" }),
+      screen.getByRole("button", { name: "Ajouter un carton ou sac" }),
     );
     await userEvent.type(screen.getByLabelText("Nom (carton, sac, paquet…)"), "Carton");
     await userEvent.type(screen.getByLabelText(/Combien de pièces dans 1 /), "24");
@@ -202,7 +202,7 @@ describe("ProductForm — création", () => {
     renderWithProviders(<ProductForm />);
     await fillRequired();
     await userEvent.click(
-      screen.getByRole("button", { name: "Ajouter un carton, sac ou paquet" }),
+      screen.getByRole("button", { name: "Ajouter un carton ou sac" }),
     );
     await userEvent.type(screen.getByLabelText("Nom (carton, sac, paquet…)"), "Carton");
     await userEvent.type(screen.getByLabelText(/Combien de pièces dans 1 /), "1");
@@ -310,7 +310,7 @@ describe("ProductForm — création", () => {
     renderWithProviders(<ProductForm />);
     await fillRequired();
     await userEvent.click(
-      screen.getByRole("button", { name: "Ajouter un carton, sac ou paquet" }),
+      screen.getByRole("button", { name: "Ajouter un carton ou sac" }),
     );
     await userEvent.type(screen.getByLabelText("Nom (carton, sac, paquet…)"), "Carton");
     await userEvent.type(screen.getByLabelText(/Combien de pièces dans 1 /), "24");
@@ -333,7 +333,7 @@ describe("ProductForm — création", () => {
     renderWithProviders(<ProductForm />);
     await fillRequired();
     await userEvent.click(
-      screen.getByRole("button", { name: "Ajouter un carton, sac ou paquet" }),
+      screen.getByRole("button", { name: "Ajouter un carton ou sac" }),
     );
     await userEvent.type(screen.getByLabelText("Nom (carton, sac, paquet…)"), "Carton");
     await userEvent.type(screen.getByLabelText(/Combien de pièces dans 1 /), "24");

@@ -586,7 +586,7 @@
     "conditionnements": {
       "titre": "Vente en carton, sac ou paquet",
       "aide": "Seulement si vous vendez aussi en gros. Exemple : 1 carton = 24 pièces.",
-      "ajouter": "Ajouter un carton, sac ou paquet",
+      "ajouter": "Ajouter un carton ou sac",
       "retirer": "Retirer {nom}",
       "nom": "Nom (carton, sac, paquet…)",
       "quantite": "Combien de {unites} dans 1 {nom} ?",
