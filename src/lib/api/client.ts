@@ -1,5 +1,6 @@
 import * as z from "zod";
-import { ApiError } from "./errors";
+import { keepRead, readKey, recallRead, setServedAt } from "@/lib/offline/read-cache";
+import { ApiError, isOfflineError } from "./errors";
 
 /**
  * Client HTTP unique du navigateur (règle SmartSMS : aucun `fetch` dispersé
@@ -44,7 +45,23 @@ function buildUrl(path: string, query?: Query): string {
   return `/api${path}${search === "" ? "" : `?${search}`}`;
 }
 
+/** Une lecture passe par la copie de l'appareil quand le serveur est injoignable. */
 async function send(method: Method, path: string, body?: unknown, query?: Query) {
+  const key = method === "GET" ? readKey(buildUrl(path, query)) : null;
+  if (key === null) return request(method, path, body, query);
+  try {
+    const payload = await request(method, path, body, query);
+    setServedAt(null);
+    void keepRead(key, payload);
+    return payload;
+  } catch (error) {
+    const copy = isOfflineError(error) ? await recallRead(key) : null;
+    if (copy === null) throw error;
+    return copy.payload;
+  }
+}
+
+async function request(method: Method, path: string, body?: unknown, query?: Query) {
   let response: Response;
   try {
     // Un fichier part en multipart : le navigateur pose lui-même l'en-tête et sa « boundary ».
@@ -81,6 +98,16 @@ function parseData<T>(payload: unknown, schema: z.ZodType<T>): T {
 }
 
 export const api = {
+  /** Lit une adresse seulement pour la garder sur l'appareil ; un échec est sans conséquence. */
+  async prefetch(path: string, query?: Query): Promise<void> {
+    const key = readKey(buildUrl(path, query));
+    if (key === null) return;
+    try {
+      await keepRead(key, await request("GET", path, undefined, query));
+    } catch {
+      // Réseau coupé ou accès refusé : la copie précédente reste.
+    }
+  },
   async get<T>(path: string, schema: z.ZodType<T>, query?: Query): Promise<T> {
     return parseData(await send("GET", path, undefined, query), schema);
   },

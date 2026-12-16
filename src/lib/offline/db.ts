@@ -132,6 +132,13 @@ export interface OutboxOperation {
   seq?: number;
 }
 
+/** La réponse d'une lecture de l'API, gardée pour l'afficher sans réseau (`read-cache.ts`). */
+export interface KeptRead {
+  key: string;
+  payload: unknown;
+  savedAt: number;
+}
+
 export interface MetaEntry {
   key: string;
   value: string;
@@ -147,6 +154,7 @@ export class BoutiqueDb extends Dexie {
   sales!: EntityTable<LocalSale, "id">;
   outbox!: EntityTable<OutboxOperation, "seq">;
   meta!: EntityTable<MetaEntry, "key">;
+  reads!: EntityTable<KeptRead, "key">;
 
   constructor(name = "boutique") {
     super(name);
@@ -163,6 +171,7 @@ export class BoutiqueDb extends Dexie {
     });
     // Ajout des ventes locales : aucun appareil ne perd sa file d'attente.
     this.version(2).stores({ sales: "id, occurredAt" });
+    this.version(3).stores({ reads: "key, savedAt" });
   }
 }
 

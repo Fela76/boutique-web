@@ -8,10 +8,12 @@ import { ScanSheet } from "@/features/products/components/ScanSheet";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";
 import { useSidebarCollapsed } from "@/lib/layout/use-sidebar-collapsed";
+import { useReadWarmup } from "@/lib/offline/read-warmup";
 import { useOfflineWarmup } from "@/lib/offline/use-offline-warmup";
 import { useSyncRuntime } from "@/lib/offline/use-sync-runtime";
 import { cn } from "@/lib/utils";
 import { BottomBar } from "./BottomBar";
+import { OfflineCopyNotice } from "./OfflineCopyNotice";
 import { Sidebar } from "./Sidebar";
 import { SideRail } from "./SideRail";
 import { TopBar } from "./TopBar";
@@ -37,6 +39,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   useSyncRuntime(user !== undefined && !user.mustChangePassword);
   // Toutes les pages sont gardées sur l'appareil, pour s'ouvrir sans réseau.
   useOfflineWarmup(user !== undefined && !user.mustChangePassword);
+
+  // Les données des écrans de gestion aussi, pour les lire sans réseau.
+  useReadWarmup(user);
 
   // Mot de passe provisoire : tout le reste est bloqué par l'API.
   useEffect(() => {
@@ -97,6 +102,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             wide && "md:max-w-none xl:max-w-none",
           )}
         >
+          <OfflineCopyNotice pathname={pathname} />
           {children}
         </main>
       </div>
