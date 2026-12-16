@@ -58,12 +58,20 @@ export async function keepRead(key: string, payload: unknown): Promise<void> {
   }
 }
 
-/** La dernière réponse gardée pour cette clé, ou `null`. Signale à l'écran qu'il montre une copie. */
+/** L'heure de la copie la plus récente, ou `null` si rien n'est gardé. */
+export async function lastKeptAt(): Promise<number | null> {
+  try {
+    return (await getDb().reads.orderBy("savedAt").last())?.savedAt ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** La dernière réponse gardée pour cette clé, ou `null`. */
 export async function recallRead(key: string): Promise<{ payload: unknown } | null> {
   try {
     const entry = await getDb().reads.get(key);
     if (entry === undefined) return null;
-    setServedAt(entry.savedAt);
     return { payload: entry.payload };
   } catch {
     return null;
@@ -71,7 +79,6 @@ export async function recallRead(key: string): Promise<{ payload: unknown } | nu
 }
 
 export async function clearReads(): Promise<void> {
-  setServedAt(null);
   await getDb().reads.clear();
 }
 
@@ -81,25 +88,4 @@ export async function claimReads(owner: string): Promise<void> {
   if ((await db.meta.get("reads.owner"))?.value === owner) return;
   await clearReads();
   await db.meta.put({ key: "reads.owner", value: owner });
-}
-
-let servedAt: number | null = null;
-const listeners = new Set<() => void>();
-
-/** Date de la copie montrée en ce moment ; `null` quand les données viennent du serveur. */
-export function getServedAt(): number | null {
-  return servedAt;
-}
-
-export function setServedAt(value: number | null): void {
-  if (value === servedAt) return;
-  servedAt = value;
-  for (const listener of listeners) listener();
-}
-
-export function subscribeServedAt(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
 }

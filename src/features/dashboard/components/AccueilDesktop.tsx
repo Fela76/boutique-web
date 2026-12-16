@@ -15,7 +15,6 @@ import { formatGNF } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { DayDashboard } from "../lib/offline-dashboard";
 import { DayLists } from "./DayLists";
-import { OfflineFigures } from "./OfflineFigures";
 
 const ACTION =
   "press flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold";
@@ -68,10 +67,6 @@ export function AccueilDesktop({
           </Link>
         </div>
       </header>
-
-      {data?.horsLigne !== undefined ? (
-        <OfflineFigures receivedAt={data.horsLigne.recuA} className="-mt-2" />
-      ) : null}
 
       {failed ? (
         <p role="alert" className="font-semibold text-destructive">

@@ -415,15 +415,13 @@ describe("ProductsScreen — scan et copie de l'appareil", () => {
     );
   });
 
-  it("hors ligne, la liste vient de la copie de l'appareil, avec un avis daté", async () => {
+  it("hors ligne, la liste vient de la copie de l'appareil, sans bandeau", async () => {
     await goOffline();
     render();
 
     expect(await screen.findByText("Produit 1")).toBeInTheDocument();
     expect(screen.getByText("Produit 3")).toBeInTheDocument();
-    expect(
-      screen.getByText(/Pas de connexion : les produits viennent de la copie/),
-    ).toHaveTextContent("01/12/2026");
+    expect(screen.queryByText(/Pas de connexion/)).not.toBeInTheDocument();
     // Le stock vient de la copie : l'état aussi.
     expect(screen.getByText("Épuisé")).toBeInTheDocument();
   });
