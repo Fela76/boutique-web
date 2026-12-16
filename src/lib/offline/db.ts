@@ -108,6 +108,7 @@ export type OperationType =
   | "expense.create"
   | "purchase.create"
   | "purchase.receive"
+  | "purchase.payment"
   | "supplier.payment";
 
 /**
@@ -125,6 +126,8 @@ export interface OutboxOperation {
   deviceId: string;
   occurredAt: string;
   payload: unknown;
+  /** Pour l'affichage en attendant l'envoi ; ne part jamais au serveur. */
+  local?: unknown;
   status: OperationStatus;
   attempts: number;
   lastError: string | null;

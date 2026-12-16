@@ -1,6 +1,7 @@
 import * as z from "zod";
 import { answerFromCopies } from "@/lib/offline/directories";
 import { withPending } from "@/lib/offline/pending-overlay";
+import { answerFromPending } from "@/lib/offline/pending-stock";
 import { keepRead, readKey, recallRead } from "@/lib/offline/read-cache";
 import { ApiError } from "./errors";
 import { serverOrCopy } from "./slow-network";
@@ -72,7 +73,8 @@ async function send(
       void keepRead(key, payload);
       return { payload };
     },
-    async () => (await recallRead(key)) ?? answerFromCopies(key),
+    async () =>
+      (await answerFromPending(key)) ?? (await recallRead(key)) ?? answerFromCopies(key),
   );
   return withPending(key, answer.payload);
 }

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { FormError } from "@/components/shared/FormError";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
+import { PendingMark } from "@/components/shared/PendingMark";
 import { PaymentSheet } from "@/components/shared/PaymentSheet";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -34,9 +35,9 @@ function paymentMessage(
 ): string {
   if (isApiError(failure) && failure.code === "PAYMENT_EXCEEDS_DEBT") {
     const left = failure.details?.resteDu;
-    return t("erreurs.depasse", {
-      reste: typeof left === "number" ? formatGNF(left) : "",
-    });
+    // Refus venu de la synchronisation : le serveur donne le montant dans sa phrase.
+    if (typeof left !== "number") return failure.message;
+    return t("erreurs.depasse", { reste: formatGNF(left) });
   }
   return t("erreurs.generale");
 }
@@ -154,6 +155,7 @@ function Fiche({ supplier }: { supplier: Supplier }) {
               {formatGNF(supplier.dette)}
             </p>
           </div>
+          {supplier.enAttente === true ? <PendingMark /> : null}
           {paid !== null ? (
             <p
               role="status"
@@ -205,15 +207,9 @@ function Fiche({ supplier }: { supplier: Supplier }) {
           pay.mutate(
             { montant, moyen },
             {
-              onSuccess: (result) => {
+              onSuccess: () => {
                 setPayOpen(false);
-                setPaid(
-                  tPay("enregistre", {
-                    achats: result.repartition.filter(
-                      (share) => share.purchaseId !== null,
-                    ).length,
-                  }),
-                );
+                setPaid(tPay("enregistre", { achats: 0 }));
               },
               onError: (failure) => setPayError(paymentMessage(failure, tPay)),
             },

@@ -105,10 +105,11 @@ describe("ExitScreen", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer la sortie" }));
 
-    await waitFor(() =>
-      expect(push).toHaveBeenCalledWith("/stock/mouvements/fiche?id=m9"),
-    );
-    expect(exitCalls(calls)[0]?.body).toEqual({
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    // L'identifiant de la sortie est créé sur l'appareil, et c'est son mouvement qui s'ouvre.
+    const { id, ...sent } = exitCalls(calls)[0]?.body as { id: string };
+    expect(push).toHaveBeenCalledWith(`/stock/mouvements/fiche?id=${id}`);
+    expect(sent).toEqual({
       productId: "p1",
       quantite: 3,
       motif: "PRODUIT_ENDOMMAGE",

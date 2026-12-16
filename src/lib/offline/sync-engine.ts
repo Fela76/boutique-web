@@ -3,6 +3,7 @@ import { api } from "@/lib/api/client";
 import { isOfflineError } from "@/lib/api/errors";
 import { getDb, type BoutiqueDb, type OutboxOperation } from "./db";
 import { resetCatalogIndex } from "./local-catalog";
+import { stockDeltas } from "./stock-effects";
 import { markDone, markFailed, markRejected, nextBatch, resetSending } from "./outbox";
 import {
   pullSchema,
@@ -167,6 +168,10 @@ const round3 = (value: number): number => Math.round(value * 1000) / 1000;
 /** Écrit une page reçue du serveur, en une seule transaction. */
 async function applyPull(db: BoutiqueDb, page: Pull, now: Date): Promise<void> {
   const pending = await pendingSaleQuantities(db);
+  // Sorties et réceptions faites ici et pas encore reçues par le serveur.
+  for (const [productId, delta] of stockDeltas(await db.outbox.toArray())) {
+    pending.set(productId, (pending.get(productId) ?? 0) - delta);
+  }
   await db.transaction(
     "rw",
     [

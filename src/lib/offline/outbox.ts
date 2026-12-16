@@ -9,8 +9,11 @@ import type { BoutiqueDb, OperationType, OutboxOperation } from "./db";
  * jamais appliquer deux fois la même opération.
  */
 export interface NewOperation {
+  /** Donné quand l'opération a déjà été tentée en direct : elle repart avec le même numéro. */
+  opId?: string;
   type: OperationType;
   entityId: string;
+  local?: unknown;
   userId: string;
   deviceId: string;
   payload: unknown;
@@ -18,7 +21,7 @@ export interface NewOperation {
 }
 
 export async function enqueue(db: BoutiqueDb, op: NewOperation): Promise<string> {
-  const opId = crypto.randomUUID();
+  const opId = op.opId ?? crypto.randomUUID();
   await db.outbox.add({
     opId,
     type: op.type,
@@ -26,6 +29,7 @@ export async function enqueue(db: BoutiqueDb, op: NewOperation): Promise<string>
     userId: op.userId,
     deviceId: op.deviceId,
     payload: op.payload,
+    ...(op.local === undefined ? {} : { local: op.local }),
     occurredAt: op.occurredAt ?? new Date().toISOString(),
     status: "pending",
     attempts: 0,

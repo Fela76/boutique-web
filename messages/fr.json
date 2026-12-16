@@ -267,6 +267,7 @@
       "expense_create": "Dépense",
       "purchase_create": "Achat",
       "purchase_receive": "Réception",
+      "purchase_payment": "Paiement d'un achat",
       "supplier_payment": "Paiement fournisseur"
     },
     "deconnexionBloquee": "Des opérations attendent d'être envoyées : la déconnexion est impossible tant qu'elles ne sont pas parties. Connectez-vous à Internet puis réessayez.",
@@ -1268,6 +1269,7 @@
       "30j": "30 derniers jours"
     },
     "detail": {
+      "nouvelAchat": "Nouvel achat",
       "titre": "Détail de l'achat",
       "chargement": "Chargement…",
       "introuvable": "Cet achat n'existe pas.",

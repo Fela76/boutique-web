@@ -84,10 +84,13 @@ export function ExitScreen() {
     setError(null);
     exit.mutate(
       {
-        productId: product.id,
-        quantite: amount,
-        motif: reason,
-        ...(note !== "" ? { precision: note } : {}),
+        product,
+        payload: {
+          productId: product.id,
+          quantite: amount,
+          motif: reason,
+          ...(note !== "" ? { precision: note } : {}),
+        },
       },
       {
         onSuccess: (movement) => router.push(movementHref(movement.id)),

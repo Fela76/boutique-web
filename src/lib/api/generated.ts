@@ -1803,6 +1803,11 @@ export interface components {
             motif: string;
         };
         CreateExitDto: {
+            /**
+             * Format: uuid
+             * @description Identifiant du mouvement créé sur l’appareil : la même sortie envoyée deux fois ne compte qu’une fois.
+             */
+            id?: string;
             /** Format: uuid */
             productId: string;
             /**
@@ -2069,6 +2074,11 @@ export interface components {
             createdAt: string;
         };
         PurchaseLineInputDto: {
+            /**
+             * Format: uuid
+             * @description Identifiant de la ligne créé sur l’appareil : la marchandise peut être reçue avant que l’achat soit envoyé.
+             */
+            id?: string;
             /** Format: uuid */
             productId: string;
             /**
@@ -2110,6 +2120,11 @@ export interface components {
             frais: number;
         };
         CreatePurchaseDto: {
+            /**
+             * Format: uuid
+             * @description Identifiant créé sur l’appareil : le même achat envoyé deux fois n’est créé qu’une fois.
+             */
+            id?: string;
             /**
              * @description Date de l’achat ; défaut : aujourd’hui.
              * @example 2026-12-02
@@ -2940,7 +2955,7 @@ export interface components {
              */
             opId: string;
             /** @enum {string} */
-            type: "sale.create" | "sale.cancel" | "customer.create" | "customer.payment" | "product.create" | "product.update" | "stock.correction" | "stock.exit" | "expense.create" | "purchase.create" | "purchase.receive" | "supplier.payment";
+            type: "sale.create" | "sale.cancel" | "customer.create" | "customer.payment" | "product.create" | "product.update" | "stock.correction" | "stock.exit" | "expense.create" | "purchase.create" | "purchase.receive" | "purchase.payment" | "supplier.payment";
             /**
              * Format: uuid
              * @description L’objet concerné : la vente, le client, le produit…

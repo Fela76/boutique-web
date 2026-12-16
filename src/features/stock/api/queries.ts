@@ -11,6 +11,15 @@ import {
   type UseQueryResult,
 } from "@tanstack/react-query";
 import { api, type Page } from "@/lib/api/client";
+import { isOfflineError } from "@/lib/api/errors";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
+import {
+  fromServerOrDevice,
+  localChoice,
+  localChoices,
+} from "@/lib/offline/local-products";
+import { queueOperation } from "@/lib/offline/send-or-queue";
+import { localExit } from "../lib/local-exit";
 import { keys } from "@/lib/api/query-keys";
 import type { MovementsApiQuery } from "../lib/movements-query";
 import type { StockApiQuery } from "../lib/stock-list-query";
@@ -92,17 +101,21 @@ export function useProductChoices(search: string): UseQueryResult<ProductChoice[
   const text = search.trim();
   return useQuery({
     queryKey: keys.stock.products({ search: text }),
-    queryFn: async () =>
-      (
-        await api.getPage("/products", productChoiceSchema, {
-          actif: true,
-          sortBy: "nom",
-          sortOrder: "asc",
-          page: 1,
-          limit: PAGE_SIZE,
-          ...(text.length >= 2 ? { search: text } : {}),
-        })
-      ).items,
+    queryFn: () =>
+      fromServerOrDevice<ProductChoice[]>(
+        async () =>
+          (
+            await api.getPage("/products", productChoiceSchema, {
+              actif: true,
+              sortBy: "nom",
+              sortOrder: "asc",
+              page: 1,
+              limit: PAGE_SIZE,
+              ...(text.length >= 2 ? { search: text } : {}),
+            })
+          ).items,
+        () => localChoices(text, PAGE_SIZE),
+      ),
   });
 }
 
@@ -110,17 +123,47 @@ export function useProductChoices(search: string): UseQueryResult<ProductChoice[
 export function useProductChoice(id: string | null): UseQueryResult<ProductChoice> {
   return useQuery({
     queryKey: keys.stock.product(id ?? ""),
-    queryFn: () => api.get(`/products/${id ?? ""}`, productChoiceSchema),
+    queryFn: () =>
+      fromServerOrDevice<ProductChoice>(
+        () => api.get(`/products/${id ?? ""}`, productChoiceSchema),
+        () => localChoice(id ?? ""),
+      ),
     enabled: id !== null,
   });
 }
 
-/** `POST /stock/exits` : une sortie hors vente, qui devient un mouvement. */
-export function useCreateExit(): UseMutationResult<Movement, Error, ExitPayload> {
+/**
+ * `POST /stock/exits` : une sortie hors vente, qui devient un mouvement. L'identifiant est créé ici :
+ * sans réseau, la sortie est mise en file et ne sera jamais comptée deux fois.
+ */
+export function useCreateExit(): UseMutationResult<
+  { id: string },
+  Error,
+  { payload: ExitPayload; product: ProductChoice }
+> {
   const queryClient = useQueryClient();
+  const user = useCurrentUser().data;
   return useMutation({
-    mutationFn: (payload: ExitPayload) =>
-      api.post("/stock/exits", payload, movementSchema),
+    mutationFn: async ({ payload, product }) => {
+      const id = crypto.randomUUID();
+      try {
+        await api.post("/stock/exits", { ...payload, id }, movementSchema, {
+          timeoutMs: 15_000,
+        });
+      } catch (error) {
+        if (!isOfflineError(error)) throw error;
+        await queueOperation(
+          {
+            type: "stock.exit",
+            entityId: payload.productId,
+            payload: { ...payload, id },
+            local: { movement: localExit(id, payload, product, user) },
+          },
+          user,
+        );
+      }
+      return { id };
+    },
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: keys.stock.all }),

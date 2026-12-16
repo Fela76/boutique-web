@@ -466,6 +466,78 @@ try {
     await p.getByRole("link", { name: /Grossiste de Madina/ }).click({ timeout: 10_000 });
     await see(p.getByRole("heading", { name: "Grossiste de Madina" }));
   });
+  console.log("\nStock et achats, réseau coupé");
+  const bouton = (name) =>
+    p.getByRole("button", { name }).filter({ visible: true }).first();
+  const cliquer = (locator) => locator.click({ timeout: 10_000 });
+  await check("une sortie de stock s'enregistre", async () => {
+    await open("/stock/sortie");
+    await cliquer(bouton(/Choisir un produit|Produit/));
+    await cliquer(
+      p.getByRole("dialog").getByRole("button", { name: new RegExp(PRODUIT) }),
+    );
+    await p.fill("#exit-quantity", "3");
+    await cliquer(p.getByRole("radio", { name: "Produit endommagé" }));
+    await cliquer(bouton("Enregistrer la sortie"));
+    await p.waitForURL(/\/stock\/mouvements\/fiche\?id=/, { timeout: 15_000 });
+    await see(p.getByText(PRODUIT));
+  });
+  await check("elle est dans les mouvements, pas encore envoyée", async () => {
+    await open("/stock/mouvements");
+    await see(p.getByText(PRODUIT));
+    await see(p.getByText("Pas encore envoyé"));
+  });
+  let achat = "";
+  await check("un nouvel achat chez un fournisseur s'enregistre et s'ouvre", async () => {
+    await open("/achats/nouveau");
+    await cliquer(bouton(/Chez qui avez-vous acheté/));
+    await cliquer(bouton("Grossiste de Madina"));
+    await cliquer(bouton("Ajouter un produit"));
+    await cliquer(
+      p.getByRole("dialog").getByRole("button", { name: new RegExp(PRODUIT) }),
+    );
+    await p.getByLabel(/Combien de pièces/).fill("10");
+    await p.getByLabel(/Prix payé pour 1 pièce/).fill("2000");
+    await cliquer(p.getByRole("radio", { name: "Pas encore" }));
+    await cliquer(p.getByRole("radio", { name: "Rien" }));
+    await cliquer(bouton("Enregistrer l'achat"));
+    await p.waitForURL(/\/achats\/fiche\?id=/, { timeout: 15_000 });
+    achat = p.url();
+    await see(p.getByText("Pas encore envoyé"));
+    await see(p.getByText(/20\s000/));
+  });
+  await check("il est en tête de la liste des achats", async () => {
+    await open("/achats");
+    await see(p.getByText("Grossiste de Madina"));
+    await see(p.getByText("Pas encore envoyé"));
+  });
+  await check("payer 5 000 sur cet achat : il reste 15 000", async () => {
+    await p.goto(achat, { timeout: 15_000 });
+    await cliquer(bouton("Payer"));
+    await p.getByRole("dialog").getByLabel("Montant").fill("5000");
+    await cliquer(bouton("Enregistrer le paiement"));
+    await see(p.getByText(/15\s000/));
+  });
+  await check("réceptionner la marchandise : plus rien à recevoir", async () => {
+    await cliquer(p.getByRole("link", { name: "J'ai reçu" }));
+    await cliquer(bouton("Tout est arrivé"));
+    await cliquer(bouton("Valider l'arrivée"));
+    await p.waitForURL(/\/achats\/fiche\?id=/, { timeout: 15_000 });
+    await p
+      .getByRole("link", { name: "J'ai reçu" })
+      .waitFor({ state: "detached", timeout: 10_000 });
+  });
+  await check("le fournisseur : 40 000 + 15 000 = 55 000", async () => {
+    await open("/fournisseurs/fiche?id=fo-1");
+    await see(p.getByText(/55\s000/));
+  });
+  await check("payer 25 000 au fournisseur : il reste 30 000", async () => {
+    await cliquer(bouton("Payer"));
+    await p.getByRole("dialog").getByLabel("Montant").fill("25000");
+    await cliquer(bouton("Enregistrer le paiement"));
+    await see(p.getByText(/30\s000/));
+  });
+
   for (const path of ["/plus", "/reglages"]) {
     await check(`${path} (jamais visitée) s'ouvre`, async () => {
       await open(path);
@@ -475,6 +547,48 @@ try {
   await check("une page impossible à garder dit « besoin d'Internet »", async () => {
     await open("/clients/inconnu-123/modifier");
     await see(p.getByText(/besoin d.Internet/));
+  });
+
+  console.log("\nInternet revient");
+  await check("tout part, dans l'ordre où ça a été fait", async () => {
+    const envoyes = [];
+    await context.route("**/api/sync/**", (route) => {
+      let data;
+      if (route.request().url().includes("/push")) {
+        const { operations } = route.request().postDataJSON();
+        envoyes.push(...operations);
+        data = {
+          resultats: operations.map((op) => ({
+            opId: op.opId,
+            statut: "APPLIQUEE",
+            erreur: null,
+            code: null,
+          })),
+        };
+      } else {
+        data = routes["GET /api/v1/sync/pull"]()[1].data;
+      }
+      return route.fulfill({ json: { success: true, data, meta: {} } });
+    });
+    // Une page de l'application : c'est elle qui fait tourner l'envoi.
+    await open("/synchronisation");
+    await context.setOffline(false);
+    const attendu = [
+      "stock.exit",
+      "purchase.create",
+      "purchase.payment",
+      "purchase.receive",
+      "supplier.payment",
+    ];
+    const recu = () =>
+      envoyes.map((op) => op.type).filter((type) => attendu.includes(type));
+    for (let i = 0; recu().length < attendu.length && i < 90; i += 1) {
+      if (i === 5) await p.evaluate(() => window.dispatchEvent(new Event("online")));
+      await p.waitForTimeout(1_000);
+    }
+    if (recu().join() !== attendu.join()) throw new Error(`reçu : ${recu().join()}`);
+    if (envoyes.some((op) => "local" in op))
+      throw new Error("`local` est parti au serveur");
   });
 } catch (error) {
   failures += 1;

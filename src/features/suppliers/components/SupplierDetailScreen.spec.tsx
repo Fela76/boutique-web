@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { apiError, stubApi } from "@/test/fake-api";
+import { apiError, stubApi, pushAnswer } from "@/test/fake-api";
 import { renderWithProviders } from "@/test/render";
 import type { Supplier } from "../api/schemas";
 import { SupplierDetailScreen } from "./SupplierDetailScreen";
@@ -65,13 +65,7 @@ describe("SupplierDetailScreen", () => {
 
   it("paye le fournisseur : le paiement est réparti sur ses achats et la dette diminue", async () => {
     const { calls } = setup(diallo, {
-      "POST /api/suppliers/s1/payments": {
-        fournisseur: { ...diallo, dette: 40_000 },
-        repartition: [
-          { purchaseId: "a1", numero: "ACH-0001", montant: 40_000 },
-          { purchaseId: "a2", numero: "ACH-0002", montant: 20_000 },
-        ],
-      },
+      "POST /api/sync/push": pushAnswer(),
     });
 
     await userEvent.click(await screen.findByRole("button", { name: "Payer" }));
@@ -81,12 +75,15 @@ describe("SupplierDetailScreen", () => {
       within(dialog).getByRole("button", { name: "Enregistrer le paiement" }),
     );
 
-    expect(
-      await screen.findByText("Paiement enregistré sur 2 achats."),
-    ).toBeInTheDocument();
-    expect(calls.find((c) => c.method === "POST")?.body).toEqual({
-      montant: 60_000,
-      moyen: "ESPECES",
+    expect(await screen.findByText("Paiement enregistré.")).toBeInTheDocument();
+    expect(calls.find((c) => c.method === "POST")?.body).toMatchObject({
+      operations: [
+        {
+          type: "supplier.payment",
+          entityId: "s1",
+          payload: { montant: 60_000, moyen: "ESPECES" },
+        },
+      ],
     });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });

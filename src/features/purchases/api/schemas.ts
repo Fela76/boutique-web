@@ -18,6 +18,8 @@ const purchaseBase = {
   statutReception: z.enum(RECEPTION_STATUSES),
   produits: z.number(),
   createdAt: z.string(),
+  /** Fait ou touché sur l'appareil, pas encore reçu par le serveur. */
+  enAttente: z.boolean().optional(),
 };
 
 /** Un achat dans la liste : ce qui est dû, payé, reçu. */
@@ -99,11 +101,13 @@ export type SupplierChoice = z.infer<typeof supplierChoiceSchema>;
 
 /** Corps de `POST /purchases`. */
 export interface PurchasePayload {
+  id?: string;
   date?: string;
   supplierId?: string;
   fournisseurLibre?: string;
   notes?: string;
   lignes: {
+    id?: string;
     productId: string;
     packagingId: string | null;
     nbConditionnements: number;
