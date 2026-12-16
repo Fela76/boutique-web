@@ -114,6 +114,7 @@
   "connexionReseau": {
     "enLigne": "En ligne",
     "horsLigne": "Hors ligne",
+    "synchronisation": "Synchronisation en cours",
     "erreur": "Erreur de synchronisation"
   },
   "depenses": {
