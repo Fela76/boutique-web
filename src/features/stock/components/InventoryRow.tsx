@@ -1,3 +1,4 @@
+import { inventoryHref } from "@/lib/routes";
 import { FileText } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -16,7 +17,7 @@ export function InventoryRow({ inventory }: { inventory: InventorySummary }) {
   const t = useTranslations("stock.inventaires");
   return (
     <Link
-      href={`/stock/inventaires/${inventory.id}`}
+      href={inventoryHref(inventory.id)}
       className="flex min-h-16 items-center gap-3 py-3"
     >
       <span

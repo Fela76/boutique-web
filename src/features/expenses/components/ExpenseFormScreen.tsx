@@ -1,5 +1,6 @@
 "use client";
 
+import { expenseHref } from "@/lib/routes";
 import { useTranslations } from "next-intl";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { isApiError } from "@/lib/api/errors";
@@ -13,7 +14,7 @@ export function ExpenseFormScreen({ id }: { id?: string }) {
   const header = (
     <ScreenHeader
       title={id === undefined ? t("titreNouveau") : t("titreModifier")}
-      closeHref={id === undefined ? "/depenses" : `/depenses/${id}`}
+      closeHref={id === undefined ? "/depenses" : expenseHref(id)}
     />
   );
 

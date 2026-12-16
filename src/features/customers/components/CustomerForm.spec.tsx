@@ -51,7 +51,7 @@ describe("CustomerForm", () => {
     await userEvent.type(screen.getByLabelText("Nom *"), "Marché de Madina");
     await userEvent.click(screen.getByRole("button", { name: "Créer le client" }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/clients/s9"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/clients/fiche?id=s9"));
     expect(writes(calls)[0]).toMatchObject({
       method: "POST",
       url: "/api/customers",
@@ -121,7 +121,7 @@ describe("CustomerForm", () => {
     await userEvent.clear(screen.getByLabelText("Téléphone"));
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/clients/s1"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/clients/fiche?id=s1"));
     expect(writes(calls)[0]).toMatchObject({
       method: "PATCH",
       url: "/api/customers/s1",

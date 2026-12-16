@@ -1,5 +1,6 @@
 "use client";
 
+import { inventoryHref } from "@/lib/routes";
 import { AddButton } from "@/components/shared/AddButton";
 
 import { useRouter } from "next/navigation";
@@ -42,14 +43,14 @@ export function InventoriesScreen() {
   function startInventory(): void {
     setError(null);
     create.mutate(undefined, {
-      onSuccess: (inventory) => router.push(`/stock/inventaires/${inventory.id}`),
+      onSuccess: (inventory) => router.push(inventoryHref(inventory.id)),
       onError: (failure) => {
         const open =
           isApiError(failure) && failure.code === "INVENTORY_ALREADY_OPEN"
             ? failure.details?.inventoryId
             : undefined;
         if (typeof open === "string") {
-          router.push(`/stock/inventaires/${open}`);
+          router.push(inventoryHref(open));
         } else {
           setError(t("erreurCreation"));
         }

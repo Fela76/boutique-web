@@ -1,5 +1,6 @@
 "use client";
 
+import { movementHref } from "@/lib/routes";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
@@ -89,7 +90,7 @@ export function ExitScreen() {
         ...(note !== "" ? { precision: note } : {}),
       },
       {
-        onSuccess: (movement) => router.push(`/stock/mouvements/${movement.id}`),
+        onSuccess: (movement) => router.push(movementHref(movement.id)),
         onError: (failure) => setError(messageFor(failure)),
       },
     );

@@ -69,6 +69,41 @@ const produit = {
 const ok = (data, meta = {}) => [200, { success: true, data, meta }];
 const page = (items) =>
   ok(items, { page: 1, limit: 20, total: items.length, totalPages: 1 });
+const personne = (id, nom, dette) => ({
+  id,
+  nom,
+  telephone: null,
+  quartier: null,
+  adresse: null,
+  observations: null,
+  contact: null,
+  email: null,
+  actif: true,
+  dette,
+  ventes: 0,
+  achats: 0,
+  createdAt: "2026-01-01T00:00:00.000Z",
+});
+// 24 clients qui doivent plus que Mamadou : il n'est jamais sur la première page de 20.
+const clients = [
+  ...Array.from({ length: 24 }, (_, i) =>
+    personne(`cl-${i}`, `Client ${i}`, 500_000 - i),
+  ),
+  personne("cl-mamadou", "Mamadou Bâ", 90_000),
+];
+const fournisseurs = [personne("fo-1", "Grossiste de Madina", 40_000)];
+const annuaire = (rows) => (query) => {
+  if (query.get("actif") === "false")
+    return ok([], { page: 1, limit: 20, total: 0, totalPages: 0 });
+  const limit = Number(query.get("limit") ?? 20);
+  const page = Number(query.get("page") ?? 1);
+  return ok(rows.slice((page - 1) * limit, page * limit), {
+    page,
+    limit,
+    total: rows.length,
+    totalPages: Math.ceil(rows.length / limit),
+  });
+};
 const routes = {
   "POST /api/v1/auth/login": () =>
     ok({
@@ -138,10 +173,10 @@ const routes = {
   "GET /api/v1/stock/reorder": () => ok({ produits: 0, total: 0, groupes: [] }),
   "GET /api/v1/stock/movements": () => page([]),
   "GET /api/v1/inventories": () => page([]),
-  "GET /api/v1/suppliers": () => page([]),
+  "GET /api/v1/suppliers": annuaire(fournisseurs),
   "GET /api/v1/suppliers/summary": () => ok({ totalDette: 0, avecDette: 0 }),
   "GET /api/v1/purchases": () => page([]),
-  "GET /api/v1/customers": () => page([]),
+  "GET /api/v1/customers": annuaire(clients),
   "GET /api/v1/customers/summary": () => ok({ totalDette: 0, avecDette: 0 }),
   "GET /api/v1/expenses": () => page([]),
   "GET /api/v1/expenses/summary": () => ok({ total: 0, nombre: 0, parCategorie: [] }),
@@ -182,8 +217,8 @@ const routes = {
 let muette = false;
 const api = createServer((req, res) => {
   if (muette) return;
-  const path = new URL(req.url, "http://x").pathname;
-  const [status, body] = routes[`${req.method} ${path}`]?.() ?? [
+  const { pathname: path, searchParams } = new URL(req.url, "http://x");
+  const [status, body] = routes[`${req.method} ${path}`]?.(searchParams) ?? [
     404,
     { success: false, error: { statusCode: 404, message: "non simulé" } },
   ];
@@ -270,7 +305,7 @@ try {
   await see(p.getByText(/90\s000/)).catch(() => undefined);
   await p
     .waitForFunction(() => document.documentElement.dataset.donnees === "pretes", null, {
-      timeout: 40_000,
+      timeout: 150_000,
     })
     .catch(() => console.log("    (pas de signal « données gardées »)"));
 
@@ -389,6 +424,48 @@ try {
         throw new Error("« Impossible de charger » affiché");
     });
   }
+  await check("chercher « mamadou » trouve un client jamais affiché", async () => {
+    await open("/clients");
+    await p.getByRole("searchbox").fill("mamadou");
+    await see(p.getByText("Mamadou Bâ"));
+  });
+  await check("sa fiche, jamais ouverte, s'ouvre", async () => {
+    await p.getByRole("link", { name: /Mamadou/ }).click({ timeout: 5_000 });
+    await see(p.getByRole("heading", { name: "Mamadou Bâ" }));
+    await see(p.getByText(/90\s000/));
+  });
+  await check(
+    "encaisser 30 000 de sa dette : il reste 60 000, pas encore envoyé",
+    async () => {
+      await p
+        .getByRole("button", { name: /Rembours|Encaisser/ })
+        .first()
+        .click({ timeout: 5_000 });
+      await p.fill("#payment-amount", "30000");
+      await p.getByRole("button", { name: "Enregistrer le remboursement" }).click();
+      await see(p.getByText(/60\s000/));
+      await see(p.getByText("Pas encore envoyé"));
+    },
+  );
+  await check("après avoir rechargé la page, c'est toujours 60 000", async () => {
+    await p.reload({ timeout: 15_000 });
+    await see(p.getByText(/60\s000/));
+    await see(p.getByText("Pas encore envoyé"));
+  });
+  await check("dans la liste, sa dette est à jour avec l'horloge", async () => {
+    await open("/clients?q=mamadou");
+    await see(p.getByText(/60\s000/));
+    await see(p.getByText("Pas encore envoyé"));
+  });
+  await check("une ancienne adresse de fiche client s'ouvre aussi", async () => {
+    await open("/clients/cl-mamadou");
+    await see(p.getByRole("heading", { name: "Mamadou Bâ" }));
+  });
+  await check("la fiche d'un fournisseur jamais ouverte s'ouvre", async () => {
+    await open("/fournisseurs");
+    await p.getByRole("link", { name: /Grossiste de Madina/ }).click({ timeout: 10_000 });
+    await see(p.getByRole("heading", { name: "Grossiste de Madina" }));
+  });
   for (const path of ["/plus", "/reglages"]) {
     await check(`${path} (jamais visitée) s'ouvre`, async () => {
       await open(path);

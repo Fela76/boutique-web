@@ -1,3 +1,4 @@
+import { movementHref } from "@/lib/routes";
 import {
   ArrowDownToLine,
   ClipboardList,
@@ -49,7 +50,7 @@ export function MovementRow({ movement }: { movement: Movement }) {
 
   return (
     <Link
-      href={`/stock/mouvements/${movement.id}`}
+      href={movementHref(movement.id)}
       className="flex min-h-16 items-center gap-3 py-3"
     >
       <span

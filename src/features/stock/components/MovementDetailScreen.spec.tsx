@@ -83,7 +83,7 @@ describe("MovementDetailScreen", () => {
     const link = await screen.findByRole("link", {
       name: /annulé par un mouvement inverse/,
     });
-    expect(link).toHaveAttribute("href", "/stock/mouvements/m2");
+    expect(link).toHaveAttribute("href", "/stock/mouvements/fiche?id=m2");
     expect(
       screen.queryByRole("button", { name: "Annuler ce mouvement" }),
     ).not.toBeInTheDocument();
@@ -103,7 +103,7 @@ describe("MovementDetailScreen", () => {
     );
 
     const link = await screen.findByRole("link", { name: /voir le mouvement d'origine/ });
-    expect(link).toHaveAttribute("href", "/stock/mouvements/m1");
+    expect(link).toHaveAttribute("href", "/stock/mouvements/fiche?id=m1");
   });
 
   it("une vente n'a pas de bouton d'annulation", async () => {
@@ -169,7 +169,9 @@ describe("MovementDetailScreen", () => {
         within(dialog).getByRole("button", { name: "Créer le mouvement inverse" }),
       );
 
-      await waitFor(() => expect(push).toHaveBeenCalledWith("/stock/mouvements/m9"));
+      await waitFor(() =>
+        expect(push).toHaveBeenCalledWith("/stock/mouvements/fiche?id=m9"),
+      );
       const post = calls.find((call) => call.method === "POST");
       expect(post?.body).toEqual({ motif: "Erreur de saisie" });
     });

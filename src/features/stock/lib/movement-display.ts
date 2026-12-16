@@ -1,3 +1,4 @@
+import { movementHref } from "@/lib/routes";
 import { formatQuantity } from "@/lib/format";
 import type { MovementType } from "../api/schemas";
 
@@ -31,7 +32,7 @@ export function quantityTone(
 /** Où mène l'opération liée : seul le mouvement d'origine a un écran pour l'instant. */
 export function linkedHref(refType: string | null, refId: string | null): string | null {
   if (refType === "stock_movement" && refId !== null) {
-    return `/stock/mouvements/${refId}`;
+    return movementHref(refId);
   }
   return null;
 }

@@ -105,7 +105,9 @@ describe("ExitScreen", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer la sortie" }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/stock/mouvements/m9"));
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith("/stock/mouvements/fiche?id=m9"),
+    );
     expect(exitCalls(calls)[0]?.body).toEqual({
       productId: "p1",
       quantite: 3,

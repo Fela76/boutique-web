@@ -132,7 +132,7 @@ describe("ReceptionScreen", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Valider l'arrivée" }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/achats/a1"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/achats/fiche?id=a1"));
     expect(posts(calls)).toHaveLength(1);
     expect((calls.find((c) => c.method === "POST") as { body: unknown }).body).toEqual({
       frais: 14_400,

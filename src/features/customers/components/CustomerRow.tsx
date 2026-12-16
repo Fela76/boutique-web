@@ -1,5 +1,7 @@
+import { customerHref } from "@/lib/routes";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { PendingMark } from "@/components/shared/PendingMark";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatGNF } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -19,7 +21,7 @@ export function CustomerRow({ customer }: { customer: Customer }) {
 
   return (
     <Link
-      href={`/clients/${customer.id}`}
+      href={customerHref(customer.id)}
       className={cn(
         "flex min-h-16 items-center gap-3 py-3",
         !customer.actif && "opacity-60",
@@ -46,6 +48,7 @@ export function CustomerRow({ customer }: { customer: Customer }) {
           <span className="text-sm font-semibold text-success">{t("aJour")}</span>
         )}
         {customer.actif ? null : <StatusBadge>{t("desactive")}</StatusBadge>}
+        {customer.enAttente === true ? <PendingMark /> : null}
       </span>
     </Link>
   );

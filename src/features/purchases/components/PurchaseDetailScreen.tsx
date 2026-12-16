@@ -1,5 +1,6 @@
 "use client";
 
+import { supplierHref } from "@/lib/routes";
 import { Truck, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -248,7 +249,7 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
 
         {purchase.fournisseur !== null ? (
           <Link
-            href={`/fournisseurs/${purchase.fournisseur.id}`}
+            href={supplierHref(purchase.fournisseur.id)}
             className="press flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card text-base font-semibold shadow-card"
           >
             <Truck className="size-[18px]" aria-hidden />

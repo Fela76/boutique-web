@@ -1,5 +1,6 @@
 "use client";
 
+import { purchaseHref } from "@/lib/routes";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
@@ -32,7 +33,7 @@ export function SupplierPurchases({ supplierId }: { supplierId: string }) {
       {purchases.data.items.map((purchase) => (
         <Link
           key={purchase.id}
-          href={`/achats/${purchase.id}`}
+          href={purchaseHref(purchase.id)}
           className="press flex flex-col gap-1 rounded-card border border-border bg-card p-3.5 shadow-card"
         >
           <span className="flex items-baseline justify-between gap-3">

@@ -76,7 +76,7 @@ describe("ExpensesScreen", () => {
     const row = (await screen.findByText(/Loyer de décembre/)).closest(
       "a",
     ) as HTMLElement;
-    expect(row).toHaveAttribute("href", "/depenses/e1");
+    expect(row).toHaveAttribute("href", "/depenses/fiche?id=e1");
     expect(plain(within(row).getByText(/150\s000/).textContent)).toBe("150 000 GNF");
     const cancelled = screen.getByText("Transport").closest("a") as HTMLElement;
     expect(within(cancelled).getByText(/annulée/)).toBeInTheDocument();
