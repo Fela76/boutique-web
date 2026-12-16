@@ -44,6 +44,12 @@ const user = {
     "customers.read",
     "boutique.read",
     "anomalies.manage",
+    "categories.write",
+    "purchases.manage",
+    "suppliers.manage",
+    "inventories.manage",
+    "expenses.manage",
+    "users.manage",
   ],
 };
 const unite = { id: "un-1", nom: "pièce", decimale: false, actif: true };
@@ -105,7 +111,68 @@ const routes = {
   "GET /api/v1/sales": () => page([]),
   "GET /api/v1/sales/summary": () =>
     ok({ nombre: 0, total: 0, encaisse: 0, credit: 0, remises: 0 }),
-  "GET /api/v1/categories": () => ok([]),
+  "GET /api/v1/categories": () =>
+    ok([{ id: "c-1", nom: "Boissons de test", actif: true, produits: 0 }]),
+  "GET /api/v1/users": () =>
+    page([
+      {
+        id: "u-2",
+        nom: "Vendeur de test",
+        identifiant: "vendeur",
+        role: "VENDEUR",
+        actif: true,
+        doitChangerMdp: false,
+        createdAt: "2026-01-01T00:00:00.000Z",
+      },
+    ]),
+  "GET /api/v1/stock": () => page([]),
+  "GET /api/v1/stock/summary": () =>
+    ok({
+      valeurTotale: 777000,
+      produits: 1,
+      etats: { normal: 1, faible: 0, epuise: 0, negatif: 0 },
+      bientotPerimes: 0,
+      aCommander: 0,
+      parCategorie: [],
+    }),
+  "GET /api/v1/stock/reorder": () => ok({ produits: 0, total: 0, groupes: [] }),
+  "GET /api/v1/stock/movements": () => page([]),
+  "GET /api/v1/inventories": () => page([]),
+  "GET /api/v1/suppliers": () => page([]),
+  "GET /api/v1/suppliers/summary": () => ok({ totalDette: 0, avecDette: 0 }),
+  "GET /api/v1/purchases": () => page([]),
+  "GET /api/v1/customers": () => page([]),
+  "GET /api/v1/customers/summary": () => ok({ totalDette: 0, avecDette: 0 }),
+  "GET /api/v1/expenses": () => page([]),
+  "GET /api/v1/expenses/summary": () => ok({ total: 0, nombre: 0, parCategorie: [] }),
+  "GET /api/v1/expense-categories": () => ok([]),
+  "GET /api/v1/devices": () => ok([]),
+  "GET /api/v1/reports/sales": () =>
+    ok({
+      from: "2026-01-01",
+      to: "2026-01-31",
+      nombre: 4,
+      total: 123000,
+      encaisse: 123000,
+      credit: 0,
+      remises: 0,
+      marge: 10000,
+      parMoyen: [],
+      parVendeur: [],
+      parJour: [],
+    }),
+  "GET /api/v1/reports/top-products": () => ok({ par: "quantite", produits: [] }),
+  "GET /api/v1/reports/stock": () =>
+    ok({
+      valeur: 777000,
+      produits: 1,
+      pertes: [],
+      totalPertes: 0,
+      jours: 30,
+      dorment: [],
+    }),
+  "GET /api/v1/reports/expenses": () => ok({ total: 0, nombre: 0, parCategorie: [] }),
+  "GET /api/v1/reports/debts": () => ok({ totalDette: 0, avecDette: 0, clients: [] }),
   "GET /api/v1/units": () => ok([unite]),
   "GET /api/v1/boutique": () =>
     ok({ nom: "Boutique test", adresse: null, telephone: null }),
@@ -198,6 +265,11 @@ try {
     })
     .catch(() => console.log("    (pas de signal « préchauffage terminé »)"));
   await see(p.getByText(/90\s000/)).catch(() => undefined);
+  await p
+    .waitForFunction(() => document.documentElement.dataset.donnees === "pretes", null, {
+      timeout: 40_000,
+    })
+    .catch(() => console.log("    (pas de signal « données gardées »)"));
 
   // Seule navigation en ligne : aller sur Vendre et remplir le panier.
   await p.locator('a[href="/vente"]').filter({ visible: true }).first().click();
@@ -260,7 +332,32 @@ try {
     if (await p.getByText("Impossible de charger").count())
       throw new Error("message d'erreur affiché");
   });
-  for (const path of ["/plus", "/clients", "/stock", "/reglages"]) {
+  // Les écrans de gestion, jamais ouverts en ligne : leurs données ont été gardées.
+  const ecrans = [
+    ["/stock", /777\s000/],
+    ["/stock/a-commander", null],
+    ["/stock/inventaires", null],
+    ["/stock/mouvements", null],
+    ["/produits/categories", /Boissons de test/],
+    ["/achats", null],
+    ["/fournisseurs", null],
+    ["/clients", null],
+    ["/depenses", null],
+    ["/ventes/historique", null],
+    ["/rapports", /123\s000/],
+    ["/reglages/utilisateurs", /Vendeur de test/],
+  ];
+  for (const [path, attendu] of ecrans) {
+    await check(`${path} (jamais visitée) montre ses données`, async () => {
+      await open(path);
+      await see(p.getByText(/Hors ligne — données de \d{2}:\d{2}/));
+      if (attendu !== null) await see(p.getByText(attendu));
+      await p.waitForTimeout(700);
+      if (await p.getByText(/Impossible de charger/).count())
+        throw new Error("« Impossible de charger » affiché");
+    });
+  }
+  for (const path of ["/plus", "/reglages"]) {
     await check(`${path} (jamais visitée) s'ouvre`, async () => {
       await open(path);
       await see(p.locator("main"));

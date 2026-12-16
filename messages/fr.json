@@ -693,6 +693,7 @@
     "scannerEncore": "Scanner un autre code"
   },
   "horsLigne": {
+    "donneesDe": "Hors ligne — données de {heure}",
     "avertissement": "Pas de connexion : les produits viennent de la copie de l'appareil (mise à jour le {date}).",
     "sansCopie": "Pas de connexion et aucune copie du catalogue sur cet appareil. Connectez-vous une première fois à Internet."
   },
