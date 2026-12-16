@@ -170,9 +170,11 @@ export function SalesTodayScreen() {
       ) : null}
       {offline ? (
         <>
-          <p role="status" className="mb-3 rounded-field bg-muted p-3 text-sm">
-            {device.length === 0 ? t("aucuneSurAppareil") : t("horsLigne")}
-          </p>
+          {device.length === 0 ? (
+            <p role="status" className="mb-3 rounded-field bg-muted p-3 text-sm">
+              {t("aucuneSurAppareil")}
+            </p>
+          ) : null}
           {sent.length > 0 ? (
             <ul className="divide-y divide-border rounded-card border border-border bg-card px-3 shadow-card">
               {sent.map((sale) => (

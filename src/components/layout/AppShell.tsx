@@ -13,7 +13,7 @@ import { useOfflineWarmup } from "@/lib/offline/use-offline-warmup";
 import { useSyncRuntime } from "@/lib/offline/use-sync-runtime";
 import { cn } from "@/lib/utils";
 import { BottomBar } from "./BottomBar";
-import { OfflineCopyNotice } from "./OfflineCopyNotice";
+import { ConnectionToast } from "./ConnectionToast";
 import { Sidebar } from "./Sidebar";
 import { SideRail } from "./SideRail";
 import { TopBar } from "./TopBar";
@@ -102,7 +102,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             wide && "md:max-w-none xl:max-w-none",
           )}
         >
-          <OfflineCopyNotice pathname={pathname} />
           {children}
         </main>
       </div>
@@ -119,6 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         />
       ) : null}
+      <ConnectionToast />
       <ScanSheet open={scanOpen} onClose={() => setScanOpen(false)} />
     </div>
   );

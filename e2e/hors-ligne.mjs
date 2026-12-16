@@ -280,6 +280,19 @@ try {
 
   console.log("\nRéseau coupé");
   await context.setOffline(true);
+  await check("la coupure affiche un message, avec l'heure des données", async () => {
+    await see(p.getByText(/Hors ligne — données de \d{2}:\d{2}/));
+  });
+  await check("le message disparaît tout seul", async () => {
+    await p
+      .getByText(/Hors ligne — données de/)
+      .waitFor({ state: "detached", timeout: 8_000 });
+  });
+  await context.setOffline(false);
+  await check("le retour du réseau affiche « de retour en ligne »", async () => {
+    await see(p.getByText("Vous êtes de retour en ligne"));
+  });
+  await context.setOffline(true);
   await stopServers();
 
   await check("« Encaisser » ouvre l'écran d'encaissement", async () => {
@@ -327,7 +340,6 @@ try {
   });
   await check("l'accueil montre les chiffres gardés, avec leur heure", async () => {
     await open("/accueil");
-    await see(p.getByText(/Hors ligne — chiffres de \d{2}:\d{2}/));
     await see(p.getByText(/95\s000/));
     if (await p.getByText("Impossible de charger").count())
       throw new Error("message d'erreur affiché");
@@ -350,9 +362,11 @@ try {
   for (const [path, attendu] of ecrans) {
     await check(`${path} (jamais visitée) montre ses données`, async () => {
       await open(path);
-      await see(p.getByText(/Hors ligne — données de \d{2}:\d{2}/));
+      await see(p.locator("main"));
       if (attendu !== null) await see(p.getByText(attendu));
-      await p.waitForTimeout(700);
+      await p.waitForTimeout(1500);
+      if (await p.getByText(/Hors ligne —/).count())
+        throw new Error("bandeau « Hors ligne » affiché dans la page");
       if (await p.getByText(/Impossible de charger/).count())
         throw new Error("« Impossible de charger » affiché");
     });

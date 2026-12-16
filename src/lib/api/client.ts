@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { keepRead, readKey, recallRead, setServedAt } from "@/lib/offline/read-cache";
+import { keepRead, readKey, recallRead } from "@/lib/offline/read-cache";
 import { ApiError, isOfflineError } from "./errors";
 
 /**
@@ -51,7 +51,6 @@ async function send(method: Method, path: string, body?: unknown, query?: Query)
   if (key === null) return request(method, path, body, query);
   try {
     const payload = await request(method, path, body, query);
-    setServedAt(null);
     void keepRead(key, payload);
     return payload;
   } catch (error) {
