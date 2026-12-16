@@ -10,6 +10,15 @@ export const productHref = (id: string): string =>
 export const customerHref = (id: string): string =>
   `/clients/fiche?id=${encodeURIComponent(id)}`;
 
+export const productEditHref = (id: string): string =>
+  `/produits/fiche/modifier?id=${encodeURIComponent(id)}`;
+
+export const customerEditHref = (id: string): string =>
+  `/clients/fiche/modifier?id=${encodeURIComponent(id)}`;
+
+export const supplierEditHref = (id: string): string =>
+  `/fournisseurs/fiche/modifier?id=${encodeURIComponent(id)}`;
+
 export const receptionHref = (id: string): string =>
   `/achats/fiche/receptionner?id=${encodeURIComponent(id)}`;
 

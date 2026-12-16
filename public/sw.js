@@ -24,6 +24,12 @@ const DETAIL_PAGES = [
   { pattern: /^\/achats\/([^/]+)$/, target: "/achats/fiche" },
   { pattern: /^\/achats\/([^/]+)\/receptionner$/, target: "/achats/fiche/receptionner" },
   { pattern: /^\/fournisseurs\/([^/]+)$/, target: "/fournisseurs/fiche" },
+  { pattern: /^\/produits\/([^/]+)\/modifier$/, target: "/produits/fiche/modifier" },
+  { pattern: /^\/clients\/([^/]+)\/modifier$/, target: "/clients/fiche/modifier" },
+  {
+    pattern: /^\/fournisseurs\/([^/]+)\/modifier$/,
+    target: "/fournisseurs/fiche/modifier",
+  },
   { pattern: /^\/depenses\/([^/]+)$/, target: "/depenses/fiche" },
   { pattern: /^\/stock\/inventaires\/([^/]+)$/, target: "/stock/inventaires/fiche" },
   { pattern: /^\/stock\/mouvements\/([^/]+)$/, target: "/stock/mouvements/fiche" },

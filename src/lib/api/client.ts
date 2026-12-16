@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { answerFromCopies } from "@/lib/offline/directories";
+import { answerFromPendingCatalog } from "@/lib/offline/pending-catalog";
 import { withPending } from "@/lib/offline/pending-overlay";
 import { answerFromPending } from "@/lib/offline/pending-stock";
 import { keepRead, readKey, recallRead } from "@/lib/offline/read-cache";
@@ -74,7 +75,10 @@ async function send(
       return { payload };
     },
     async () =>
-      (await answerFromPending(key)) ?? (await recallRead(key)) ?? answerFromCopies(key),
+      (await answerFromPending(key)) ??
+      (await answerFromPendingCatalog(key)) ??
+      (await recallRead(key)) ??
+      answerFromCopies(key),
   );
   return withPending(key, answer.payload);
 }
@@ -159,11 +163,21 @@ export const api = {
     return parseData(await send("POST", path, form, query), schema);
   },
   /** Remplace une ressource ou une liste entière (ex. les conditionnements d'un produit). */
-  async put<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
-    return parseData(await send("PUT", path, body), schema);
+  async put<T>(
+    path: string,
+    body: unknown,
+    schema: z.ZodType<T>,
+    options?: Options,
+  ): Promise<T> {
+    return parseData(await send("PUT", path, body, undefined, options), schema);
   },
-  async patch<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
-    return parseData(await send("PATCH", path, body), schema);
+  async patch<T>(
+    path: string,
+    body: unknown,
+    schema: z.ZodType<T>,
+    options?: Options,
+  ): Promise<T> {
+    return parseData(await send("PATCH", path, body, undefined, options), schema);
   },
   /** Supprime une ressource ; la route répond 204 sans corps. */
   async delete(path: string): Promise<void> {

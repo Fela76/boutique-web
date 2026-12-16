@@ -49,7 +49,7 @@ import { PackagingEditor } from "./PackagingEditor";
 import { ProductImageField } from "./ProductImageField";
 import { PurchasePriceField } from "./PurchasePriceField";
 import { SupplierField } from "./SupplierField";
-import { productHref } from "@/lib/routes";
+import { productEditHref, productHref } from "@/lib/routes";
 
 interface ProductFormProps {
   /** Absent : création. Présent : modification. */
@@ -139,7 +139,9 @@ export function ProductForm({
 
   /** Les erreurs de l'API qui ont un champ (code-barres, décimales) s'affichent sur ce champ. */
   function showApiError(error: unknown): void {
-    if (isApiError(error) && error.code === "BARCODE_ALREADY_USED") {
+    if (isApiError(error) && error.code === "NAME_ALREADY_USED") {
+      setFormError(error.message);
+    } else if (isApiError(error) && error.code === "BARCODE_ALREADY_USED") {
       form.setError("codeBarres", { type: "server", message: error.message });
     } else if (isApiError(error) && error.code === "DECIMAL_NOT_ALLOWED") {
       form.setError("seuilAlerte", { type: "server", message: error.message });
@@ -164,9 +166,12 @@ export function ProductForm({
 
     setSaving(true);
     let productId = product?.id;
+    let queued = false;
     try {
       if (product === undefined) {
-        productId = (await createProduct.mutateAsync(toCreatePayload(submitted))).id;
+        const created = await createProduct.mutateAsync(toCreatePayload(submitted));
+        productId = created.id;
+        queued = created.enAttente === true;
       } else {
         await updateProduct.mutateAsync({
           id: product.id,
@@ -192,16 +197,17 @@ export function ProductForm({
       setFormError(t("erreurs.conditionnements", { message }));
       // Le produit existe : on passe en modification pour réessayer les conditionnements.
       if (!isEdit)
-        router.replace(`/produits/${productId}/modifier?conditionnements=erreur`);
+        router.replace(`${productEditHref(productId)}&conditionnements=erreur`);
       return;
     }
     // PRD-03 : un produit sans code-barres reçoit un code interne, s'il l'a demandé.
-    if (!isEdit && wantInternalCode && submitted.codeBarres.trim() === "") {
+    // Le code vient du serveur : sans Internet, il se demandera plus tard depuis la fiche.
+    if (!isEdit && !queued && wantInternalCode && submitted.codeBarres.trim() === "") {
       try {
         await generateCode.mutateAsync(productId);
       } catch {
         setSaving(false);
-        router.replace(`/produits/${productId}/modifier?codeInterne=erreur`);
+        router.replace(`${productEditHref(productId)}&codeInterne=erreur`);
         return;
       }
     }

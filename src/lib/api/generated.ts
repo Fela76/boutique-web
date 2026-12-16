@@ -1367,6 +1367,11 @@ export interface components {
         };
         CreateUnitDto: {
             /**
+             * Format: uuid
+             * @description Identifiant créé sur l’appareil. Renvoyer la même création ne crée rien de plus.
+             */
+            id?: string;
+            /**
              * @description Nom affiché. Unique dans la boutique, sans tenir compte de la casse ni des accents.
              * @example planche
              */
@@ -1396,6 +1401,11 @@ export interface components {
             produits: number;
         };
         CreateCategoryDto: {
+            /**
+             * Format: uuid
+             * @description Identifiant créé sur l’appareil. Renvoyer la même création ne crée rien de plus.
+             */
+            id?: string;
             /**
              * @description Nom affiché. Unique dans la boutique, sans tenir compte de la casse ni des accents.
              * @example Boissons
@@ -1534,6 +1544,11 @@ export interface components {
             conditionnement: components["schemas"]["ScannedPackagingDto"] | null;
         };
         CreateProductDto: {
+            /**
+             * Format: uuid
+             * @description Identifiant créé sur l’appareil. Renvoyer la même création ne crée rien de plus.
+             */
+            id?: string;
             /** @example Savon Lux 125 g */
             nom: string;
             /**
@@ -1629,6 +1644,11 @@ export interface components {
              * @description Identifiant d’un conditionnement existant : il est mis à jour, ou renommé. Sans identifiant, le nom sert à retrouver un conditionnement existant, sinon il est créé.
              */
             id?: string;
+            /**
+             * Format: uuid
+             * @description Identifiant créé sur l’appareil pour un conditionnement nouveau : des ventes faites sans Internet peuvent déjà le citer.
+             */
+            nouvelId?: string;
             /**
              * @description Unique pour ce produit, sans tenir compte de la casse ni des accents.
              * @example Carton
@@ -2018,6 +2038,11 @@ export interface components {
             avecDette: number;
         };
         CreateSupplierDto: {
+            /**
+             * Format: uuid
+             * @description Identifiant créé sur l’appareil. Renvoyer la même création ne crée rien de plus.
+             */
+            id?: string;
             /**
              * @description Nom de l’entreprise.
              * @example Grossiste Diallo
@@ -2955,7 +2980,7 @@ export interface components {
              */
             opId: string;
             /** @enum {string} */
-            type: "sale.create" | "sale.cancel" | "customer.create" | "customer.payment" | "product.create" | "product.update" | "stock.correction" | "stock.exit" | "expense.create" | "purchase.create" | "purchase.receive" | "purchase.payment" | "supplier.payment";
+            type: "sale.create" | "sale.cancel" | "customer.create" | "customer.payment" | "product.create" | "product.update" | "product.packagings" | "customer.update" | "supplier.create" | "supplier.update" | "category.create" | "category.update" | "unit.create" | "stock.correction" | "stock.exit" | "expense.create" | "purchase.create" | "purchase.receive" | "purchase.payment" | "supplier.payment";
             /**
              * Format: uuid
              * @description L’objet concerné : la vente, le client, le produit…

@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { getDb, type OutboxOperation } from "./db";
+import { withPendingCatalog } from "./pending-catalog";
 import { withPendingStock } from "./pending-stock";
 
 /**
@@ -228,6 +229,7 @@ export async function withPending(key: string, payload: unknown): Promise<unknow
   try {
     const [path = "", search = ""] = key.split("?");
     const query = new URLSearchParams(search);
+    payload = await withPendingCatalog(path, query, payload);
     if (path === "/customers") return await customersList(payload, query);
     if (path === "/expenses") return await expensesList(payload, query);
     if (path === "/expenses/summary") return await expensesSummary(payload, query);

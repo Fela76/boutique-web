@@ -1,5 +1,6 @@
 import { api } from "@/lib/api/client";
 import { ApiError, isApiError } from "@/lib/api/errors";
+import { applyCatalogEffect } from "./catalog-effects";
 import { getDb, type OperationType } from "./db";
 import { resetCatalogIndex } from "./local-catalog";
 import { enqueue } from "./outbox";
@@ -37,7 +38,17 @@ export async function queueOperation(
     throw new ApiError({ status: 0, code: "NETWORK", message: "Pas de connexion." });
   }
   const db = getDb();
-  await db.transaction("rw", [db.outbox, db.stock], async () => {
+  const tables = [
+    db.outbox,
+    db.stock,
+    db.products,
+    db.packagings,
+    db.units,
+    db.categories,
+    db.customers,
+  ];
+  await db.transaction("rw", tables, async () => {
+    await applyCatalogEffect(db, op);
     await enqueue(db, {
       ...op,
       ...(opId === undefined ? {} : { opId }),
@@ -53,6 +64,11 @@ export async function queueOperation(
     }
   });
   resetCatalogIndex();
+}
+
+/** Y a-t-il déjà des opérations en route vers le serveur ? */
+export async function hasWaiting(): Promise<boolean> {
+  return (await waitingCount()) > 0;
 }
 
 async function waitingCount(): Promise<number> {

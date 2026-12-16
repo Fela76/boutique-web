@@ -23,6 +23,8 @@ export const productSchema = z.object({
   stock: z.number(),
   etatStock: z.enum(STOCK_STATES),
   createdAt: z.string(),
+  /** Posé sur l'appareil : la fiche n'est pas encore envoyée. */
+  enAttente: z.boolean().optional(),
 });
 export type Product = z.infer<typeof productSchema>;
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { productEditHref } from "@/lib/routes";
 import { ChevronRight, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -73,7 +74,7 @@ export function ProductDetailScreen({ id }: { id: string }) {
         action={
           can(user, "products.write") ? (
             <Link
-              href={`/produits/${data.id}/modifier`}
+              href={productEditHref(data.id)}
               className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
             >
               <Pencil className="size-5" aria-hidden />

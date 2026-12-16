@@ -13,6 +13,7 @@ import {
 import { api, type Page } from "@/lib/api/client";
 import { keys } from "@/lib/api/query-keys";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { saveOrQueue, updateOperation } from "@/lib/offline/save-or-queue";
 import { sendOrQueue } from "@/lib/offline/send-or-queue";
 import { MIN_PHONE_DIGITS, phoneDigits } from "../lib/supplier-form";
 import type { SuppliersApiQuery } from "../lib/suppliers-query";
@@ -92,6 +93,29 @@ export function usePhoneMatches(phone: string): UseQueryResult<Supplier[]> {
   });
 }
 
+function emptySupplier(id: string): Supplier {
+  return {
+    id,
+    nom: "",
+    contact: null,
+    telephone: null,
+    quartier: null,
+    adresse: null,
+    email: null,
+    actif: true,
+    dette: 0,
+    achats: 0,
+    createdAt: new Date().toISOString(),
+    enAttente: true,
+  };
+}
+
+function defined(payload: SupplierPayload): Partial<Supplier> {
+  return Object.fromEntries(
+    Object.entries(payload).filter(([, value]) => value !== undefined),
+  );
+}
+
 function useInvalidateSuppliers(): () => Promise<void> {
   const queryClient = useQueryClient();
   return () => queryClient.invalidateQueries({ queryKey: keys.suppliers.all });
@@ -100,9 +124,20 @@ function useInvalidateSuppliers(): () => Promise<void> {
 /** `POST /suppliers`. */
 export function useCreateSupplier(): UseMutationResult<Supplier, Error, SupplierPayload> {
   const invalidate = useInvalidateSuppliers();
+  const user = useCurrentUser().data;
   return useMutation({
-    mutationFn: (payload: SupplierPayload) =>
-      api.post("/suppliers", payload, supplierSchema),
+    mutationFn: (payload: SupplierPayload) => {
+      const id = crypto.randomUUID();
+      return saveOrQueue<Supplier>({
+        author: user,
+        direct: () =>
+          api.post("/suppliers", { ...payload, id }, supplierSchema, {
+            timeoutMs: 15_000,
+          }),
+        operation: () => ({ type: "supplier.create", entityId: id, payload }),
+        local: () => ({ ...emptySupplier(id), ...defined(payload) }),
+      });
+    },
     onSuccess: invalidate,
   });
 }
@@ -114,9 +149,19 @@ export function useUpdateSupplier(): UseMutationResult<
   { id: string; payload: SupplierPayload }
 > {
   const invalidate = useInvalidateSuppliers();
+  const queryClient = useQueryClient();
+  const user = useCurrentUser().data;
   return useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: SupplierPayload }) =>
-      api.patch(`/suppliers/${id}`, payload, supplierSchema),
+    mutationFn: ({ id, payload }: { id: string; payload: SupplierPayload }) => {
+      const before = queryClient.getQueryData<Supplier>(keys.suppliers.detail(id));
+      return saveOrQueue<Supplier>({
+        author: user,
+        direct: () =>
+          api.patch(`/suppliers/${id}`, payload, supplierSchema, { timeoutMs: 15_000 }),
+        operation: () => updateOperation("supplier.update", id, payload, before),
+        local: () => ({ ...(before ?? emptySupplier(id)), ...defined(payload) }),
+      });
+    },
     onSuccess: invalidate,
   });
 }

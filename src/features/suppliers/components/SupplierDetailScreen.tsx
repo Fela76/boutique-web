@@ -1,5 +1,6 @@
 "use client";
 
+import { supplierEditHref } from "@/lib/routes";
 import { Mail, MapPin, Pencil, Phone } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -98,7 +99,7 @@ function Fiche({ supplier }: { supplier: Supplier }) {
         backHref="/fournisseurs"
         action={
           <Link
-            href={`/fournisseurs/${supplier.id}/modifier`}
+            href={supplierEditHref(supplier.id)}
             className="press flex size-11 shrink-0 items-center justify-center rounded-full border border-border-strong bg-card"
           >
             <Pencil className="size-[18px]" aria-hidden />

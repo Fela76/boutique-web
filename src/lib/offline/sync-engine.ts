@@ -1,6 +1,7 @@
 import * as z from "zod";
 import { api } from "@/lib/api/client";
 import { isOfflineError } from "@/lib/api/errors";
+import { applyCatalogEffect } from "./catalog-effects";
 import { getDb, type BoutiqueDb, type OutboxOperation } from "./db";
 import { resetCatalogIndex } from "./local-catalog";
 import { stockDeltas } from "./stock-effects";
@@ -136,11 +137,32 @@ export async function pushPending(
       }
     }
     await markDone(db, accepted);
+    await dropProvisional(
+      db,
+      batch.filter((op) => accepted.includes(op.opId)),
+    );
     if (summary.incomplete) {
       return summary;
     }
   }
   return summary;
+}
+
+/**
+ * Une catégorie ou une unité créée ici peut avoir rejoint celle du même nom sur le serveur :
+ * la ligne de l'appareil est retirée, et la réception qui suit ramène la bonne.
+ */
+async function dropProvisional(
+  db: BoutiqueDb,
+  done: readonly OutboxOperation[],
+): Promise<void> {
+  for (const op of done) {
+    if (op.type === "category.create") await db.categories.delete(op.entityId);
+    if (op.type === "unit.create") await db.units.delete(op.entityId);
+    if (op.type === "category.create" || op.type === "unit.create") {
+      await db.meta.delete(SYNC_CURSOR);
+    }
+  }
 }
 
 /** Ce que les ventes encore dans la file ont déjà retiré du stock local, par produit. */
@@ -182,6 +204,7 @@ async function applyPull(db: BoutiqueDb, page: Pull, now: Date): Promise<void> {
       db.categories,
       db.customers,
       db.meta,
+      db.outbox,
     ],
     async () => {
       await db.products.bulkPut(
@@ -214,6 +237,12 @@ async function applyPull(db: BoutiqueDb, page: Pull, now: Date): Promise<void> {
           quantite: round3(s.quantite - (pending.get(s.productId) ?? 0)),
         })),
       );
+      // Ce qui a été créé ou modifié ici et attend encore reste visible par-dessus.
+      const waiting = await db.outbox
+        .where("status")
+        .anyOf("pending", "sending", "error")
+        .sortBy("seq");
+      for (const op of waiting) await applyCatalogEffect(db, op);
       await db.meta.bulkPut([
         { key: SYNC_CURSOR, value: page.cursor },
         { key: SHOP_SETTINGS, value: JSON.stringify(page.boutique) },

@@ -6000,6 +6000,11 @@
       "CreateUnitDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifiant créé sur l’appareil. Renvoyer la même création ne crée rien de plus."
+          },
           "nom": {
             "type": "string",
             "example": "planche",
@@ -6058,6 +6063,11 @@
       "CreateCategoryDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifiant créé sur l’appareil. Renvoyer la même création ne crée rien de plus."
+          },
           "nom": {
             "type": "string",
             "example": "Boissons",
@@ -6442,6 +6452,11 @@
       "CreateProductDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifiant créé sur l’appareil. Renvoyer la même création ne crée rien de plus."
+          },
           "nom": {
             "type": "string",
             "example": "Savon Lux 125 g"
@@ -6601,6 +6616,11 @@
             "type": "string",
             "format": "uuid",
             "description": "Identifiant d’un conditionnement existant : il est mis à jour, ou renommé. Sans identifiant, le nom sert à retrouver un conditionnement existant, sinon il est créé."
+          },
+          "nouvelId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifiant créé sur l’appareil pour un conditionnement nouveau : des ventes faites sans Internet peuvent déjà le citer."
           },
           "nom": {
             "type": "string",
@@ -7665,6 +7685,11 @@
       "CreateSupplierDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifiant créé sur l’appareil. Renvoyer la même création ne crée rien de plus."
+          },
           "nom": {
             "type": "string",
             "example": "Grossiste Diallo",
@@ -10192,6 +10217,13 @@
               "customer.payment",
               "product.create",
               "product.update",
+              "product.packagings",
+              "customer.update",
+              "supplier.create",
+              "supplier.update",
+              "category.create",
+              "category.update",
+              "unit.create",
               "stock.correction",
               "stock.exit",
               "expense.create",

@@ -12,7 +12,6 @@ import {
 } from "@tanstack/react-query";
 import * as z from "zod";
 import { api, type Page } from "@/lib/api/client";
-import { isOfflineError } from "@/lib/api/errors";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import {
   fromServerOrDevice,
@@ -20,7 +19,8 @@ import {
   localChoices,
   localPackagings,
 } from "@/lib/offline/local-products";
-import { queueOperation, sendOrQueue } from "@/lib/offline/send-or-queue";
+import { saveOrQueue } from "@/lib/offline/save-or-queue";
+import { sendOrQueue } from "@/lib/offline/send-or-queue";
 import { localPurchase, type PurchaseContext } from "../lib/local-purchase";
 import { keys } from "@/lib/api/query-keys";
 import type { ReceptionPayload } from "../lib/reception-draft";
@@ -90,20 +90,18 @@ export function useCreatePurchase(): UseMutationResult<
         id,
         lignes: payload.lignes.map((line) => ({ ...line, id: crypto.randomUUID() })),
       };
-      try {
-        await api.post("/purchases", body, purchaseDetailSchema, { timeoutMs: 15_000 });
-      } catch (error) {
-        if (!isOfflineError(error)) throw error;
-        await queueOperation(
-          {
-            type: "purchase.create",
-            entityId: id,
-            payload: body,
-            local: { detail: localPurchase(body, context, user?.nom ?? "") },
-          },
-          user,
-        );
-      }
+      await saveOrQueue<unknown>({
+        author: user,
+        direct: () =>
+          api.post("/purchases", body, purchaseDetailSchema, { timeoutMs: 15_000 }),
+        operation: () => ({
+          type: "purchase.create",
+          entityId: id,
+          payload: body,
+          local: { detail: localPurchase(body, context, user?.nom ?? "") },
+        }),
+        local: () => null,
+      });
       return { id };
     },
     onSuccess: async () => {
