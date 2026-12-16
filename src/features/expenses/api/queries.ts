@@ -99,7 +99,9 @@ export function useCreateExpense(): UseMutationResult<
       const id = payload.id ?? crypto.randomUUID();
       try {
         return {
-          expense: await api.post("/expenses", { ...payload, id }, expenseSchema),
+          expense: await api.post("/expenses", { ...payload, id }, expenseSchema, {
+            timeoutMs: 15_000,
+          }),
         };
       } catch (error) {
         if (!isOfflineError(error) || user === undefined) throw error;

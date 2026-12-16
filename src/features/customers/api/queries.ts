@@ -136,6 +136,7 @@ export function usePayCustomer(
           `/customers/${customerId}/payments`,
           payload,
           customerPaymentResultSchema,
+          { timeoutMs: 15_000 },
         );
       } catch (error) {
         // Sans réseau, le remboursement est toujours accepté et part au retour d'Internet (SYN-12).

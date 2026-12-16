@@ -178,7 +178,10 @@ const routes = {
     ok({ nom: "Boutique test", adresse: null, telephone: null }),
   "GET /api/v1/anomalies/summary": () => ok({ aVerifier: 0 }),
 };
+/** `true` : l'API reçoit les appels et ne répond jamais (crédit épuisé, 2G). */
+let muette = false;
 const api = createServer((req, res) => {
+  if (muette) return;
   const path = new URL(req.url, "http://x").pathname;
   const [status, body] = routes[`${req.method} ${path}`]?.() ?? [
     404,
@@ -270,6 +273,21 @@ try {
       timeout: 40_000,
     })
     .catch(() => console.log("    (pas de signal « données gardées »)"));
+
+  console.log("\nRéseau très faible (le serveur ne répond pas)");
+  muette = true;
+  await check("le stock s'affiche quand même, en moins de 20 s", async () => {
+    const debut = Date.now();
+    await open("/stock");
+    await p
+      .getByText(/777\s000/)
+      .first()
+      .waitFor({ state: "visible", timeout: 25_000 });
+    if (Date.now() - debut > 20_000) throw new Error(`${Date.now() - debut} ms`);
+  });
+  muette = false;
+  api.closeAllConnections();
+  await open("/accueil");
 
   // Seule navigation en ligne : aller sur Vendre et remplir le panier.
   await p.locator('a[href="/vente"]').filter({ visible: true }).first().click();

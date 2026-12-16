@@ -454,3 +454,66 @@ describe("moteur de synchronisation", () => {
     });
   });
 });
+
+describe("une vente mise en file avant la mise à jour", () => {
+  it("part avec le prix payé, repris de la vente gardée sur l'appareil", async () => {
+    const db = new BoutiqueDb(`test-prix-${crypto.randomUUID()}`);
+    await db.sales.add({
+      id: "v1",
+      userId: "u1",
+      occurredAt: "2026-12-10T09:00:00.000Z",
+      customerId: null,
+      customerNom: null,
+      lignes: [
+        {
+          productId: "p1",
+          packagingId: null,
+          nom: "Savon",
+          libelle: "pièce",
+          quantiteSaisie: 1,
+          quantite: 1,
+          prixUnitaire: 5_000,
+          totalLigne: 5_000,
+        },
+      ],
+      paiements: [{ moyen: "ESPECES", montant: 5_000 }],
+      sousTotal: 5_000,
+      remise: 0,
+      total: 5_000,
+      montantRegle: 5_000,
+      monnaieRendue: 0,
+      resteDu: 0,
+    });
+    await db.outbox.add({
+      opId: "op1",
+      type: "sale.create",
+      entityId: "v1",
+      userId: "u1",
+      deviceId: "d1",
+      occurredAt: "2026-12-10T09:00:00.000Z",
+      payload: { id: "v1", lignes: [{ productId: "p1", quantiteSaisie: 1 }] },
+      status: "pending",
+      attempts: 0,
+      lastError: null,
+    });
+    const sent: unknown[] = [];
+
+    await pushPending(db, {
+      push: (operations) => {
+        sent.push(...operations);
+        return Promise.resolve({
+          resultats: [{ opId: "op1", statut: "APPLIQUEE", erreur: null, code: null }],
+        });
+      },
+      pull: () => Promise.reject(new Error("inutile")),
+    });
+
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({
+      payload: {
+        lignes: [{ productId: "p1", quantiteSaisie: 1, prixUnitaire: 5_000 }],
+      },
+    });
+    db.close();
+  });
+});

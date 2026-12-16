@@ -77,8 +77,8 @@ describe("recordSale", () => {
     expect(payload).toEqual({
       id: sale.id,
       lignes: [
-        { productId: "p1", quantiteSaisie: 3 },
-        { productId: "p1", packagingId: "c1", quantiteSaisie: 2 },
+        { productId: "p1", quantiteSaisie: 3, prixUnitaire: 2_500 },
+        { productId: "p1", packagingId: "c1", quantiteSaisie: 2, prixUnitaire: 58_000 },
       ],
       paiements: [{ moyen: "ESPECES", montant: 123_500 }],
       especesDonnees: 125_000,
