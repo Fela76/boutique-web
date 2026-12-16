@@ -1,3 +1,4 @@
+import * as z from "zod";
 import { api } from "@/lib/api/client";
 import { isOfflineError } from "@/lib/api/errors";
 import { getDb, type BoutiqueDb, type OutboxOperation } from "./db";
@@ -16,6 +17,8 @@ export const SYNC_CURSOR = "sync.cursor";
 export const SHOP_SETTINGS = "boutique.settings";
 
 const PUSH_BATCH = 100;
+/** Un envoi muet est abandonné puis repris : chaque opération ne s'applique qu'une fois (SYN-02). */
+const SYNC_TIMEOUT_MS = 60_000;
 const PULL_PAGE = 500;
 /** Garde-fou : au-delà, on s'arrête et on reprend au prochain tour. */
 const MAX_PAGES = 100;
@@ -27,7 +30,10 @@ export interface SyncApi {
 }
 
 export const httpSyncApi: SyncApi = {
-  push: (operations) => api.post("/sync/push", { operations }, pushResponseSchema),
+  push: (operations) =>
+    api.post("/sync/push", { operations }, pushResponseSchema, {
+      timeoutMs: SYNC_TIMEOUT_MS,
+    }),
   pull: (since) => api.get("/sync/pull", pullSchema, { since, limit: PULL_PAGE }),
 };
 
@@ -40,13 +46,41 @@ export interface PushSummary {
   incomplete: boolean;
 }
 
-function toWire(op: OutboxOperation): Record<string, unknown> {
+/**
+ * Une vente mise en file par une version précédente de l'application ne porte pas encore le prix
+ * payé : il est repris de la vente gardée sur l'appareil.
+ */
+async function payloadOf(db: BoutiqueDb, op: OutboxOperation): Promise<unknown> {
+  if (op.type !== "sale.create") return op.payload;
+  const parsed = queuedSaleSchema.safeParse(op.payload);
+  if (!parsed.success) return op.payload;
+  const sale = await db.sales.get(op.entityId);
+  if (sale === undefined || sale.lignes.length !== parsed.data.lignes.length) {
+    return op.payload;
+  }
+  return {
+    ...parsed.data,
+    lignes: parsed.data.lignes.map((line, i) => ({
+      ...line,
+      prixUnitaire: line.prixUnitaire ?? sale.lignes[i]?.prixUnitaire,
+    })),
+  };
+}
+
+const queuedSaleSchema = z.looseObject({
+  lignes: z.array(z.looseObject({ prixUnitaire: z.number().optional() })),
+});
+
+async function toWire(
+  db: BoutiqueDb,
+  op: OutboxOperation,
+): Promise<Record<string, unknown>> {
   return {
     opId: op.opId,
     type: op.type,
     entityId: op.entityId,
     occurredAt: op.occurredAt,
-    payload: op.payload,
+    payload: await payloadOf(db, op),
     userId: op.userId,
   };
 }
@@ -76,7 +110,7 @@ export async function pushPending(
     }
     let response: PushResponse;
     try {
-      response = await server.push(batch.map(toWire));
+      response = await server.push(await Promise.all(batch.map((op) => toWire(db, op))));
     } catch (error) {
       await Promise.all(
         batch.map((op) => markFailed(db, op.opId, "Le serveur n'a pas répondu.")),

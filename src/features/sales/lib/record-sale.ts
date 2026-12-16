@@ -108,7 +108,8 @@ export async function recordSale(
       userId: draft.userId,
       deviceId: draft.deviceId ?? "navigateur",
       occurredAt,
-      // Format de POST /sales : le prix et le total ne partent jamais, l'API les recalcule.
+      // La vente est déjà encaissée : le prix payé part avec elle. S'il a changé entre-temps sur le
+      // serveur, la vente garde ce prix et passe « à vérifier » (SYN-07).
       payload: {
         id: sale.id,
         ...(sale.customerId !== null ? { customerId: sale.customerId } : {}),
@@ -117,6 +118,7 @@ export async function recordSale(
           productId: l.productId,
           ...(l.packagingId !== null ? { packagingId: l.packagingId } : {}),
           quantiteSaisie: l.quantiteSaisie,
+          prixUnitaire: l.prixUnitaire,
         })),
         paiements: sale.paiements,
         ...(draft.especesDonnees !== undefined && draft.especesDonnees > especes

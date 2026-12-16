@@ -1,6 +1,7 @@
 import * as z from "zod";
 import { keepRead, readKey, recallRead } from "@/lib/offline/read-cache";
-import { ApiError, isOfflineError } from "./errors";
+import { ApiError } from "./errors";
+import { serverOrCopy } from "./slow-network";
 
 /**
  * Client HTTP unique du navigateur (règle SmartSMS : aucun `fetch` dispersé
@@ -46,21 +47,41 @@ function buildUrl(path: string, query?: Query): string {
 }
 
 /** Une lecture passe par la copie de l'appareil quand le serveur est injoignable. */
-async function send(method: Method, path: string, body?: unknown, query?: Query) {
-  const key = method === "GET" ? readKey(buildUrl(path, query)) : null;
-  if (key === null) return request(method, path, body, query);
-  try {
-    const payload = await request(method, path, body, query);
-    void keepRead(key, payload);
-    return payload;
-  } catch (error) {
-    const copy = isOfflineError(error) ? await recallRead(key) : null;
-    if (copy === null) throw error;
-    return copy.payload;
-  }
+interface Options {
+  /**
+   * Abandonne l'appel au bout de ce délai, comme une coupure (`NETWORK`). Seulement pour une
+   * écriture qui peut être rejouée sans doublon : le serveur l'a peut-être déjà reçue.
+   */
+  timeoutMs?: number;
 }
 
-async function request(method: Method, path: string, body?: unknown, query?: Query) {
+async function send(
+  method: Method,
+  path: string,
+  body?: unknown,
+  query?: Query,
+  options?: Options,
+) {
+  const key = method === "GET" ? readKey(buildUrl(path, query)) : null;
+  if (key === null) return request(method, path, body, query, options);
+  const answer = await serverOrCopy(
+    async () => {
+      const payload = await request(method, path, body, query);
+      void keepRead(key, payload);
+      return { payload };
+    },
+    () => recallRead(key),
+  );
+  return answer.payload;
+}
+
+async function request(
+  method: Method,
+  path: string,
+  body?: unknown,
+  query?: Query,
+  options?: Options,
+) {
   let response: Response;
   try {
     // Un fichier part en multipart : le navigateur pose lui-même l'en-tête et sa « boundary ».
@@ -70,6 +91,9 @@ async function request(method: Method, path: string, body?: unknown, query?: Que
       headers: body === undefined || isForm ? {} : { "Content-Type": "application/json" },
       ...(body === undefined ? {} : { body: isForm ? body : JSON.stringify(body) }),
       credentials: "same-origin",
+      ...(options?.timeoutMs === undefined
+        ? {}
+        : { signal: AbortSignal.timeout(options.timeoutMs) }),
     });
   } catch {
     throw new ApiError({ status: 0, code: "NETWORK", message: "Pas de connexion." });
@@ -110,8 +134,13 @@ export const api = {
   async get<T>(path: string, schema: z.ZodType<T>, query?: Query): Promise<T> {
     return parseData(await send("GET", path, undefined, query), schema);
   },
-  async post<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
-    return parseData(await send("POST", path, body), schema);
+  async post<T>(
+    path: string,
+    body: unknown,
+    schema: z.ZodType<T>,
+    options?: Options,
+  ): Promise<T> {
+    return parseData(await send("POST", path, body, undefined, options), schema);
   },
   /** Envoie un fichier (`multipart/form-data`) : import de produits. */
   async postForm<T>(

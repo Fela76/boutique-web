@@ -161,12 +161,38 @@ async function cacheFirst(request) {
   return response;
 }
 
+/** Réseau là mais muet : au bout de ce délai, la copie gardée répond à sa place. */
+const SLOW_AFTER_MS = 6000;
+
+function unlessSlow(network, copy) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(async () => {
+      const hit = await copy();
+      if (hit) resolve(hit);
+    }, SLOW_AFTER_MS);
+    network.then(
+      (response) => {
+        clearTimeout(timer);
+        resolve(response);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
 async function pageResponse(request, url) {
   const cache = await caches.open(PAGES_CACHE);
   try {
-    const response = await fetch(request);
-    if (isStorable(response)) await cache.put(url.pathname, response.clone());
-    return response;
+    const network = fetch(request).then(async (response) => {
+      if (isStorable(response)) await cache.put(url.pathname, response.clone());
+      return response;
+    });
+    return await unlessSlow(network, () =>
+      cache.match(url.pathname, { ignoreVary: true }),
+    );
   } catch {
     const hit = await cache.match(url.pathname, { ignoreVary: true });
     if (hit) return hit;
@@ -180,21 +206,25 @@ async function pageResponse(request, url) {
 }
 
 async function flightResponse(request, url) {
-  try {
-    return await fetch(request);
-  } catch (error) {
-    // Un préchargement peut échouer sans dommage ; seule une vraie navigation prend la copie.
-    if (
-      request.headers.get("Next-Router-Prefetch") ||
-      request.headers.get("Next-Router-Segment-Prefetch")
-    ) {
-      throw error;
-    }
+  // Un préchargement peut attendre ou échouer sans dommage ; seule une vraie navigation prend la copie.
+  if (
+    request.headers.get("Next-Router-Prefetch") ||
+    request.headers.get("Next-Router-Segment-Prefetch")
+  ) {
+    return fetch(request);
+  }
+  const copy = async () => {
     const cache = await caches.open(RSC_CACHE);
     const hit = await cache.match(url.pathname, { ignoreVary: true });
-    if (!hit) throw error;
     // Réponse reconstruite : l'adresse de la copie (sans `_rsc`) ne doit pas passer pour une redirection.
-    return new Response(hit.body, { status: hit.status, headers: hit.headers });
+    return hit && new Response(hit.body, { status: hit.status, headers: hit.headers });
+  };
+  try {
+    return await unlessSlow(fetch(request), copy);
+  } catch (error) {
+    const hit = await copy();
+    if (!hit) throw error;
+    return hit;
   }
 }
 

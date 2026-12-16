@@ -11,7 +11,7 @@ import {
   type UseQueryResult,
 } from "@tanstack/react-query";
 import { api, type Page } from "@/lib/api/client";
-import { isOfflineError } from "@/lib/api/errors";
+import { serverOrCopy } from "@/lib/api/slow-network";
 import { keys } from "@/lib/api/query-keys";
 import type { ProductsApiQuery } from "../lib/list-query";
 import { localPackagings, localProduct, localProductsPage } from "./local";
@@ -42,21 +42,6 @@ const PAGE_SIZE = 20;
  * `networkMode: "always"` : sans cela, TanStack Query ne lance même pas la
  * requête hors ligne, et la copie locale ne servirait à rien.
  */
-async function serverOrLocal<T>(
-  fromServer: () => Promise<T>,
-  fromDevice: () => Promise<T | null>,
-): Promise<T> {
-  try {
-    return await fromServer();
-  } catch (error) {
-    if (isOfflineError(error)) {
-      const local = await fromDevice();
-      if (local !== null) return local;
-    }
-    throw error;
-  }
-}
-
 /** `GET /products` : pages de 20, la suivante s'ajoute avec « Voir plus ». */
 export function useProducts(
   query: ProductsApiQuery,
@@ -66,7 +51,7 @@ export function useProducts(
     initialPageParam: 1,
     networkMode: "always",
     queryFn: ({ pageParam }) =>
-      serverOrLocal(
+      serverOrCopy(
         () =>
           api.getPage("/products", productSchema, {
             ...query,
@@ -85,7 +70,7 @@ export function useProduct(id: string | undefined): UseQueryResult<Product> {
     queryKey: keys.products.detail(id ?? ""),
     networkMode: "always",
     queryFn: () =>
-      serverOrLocal(
+      serverOrCopy(
         () => api.get(`/products/${id ?? ""}`, productSchema),
         () => localProduct(id ?? ""),
       ),
@@ -98,7 +83,7 @@ export function usePackagings(id: string | undefined): UseQueryResult<Packaging[
     queryKey: keys.products.packagings(id ?? ""),
     networkMode: "always",
     queryFn: () =>
-      serverOrLocal(
+      serverOrCopy(
         () => api.get(`/products/${id ?? ""}/packagings`, packagingListSchema),
         () => localPackagings(id ?? ""),
       ),
