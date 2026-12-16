@@ -132,6 +132,7 @@ describe("ProductForm — création", () => {
         method: "POST",
         url: "/api/products",
         body: {
+          id: expect.any(String) as string,
           nom: "Savon",
           unitId: "u-piece",
           categoryId: null,
@@ -172,7 +173,13 @@ describe("ProductForm — création", () => {
     ]);
     expect(calls.at(-1)?.body).toEqual({
       conditionnements: [
-        { nom: "Carton", quantiteBase: 24, prixVente: 58000, codeBarres: null },
+        {
+          nouvelId: expect.any(String) as string,
+          nom: "Carton",
+          quantiteBase: 24,
+          prixVente: 58000,
+          codeBarres: null,
+        },
       ],
     });
   });
@@ -283,6 +290,7 @@ describe("ProductForm — création", () => {
       calls.find((call) => call.url === "/api/categories" && call.method === "POST")
         ?.body,
     ).toEqual({
+      id: expect.any(String) as string,
       nom: "Boissons",
     });
     expect(
@@ -341,7 +349,7 @@ describe("ProductForm — création", () => {
 
     await waitFor(() =>
       expect(replace).toHaveBeenCalledWith(
-        "/produits/p-new/modifier?conditionnements=erreur",
+        "/produits/fiche/modifier?id=p-new&conditionnements=erreur",
       ),
     );
   });
@@ -412,7 +420,9 @@ describe("ProductForm — création", () => {
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     await waitFor(() =>
-      expect(replace).toHaveBeenCalledWith("/produits/p-new/modifier?codeInterne=erreur"),
+      expect(replace).toHaveBeenCalledWith(
+        "/produits/fiche/modifier?id=p-new&codeInterne=erreur",
+      ),
     );
   });
 });

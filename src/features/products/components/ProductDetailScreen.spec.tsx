@@ -166,7 +166,7 @@ describe("ProductDetailScreen", () => {
     expect(within(section).getByText("500 GNF")).toHaveClass("text-success");
     expect(screen.getByRole("link", { name: "Modifier" })).toHaveAttribute(
       "href",
-      "/produits/p1/modifier",
+      "/produits/fiche/modifier?id=p1",
     );
   });
 

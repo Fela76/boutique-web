@@ -1,5 +1,6 @@
 "use client";
 
+import { customerEditHref } from "@/lib/routes";
 import { MapPin, MessageCircle, Pencil, ShoppingBag, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -171,7 +172,7 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
         <FormError message={error} />
         <div className="grid grid-cols-2 gap-2.5">
           <Link
-            href={`/clients/${customer.id}/modifier`}
+            href={customerEditHref(customer.id)}
             className="press flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card font-semibold shadow-card"
           >
             <Pencil className="size-4" aria-hidden />

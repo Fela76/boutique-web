@@ -116,7 +116,7 @@ describe("SupplierDetailScreen", () => {
 
     expect(await screen.findByRole("link", { name: "Modifier" })).toHaveAttribute(
       "href",
-      "/fournisseurs/s1/modifier",
+      "/fournisseurs/fiche/modifier?id=s1",
     );
   });
 

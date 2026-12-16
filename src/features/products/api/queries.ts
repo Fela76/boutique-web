@@ -18,18 +18,14 @@ import { localPackagings, localProduct, localProductsPage } from "./local";
 import {
   categoryListSchema,
   importReportSchema,
-  categorySchema,
   packagingListSchema,
   productSchema,
   supplierChoiceSchema,
   unitListSchema,
-  unitSchema,
   type Category,
   type ImportReport,
   type Packaging,
-  type PackagingPayload,
   type Product,
-  type ProductPayload,
   type SupplierChoice,
   type Unit,
 } from "./schemas";
@@ -91,45 +87,14 @@ export function usePackagings(id: string | undefined): UseQueryResult<Packaging[
   });
 }
 
-export function useCreateProduct(): UseMutationResult<Product, Error, ProductPayload> {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (payload: ProductPayload) =>
-      api.post("/products", payload, productSchema),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.products.all }),
-  });
-}
-
-export function useUpdateProduct(): UseMutationResult<
-  Product,
-  Error,
-  { id: string; payload: ProductPayload }
-> {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: ProductPayload }) =>
-      api.patch(`/products/${id}`, payload, productSchema),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.products.all }),
-  });
-}
-
-/** `PUT /products/:id/packagings` : la liste complète ; ce qui manque est désactivé. */
-export function useReplacePackagings(): UseMutationResult<
-  Packaging[],
-  Error,
-  { id: string; packagings: PackagingPayload[] }
-> {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, packagings }: { id: string; packagings: PackagingPayload[] }) =>
-      api.put(
-        `/products/${id}/packagings`,
-        { conditionnements: packagings },
-        packagingListSchema,
-      ),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.products.all }),
-  });
-}
+export {
+  useCreateProduct,
+  useReplacePackagings,
+  useUpdateProduct,
+  useCreateUnit,
+  useCreateCategory,
+  useCreateSupplierChoice,
+} from "./mutations";
 
 // ── Listes de choix du formulaire ───────────────────────────────────────────
 
@@ -144,23 +109,6 @@ export function useCategories(): UseQueryResult<Category[]> {
   return useQuery({
     queryKey: keys.categories.list(),
     queryFn: () => api.get("/categories", categoryListSchema),
-  });
-}
-
-/** « + Créer » depuis le formulaire : l'unité créée se compte en entiers (les unités au poids existent déjà). */
-export function useCreateUnit(): UseMutationResult<Unit, Error, string> {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (nom: string) => api.post("/units", { nom }, unitSchema),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.units.all }),
-  });
-}
-
-export function useCreateCategory(): UseMutationResult<Category, Error, string> {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (nom: string) => api.post("/categories", { nom }, categorySchema),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.categories.all }),
   });
 }
 
@@ -211,18 +159,5 @@ export function useSupplierChoices(enabled: boolean): UseQueryResult<SupplierCho
         })
       ).items,
     enabled,
-  });
-}
-
-/** « + Créer » depuis le formulaire produit : une fiche avec le seul nom (FRN-01). */
-export function useCreateSupplierChoice(): UseMutationResult<
-  SupplierChoice,
-  Error,
-  string
-> {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (nom: string) => api.post("/suppliers", { nom }, supplierChoiceSchema),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.suppliers.all }),
   });
 }

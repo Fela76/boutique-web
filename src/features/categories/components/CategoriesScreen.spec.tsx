@@ -102,7 +102,11 @@ describe("CategoriesScreen", () => {
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(calls).toEqual([
-      { method: "POST", url: "/api/categories", body: { nom: "Quincaillerie" } },
+      {
+        method: "POST",
+        url: "/api/categories",
+        body: { nom: "Quincaillerie", id: expect.any(String) as string },
+      },
     ]);
   });
 

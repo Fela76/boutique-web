@@ -208,7 +208,7 @@ const routes = {
     }),
   "GET /api/v1/reports/expenses": () => ok({ total: 0, nombre: 0, parCategorie: [] }),
   "GET /api/v1/reports/debts": () => ok({ totalDette: 0, avecDette: 0, clients: [] }),
-  "GET /api/v1/units": () => ok([unite]),
+  "GET /api/v1/units": () => ok([{ ...unite, code: "PIECE" }]),
   "GET /api/v1/boutique": () =>
     ok({ nom: "Boutique test", adresse: null, telephone: null }),
   "GET /api/v1/anomalies/summary": () => ok({ aVerifier: 0 }),
@@ -538,6 +538,88 @@ try {
     await see(p.getByText(/30\s000/));
   });
 
+  console.log("\nProduits et contacts, réseau coupé");
+  const enregistrer = () => cliquer(bouton(/^(Enregistrer|Créer)/));
+  const modifier = () =>
+    cliquer(p.getByRole("link", { name: "Modifier" }).filter({ visible: true }).first());
+  await check("un nouveau produit s'enregistre et sa fiche s'ouvre", async () => {
+    await open("/produits/nouveau");
+    await p.locator("#nom").fill("Riz parfumé");
+    await p.locator("#prixVente").fill("12000");
+    await enregistrer();
+    await p.waitForURL(/\/produits\/fiche\?id=/, { timeout: 15_000 });
+    await see(p.getByRole("heading", { name: "Riz parfumé" }));
+    await see(p.getByText(/12\s000/));
+  });
+  await check("changer son prix : 13 500", async () => {
+    await modifier();
+    await p.waitForURL(/\/produits\/fiche\/modifier\?id=/, { timeout: 15_000 });
+    await p.locator("#prixVente").fill("13500");
+    await enregistrer();
+    await p.waitForURL(/\/produits\/fiche\?id=/, { timeout: 15_000 });
+    await see(p.getByText(/13\s500/));
+  });
+  await check("il est dans la liste des produits, au nouveau prix", async () => {
+    await open("/produits");
+    await see(p.getByText("Riz parfumé"));
+    await see(p.getByText(/13\s500/));
+  });
+  await check("il peut être vendu tout de suite", async () => {
+    await open("/vente");
+    await p
+      .getByRole("button", { name: /Riz parfumé/ })
+      .first()
+      .waitFor({ state: "visible", timeout: 10_000 });
+  });
+  await check("un produit existant change de prix sans réseau", async () => {
+    await open("/produits/fiche/modifier?id=p-test");
+    await p.locator("#prixVente").fill("6000");
+    await enregistrer();
+    await p.waitForURL(/\/produits\/fiche\?id=p-test/, { timeout: 15_000 });
+    await see(p.getByText(/6\s000/));
+  });
+  await check("une nouvelle catégorie s'ajoute", async () => {
+    await open("/produits/categories");
+    await cliquer(bouton(/Ajouter une catégorie|Nouvelle catégorie/));
+    await p.getByRole("dialog").getByLabel("Nom de la catégorie").fill("Épices");
+    await cliquer(p.getByRole("dialog").getByRole("button", { name: "Enregistrer" }));
+    await see(p.getByText("Épices"));
+  });
+  await check("un nouveau client s'enregistre", async () => {
+    await open("/clients/nouveau");
+    await p.fill("#customer-nom", "Kadiatou Sow");
+    await enregistrer();
+    await p.waitForURL((url) => !url.pathname.endsWith("/nouveau"), { timeout: 15_000 });
+    await open("/clients?q=kadiatou");
+    await see(p.getByText("Kadiatou Sow"));
+  });
+  await check("sa fiche s'ouvre, et on change son quartier", async () => {
+    await cliquer(p.getByRole("link", { name: /Kadiatou Sow/ }));
+    await see(p.getByRole("heading", { name: "Kadiatou Sow" }));
+    await modifier();
+    await p.waitForURL(/\/clients\/fiche\/modifier\?id=/, { timeout: 15_000 });
+    await p.fill("#customer-quartier", "Ratoma");
+    await enregistrer();
+    await see(p.getByText("Ratoma"));
+  });
+  await check("un nouveau fournisseur s'enregistre", async () => {
+    await open("/fournisseurs/nouveau");
+    await p.fill("#supplier-nom", "Diallo et frères");
+    await enregistrer();
+    await p.waitForURL((url) => !url.pathname.endsWith("/nouveau"), { timeout: 15_000 });
+    await open("/fournisseurs");
+    await see(p.getByText("Diallo et frères"));
+  });
+  await check("sa fiche s'ouvre, et on change son quartier", async () => {
+    await cliquer(p.getByRole("link", { name: /Diallo et frères/ }));
+    await see(p.getByRole("heading", { name: "Diallo et frères" }));
+    await modifier();
+    await p.waitForURL(/\/fournisseurs\/fiche\/modifier\?id=/, { timeout: 15_000 });
+    await p.fill("#supplier-quartier", "Madina");
+    await enregistrer();
+    await see(p.getByText("Madina", { exact: true }));
+  });
+
   for (const path of ["/plus", "/reglages"]) {
     await check(`${path} (jamais visitée) s'ouvre`, async () => {
       await open(path);
@@ -545,7 +627,7 @@ try {
     });
   }
   await check("une page impossible à garder dit « besoin d'Internet »", async () => {
-    await open("/clients/inconnu-123/modifier");
+    await open("/depenses/inconnu-123/modifier");
     await see(p.getByText(/besoin d.Internet/));
   });
 
@@ -579,6 +661,14 @@ try {
       "purchase.payment",
       "purchase.receive",
       "supplier.payment",
+      "product.create",
+      "product.update",
+      "product.update",
+      "category.create",
+      "customer.create",
+      "customer.update",
+      "supplier.create",
+      "supplier.update",
     ];
     const recu = () =>
       envoyes.map((op) => op.type).filter((type) => attendu.includes(type));

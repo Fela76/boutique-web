@@ -16,6 +16,7 @@ import { keys } from "@/lib/api/query-keys";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { getDb } from "@/lib/offline/db";
 import { queueCustomerPayment } from "@/lib/offline/offline-ops";
+import { saveOrQueue, updateOperation } from "@/lib/offline/save-or-queue";
 import { MIN_PHONE_DIGITS, phoneDigits } from "../lib/customer-form";
 import type { CustomersApiQuery } from "../lib/customers-query";
 import {
@@ -83,6 +84,28 @@ export function usePhoneMatches(phone: string): UseQueryResult<Customer[]> {
   });
 }
 
+function emptyCustomer(id: string): Customer {
+  return {
+    id,
+    nom: "",
+    telephone: null,
+    quartier: null,
+    adresse: null,
+    observations: null,
+    actif: true,
+    dette: 0,
+    ventes: 0,
+    createdAt: new Date().toISOString(),
+    enAttente: true,
+  };
+}
+
+function defined(payload: CustomerPayload): Partial<Customer> {
+  return Object.fromEntries(
+    Object.entries(payload).filter(([, value]) => value !== undefined),
+  );
+}
+
 function useInvalidateCustomers(): () => Promise<void> {
   const queryClient = useQueryClient();
   return () => queryClient.invalidateQueries({ queryKey: keys.customers.all });
@@ -91,9 +114,20 @@ function useInvalidateCustomers(): () => Promise<void> {
 /** `POST /customers`. */
 export function useCreateCustomer(): UseMutationResult<Customer, Error, CustomerPayload> {
   const invalidate = useInvalidateCustomers();
+  const user = useCurrentUser().data;
   return useMutation({
-    mutationFn: (payload: CustomerPayload) =>
-      api.post("/customers", payload, customerSchema),
+    mutationFn: (payload: CustomerPayload) => {
+      const id = crypto.randomUUID();
+      return saveOrQueue<Customer>({
+        author: user,
+        direct: () =>
+          api.post("/customers", { ...payload, id }, customerSchema, {
+            timeoutMs: 15_000,
+          }),
+        operation: () => ({ type: "customer.create", entityId: id, payload }),
+        local: () => ({ ...emptyCustomer(id), ...defined(payload) }),
+      });
+    },
     onSuccess: invalidate,
   });
 }
@@ -105,9 +139,19 @@ export function useUpdateCustomer(): UseMutationResult<
   { id: string; payload: CustomerPayload }
 > {
   const invalidate = useInvalidateCustomers();
+  const queryClient = useQueryClient();
+  const user = useCurrentUser().data;
   return useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: CustomerPayload }) =>
-      api.patch(`/customers/${id}`, payload, customerSchema),
+    mutationFn: ({ id, payload }: { id: string; payload: CustomerPayload }) => {
+      const before = queryClient.getQueryData<Customer>(keys.customers.detail(id));
+      return saveOrQueue<Customer>({
+        author: user,
+        direct: () =>
+          api.patch(`/customers/${id}`, payload, customerSchema, { timeoutMs: 15_000 }),
+        operation: () => updateOperation("customer.update", id, payload, before),
+        local: () => ({ ...(before ?? emptyCustomer(id)), ...defined(payload) }),
+      });
+    },
     onSuccess: invalidate,
   });
 }

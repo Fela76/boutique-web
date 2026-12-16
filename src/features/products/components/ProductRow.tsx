@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { CategoryTile } from "@/components/shared/CategoryTile";
+import { PendingMark } from "@/components/shared/PendingMark";
 import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
 import { formatGNF, formatQuantity } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -43,6 +44,7 @@ export function ProductRow({ product }: { product: Product }) {
           {formatGNF(product.prixVente)} ·{" "}
           {product.categorie?.nom ?? t("fiche.sansCategorie")}
         </span>
+        {product.enAttente === true ? <PendingMark /> : null}
       </span>
       <span className="flex shrink-0 flex-col items-end gap-1">
         <span className="text-sm font-bold tabular-nums">

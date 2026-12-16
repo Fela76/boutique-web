@@ -141,7 +141,17 @@ export async function discardRejected(
   const now = input.now ?? new Date();
   const discarded = await db.transaction(
     "rw",
-    [db.outbox, db.sales, db.customers, db.meta],
+    [
+      db.outbox,
+      db.sales,
+      db.customers,
+      db.products,
+      db.packagings,
+      db.stock,
+      db.units,
+      db.categories,
+      db.meta,
+    ],
     async () => {
       const op = await db.outbox.where("opId").equals(input.opId).first();
       if (op?.seq === undefined || op.status !== "rejected") return false;
@@ -152,6 +162,13 @@ export async function discardRejected(
         });
       }
       if (op.type === "customer.create") await db.customers.delete(op.entityId);
+      if (op.type === "category.create") await db.categories.delete(op.entityId);
+      if (op.type === "unit.create") await db.units.delete(op.entityId);
+      if (op.type === "product.create") {
+        await db.products.delete(op.entityId);
+        await db.stock.delete(op.entityId);
+        await db.packagings.where("productId").equals(op.entityId).delete();
+      }
       await db.meta.delete(SYNC_CURSOR);
       return true;
     },

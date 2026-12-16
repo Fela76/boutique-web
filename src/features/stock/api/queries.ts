@@ -11,14 +11,13 @@ import {
   type UseQueryResult,
 } from "@tanstack/react-query";
 import { api, type Page } from "@/lib/api/client";
-import { isOfflineError } from "@/lib/api/errors";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import {
   fromServerOrDevice,
   localChoice,
   localChoices,
 } from "@/lib/offline/local-products";
-import { queueOperation } from "@/lib/offline/send-or-queue";
+import { saveOrQueue } from "@/lib/offline/save-or-queue";
 import { localExit } from "../lib/local-exit";
 import { keys } from "@/lib/api/query-keys";
 import type { MovementsApiQuery } from "../lib/movements-query";
@@ -146,22 +145,20 @@ export function useCreateExit(): UseMutationResult<
   return useMutation({
     mutationFn: async ({ payload, product }) => {
       const id = crypto.randomUUID();
-      try {
-        await api.post("/stock/exits", { ...payload, id }, movementSchema, {
-          timeoutMs: 15_000,
-        });
-      } catch (error) {
-        if (!isOfflineError(error)) throw error;
-        await queueOperation(
-          {
-            type: "stock.exit",
-            entityId: payload.productId,
-            payload: { ...payload, id },
-            local: { movement: localExit(id, payload, product, user) },
-          },
-          user,
-        );
-      }
+      await saveOrQueue<unknown>({
+        author: user,
+        direct: () =>
+          api.post("/stock/exits", { ...payload, id }, movementSchema, {
+            timeoutMs: 15_000,
+          }),
+        operation: () => ({
+          type: "stock.exit",
+          entityId: payload.productId,
+          payload: { ...payload, id },
+          local: { movement: localExit(id, payload, product, user) },
+        }),
+        local: () => null,
+      });
       return { id };
     },
     onSuccess: async () => {
