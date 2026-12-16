@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { apiError, stubApi } from "@/test/fake-api";
+import { apiError, pushAnswer, stubApi } from "@/test/fake-api";
 import { renderWithProviders } from "@/test/render";
 import type { PurchaseDetail } from "../api/schemas";
 import { ReceptionScreen } from "./ReceptionScreen";
@@ -75,7 +75,7 @@ function purchase(partial: Partial<PurchaseDetail> = {}): PurchaseDetail {
 function setup(data: PurchaseDetail = purchase(), extra: Record<string, unknown> = {}) {
   const api = stubApi({
     "GET /api/purchases/a1": data,
-    "POST /api/purchases/a1/receptions": purchase({ statutReception: "RECU" }),
+    "POST /api/sync/push": pushAnswer(),
     ...extra,
   });
   renderWithProviders(<ReceptionScreen id="a1" />);
@@ -134,9 +134,21 @@ describe("ReceptionScreen", () => {
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/achats/fiche?id=a1"));
     expect(posts(calls)).toHaveLength(1);
-    expect((calls.find((c) => c.method === "POST") as { body: unknown }).body).toEqual({
-      frais: 14_400,
-      lignes: [{ purchaseItemId: "l1", quantite: 96, datePeremption: "2027-03-31" }],
+    expect(
+      (calls.find((c) => c.method === "POST") as { body: unknown }).body,
+    ).toMatchObject({
+      operations: [
+        {
+          type: "purchase.receive",
+          entityId: "a1",
+          payload: {
+            frais: 14_400,
+            lignes: [
+              { purchaseItemId: "l1", quantite: 96, datePeremption: "2027-03-31" },
+            ],
+          },
+        },
+      ],
     });
   });
 
@@ -167,12 +179,10 @@ describe("ReceptionScreen", () => {
 
   it("l'API refuse un dépassement : le restant est annoncé", async () => {
     setup(purchase(), {
-      "POST /api/purchases/a1/receptions": apiError(
-        422,
-        "RECEPTION_EXCEEDS_ORDERED",
-        "Il ne reste que 90.",
-        { restant: 90 },
-      ),
+      "POST /api/sync/push": pushAnswer({
+        code: "RECEPTION_EXCEEDS_ORDERED",
+        erreur: "Il ne reste que 90 à recevoir pour « Savon Lux ».",
+      }),
     });
     await userEvent.type(
       await screen.findByLabelText("Combien de cartons sont arrivés ?"),
@@ -181,9 +191,7 @@ describe("ReceptionScreen", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Valider l'arrivée" }));
 
-    expect(
-      await screen.findByText(/dépasse ce qui reste à recevoir \(90\)/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Il ne reste que 90 à recevoir/)).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
   });
 

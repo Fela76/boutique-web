@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { getDb, type OutboxOperation } from "./db";
+import { withPendingStock } from "./pending-stock";
 
 /**
  * Ce qui a été fait sur l'appareil et n'est pas encore parti vers le serveur, ajouté aux réponses
@@ -233,7 +234,7 @@ export async function withPending(key: string, payload: unknown): Promise<unknow
     const customer = /^\/customers\/([^/]+)$/.exec(path)?.[1];
     if (customer !== undefined && customer !== "summary")
       return await customerDetail(customer, payload);
-    return payload;
+    return await withPendingStock(path, query, payload);
   } catch {
     // Stockage indisponible : la réponse telle quelle.
     return payload;

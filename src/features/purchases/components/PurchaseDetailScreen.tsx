@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { PaymentSheet } from "@/components/shared/PaymentSheet";
+import { PendingMark } from "@/components/shared/PendingMark";
+import { receptionHref } from "@/lib/routes";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { isApiError } from "@/lib/api/errors";
 import { formatDate, formatGNF, formatQuantity } from "@/lib/format";
@@ -69,9 +71,9 @@ function paymentMessage(
 ): string {
   if (isApiError(failure) && failure.code === "PAYMENT_EXCEEDS_DEBT") {
     const left = failure.details?.resteDu;
-    return t("erreurs.depasse", {
-      reste: typeof left === "number" ? formatGNF(left) : "",
-    });
+    // Refus venu de la synchronisation : le serveur donne le montant dans sa phrase.
+    if (typeof left !== "number") return failure.message;
+    return t("erreurs.depasse", { reste: formatGNF(left) });
   }
   return t("erreurs.generale");
 }
@@ -114,11 +116,12 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
   return (
     <>
       <ScreenHeader
-        title={purchase.numero}
+        title={purchase.numero === "" ? tt("nouvelAchat") : purchase.numero}
         subtitle={`${formatDate(purchase.date)} · ${supplierLabel(purchase, t("fournisseurNonPrecise"))}`}
         backHref="/achats"
       />
       <div className="flex flex-col gap-4">
+        {purchase.enAttente === true ? <PendingMark /> : null}
         <section className="hero-surface rounded-card p-4 shadow-card">
           <div className="relative flex flex-col gap-2.5">
             <div className="flex items-start justify-between gap-2">
@@ -155,7 +158,7 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
         <div className="flex gap-2.5">
           {purchase.statutReception !== "RECU" ? (
             <Link
-              href={`/achats/${purchase.id}/receptionner`}
+              href={receptionHref(purchase.id)}
               className="press flex min-h-12 flex-1 items-center justify-center rounded-full bg-primary px-4 text-base font-bold text-primary-foreground"
             >
               {tt("receptionner")}

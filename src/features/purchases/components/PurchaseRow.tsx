@@ -1,6 +1,7 @@
 import { purchaseHref } from "@/lib/routes";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { PendingMark } from "@/components/shared/PendingMark";
 import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
 import { formatDate, formatGNF } from "@/lib/format";
 import type { PurchaseSummary } from "../api/schemas";
@@ -52,7 +53,8 @@ export function PurchaseRow({ purchase }: { purchase: PurchaseSummary }) {
         </span>
         <span className="mt-0.5 flex items-center justify-between gap-2">
           <span className="min-w-0 truncate text-xs text-subtle">
-            {purchase.numero} · {formatDate(purchase.date)}
+            {purchase.numero === "" ? "" : `${purchase.numero} · `}
+            {formatDate(purchase.date)}
           </span>
           <span className="flex shrink-0 gap-1.5">
             <StatusBadge tone={RECEPTION_TONES[purchase.statutReception]}>
@@ -63,6 +65,7 @@ export function PurchaseRow({ purchase }: { purchase: PurchaseSummary }) {
             </StatusBadge>
           </span>
         </span>
+        {purchase.enAttente === true ? <PendingMark /> : null}
       </span>
     </Link>
   );

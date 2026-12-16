@@ -12,6 +12,16 @@ import {
 } from "@tanstack/react-query";
 import * as z from "zod";
 import { api, type Page } from "@/lib/api/client";
+import { isOfflineError } from "@/lib/api/errors";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
+import {
+  fromServerOrDevice,
+  localChoice,
+  localChoices,
+  localPackagings,
+} from "@/lib/offline/local-products";
+import { queueOperation, sendOrQueue } from "@/lib/offline/send-or-queue";
+import { localPurchase, type PurchaseContext } from "../lib/local-purchase";
 import { keys } from "@/lib/api/query-keys";
 import type { ReceptionPayload } from "../lib/reception-draft";
 import type { PurchasesApiQuery } from "../lib/purchases-query";
@@ -31,6 +41,8 @@ import {
 } from "./schemas";
 
 const PAGE_SIZE = 20;
+
+const today = (): string => new Date().toISOString().slice(0, 10);
 
 /** `GET /purchases` : pages de 20, la suivante s'ajoute avec « Voir plus ». */
 export function usePurchases(
@@ -58,16 +70,42 @@ export function usePurchase(id: string): UseQueryResult<PurchaseDetail> {
   });
 }
 
-/** `POST /purchases` : le stock n'augmente qu'à la réception, mais la dette du fournisseur change. */
+/**
+ * `POST /purchases` : le stock n'augmente qu'à la réception, mais la dette du fournisseur change.
+ * L'achat et ses lignes reçoivent leur identifiant ici : sans réseau, l'achat est mis en file et
+ * peut déjà être ouvert, payé et réceptionné.
+ */
 export function useCreatePurchase(): UseMutationResult<
-  PurchaseDetail,
+  { id: string },
   Error,
-  PurchasePayload
+  { payload: PurchasePayload; context: PurchaseContext }
 > {
   const queryClient = useQueryClient();
+  const user = useCurrentUser().data;
   return useMutation({
-    mutationFn: (payload: PurchasePayload) =>
-      api.post("/purchases", payload, purchaseDetailSchema),
+    mutationFn: async ({ payload, context }) => {
+      const id = crypto.randomUUID();
+      const body = {
+        ...payload,
+        id,
+        lignes: payload.lignes.map((line) => ({ ...line, id: crypto.randomUUID() })),
+      };
+      try {
+        await api.post("/purchases", body, purchaseDetailSchema, { timeoutMs: 15_000 });
+      } catch (error) {
+        if (!isOfflineError(error)) throw error;
+        await queueOperation(
+          {
+            type: "purchase.create",
+            entityId: id,
+            payload: body,
+            local: { detail: localPurchase(body, context, user?.nom ?? "") },
+          },
+          user,
+        );
+      }
+      return { id };
+    },
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: keys.purchases.all }),
@@ -85,25 +123,33 @@ export function useProductsToBuy(search: string): UseQueryResult<PurchasableProd
   const text = search.trim();
   return useQuery({
     queryKey: keys.purchases.products({ search: text }),
-    queryFn: async () =>
-      (
-        await api.getPage("/products", purchasableProductSchema, {
-          actif: true,
-          sortBy: "nom",
-          sortOrder: "asc",
-          page: 1,
-          limit: PAGE_SIZE,
-          ...(text.length >= 2 ? { search: text } : {}),
-        })
-      ).items,
+    queryFn: () =>
+      fromServerOrDevice<PurchasableProduct[]>(
+        async () =>
+          (
+            await api.getPage("/products", purchasableProductSchema, {
+              actif: true,
+              sortBy: "nom",
+              sortOrder: "asc",
+              page: 1,
+              limit: PAGE_SIZE,
+              ...(text.length >= 2 ? { search: text } : {}),
+            })
+          ).items,
+        () => localChoices(text, PAGE_SIZE),
+      ),
   });
 }
 
 /** Les conditionnements actifs d'un produit : « Carton (24) », « Pack (6) ». */
 export async function fetchPackagings(productId: string): Promise<PackagingChoice[]> {
-  return api.get(
-    `/products/${productId}/packagings`,
-    z.array(packagingChoiceSchema.extend({ actif: z.boolean().optional() })),
+  return fromServerOrDevice<PackagingChoice[]>(
+    () =>
+      api.get(
+        `/products/${productId}/packagings`,
+        z.array(packagingChoiceSchema.extend({ actif: z.boolean().optional() })),
+      ),
+    () => localPackagings(productId),
   );
 }
 
@@ -129,7 +175,10 @@ export async function fetchProductToBuy(
   productId: string,
 ): Promise<{ product: PurchasableProduct; packagings: PackagingChoice[] }> {
   const [product, packagings] = await Promise.all([
-    api.get(`/products/${productId}`, purchasableProductSchema),
+    fromServerOrDevice<PurchasableProduct>(
+      () => api.get(`/products/${productId}`, purchasableProductSchema),
+      () => localChoice(productId),
+    ),
     fetchPackagings(productId),
   ]);
   return { product, packagings };
@@ -141,13 +190,29 @@ export async function fetchProductToBuy(
  */
 export function useReceive(
   purchaseId: string,
-): UseMutationResult<PurchaseDetail, Error, ReceptionPayload> {
+): UseMutationResult<{ queued: boolean }, Error, ReceptionPayload> {
   const queryClient = useQueryClient();
+  const user = useCurrentUser().data;
   return useMutation({
-    mutationFn: (payload: ReceptionPayload) =>
-      api.post(`/purchases/${purchaseId}/receptions`, payload, purchaseDetailSchema),
-    onSuccess: async (detail) => {
-      queryClient.setQueryData(keys.purchases.detail(purchaseId), detail);
+    mutationFn: (payload: ReceptionPayload) => {
+      const known = queryClient.getQueryData<PurchaseDetail>(
+        keys.purchases.detail(purchaseId),
+      );
+      const lignes = payload.lignes.flatMap((line) => {
+        const item = known?.lignes.find((l) => l.id === line.purchaseItemId);
+        return item === undefined ? [] : [{ ...line, productId: item.productId }];
+      });
+      return sendOrQueue(
+        {
+          type: "purchase.receive",
+          entityId: purchaseId,
+          payload: { ...payload, date: payload.date ?? today() },
+          local: { lignes },
+        },
+        user,
+      );
+    },
+    onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: keys.purchases.all }),
         queryClient.invalidateQueries({ queryKey: keys.stock.all }),
@@ -160,13 +225,29 @@ export function useReceive(
 /** `POST /purchases/:id/payments` : le reste dû de l'achat et la dette du fournisseur diminuent. */
 export function usePayPurchase(
   purchaseId: string,
-): UseMutationResult<PurchaseDetail, Error, { montant: number; moyen: PaymentMethod }> {
+): UseMutationResult<
+  { queued: boolean },
+  Error,
+  { montant: number; moyen: PaymentMethod }
+> {
   const queryClient = useQueryClient();
+  const user = useCurrentUser().data;
   return useMutation({
-    mutationFn: (payload: { montant: number; moyen: PaymentMethod }) =>
-      api.post(`/purchases/${purchaseId}/payments`, payload, purchaseDetailSchema),
-    onSuccess: async (detail) => {
-      queryClient.setQueryData(keys.purchases.detail(purchaseId), detail);
+    mutationFn: (payload: { montant: number; moyen: PaymentMethod }) => {
+      const known = queryClient.getQueryData<PurchaseDetail>(
+        keys.purchases.detail(purchaseId),
+      );
+      return sendOrQueue(
+        {
+          type: "purchase.payment",
+          entityId: purchaseId,
+          payload,
+          local: { supplierId: known?.fournisseur?.id ?? null },
+        },
+        user,
+      );
+    },
+    onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: keys.purchases.all }),
         queryClient.invalidateQueries({ queryKey: keys.suppliers.all }),

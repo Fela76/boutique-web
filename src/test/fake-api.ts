@@ -14,6 +14,31 @@ function parseBody(body: BodyInit | null | undefined): unknown {
   return JSON.parse(String(body)) as unknown;
 }
 
+/**
+ * Réponse de `POST /api/sync/push` à une opération unique : appliquée, ou refusée avec `erreur`.
+ * `then` est appelé avec l'opération reçue (pour faire évoluer le faux serveur).
+ */
+export function pushAnswer(
+  refusal?: { code: string; erreur: string },
+  then?: (operation: unknown) => void,
+): (call: Call) => unknown {
+  return (call) => {
+    const { operations } = call.body as { operations: { opId: string }[] };
+    const [operation] = operations;
+    then?.(operation);
+    return {
+      resultats: [
+        {
+          opId: operation?.opId,
+          statut: refusal === undefined ? "APPLIQUEE" : "REJETEE",
+          erreur: refusal?.erreur ?? null,
+          code: refusal?.code ?? null,
+        },
+      ],
+    };
+  };
+}
+
 type Handler = ((call: Call) => unknown) | Response | object;
 
 const envelope = (data: unknown, meta: unknown = {}): Response =>

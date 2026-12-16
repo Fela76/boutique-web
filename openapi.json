@@ -7067,6 +7067,11 @@
       "CreateExitDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifiant du mouvement créé sur l’appareil : la même sortie envoyée deux fois ne compte qu’une fois."
+          },
           "productId": {
             "type": "string",
             "format": "uuid"
@@ -7826,6 +7831,11 @@
       "PurchaseLineInputDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifiant de la ligne créé sur l’appareil : la marchandise peut être reçue avant que l’achat soit envoyé."
+          },
           "productId": {
             "type": "string",
             "format": "uuid"
@@ -7894,6 +7904,11 @@
       "CreatePurchaseDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifiant créé sur l’appareil : le même achat envoyé deux fois n’est créé qu’une fois."
+          },
           "date": {
             "type": "string",
             "example": "2026-12-02",
@@ -10182,6 +10197,7 @@
               "expense.create",
               "purchase.create",
               "purchase.receive",
+              "purchase.payment",
               "supplier.payment"
             ]
           },

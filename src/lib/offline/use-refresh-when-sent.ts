@@ -14,6 +14,10 @@ export function useRefreshWhenSent(): void {
     if (pending < before.current) {
       void queryClient.invalidateQueries({ queryKey: keys.customers.all });
       void queryClient.invalidateQueries({ queryKey: keys.expenses.all });
+      void queryClient.invalidateQueries({ queryKey: keys.purchases.all });
+      void queryClient.invalidateQueries({ queryKey: keys.suppliers.all });
+      void queryClient.invalidateQueries({ queryKey: keys.stock.all });
+      void queryClient.invalidateQueries({ queryKey: keys.products.all });
     }
     before.current = pending;
   }, [pending, queryClient]);

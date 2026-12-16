@@ -113,7 +113,10 @@ describe("PurchaseForm", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer l'achat" }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/achats/fiche?id=a9"));
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    // L'identifiant de l'achat est créé sur l'appareil, et c'est sa fiche qui s'ouvre.
+    const sent = posts(calls)[0] as unknown as { body: { id: string } };
+    expect(push).toHaveBeenCalledWith(`/achats/fiche?id=${sent.body.id}`);
     expect(posts(calls)[0]).toMatchObject({
       body: {
         lignes: [

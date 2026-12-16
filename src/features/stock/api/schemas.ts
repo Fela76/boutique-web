@@ -48,6 +48,8 @@ export const movementSchema = z.object({
   utilisateur: z.object({ id: z.string(), nom: z.string() }),
   appareil: z.object({ id: z.string(), nom: z.string() }).nullable(),
   occurredAt: z.string(),
+  /** Fait sur l'appareil, pas encore reçu par le serveur. */
+  enAttente: z.boolean().optional(),
 });
 export type Movement = z.infer<typeof movementSchema>;
 

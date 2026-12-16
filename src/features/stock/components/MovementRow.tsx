@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { PendingMark } from "@/components/shared/PendingMark";
 import { useTranslations } from "next-intl";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -70,6 +71,7 @@ export function MovementRow({ movement }: { movement: Movement }) {
         <span className="block truncate text-xs text-muted-foreground">
           {details.join(" · ")}
         </span>
+        {movement.enAttente === true ? <PendingMark /> : null}
       </span>
       <span className={cn("shrink-0 text-base font-bold tabular-nums", tone.text)}>
         {formatSignedQuantity(movement.quantite)}

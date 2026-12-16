@@ -63,6 +63,17 @@ export function screenReads(now: Date): Read[] {
     { path: "/categories", permission: "products.read" },
     { path: "/units", permission: "products.read" },
     { path: "/purchases", query: first, permission: "purchases.manage" },
+    // Ceux qui attendent leur marchandise : leur fiche doit être là pour réceptionner sans réseau.
+    {
+      path: "/purchases",
+      query: { statutReception: "EN_ATTENTE", ...first },
+      permission: "purchases.manage",
+    },
+    {
+      path: "/purchases",
+      query: { statutReception: "PARTIEL", ...first },
+      permission: "purchases.manage",
+    },
     { path: "/suppliers", query: byDebt, permission: "suppliers.manage" },
     { path: "/suppliers/summary", permission: "suppliers.manage" },
     { path: "/customers", query: byDebt, permission: "customers.read" },

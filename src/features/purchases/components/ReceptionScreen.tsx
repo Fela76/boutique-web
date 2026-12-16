@@ -156,7 +156,9 @@ export function ReceptionScreen({ id }: { id: string }) {
     <>
       <ScreenHeader
         title={t("titre")}
-        subtitle={`${purchase.data.numero} · ${formatDate(purchase.data.date)}`}
+        subtitle={[purchase.data.numero, formatDate(purchase.data.date)]
+          .filter((part) => part !== "")
+          .join(" · ")}
         closeHref={purchaseHref(id)}
       />
       <ReceptionForm purchase={purchase.data} />
@@ -182,9 +184,9 @@ function ReceptionForm({ purchase }: { purchase: PurchaseDetail }) {
     if (isApiError(failure)) {
       if (failure.code === "RECEPTION_EXCEEDS_ORDERED") {
         const left = failure.details?.restant;
-        return t("erreurs.depasseApi", {
-          restant: typeof left === "number" ? formatQuantity(left) : "",
-        });
+        // Refus venu de la synchronisation : le serveur donne la quantité dans sa phrase.
+        if (typeof left !== "number") return failure.message;
+        return t("erreurs.depasseApi", { restant: formatQuantity(left) });
       }
       if (failure.code === "DECIMAL_NOT_ALLOWED") return t("erreurs.entier");
     }

@@ -12,16 +12,16 @@ import {
 } from "@tanstack/react-query";
 import { api, type Page } from "@/lib/api/client";
 import { keys } from "@/lib/api/query-keys";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { sendOrQueue } from "@/lib/offline/send-or-queue";
 import { MIN_PHONE_DIGITS, phoneDigits } from "../lib/supplier-form";
 import type { SuppliersApiQuery } from "../lib/suppliers-query";
 import {
-  supplierPaymentResultSchema,
   supplierPurchaseSchema,
   supplierSchema,
   suppliersSummarySchema,
   type Supplier,
   type SupplierPayload,
-  type SupplierPaymentResult,
   type SupplierPurchase,
   type SuppliersSummary,
 } from "./schemas";
@@ -125,17 +125,17 @@ export function useUpdateSupplier(): UseMutationResult<
 export function usePaySupplier(
   supplierId: string,
 ): UseMutationResult<
-  SupplierPaymentResult,
+  { queued: boolean },
   Error,
   { montant: number; moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO" }
 > {
   const queryClient = useQueryClient();
+  const user = useCurrentUser().data;
   return useMutation({
     mutationFn: (payload: {
       montant: number;
       moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
-    }) =>
-      api.post(`/suppliers/${supplierId}/payments`, payload, supplierPaymentResultSchema),
+    }) => sendOrQueue({ type: "supplier.payment", entityId: supplierId, payload }, user),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: keys.suppliers.all }),

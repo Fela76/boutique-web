@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { apiError, stubApi } from "@/test/fake-api";
+import { apiError, pushAnswer, stubApi } from "@/test/fake-api";
 import { renderWithProviders } from "@/test/render";
 import type { PurchaseDetail } from "../api/schemas";
 import { PurchaseDetailScreen } from "./PurchaseDetailScreen";
@@ -118,7 +118,7 @@ describe("PurchaseDetailScreen", () => {
 
     expect(await screen.findByRole("link", { name: "J'ai reçu" })).toHaveAttribute(
       "href",
-      "/achats/a1/receptionner",
+      "/achats/fiche/receptionner?id=a1",
     );
   });
 
@@ -174,10 +174,9 @@ describe("PurchaseDetailScreen", () => {
     const { calls } = (() => {
       const api = stubApi({
         "GET /api/purchases/a1": () => (paid ? after : detail),
-        "POST /api/purchases/a1/payments": () => {
+        "POST /api/sync/push": pushAnswer(undefined, () => {
           paid = true;
-          return after;
-        },
+        }),
       });
       renderWithProviders(<PurchaseDetailScreen id="a1" />);
       return api;
@@ -192,9 +191,14 @@ describe("PurchaseDetailScreen", () => {
     );
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(calls.find((c) => c.method === "POST")?.body).toEqual({
-      montant: 500_000,
-      moyen: "MTN_MOMO",
+    expect(calls.find((c) => c.method === "POST")?.body).toMatchObject({
+      operations: [
+        {
+          type: "purchase.payment",
+          entityId: "a1",
+          payload: { montant: 500_000, moyen: "MTN_MOMO" },
+        },
+      ],
     });
     expect(
       plain((screen.getByText("Reste à payer").parentElement as HTMLElement).textContent),
@@ -204,8 +208,9 @@ describe("PurchaseDetailScreen", () => {
   it("le serveur refuse un dépassement : le reste dû exact est annoncé", async () => {
     stubApi({
       "GET /api/purchases/a1": detail,
-      "POST /api/purchases/a1/payments": apiError(422, "PAYMENT_EXCEEDS_DEBT", "Trop.", {
-        resteDu: 2_020_000,
+      "POST /api/sync/push": pushAnswer({
+        code: "PAYMENT_EXCEEDS_DEBT",
+        erreur: "Ce paiement dépasse le reste dû : il reste 2 020 000 GNF à payer.",
       }),
     });
     renderWithProviders(<PurchaseDetailScreen id="a1" />);

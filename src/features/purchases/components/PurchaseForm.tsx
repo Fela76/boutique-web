@@ -99,10 +99,18 @@ export function PurchaseForm({
       setFormError(t("erreurs.montantPaye"));
       return;
     }
-    create.mutate(toPayload(values, lines), {
-      onSuccess: (purchase) => router.push(purchaseHref(purchase.id)),
-      onError: (failure) => setFormError(messageFor(failure)),
-    });
+    const supplier = suppliers.data?.find((s) => s.id === values.supplierId);
+    const context = {
+      lines,
+      supplier: supplier === undefined ? null : { id: supplier.id, nom: supplier.nom },
+    };
+    create.mutate(
+      { payload: toPayload(values, lines), context },
+      {
+        onSuccess: (purchase) => router.push(purchaseHref(purchase.id)),
+        onError: (failure) => setFormError(messageFor(failure)),
+      },
+    );
   }
 
   return (

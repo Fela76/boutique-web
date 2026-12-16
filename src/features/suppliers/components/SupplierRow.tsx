@@ -1,6 +1,7 @@
 import { supplierHref } from "@/lib/routes";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { PendingMark } from "@/components/shared/PendingMark";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatGNF } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,7 @@ export function SupplierRow({ supplier }: { supplier: Supplier }) {
         <span className="block truncate text-sm text-muted-foreground">
           {details === "" ? t("sansContact") : details}
         </span>
+        {supplier.enAttente === true ? <PendingMark /> : null}
       </span>
       <span className="flex shrink-0 flex-col items-end gap-1">
         {supplier.dette > 0 ? (

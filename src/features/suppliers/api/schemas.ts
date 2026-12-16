@@ -14,6 +14,8 @@ export const supplierSchema = z.object({
   dette: z.number(),
   achats: z.number(),
   createdAt: z.string(),
+  /** Sa dette tient compte d'achats ou de paiements pas encore envoyés. */
+  enAttente: z.boolean().optional(),
 });
 export type Supplier = z.infer<typeof supplierSchema>;
 
