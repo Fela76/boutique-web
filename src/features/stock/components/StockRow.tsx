@@ -6,6 +6,7 @@ import { formatDate, formatQuantity } from "@/lib/format";
 import type { StockItem } from "../api/schemas";
 import { pluralizeUnit } from "../lib/movement-display";
 import { describeInPackagings, STATE_TONES } from "../lib/stock-display";
+import { productHref } from "@/lib/routes";
 
 /** Deux premières lettres du nom, pour la pastille (pas de photo en V1). */
 export function initials(name: string): string {
@@ -26,7 +27,7 @@ export function StockRow({ item }: { item: StockItem }) {
 
   return (
     <Link
-      href={`/produits/${item.productId}`}
+      href={productHref(item.productId)}
       className="flex min-h-16 items-center gap-3 py-3"
     >
       <CategoryTile

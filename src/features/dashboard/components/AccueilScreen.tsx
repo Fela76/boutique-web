@@ -14,6 +14,7 @@ import { useDashboard } from "../api/useDashboard";
 import { AccueilDesktop } from "./AccueilDesktop";
 import { DayFigures } from "./AccueilParts";
 import { DayLists } from "./DayLists";
+import { OfflineFigures } from "./OfflineFigures";
 
 /** Initiales pour l'avatar : « Fodé Camara » → « FC ». */
 function initials(name: string): string {
@@ -36,7 +37,7 @@ export function AccueilScreen({ stock }: { stock?: ReactNode }) {
   const wideScreen = useMediaQuery("(min-width: 768px)");
   const { data: user } = useCurrentUser();
   const isSeller = user !== undefined && !can(user, "reports.read");
-  const dashboard = useDashboard(user !== undefined && !isSeller);
+  const dashboard = useDashboard(isSeller ? undefined : user?.id);
 
   useEffect(() => {
     if (isSeller) router.replace("/vente");
@@ -111,6 +112,10 @@ export function AccueilScreen({ stock }: { stock?: ReactNode }) {
               </p>
             ) : null}
           </div>
+
+          {data?.horsLigne !== undefined ? (
+            <OfflineFigures receivedAt={data.horsLigne.recuA} />
+          ) : null}
 
           {dashboard.isError ? (
             <p role="alert" className="font-semibold text-accent">

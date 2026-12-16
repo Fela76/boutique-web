@@ -56,7 +56,7 @@ describe("MovementDetailScreen", () => {
     expect(screen.getByText("−3")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Savon Lux/ })).toHaveAttribute(
       "href",
-      "/produits/p1",
+      "/produits/fiche?id=p1",
     );
     const text = document.body.textContent ?? "";
     expect(text).toContain("Stock avant");

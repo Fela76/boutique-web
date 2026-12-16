@@ -77,6 +77,8 @@ export function SaleDetailScreen({ id }: { id: string }) {
   const local = useLiveQuery(() => getDb().sales.get(id), [id], undefined);
 
   if (sale.isPending) {
+    // Sans réseau, inutile de faire attendre : la vente est déjà sur l'appareil.
+    if (local !== undefined && !navigator.onLine) return <LocalDetail sale={local} />;
     return (
       <div
         role="status"

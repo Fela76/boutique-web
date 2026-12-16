@@ -24,6 +24,7 @@ import {
   quantityTone,
 } from "../lib/movement-display";
 import { ReverseSheet } from "./ReverseSheet";
+import { productHref } from "@/lib/routes";
 
 const TONE_TEXT = {
   success: "text-success",
@@ -113,7 +114,7 @@ function SummaryCard({ movement }: { movement: Movement }) {
         </span>
       </p>
       <Link
-        href={`/produits/${movement.produit.id}`}
+        href={productHref(movement.produit.id)}
         className="flex min-h-11 items-center justify-between font-semibold"
       >
         {movement.produit.nom}

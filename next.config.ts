@@ -1,7 +1,21 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+/**
+ * Les pages statiques de `(app)`, lues dans les dossiers au moment du build : le service
+ * worker les garde toutes pour le hors ligne. Une nouvelle page s'ajoute donc toute seule.
+ */
+function staticRoutes(dir: string, base = ""): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isFile()) return entry.name === "page.tsx" && base !== "" ? [base] : [];
+    if (entry.name.startsWith("[")) return [];
+    return staticRoutes(join(dir, entry.name), `${base}/${entry.name}`);
+  });
+}
 
 const config: NextConfig = {
   reactStrictMode: true,
@@ -14,6 +28,10 @@ const config: NextConfig = {
   // NEXT_PUBLIC_, elle reste côté serveur et n'entre pas dans le bundle.
   env: {
     NEXT_PUBLIC_APP_VERSION: process.env.npm_package_version ?? "0.0.0",
+    NEXT_PUBLIC_BUILD_ID: process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now()),
+    NEXT_PUBLIC_OFFLINE_ROUTES: staticRoutes(
+      join(import.meta.dirname, "src", "app", "(app)"),
+    ).join(","),
   },
   turbopack: { root: import.meta.dirname },
   images: { remotePatterns: [] },

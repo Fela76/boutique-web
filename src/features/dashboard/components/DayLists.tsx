@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatGNF, formatTime } from "@/lib/format";
 import type { Dashboard } from "../api/schemas";
 import { SaleMark, WatchRow } from "./AccueilParts";
+import { saleHref } from "@/lib/routes";
 
 const SECTION = "flex flex-col gap-2";
 /** Liste encadrée aux lignes séparées, comme sur l'écran « Plus ». */
@@ -80,7 +81,7 @@ export function DayLists({ data, stock }: { data: Dashboard; stock?: ReactNode }
             {data.dernieresVentes.map((sale) => (
               <li key={sale.id}>
                 <Link
-                  href={`/ventes/${sale.id}`}
+                  href={saleHref(sale.id)}
                   className="press flex min-h-16 items-center gap-3.5 py-3"
                 >
                   <SaleMark cancelled={sale.statut === "ANNULEE"} />

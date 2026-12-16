@@ -102,7 +102,7 @@ describe("ProductsScreen", () => {
   it("liste les produits : prix, catégorie, stock et état", async () => {
     setup();
     const savonRow = (await screen.findByText("Savon Lux 125 g")).closest("a");
-    expect(savonRow).toHaveAttribute("href", "/produits/p1");
+    expect(savonRow).toHaveAttribute("href", "/produits/fiche?id=p1");
     expect(within(savonRow as HTMLElement).getByText(/Hygiène/)).toBeInTheDocument();
     expect(within(savonRow as HTMLElement).getByText("34 pièces")).toBeInTheDocument();
     expect(within(savonRow as HTMLElement).getByText("Normal")).toBeInTheDocument();
@@ -336,7 +336,7 @@ describe("ProductsScreen — scan et copie de l'appareil", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Chercher" }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/produits/p1"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/produits/fiche?id=p1"));
   });
 
   it("hors ligne, le code d'un CARTON ouvre la fiche de son produit", async () => {
@@ -346,7 +346,7 @@ describe("ProductsScreen — scan et copie de l'appareil", () => {
 
     scanWithReader("6009999999990");
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/produits/p1"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/produits/fiche?id=p1"));
   });
 
   it("dans la feuille, un code inconnu montre « Produit introuvable » avec Chercher par nom et Créer", async () => {
@@ -410,7 +410,9 @@ describe("ProductsScreen — scan et copie de l'appareil", () => {
 
     scanWithReader("6001112223334");
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/produits/p-nouveau"));
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith("/produits/fiche?id=p-nouveau"),
+    );
   });
 
   it("hors ligne, la liste vient de la copie de l'appareil, avec un avis daté", async () => {

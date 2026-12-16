@@ -1,7 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePendingOperations } from "@/lib/offline/use-pending-operations";
 
 /**
@@ -13,18 +14,35 @@ export function RegisterServiceWorker() {
   const t = useTranslations("miseAJour");
   const pending = usePendingOperations();
   const [waiting, setWaiting] = useState<ServiceWorker | null>(null);
+  const pathname = usePathname();
+  const registered = useRef(false);
+  const updateAsked = useRef(false);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) {
       return;
     }
-    let reloading = false;
+    // On ne recharge que si le commerçant a touché « Mettre à jour » : la première
+    // installation (ou le remplacement de la v1) ne doit pas vider un panier en cours.
     const onControllerChange = () => {
-      if (reloading) return;
-      reloading = true;
+      if (!updateAsked.current) return;
+      updateAsked.current = false;
       window.location.reload();
     };
     navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+    return () => {
+      navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+    };
+  }, []);
+
+  // Réessayé à chaque changement de page tant que ce n'est pas fait : un premier essai
+  // raté sur /connexion (réseau faible) est rattrapé juste après la connexion.
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) {
+      return;
+    }
+    if (registered.current) return;
+    registered.current = true;
     void navigator.serviceWorker
       .register("/sw.js", { scope: "/" })
       .then((registration) => {
@@ -40,11 +58,10 @@ export function RegisterServiceWorker() {
           });
         });
       })
-      .catch(() => undefined);
-    return () => {
-      navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
-    };
-  }, []);
+      .catch(() => {
+        registered.current = false;
+      });
+  }, [pathname]);
 
   if (waiting === null) return null;
   const blocked = pending > 0;
@@ -57,7 +74,10 @@ export function RegisterServiceWorker() {
       <button
         type="button"
         disabled={blocked}
-        onClick={() => waiting.postMessage({ type: "SKIP_WAITING" })}
+        onClick={() => {
+          updateAsked.current = true;
+          waiting.postMessage({ type: "SKIP_WAITING" });
+        }}
         className="min-h-11 rounded-lg bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50"
       >
         {t("appliquer")}

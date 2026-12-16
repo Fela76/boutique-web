@@ -12,6 +12,7 @@ import { formatDateTime, formatGNF, formatQuantity } from "@/lib/format";
 import { useAnomalies } from "../api/queries";
 import type { Anomaly } from "../api/schemas";
 import { ResolveSheet } from "./ResolveSheet";
+import { saleHref } from "@/lib/routes";
 
 type Tab = "aVerifier" | "traitees";
 
@@ -90,10 +91,7 @@ function AnomalyCard({ anomaly, onChoose }: { anomaly: Anomaly; onChoose: () => 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           {anomaly.vente !== null ? (
-            <Link
-              href={`/ventes/${anomaly.vente.id}`}
-              className="font-semibold underline"
-            >
+            <Link href={saleHref(anomaly.vente.id)} className="font-semibold underline">
               {anomaly.vente.numero}
             </Link>
           ) : (

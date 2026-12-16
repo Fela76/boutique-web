@@ -126,7 +126,7 @@ describe("ProductForm — création", () => {
     await userEvent.type(screen.getByLabelText(/M'avertir/), "5");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/p-new"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/fiche?id=p-new"));
     expect(writes(calls)).toEqual([
       {
         method: "POST",
@@ -165,7 +165,7 @@ describe("ProductForm — création", () => {
     expect(screen.getByText("soit 2 417 GNF / pièce")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/p-new"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/fiche?id=p-new"));
     expect(writes(calls).map((call) => `${call.method} ${call.url}`)).toEqual([
       "POST /api/products",
       "PUT /api/products/p-new/packagings",
@@ -363,7 +363,7 @@ describe("ProductForm — création", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/p-new"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/fiche?id=p-new"));
     expect(writes(calls).map((call) => `${call.method} ${call.url}`)).toEqual([
       "POST /api/products",
       "POST /api/products/p-new/internal-code",
@@ -505,7 +505,7 @@ describe("ProductForm — modification", () => {
     await userEvent.type(price, "2700");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/p1"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/fiche?id=p1"));
     const [patch, put] = writes(calls);
     expect(patch).toMatchObject({ method: "PATCH", url: "/api/products/p1" });
     expect(patch?.body).toMatchObject({ prixVente: 2700, prixAchat: 1800 });
@@ -532,7 +532,7 @@ describe("ProductForm — modification", () => {
     renderWithProviders(<ProductForm product={existing} packagings={[]} />);
     await userEvent.click(screen.getByRole("button", { name: "Désactiver ce produit" }));
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/p1"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/fiche?id=p1"));
     expect(writes(calls)).toEqual([
       { method: "PATCH", url: "/api/products/p1", body: { actif: false } },
     ]);

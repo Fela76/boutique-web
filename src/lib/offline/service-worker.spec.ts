@@ -4,23 +4,32 @@ import { describe, expect, it, vi } from "vitest";
 
 type Listener = (event: unknown) => void;
 
-function loadWorker() {
+const keyOf = (request: string | { url: string }) =>
+  typeof request === "string" ? request : new URL(request.url).pathname;
+
+function page(body: string, init: { redirected?: boolean } = {}): Response {
+  const response = new Response(body);
+  if (init.redirected) Object.defineProperty(response, "redirected", { value: true });
+  return response;
+}
+
+function loadWorker(existing: string[] = ["boutik-static-v0", "autre"]) {
   const listeners: Record<string, Listener> = {};
-  const store = new Map<string, Map<string, unknown>>();
+  const store = new Map<string, Map<string, Response>>();
   const cacheFor = (name: string) => {
     if (!store.has(name)) store.set(name, new Map());
-    const entries = store.get(name) as Map<string, unknown>;
+    const entries = store.get(name) as Map<string, Response>;
     return {
-      add: async (url: string) => void entries.set(url, "page"),
-      put: async (request: { url: string }, response: unknown) =>
-        void entries.set(new URL(request.url).pathname, response),
-      match: async (request: { url: string }) =>
-        entries.get(new URL(request.url).pathname),
+      add: async (url: string) => void entries.set(url, new Response(url)),
+      put: async (request: string | { url: string }, response: Response) =>
+        void entries.set(keyOf(request), response),
+      match: async (request: string | { url: string }) =>
+        entries.get(keyOf(request))?.clone(),
     };
   };
   const caches = {
     open: async (name: string) => cacheFor(name),
-    keys: async () => [...store.keys(), "boutik-static-v0", "autre"],
+    keys: async () => [...store.keys(), ...existing],
     delete: vi.fn(async () => true),
   };
   const self = {
@@ -32,15 +41,48 @@ function loadWorker() {
   const fetchMock = vi.fn();
   const code = readFileSync(join(process.cwd(), "public/sw.js"), "utf8");
   new Function("self", "caches", "fetch", code)(self, caches, fetchMock);
-  return { listeners, self, caches, fetchMock };
+
+  async function run(type: "install" | "activate"): Promise<void> {
+    let done: Promise<unknown> = Promise.resolve();
+    listeners[type]?.({ waitUntil: (p: Promise<unknown>) => (done = p) });
+    await done;
+  }
+  async function warm(routes: string[]): Promise<boolean> {
+    let done: Promise<unknown> = Promise.resolve();
+    const postMessage = vi.fn();
+    listeners["message"]?.({
+      data: { type: "WARM", build: "b1", routes, publicRoutes: [] },
+      ports: [{ postMessage }],
+      waitUntil: (p: Promise<unknown>) => (done = p),
+    });
+    await done;
+    return (postMessage.mock.calls[0]?.[0] as { ok: boolean }).ok;
+  }
+  function get(
+    path: string,
+    init: { mode?: string; headers?: Record<string, string> } = {},
+  ) {
+    const event = fetchEvent(`https://app.test${path}`, init);
+    listeners["fetch"]?.(event.event);
+    return event.respondWith.mock.calls[0]?.[0] as Promise<Response>;
+  }
+  return { listeners, self, caches, fetchMock, store, run, warm, get };
 }
 
-function fetchEvent(url: string, init: { method?: string; mode?: string } = {}) {
+function fetchEvent(
+  url: string,
+  init: { method?: string; mode?: string; headers?: Record<string, string> } = {},
+) {
   const respondWith = vi.fn();
   return {
     respondWith,
     event: {
-      request: { url, method: init.method ?? "GET", mode: init.mode ?? "cors" },
+      request: {
+        url,
+        method: init.method ?? "GET",
+        mode: init.mode ?? "cors",
+        headers: new Headers(init.headers),
+      },
       respondWith,
     },
   };
@@ -58,27 +100,95 @@ describe("service worker", () => {
   });
 
   it("garde les fichiers fixes et les rend sans réseau", async () => {
-    const { listeners, fetchMock } = loadWorker();
-    fetchMock.mockResolvedValueOnce({ ok: true, clone: () => "copie" });
-    const first = fetchEvent("https://app.test/_next/static/a.js");
-    listeners["fetch"]?.(first.event);
-    await first.respondWith.mock.calls[0]?.[0];
-    const second = fetchEvent("https://app.test/_next/static/a.js");
-    listeners["fetch"]?.(second.event);
-    expect(await second.respondWith.mock.calls[0]?.[0]).toBe("copie");
+    const { get, fetchMock } = loadWorker();
+    fetchMock.mockResolvedValueOnce(page("copie"));
+    await get("/_next/static/a.js");
+    expect(await (await get("/_next/static/a.js")).text()).toBe("copie");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("sert la dernière page vue quand le réseau tombe", async () => {
-    const { listeners, fetchMock } = loadWorker();
-    fetchMock.mockResolvedValueOnce({ ok: true, clone: () => "page vue" });
-    const online = fetchEvent("https://app.test/stock", { mode: "navigate" });
-    listeners["fetch"]?.(online.event);
-    await online.respondWith.mock.calls[0]?.[0];
+  it("sert la dernière page vue quand le réseau tombe, quels que soient ses paramètres", async () => {
+    const { get, fetchMock } = loadWorker();
+    fetchMock.mockResolvedValueOnce(page("page vue"));
+    await get("/stock", { mode: "navigate" });
     fetchMock.mockRejectedValueOnce(new Error("hors ligne"));
-    const offline = fetchEvent("https://app.test/stock", { mode: "navigate" });
-    listeners["fetch"]?.(offline.event);
-    expect(await offline.respondWith.mock.calls[0]?.[0]).toBe("page vue");
+    expect(await (await get("/stock?tri=nom", { mode: "navigate" })).text()).toBe(
+      "page vue",
+    );
+  });
+
+  it("ne garde jamais une réponse redirigée", async () => {
+    const { get, fetchMock, store } = loadWorker();
+    fetchMock.mockResolvedValueOnce(page("connexion", { redirected: true }));
+    await get("/accueil", { mode: "navigate" });
+    expect(store.get("boutik-pages-v2")?.has("/accueil")).toBe(false);
+  });
+
+  it("préchauffe le HTML, la réponse RSC et les fichiers de chaque page", async () => {
+    const { warm, fetchMock, store } = loadWorker();
+    fetchMock.mockImplementation(async (path: string, init?: { headers?: object }) =>
+      path.startsWith("/_next/")
+        ? page("js")
+        : page(
+            init?.headers ? "rsc" : '<script src="/_next/static/chunks/p.js"></script>',
+          ),
+    );
+    expect(await warm(["/produits"])).toBe(true);
+    expect(store.get("boutik-pages-v2")?.has("/produits")).toBe(true);
+    expect(store.get("boutik-rsc-v2")?.has("/produits")).toBe(true);
+    expect(store.get("boutik-static-v2")?.has("/_next/static/chunks/p.js")).toBe(true);
+  });
+
+  it("un préchauffage sans session ne garde rien et sera refait", async () => {
+    const { warm, fetchMock, store } = loadWorker();
+    fetchMock.mockImplementation(async () => page("connexion", { redirected: true }));
+    expect(await warm(["/produits"])).toBe(false);
+    expect(store.get("boutik-pages-v2")?.has("/produits") ?? false).toBe(false);
+  });
+
+  it("rend la réponse RSC gardée quand le réseau tombe, sans tenir compte de _rsc", async () => {
+    const { warm, get, fetchMock } = loadWorker();
+    fetchMock.mockImplementation(async (_path, init?: { headers?: object }) =>
+      page(init?.headers ? "rsc complet" : "html"),
+    );
+    await warm(["/produits"]);
+    fetchMock.mockRejectedValue(new Error("hors ligne"));
+    const response = await get("/produits?_rsc=abc12", { headers: { RSC: "1" } });
+    expect(await response.text()).toBe("rsc complet");
+  });
+
+  it("ne garde pas une réponse RSC de navigation (elle est partielle)", async () => {
+    const { get, fetchMock, store } = loadWorker();
+    fetchMock.mockResolvedValueOnce(page("partiel"));
+    await get("/produits?_rsc=x", { headers: { RSC: "1" } });
+    expect(store.get("boutik-rsc-v2")?.has("/produits") ?? false).toBe(false);
+  });
+
+  it.each([
+    ["/ventes/abc-123", "https://app.test/ventes/detail?id=abc-123"],
+    ["/produits/p9", "https://app.test/produits/fiche?id=p9"],
+  ])("hors ligne, %s passe par sa page statique", async (path, target) => {
+    const { get, fetchMock } = loadWorker();
+    fetchMock.mockRejectedValue(new Error("hors ligne"));
+    const response = await get(path, { mode: "navigate" });
+    expect(response.headers.get("location")).toBe(target);
+  });
+
+  it("une page jamais gardée affiche « besoin d'Internet »", async () => {
+    const { run, get, fetchMock } = loadWorker();
+    await run("install");
+    fetchMock.mockRejectedValue(new Error("hors ligne"));
+    const response = await get("/clients/c1/modifier", { mode: "navigate" });
+    expect(await response.text()).toBe("/hors-ligne.html");
+  });
+
+  it("remplace la v1 sans attendre, mais pas les versions suivantes", async () => {
+    const fresh = loadWorker([]);
+    await fresh.run("install");
+    expect(fresh.self.skipWaiting).not.toHaveBeenCalled();
+    const old = loadWorker(["boutik-pages-v1"]);
+    await old.run("install");
+    expect(old.self.skipWaiting).toHaveBeenCalledTimes(1);
   });
 
   it("n'active une nouvelle version que sur demande de l'application", () => {
