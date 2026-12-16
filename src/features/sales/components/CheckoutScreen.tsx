@@ -59,6 +59,11 @@ export function CheckoutScreen() {
     [],
   );
 
+  // Après la vente on revient sur Vendre : la page est préparée d'avance.
+  useEffect(() => {
+    router.prefetch("/vente");
+  }, [router]);
+
   // Panier vide (accès direct, vente déjà enregistrée) : retour à Vendre.
   const empty = cart.lines.length === 0;
   useEffect(() => {

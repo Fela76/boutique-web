@@ -16,6 +16,7 @@ import { SellScreen } from "./SellScreen";
 const nav = vi.hoisted(() => ({ go: undefined as ((path: string) => void) | undefined }));
 vi.mock("next/navigation", () => {
   const router = {
+    prefetch: () => undefined,
     push: (p: string) => nav.go?.(p),
     replace: (p: string) => nav.go?.(p),
   };

@@ -135,7 +135,7 @@ describe("AccueilScreen", () => {
 
     const row = (await screen.findByText(/Aminata K./)).closest("a") as HTMLElement;
     expect(within(row).getByText(/Orange Money/)).toBeInTheDocument();
-    expect(row).toHaveAttribute("href", "/ventes/s1");
+    expect(row).toHaveAttribute("href", "/ventes/detail?id=s1");
     expect(plain(within(row).getByText(/15\s000/).textContent)).toBe("15 000 GNF");
     const cancelled = screen.getByText("Annulée").closest("a") as HTMLElement;
     expect(within(cancelled).getByText("Annulée")).toBeInTheDocument();

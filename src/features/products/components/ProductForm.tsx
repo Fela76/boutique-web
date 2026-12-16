@@ -49,6 +49,7 @@ import { PackagingEditor } from "./PackagingEditor";
 import { ProductImageField } from "./ProductImageField";
 import { PurchasePriceField } from "./PurchasePriceField";
 import { SupplierField } from "./SupplierField";
+import { productHref } from "@/lib/routes";
 
 interface ProductFormProps {
   /** Absent : création. Présent : modification. */
@@ -204,7 +205,7 @@ export function ProductForm({
         return;
       }
     }
-    router.replace(`/produits/${productId}`);
+    router.replace(productHref(productId));
   });
 
   /** Modification : le serveur donne le code tout de suite, et le champ le montre. */
@@ -225,7 +226,7 @@ export function ProductForm({
         id: product.id,
         payload: { actif: !product.actif },
       });
-      router.replace(`/produits/${product.id}`);
+      router.replace(productHref(product.id));
     } catch (error) {
       showApiError(error);
     }

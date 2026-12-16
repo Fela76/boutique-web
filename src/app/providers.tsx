@@ -31,7 +31,11 @@ export function Providers({ children }: { children: ReactNode }) {
         queryCache: new QueryCache({ onError: handleGlobalError }),
         defaultOptions: {
           queries: {
+            // Sans cela, TanStack Query met les requêtes en pause hors ligne : les écrans
+            // tournent sans fin au lieu de lire la copie de l'appareil.
+            networkMode: "always",
             retry: (count, error) =>
+              navigator.onLine &&
               !(isApiError(error) && error.status >= 400 && error.status < 500) &&
               count < 2,
             refetchOnWindowFocus: false,

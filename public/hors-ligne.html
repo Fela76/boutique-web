@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hors ligne — Boutik</title>
+    <style>
+      :root { --fond: #f6f6f9; --texte: #1d2038; --doux: #5b5f75; --bouton: #262a4f; --sur-bouton: #fff; }
+      @media (prefers-color-scheme: dark) {
+        :root { --fond: #12131f; --texte: #f1f2f8; --doux: #a9adc4; --bouton: #e7e9f7; --sur-bouton: #1d2038; }
+      }
+      body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: 16px; padding: 24px; box-sizing: border-box; text-align: center;
+        font-family: system-ui, sans-serif; background: var(--fond); color: var(--texte); }
+      h1 { margin: 0; font-size: 22px; }
+      p { margin: 0; max-width: 340px; color: var(--doux); line-height: 1.5; }
+      a { display: flex; align-items: center; justify-content: center; min-height: 48px; min-width: 240px;
+        border-radius: 999px; background: var(--bouton); color: var(--sur-bouton); font-weight: 700;
+        text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <h1>Cette page a besoin d’Internet</h1>
+    <p>Vous pouvez continuer à vendre. Cette page s’ouvrira quand la connexion reviendra.</p>
+    <a href="/vente">Aller à Vendre</a>
+  </body>
+</html>

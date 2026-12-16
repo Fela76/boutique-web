@@ -111,7 +111,7 @@ describe("SalesTodayScreen", () => {
     setup();
 
     const row = (await screen.findByText("W-000002")).closest("a") as HTMLElement;
-    expect(row).toHaveAttribute("href", "/ventes/s1");
+    expect(row).toHaveAttribute("href", "/ventes/detail?id=s1");
     expect(within(row).getByText(/Mariam Camara/)).toBeInTheDocument();
     expect(plain(within(row).getByText(/Reste/).textContent)).toBe("Reste 6 000 GNF");
     const cancelled = screen.getByText("W-000001").closest("a") as HTMLElement;
@@ -167,7 +167,9 @@ describe("SalesTodayScreen", () => {
     setup("?q=abcdef12-0000-4000-8000-000000000000");
 
     await waitFor(() =>
-      expect(push).toHaveBeenCalledWith("/ventes/abcdef12-0000-4000-8000-000000000000"),
+      expect(push).toHaveBeenCalledWith(
+        "/ventes/detail?id=abcdef12-0000-4000-8000-000000000000",
+      ),
     );
   });
 
@@ -203,7 +205,10 @@ describe("SalesTodayScreen", () => {
     setup();
 
     const pending = await screen.findByRole("list", { name: "En attente d'envoi" });
-    expect(within(pending).getByRole("link")).toHaveAttribute("href", "/ventes/local-1");
+    expect(within(pending).getByRole("link")).toHaveAttribute(
+      "href",
+      "/ventes/detail?id=local-1",
+    );
   });
 
   it("aucune vente : message simple", async () => {

@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useEffect, useState } from "react";
 import { CameraScanner } from "@/components/shared/CameraScanner";
+import { isOfflineError } from "@/lib/api/errors";
 import { FilterableList } from "@/components/shared/list/FilterableList";
 import type { FilterGroup, FilterValues } from "@/components/shared/list/types";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
@@ -22,6 +23,7 @@ import { loadCatalogIndex } from "@/lib/offline/local-catalog";
 import { useSales, useSalesSummary } from "../api/queries";
 import { dayRange, readSearch } from "../lib/day-range";
 import { SaleRow } from "./SaleRow";
+import { saleHref } from "@/lib/routes";
 
 const PARAMS = {
   q: parseAsString.withDefault(""),
@@ -48,7 +50,7 @@ export function SalesTodayScreen() {
   useEffect(() => {
     const intent = readSearch(search);
     if (intent.kind === "saleId") {
-      router.push(`/ventes/${intent.id}`);
+      router.push(saleHref(intent.id));
       return;
     }
     if (intent.text === "") return;
@@ -69,7 +71,11 @@ export function SalesTodayScreen() {
   };
   const sales = useSales(query);
   const summary = useSalesSummary(query);
-  const pending = usePendingSales(range.from);
+  const device = useDeviceSales(range.from);
+  const pending = device.filter((sale) => sale.waiting);
+  // Sans réseau, la liste du serveur manque : on montre toutes les ventes de l'appareil.
+  const offline = sales.isError && isOfflineError(sales.error);
+  const sent = offline ? device.filter((sale) => !sale.waiting) : [];
 
   const pages = sales.data?.pages ?? [];
   const items = pages.flatMap((page) => page.items);
@@ -147,7 +153,7 @@ export function SalesTodayScreen() {
           {pending.map((sale) => (
             <li key={sale.id}>
               <Link
-                href={`/ventes/${sale.id}`}
+                href={saleHref(sale.id)}
                 className="flex min-h-16 items-center gap-3 py-3"
               >
                 <span className="min-w-0 flex-1">
@@ -162,50 +168,84 @@ export function SalesTodayScreen() {
           ))}
         </ul>
       ) : null}
-      <FilterableList
-        items={items}
-        total={total}
-        status={sales.isPending ? "loading" : sales.isError ? "error" : "ready"}
-        getKey={(sale) => sale.id}
-        renderItem={(sale) => <SaleRow sale={sale} />}
-        searchValue={state.q}
-        onSearchChange={(value) => void setState({ q: value })}
-        searchPlaceholder={t("rechercher")}
-        searchAction={
-          <button
-            type="button"
-            className="press flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
-            onClick={() => setCamera((open) => !open)}
-          >
-            {camera ? (
-              <X className="size-[18px]" aria-hidden />
-            ) : (
-              <ScanLine className="size-[18px]" aria-hidden />
-            )}
-            <span className="sr-only">{camera ? t("fermerScanner") : t("scanner")}</span>
-          </button>
-        }
-        filterGroups={filterGroups}
-        filterValues={{ statut: state.statut }}
-        onFiltersChange={(values: FilterValues) =>
-          void setState({ statut: values.statut ?? null })
-        }
-        onClear={() => {
-          setProduct(null);
-          void setState({ q: "", statut: null });
-        }}
-        hasMore={sales.hasNextPage}
-        loadingMore={sales.isFetchingNextPage}
-        onLoadMore={() => void sales.fetchNextPage()}
-        onRetry={() => void sales.refetch()}
-        emptyMessage={t("aucune")}
-      />
+      {offline ? (
+        <>
+          <p role="status" className="mb-3 rounded-field bg-muted p-3 text-sm">
+            {device.length === 0 ? t("aucuneSurAppareil") : t("horsLigne")}
+          </p>
+          {sent.length > 0 ? (
+            <ul className="divide-y divide-border rounded-card border border-border bg-card px-3 shadow-card">
+              {sent.map((sale) => (
+                <li key={sale.id}>
+                  <Link
+                    href={saleHref(sale.id)}
+                    className="flex min-h-16 items-center gap-3 py-3"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">{formatGNF(sale.total)}</span>
+                      <span className="block text-sm text-muted-foreground">
+                        {formatDateTime(sale.occurredAt)}
+                      </span>
+                    </span>
+                    <StatusBadge
+                      tone={sale.annulee === undefined ? "success" : "neutral"}
+                    >
+                      {sale.annulee === undefined ? t("envoyee") : t("annulee")}
+                    </StatusBadge>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </>
+      ) : (
+        <FilterableList
+          items={items}
+          total={total}
+          status={sales.isPending ? "loading" : sales.isError ? "error" : "ready"}
+          getKey={(sale) => sale.id}
+          renderItem={(sale) => <SaleRow sale={sale} />}
+          searchValue={state.q}
+          onSearchChange={(value) => void setState({ q: value })}
+          searchPlaceholder={t("rechercher")}
+          searchAction={
+            <button
+              type="button"
+              className="press flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+              onClick={() => setCamera((open) => !open)}
+            >
+              {camera ? (
+                <X className="size-[18px]" aria-hidden />
+              ) : (
+                <ScanLine className="size-[18px]" aria-hidden />
+              )}
+              <span className="sr-only">
+                {camera ? t("fermerScanner") : t("scanner")}
+              </span>
+            </button>
+          }
+          filterGroups={filterGroups}
+          filterValues={{ statut: state.statut }}
+          onFiltersChange={(values: FilterValues) =>
+            void setState({ statut: values.statut ?? null })
+          }
+          onClear={() => {
+            setProduct(null);
+            void setState({ q: "", statut: null });
+          }}
+          hasMore={sales.hasNextPage}
+          loadingMore={sales.isFetchingNextPage}
+          onLoadMore={() => void sales.fetchNextPage()}
+          onRetry={() => void sales.refetch()}
+          emptyMessage={t("aucune")}
+        />
+      )}
     </>
   );
 }
 
-/** Les ventes de cet appareil faites aujourd'hui qui n'ont pas encore été envoyées au serveur. */
-function usePendingSales(from: string) {
+/** Les ventes de cet appareil faites aujourd'hui ; `waiting` : pas encore envoyée au serveur. */
+function useDeviceSales(from: string) {
   return useLiveQuery(
     async () => {
       const db = getDb();
@@ -216,7 +256,7 @@ function usePendingSales(from: string) {
       );
       const sales = await db.sales.where("occurredAt").aboveOrEqual(from).toArray();
       return sales
-        .filter((sale) => waiting.has(sale.id))
+        .map((sale) => ({ ...sale, waiting: waiting.has(sale.id) }))
         .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt));
     },
     [from],

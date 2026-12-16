@@ -4,13 +4,14 @@ import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatGNF, formatTime } from "@/lib/format";
 import type { SaleListItem } from "../api/schemas";
+import { saleHref } from "@/lib/routes";
 
 /** Une vente dans une liste : heure et numéro, montant, résumé, état (Ventes du jour et Historique). */
 export function SaleRow({ sale }: { sale: SaleListItem }) {
   const t = useTranslations("ventesJour");
   return (
     <Link
-      href={`/ventes/${sale.id}`}
+      href={saleHref(sale.id)}
       className={`flex min-h-16 items-center gap-3 py-3 ${sale.statut === "ANNULEE" ? "opacity-60" : ""}`}
     >
       <span className="w-[60px] shrink-0">

@@ -24,6 +24,7 @@ import { scanMessageKey } from "../lib/scan-lookup";
 import { OfflineNotice } from "./OfflineNotice";
 import { ProductRow } from "./ProductRow";
 import { ScanSheet } from "./ScanSheet";
+import { productHref } from "@/lib/routes";
 
 const FILTER_PARAMS = {
   q: parseAsString.withDefault(""),
@@ -53,7 +54,7 @@ export function ProductsScreen() {
     setScanMessage(null);
     void lookup(code).then((result) => {
       if (result.kind === "found") {
-        router.push(`/produits/${result.productId}`);
+        router.push(productHref(result.productId));
       } else {
         setScanMessage(tScan(scanMessageKey(result), { code: result.code }));
       }

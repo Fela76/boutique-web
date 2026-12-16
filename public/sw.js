@@ -1,12 +1,26 @@
-/* Service worker de Boutik : fait démarrer l'application sans réseau.
+/* Service worker de Boutik : fait marcher l'application sans réseau.
  * - Fichiers fixes (/_next/static, icônes, lecteur de codes-barres) : cache d'abord.
- * - Pages : réseau d'abord, la dernière copie vue en secours.
+ * - Pages (HTML) : réseau d'abord, la dernière copie en secours. Clé : le chemin, sans paramètres.
+ * - Navigation interne de Next (en-tête `RSC: 1`) : réseau d'abord, en secours la réponse complète
+ *   gardée au préchauffage. Les réponses partielles (qui dépendent de la page de départ) ne sont
+ *   jamais gardées.
+ * - Une réponse redirigée n'est jamais gardée (/accueil sans session renvoie /connexion).
  * - /api/ : jamais gardé (données et jetons ne passent pas par ce cache).
- * - Une nouvelle version attend le feu vert de l'application (message SKIP_WAITING). */
-const VERSION = "v1";
+ * - L'application envoie `WARM` après la connexion, avec la liste des pages faite au build.
+ * - Une nouvelle version attend le feu vert de l'application (message SKIP_WAITING),
+ *   sauf pour remplacer la v1, qui ne savait pas travailler hors ligne. */
+const VERSION = "v2";
 const STATIC_CACHE = `boutik-static-${VERSION}`;
 const PAGES_CACHE = `boutik-pages-${VERSION}`;
-const OFFLINE_PAGES = ["/accueil", "/vente"];
+const RSC_CACHE = `boutik-rsc-${VERSION}`;
+const CACHES = [STATIC_CACHE, PAGES_CACHE, RSC_CACHE];
+const OFFLINE_PAGE = "/hors-ligne.html";
+const WARMED_KEY = "/__boutik-prechauffe";
+/** Pages d'un élément précis : hors ligne, elles passent par leur page statique « ?id= ». */
+const DETAIL_PAGES = [
+  { pattern: /^\/ventes\/([^/]+)$/, target: "/ventes/detail" },
+  { pattern: /^\/produits\/([^/]+)$/, target: "/produits/fiche" },
+];
 
 function isStaticAsset(url) {
   return (
@@ -16,11 +30,18 @@ function isStaticAsset(url) {
   );
 }
 
+function isStorable(response) {
+  return response.ok && !response.redirected;
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(PAGES_CACHE)
-      .then((cache) => Promise.allSettled(OFFLINE_PAGES.map((page) => cache.add(page)))),
+    (async () => {
+      const cache = await caches.open(PAGES_CACHE);
+      await cache.add(OFFLINE_PAGE).catch(() => undefined);
+      // Les appareils restés en v1 ne doivent pas attendre un appui sur « Mettre à jour ».
+      if ((await caches.keys()).includes("boutik-pages-v1")) await self.skipWaiting();
+    })(),
   );
 });
 
@@ -31,7 +52,7 @@ self.addEventListener("activate", (event) => {
       .then((names) =>
         Promise.all(
           names
-            .filter((name) => name.startsWith("boutik-") && ![STATIC_CACHE, PAGES_CACHE].includes(name))
+            .filter((name) => name.startsWith("boutik-") && !CACHES.includes(name))
             .map((name) => caches.delete(name)),
         ),
       )
@@ -40,30 +61,140 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "SKIP_WAITING") {
+  const data = event.data;
+  if (data && data.type === "SKIP_WAITING") {
     self.skipWaiting();
+  } else if (data && data.type === "WARM") {
+    event.waitUntil(
+      warm(data.build, data.routes, data.publicRoutes).then((ok) =>
+        event.ports[0]?.postMessage({ ok }),
+      ),
+    );
   }
 });
+
+/** Les fichiers de /_next/static cités par une page, une réponse RSC ou une feuille de style. */
+function assetsIn(text, base) {
+  const found = new Set();
+  for (const match of text.matchAll(/static\/[\w\-.~%/[\]@()]+?\.(?:js|css|woff2)/g)) {
+    found.add(`/_next/${match[0]}`);
+  }
+  if (base.endsWith(".css")) {
+    for (const match of text.matchAll(/url\(["']?(\.\.\/[^"')]+)/g)) {
+      found.add(new URL(match[1], new URL(base, self.location.origin)).pathname);
+    }
+  }
+  return found;
+}
+
+async function warmAsset(path, seen) {
+  if (seen.has(path)) return true;
+  seen.add(path);
+  const cache = await caches.open(STATIC_CACHE);
+  let response = await cache.match(path);
+  if (!response) {
+    response = await fetch(path);
+    if (!isStorable(response)) return false;
+    await cache.put(path, response.clone());
+  }
+  if (!path.endsWith(".css")) return true;
+  const inner = [...assetsIn(await response.text(), path)];
+  await Promise.all(inner.map((asset) => warmAsset(asset, seen).catch(() => false)));
+  return true;
+}
+
+async function warmRoute(path, seen, isPublic) {
+  const credentials = isPublic ? "omit" : "same-origin";
+  const [html, rsc] = await Promise.all([
+    fetch(path, { credentials, cache: "no-cache" }),
+    fetch(`${path}?_rsc`, { credentials, cache: "no-cache", headers: { RSC: "1" } }),
+  ]);
+  if (!isStorable(html) || !isStorable(rsc)) return false;
+  const texts = await Promise.all([html.clone().text(), rsc.clone().text()]);
+  const assets = [...assetsIn(texts.join("\n"), path)];
+  // Un nom repéré à tort dans le texte ne doit pas faire échouer la page.
+  await Promise.all(assets.map((asset) => warmAsset(asset, seen).catch(() => false)));
+  const [pages, flights] = await Promise.all([
+    caches.open(PAGES_CACHE),
+    caches.open(RSC_CACHE),
+  ]);
+  await Promise.all([pages.put(path, html), flights.put(path, rsc)]);
+  return true;
+}
+
+let warming = null;
+
+/** Garde toutes les pages de l'application, une fois par version déployée. */
+function warm(build, routes, publicRoutes) {
+  warming ??= (async () => {
+    const pages = await caches.open(PAGES_CACHE);
+    const done = await pages.match(WARMED_KEY);
+    if (done && (await done.text()) === build) return true;
+    const seen = new Set();
+    const queue = [
+      ...routes.map((path) => ({ path, isPublic: false })),
+      ...publicRoutes.map((path) => ({ path, isPublic: true })),
+    ];
+    let complete = true;
+    // Quatre pages à la fois : assez rapide, sans étouffer une connexion faible.
+    const worker = async () => {
+      for (let next = queue.shift(); next; next = queue.shift()) {
+        const ok = await warmRoute(next.path, seen, next.isPublic).catch(() => false);
+        complete = complete && ok;
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    if (complete) await pages.put(WARMED_KEY, new Response(build));
+    return complete;
+  })().finally(() => {
+    warming = null;
+  });
+  return warming;
+}
 
 async function cacheFirst(request) {
   const cache = await caches.open(STATIC_CACHE);
   const hit = await cache.match(request);
   if (hit) return hit;
   const response = await fetch(request);
-  if (response.ok) await cache.put(request, response.clone());
+  if (isStorable(response)) await cache.put(request, response.clone());
   return response;
 }
 
-async function networkFirst(request) {
+async function pageResponse(request, url) {
   const cache = await caches.open(PAGES_CACHE);
   try {
     const response = await fetch(request);
-    if (response.ok) await cache.put(request, response.clone());
+    if (isStorable(response)) await cache.put(url.pathname, response.clone());
     return response;
-  } catch (error) {
-    const hit = await cache.match(request, { ignoreSearch: true });
+  } catch {
+    const hit = await cache.match(url.pathname, { ignoreVary: true });
     if (hit) return hit;
-    throw error;
+    if (url.pathname === "/") return Response.redirect(new URL("/accueil", url), 302);
+    for (const { pattern, target } of DETAIL_PAGES) {
+      const id = pattern.exec(url.pathname)?.[1];
+      if (id) return Response.redirect(new URL(`${target}?id=${id}`, url), 302);
+    }
+    return (await cache.match(OFFLINE_PAGE, { ignoreVary: true })) ?? Response.error();
+  }
+}
+
+async function flightResponse(request, url) {
+  try {
+    return await fetch(request);
+  } catch (error) {
+    // Un préchargement peut échouer sans dommage ; seule une vraie navigation prend la copie.
+    if (
+      request.headers.get("Next-Router-Prefetch") ||
+      request.headers.get("Next-Router-Segment-Prefetch")
+    ) {
+      throw error;
+    }
+    const cache = await caches.open(RSC_CACHE);
+    const hit = await cache.match(url.pathname, { ignoreVary: true });
+    if (!hit) throw error;
+    // Réponse reconstruite : l'adresse de la copie (sans `_rsc`) ne doit pas passer pour une redirection.
+    return new Response(hit.body, { status: hit.status, headers: hit.headers });
   }
 }
 
@@ -75,6 +206,8 @@ self.addEventListener("fetch", (event) => {
   if (isStaticAsset(url)) {
     event.respondWith(cacheFirst(request));
   } else if (request.mode === "navigate") {
-    event.respondWith(networkFirst(request));
+    event.respondWith(pageResponse(request, url));
+  } else if (request.headers.get("RSC") === "1") {
+    event.respondWith(flightResponse(request, url));
   }
 });

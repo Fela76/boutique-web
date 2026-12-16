@@ -39,6 +39,12 @@ export function SellScreen() {
   const [search, setSearch] = useState("");
   const index = useCatalog(version);
 
+  // Dès qu'il y a un article, « Encaisser » est préparé : l'écran s'ouvre sans attendre.
+  const hasLines = lines.length > 0;
+  useEffect(() => {
+    if (hasLines) router.prefetch("/vente/encaisser");
+  }, [hasLines, router]);
+
   const inCart = useMemo(() => {
     const map = new Map<string, number>();
     for (const line of lines) {

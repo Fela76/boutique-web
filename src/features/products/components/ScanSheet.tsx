@@ -12,6 +12,7 @@ import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useProductScan } from "../api/useProductScan";
 import { scanMessageKey, type LookupResult } from "../lib/scan-lookup";
+import { productHref } from "@/lib/routes";
 
 interface ScanSheetProps {
   open: boolean;
@@ -52,7 +53,7 @@ function ScanBody({ onClose }: { onClose: () => void }) {
     setSearching(false);
     if (result.kind === "found") {
       onClose();
-      router.push(`/produits/${result.productId}`);
+      router.push(productHref(result.productId));
     } else {
       setFailure(result);
     }

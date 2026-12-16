@@ -54,7 +54,7 @@ describe("AnomaliesScreen", () => {
     expect(plain(card.textContent)).toContain("30 000 GNF");
     expect(screen.getByRole("link", { name: "W-000007" })).toHaveAttribute(
       "href",
-      "/ventes/s1",
+      "/ventes/detail?id=s1",
     );
   });
 

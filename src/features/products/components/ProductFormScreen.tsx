@@ -6,6 +6,7 @@ import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { isApiError } from "@/lib/api/errors";
 import { usePackagings, useProduct } from "../api/queries";
 import { ProductForm } from "./ProductForm";
+import { productHref } from "@/lib/routes";
 
 /** Écran « Nouveau produit » (sans `id`) ou « Modifier le produit » (avec `id`). */
 export function ProductFormScreen({ id }: { id?: string }) {
@@ -20,7 +21,7 @@ export function ProductFormScreen({ id }: { id?: string }) {
       : searchParams.get("codeInterne") === "erreur"
         ? t("formulaire.erreurs.codeInterne")
         : null;
-  const backHref = id === undefined ? "/produits" : `/produits/${id}`;
+  const backHref = id === undefined ? "/produits" : productHref(id);
   const header = (
     <ScreenHeader
       title={

@@ -8,6 +8,7 @@ import { ScanSheet } from "@/features/products/components/ScanSheet";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";
 import { useSidebarCollapsed } from "@/lib/layout/use-sidebar-collapsed";
+import { useOfflineWarmup } from "@/lib/offline/use-offline-warmup";
 import { useSyncRuntime } from "@/lib/offline/use-sync-runtime";
 import { cn } from "@/lib/utils";
 import { BottomBar } from "./BottomBar";
@@ -34,6 +35,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { data: user } = useCurrentUser();
   // Envoi des opérations et copie du catalogue (SYN-03, SYN-06), dès que la session est utilisable.
   useSyncRuntime(user !== undefined && !user.mustChangePassword);
+  // Toutes les pages sont gardées sur l'appareil, pour s'ouvrir sans réseau.
+  useOfflineWarmup(user !== undefined && !user.mustChangePassword);
 
   // Mot de passe provisoire : tout le reste est bloqué par l'API.
   useEffect(() => {

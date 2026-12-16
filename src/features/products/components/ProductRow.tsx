@@ -6,6 +6,7 @@ import { formatGNF, formatQuantity } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Product, StockState } from "../api/schemas";
 import { pluralize } from "../lib/stock-display";
+import { productHref } from "@/lib/routes";
 
 export const STOCK_TONES: Record<StockState, StatusTone> = {
   NORMAL: "success",
@@ -24,7 +25,7 @@ export function ProductRow({ product }: { product: Product }) {
   const t = useTranslations("produits");
   return (
     <Link
-      href={`/produits/${product.id}`}
+      href={productHref(product.id)}
       className={cn(
         "flex min-h-16 items-center gap-3 py-3",
         !product.actif && "opacity-60",
