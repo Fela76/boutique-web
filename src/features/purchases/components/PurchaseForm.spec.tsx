@@ -113,7 +113,7 @@ describe("PurchaseForm", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer l'achat" }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/achats/a9"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/achats/fiche?id=a9"));
     expect(posts(calls)[0]).toMatchObject({
       body: {
         lignes: [

@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import { api } from "@/lib/api/client";
 import { can, type PermissionKey } from "@/lib/auth/permissions";
 import type { SessionUser } from "@/lib/auth/session-user";
+import * as z from "zod";
+import { copyDirectory } from "./directories";
 import { claimReads } from "./read-cache";
 import { useOnlineStatus } from "./use-online-status";
 
@@ -116,20 +118,46 @@ export function screenReads(now: Date): Read[] {
 }
 
 const EVERY_MS = 10 * 60 * 1000;
+/** L'API accepte 100 appels par minute : la copie va doucement et laisse la place aux écrans. */
+const GAP_MS = 500;
+const pause = () => new Promise<void>((resolve) => window.setTimeout(resolve, GAP_MS));
+
+const idsSchema = z.object({ data: z.array(z.object({ id: z.string() })) });
+/** Les listes dont la fiche ne se déduit pas de la ligne : on copie aussi les premières fiches. */
+const DETAILS: Readonly<Record<string, number>> = { "/purchases": 15, "/inventories": 3 };
 let lastRun: { owner: string; at: number } | null = null;
 
 async function warm(user: SessionUser): Promise<void> {
   await claimReads(user.id);
   if (lastRun?.owner === user.id && Date.now() - lastRun.at < EVERY_MS) return;
   lastRun = { owner: user.id, at: Date.now() };
+  const directories = [
+    { path: "/customers", permission: "customers.read" },
+    { path: "/suppliers", permission: "suppliers.manage" },
+  ] as const;
+  for (const { path, permission } of directories) {
+    if (!can(user, permission)) continue;
+    await copyDirectory(path, async (query) => {
+      await pause();
+      return api.raw(path, query);
+    }).catch(() => undefined);
+  }
   for (const read of screenReads(new Date())) {
     if (!can(user, read.permission)) continue;
     if (!navigator.onLine) {
       lastRun = null;
       return;
     }
-    // Le client HTTP garde lui-même la réponse ; une adresse en échec n'arrête pas les autres.
-    await api.prefetch(read.path, read.query);
+    // Une adresse en échec n'arrête pas les autres.
+    await pause();
+    const payload = await api.prefetch(read.path, read.query);
+    const rows = idsSchema.safeParse(payload);
+    const count = DETAILS[read.path];
+    if (count === undefined || !rows.success) continue;
+    for (const { id } of rows.data.data.slice(0, count)) {
+      await pause();
+      await api.prefetch(`${read.path}/${id}`);
+    }
   }
   document.documentElement.dataset.donnees = "pretes";
 }

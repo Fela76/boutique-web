@@ -1,5 +1,6 @@
 "use client";
 
+import { supplierHref } from "@/lib/routes";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -80,7 +81,7 @@ export function SupplierForm({
     const payload = toPayload(values);
     const options = {
       onSuccess: (saved: Supplier) =>
-        onDone === undefined ? router.push(`/fournisseurs/${saved.id}`) : onDone(saved),
+        onDone === undefined ? router.push(supplierHref(saved.id)) : onDone(saved),
       onError: () => setFormError(t("erreurs.generale")),
     };
     if (supplier === undefined) {

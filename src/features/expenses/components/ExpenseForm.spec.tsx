@@ -72,7 +72,7 @@ describe("ExpenseForm", () => {
     await userEvent.type(screen.getByLabelText("Description"), "Loyer de décembre");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer la dépense" }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/depenses/e9"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/depenses/fiche?id=e9"));
     const body = writes(calls)[0]?.body as Record<string, unknown>;
     expect(body).toMatchObject({
       categoryId: "k1",
@@ -132,7 +132,7 @@ describe("ExpenseForm", () => {
     await userEvent.type(amount, "175000");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/depenses/e9"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/depenses/fiche?id=e9"));
     expect(writes(calls)[0]).toMatchObject({ method: "PATCH", url: "/api/expenses/e9" });
     expect(writes(calls)[0]?.body).toMatchObject({ montant: 175_000, categoryId: "k1" });
   });

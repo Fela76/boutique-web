@@ -1,3 +1,4 @@
+import { supplierHref } from "@/lib/routes";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -19,7 +20,7 @@ export function SupplierRow({ supplier }: { supplier: Supplier }) {
 
   return (
     <Link
-      href={`/fournisseurs/${supplier.id}`}
+      href={supplierHref(supplier.id)}
       className={cn(
         "flex min-h-16 items-center gap-3 py-3",
         !supplier.actif && "opacity-60",

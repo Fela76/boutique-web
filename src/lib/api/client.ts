@@ -1,4 +1,6 @@
 import * as z from "zod";
+import { answerFromCopies } from "@/lib/offline/directories";
+import { withPending } from "@/lib/offline/pending-overlay";
 import { keepRead, readKey, recallRead } from "@/lib/offline/read-cache";
 import { ApiError } from "./errors";
 import { serverOrCopy } from "./slow-network";
@@ -70,9 +72,9 @@ async function send(
       void keepRead(key, payload);
       return { payload };
     },
-    () => recallRead(key),
+    async () => (await recallRead(key)) ?? answerFromCopies(key),
   );
-  return answer.payload;
+  return withPending(key, answer.payload);
 }
 
 async function request(
@@ -122,13 +124,16 @@ function parseData<T>(payload: unknown, schema: z.ZodType<T>): T {
 
 export const api = {
   /** Lit une adresse seulement pour la garder sur l'appareil ; un échec est sans conséquence. */
-  async prefetch(path: string, query?: Query): Promise<void> {
+  async prefetch(path: string, query?: Query): Promise<unknown> {
     const key = readKey(buildUrl(path, query));
-    if (key === null) return;
+    if (key === null) return null;
     try {
-      await keepRead(key, await request("GET", path, undefined, query));
+      const payload = await request("GET", path, undefined, query);
+      await keepRead(key, payload);
+      return payload;
     } catch {
       // Réseau coupé ou accès refusé : la copie précédente reste.
+      return null;
     }
   },
   async get<T>(path: string, schema: z.ZodType<T>, query?: Query): Promise<T> {
@@ -165,6 +170,10 @@ export const api = {
   /** Pour une route qui répond 204 sans corps. */
   async postNoContent(path: string, body?: unknown): Promise<void> {
     await send("POST", path, body);
+  },
+  /** Une page brute du serveur, sans copie ni secours : sert à recopier un annuaire entier. */
+  raw(path: string, query: Query): Promise<unknown> {
+    return request("GET", path, undefined, query);
   },
   /** Liste paginée : les éléments dans `data`, la pagination dans `meta`. */
   async getPage<T>(

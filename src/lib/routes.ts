@@ -1,8 +1,26 @@
 /**
- * Adresses d'une vente et d'un produit. Ce sont des pages statiques avec `?id=` : une seule
+ * Adresses des fiches (vente, produit, client, achat…). Ce sont des pages statiques avec `?id=` : une seule
  * copie dans le service worker les ouvre toutes hors ligne, ce que `/ventes/[id]` ne permet pas.
  */
 export const saleHref = (id: string): string =>
   `/ventes/detail?id=${encodeURIComponent(id)}`;
 export const productHref = (id: string): string =>
   `/produits/fiche?id=${encodeURIComponent(id)}`;
+
+export const customerHref = (id: string): string =>
+  `/clients/fiche?id=${encodeURIComponent(id)}`;
+
+export const purchaseHref = (id: string): string =>
+  `/achats/fiche?id=${encodeURIComponent(id)}`;
+
+export const supplierHref = (id: string): string =>
+  `/fournisseurs/fiche?id=${encodeURIComponent(id)}`;
+
+export const expenseHref = (id: string): string =>
+  `/depenses/fiche?id=${encodeURIComponent(id)}`;
+
+export const inventoryHref = (id: string): string =>
+  `/stock/inventaires/fiche?id=${encodeURIComponent(id)}`;
+
+export const movementHref = (id: string): string =>
+  `/stock/mouvements/fiche?id=${encodeURIComponent(id)}`;

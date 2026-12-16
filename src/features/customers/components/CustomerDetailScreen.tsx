@@ -8,6 +8,7 @@ import { FormError } from "@/components/shared/FormError";
 import { useToast } from "@/components/shared/Toast";
 import { PaymentSheet } from "@/components/shared/PaymentSheet";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
+import { PendingMark } from "@/components/shared/PendingMark";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -241,6 +242,7 @@ interface HistoryEntry {
   at: string;
   title: string;
   note: string | null;
+  pending?: boolean;
   amount: string;
   tone: "sale" | "refund" | "cancelled";
 }
@@ -264,6 +266,7 @@ function History({ customer }: { customer: CustomerDetail }) {
       at: payment.occurredAt,
       title: t("remboursement", { moyen: tPay(`moyens.${payment.moyen}`) }),
       note: null,
+      pending: payment.enAttente === true,
       amount: `−${bare(payment.montant)}`,
       tone: "refund",
     })),
@@ -302,6 +305,7 @@ function History({ customer }: { customer: CustomerDetail }) {
                     .filter((part): part is string => part !== null)
                     .join(" · ")}
                 </span>
+                {entry.pending === true ? <PendingMark /> : null}
               </span>
               <span
                 className={cn(

@@ -55,7 +55,7 @@ describe("SupplierForm", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Créer le fournisseur" }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/fournisseurs/s9"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/fournisseurs/fiche?id=s9"));
     expect(writes(calls)[0]).toMatchObject({
       method: "POST",
       url: "/api/suppliers",
@@ -139,7 +139,7 @@ describe("SupplierForm", () => {
     await userEvent.clear(screen.getByLabelText("Téléphone"));
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/fournisseurs/s1"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/fournisseurs/fiche?id=s1"));
     expect(writes(calls)[0]).toMatchObject({
       method: "PATCH",
       url: "/api/suppliers/s1",

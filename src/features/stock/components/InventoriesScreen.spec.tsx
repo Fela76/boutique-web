@@ -63,7 +63,7 @@ describe("InventoriesScreen", () => {
     setup();
 
     const done = (await screen.findByText(/INV-002/)).closest("a") as HTMLElement;
-    expect(done).toHaveAttribute("href", "/stock/inventaires/i2");
+    expect(done).toHaveAttribute("href", "/stock/inventaires/fiche?id=i2");
     expect(within(done).getByText(/20\/11\/2026/)).toBeInTheDocument();
     expect(within(done).getByText("12 produits comptés · Fodé")).toBeInTheDocument();
     expect(within(done).getByText("Validé")).toBeInTheDocument();
@@ -121,7 +121,9 @@ describe("InventoriesScreen", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Nouvel inventaire" }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/stock/inventaires/i3"));
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith("/stock/inventaires/fiche?id=i3"),
+    );
   });
 
   it("une session est déjà en cours : on va dessus au lieu d'en créer une autre", async () => {
@@ -137,7 +139,9 @@ describe("InventoriesScreen", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Nouvel inventaire" }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/stock/inventaires/i3"));
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith("/stock/inventaires/fiche?id=i3"),
+    );
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 

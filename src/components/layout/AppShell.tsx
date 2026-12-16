@@ -9,6 +9,7 @@ import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";
 import { useSidebarCollapsed } from "@/lib/layout/use-sidebar-collapsed";
 import { useReadWarmup } from "@/lib/offline/read-warmup";
+import { useRefreshWhenSent } from "@/lib/offline/use-refresh-when-sent";
 import { useOfflineWarmup } from "@/lib/offline/use-offline-warmup";
 import { useSyncRuntime } from "@/lib/offline/use-sync-runtime";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // Les données des écrans de gestion aussi, pour les lire sans réseau.
   useReadWarmup(user);
+  useRefreshWhenSent();
 
   // Mot de passe provisoire : tout le reste est bloqué par l'API.
   useEffect(() => {

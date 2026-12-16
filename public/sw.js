@@ -20,6 +20,12 @@ const WARMED_KEY = "/__boutik-prechauffe";
 const DETAIL_PAGES = [
   { pattern: /^\/ventes\/([^/]+)$/, target: "/ventes/detail" },
   { pattern: /^\/produits\/([^/]+)$/, target: "/produits/fiche" },
+  { pattern: /^\/clients\/([^/]+)$/, target: "/clients/fiche" },
+  { pattern: /^\/achats\/([^/]+)$/, target: "/achats/fiche" },
+  { pattern: /^\/fournisseurs\/([^/]+)$/, target: "/fournisseurs/fiche" },
+  { pattern: /^\/depenses\/([^/]+)$/, target: "/depenses/fiche" },
+  { pattern: /^\/stock\/inventaires\/([^/]+)$/, target: "/stock/inventaires/fiche" },
+  { pattern: /^\/stock\/mouvements\/([^/]+)$/, target: "/stock/mouvements/fiche" },
 ];
 
 function isStaticAsset(url) {

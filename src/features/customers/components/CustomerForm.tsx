@@ -1,5 +1,6 @@
 "use client";
 
+import { customerHref } from "@/lib/routes";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -80,7 +81,7 @@ export function CustomerForm({
     const payload = toPayload(values);
     const options = {
       onSuccess: (saved: Customer) =>
-        onDone === undefined ? router.push(`/clients/${saved.id}`) : onDone(saved),
+        onDone === undefined ? router.push(customerHref(saved.id)) : onDone(saved),
       onError: () => setFormError(t("erreurs.generale")),
     };
     if (customer === undefined) {

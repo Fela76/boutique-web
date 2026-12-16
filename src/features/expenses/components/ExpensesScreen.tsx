@@ -1,9 +1,11 @@
 "use client";
 
+import { expenseHref } from "@/lib/routes";
 import { AddButton } from "@/components/shared/AddButton";
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { PendingMark } from "@/components/shared/PendingMark";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useState } from "react";
 import { FilterableList } from "@/components/shared/list/FilterableList";
@@ -152,11 +154,8 @@ function monthLabel(now: Date): string {
 function ExpenseRow({ expense, method }: { expense: Expense; method: string }) {
   const t = useTranslations("depenses");
   const cancelled = expense.annulation !== null;
-  return (
-    <Link
-      href={`/depenses/${expense.id}`}
-      className={`flex min-h-16 items-center gap-3 py-3 ${cancelled ? "opacity-60" : ""}`}
-    >
+  const content = (
+    <>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">
           {[expense.categorie, expense.description]
@@ -168,12 +167,22 @@ function ExpenseRow({ expense, method }: { expense: Expense; method: string }) {
             .filter((x) => x !== null)
             .join(" · ")}
         </span>
+        {expense.enAttente === true ? <PendingMark /> : null}
       </span>
       <span
         className={`shrink-0 font-bold tabular-nums ${cancelled ? "line-through" : ""}`}
       >
         {formatGNF(expense.montant)}
       </span>
+    </>
+  );
+  const layout = `flex min-h-16 items-center gap-3 py-3 ${cancelled ? "opacity-60" : ""}`;
+  // Pas encore envoyée : elle n'a pas de fiche à ouvrir.
+  return expense.enAttente === true ? (
+    <div className={layout}>{content}</div>
+  ) : (
+    <Link href={expenseHref(expense.id)} className={layout}>
+      {content}
     </Link>
   );
 }

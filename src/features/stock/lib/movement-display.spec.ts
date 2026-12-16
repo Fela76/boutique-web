@@ -41,7 +41,7 @@ describe("quantityTone", () => {
 
 describe("opération liée", () => {
   it("seul le mouvement d'origine a un écran pour l'instant", () => {
-    expect(linkedHref("stock_movement", "m1")).toBe("/stock/mouvements/m1");
+    expect(linkedHref("stock_movement", "m1")).toBe("/stock/mouvements/fiche?id=m1");
     expect(linkedHref("sale", "v1")).toBeNull();
     expect(linkedHref(null, null)).toBeNull();
   });

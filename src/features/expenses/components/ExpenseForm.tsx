@@ -1,5 +1,6 @@
 "use client";
 
+import { expenseHref } from "@/lib/routes";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
@@ -60,14 +61,14 @@ export function ExpenseForm({ expense }: { expense?: Expense }) {
       create.mutate(payload, {
         onSuccess: (result) => {
           if ("queued" in result) setQueued(true);
-          else router.push(`/depenses/${result.expense.id}`);
+          else router.push(expenseHref(result.expense.id));
         },
         onError,
       });
     } else {
       update.mutate(
         { id: expense.id, payload },
-        { onSuccess: () => router.push(`/depenses/${expense.id}`), onError },
+        { onSuccess: () => router.push(expenseHref(expense.id)), onError },
       );
     }
   }

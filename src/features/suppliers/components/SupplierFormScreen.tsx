@@ -1,5 +1,6 @@
 "use client";
 
+import { supplierHref } from "@/lib/routes";
 import { useTranslations } from "next-intl";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { isApiError } from "@/lib/api/errors";
@@ -13,7 +14,7 @@ export function SupplierFormScreen({ id }: { id?: string }) {
   const header = (
     <ScreenHeader
       title={id === undefined ? t("titreNouveau") : t("titreModifier")}
-      closeHref={id === undefined ? "/fournisseurs" : `/fournisseurs/${id}`}
+      closeHref={id === undefined ? "/fournisseurs" : supplierHref(id)}
     />
   );
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { purchaseHref } from "@/lib/routes";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
@@ -126,7 +127,7 @@ function LineCard({
 export function ReceptionScreen({ id }: { id: string }) {
   const t = useTranslations("achats.receptionEcran");
   const purchase = usePurchase(id);
-  const header = <ScreenHeader title={t("titre")} closeHref={`/achats/${id}`} />;
+  const header = <ScreenHeader title={t("titre")} closeHref={purchaseHref(id)} />;
 
   if (purchase.isPending) {
     return (
@@ -156,7 +157,7 @@ export function ReceptionScreen({ id }: { id: string }) {
       <ScreenHeader
         title={t("titre")}
         subtitle={`${purchase.data.numero} · ${formatDate(purchase.data.date)}`}
-        closeHref={`/achats/${id}`}
+        closeHref={purchaseHref(id)}
       />
       <ReceptionForm purchase={purchase.data} />
     </>
@@ -207,7 +208,7 @@ function ReceptionForm({ purchase }: { purchase: PurchaseDetail }) {
       return;
     }
     receive.mutate(payload, {
-      onSuccess: () => router.push(`/achats/${purchase.id}`),
+      onSuccess: () => router.push(purchaseHref(purchase.id)),
       onError: (failure) => setFormError(messageFor(failure)),
     });
   }

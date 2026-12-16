@@ -23,6 +23,8 @@ export const expenseSchema = z.object({
   creePar: z.string(),
   annulation: z.object({ le: z.string(), motif: z.string(), par: z.string() }).nullable(),
   createdAt: z.string(),
+  /** Posé sur l'appareil : la dépense n'est pas encore envoyée. */
+  enAttente: z.boolean().optional(),
 });
 export type Expense = z.infer<typeof expenseSchema>;
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { purchaseHref } from "@/lib/routes";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -99,7 +100,7 @@ export function PurchaseForm({
       return;
     }
     create.mutate(toPayload(values, lines), {
-      onSuccess: (purchase) => router.push(`/achats/${purchase.id}`),
+      onSuccess: (purchase) => router.push(purchaseHref(purchase.id)),
       onError: (failure) => setFormError(messageFor(failure)),
     });
   }

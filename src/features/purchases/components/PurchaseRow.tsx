@@ -1,3 +1,4 @@
+import { purchaseHref } from "@/lib/routes";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
@@ -29,7 +30,7 @@ export function PurchaseRow({ purchase }: { purchase: PurchaseSummary }) {
   const t = useTranslations("achats");
   return (
     <Link
-      href={`/achats/${purchase.id}`}
+      href={purchaseHref(purchase.id)}
       className="flex min-h-16 items-center gap-3 py-3"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-1">

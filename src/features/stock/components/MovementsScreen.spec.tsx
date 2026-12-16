@@ -71,7 +71,7 @@ describe("MovementsScreen", () => {
     setup();
 
     const row = (await screen.findByText("Savon Lux")).closest("a") as HTMLElement;
-    expect(row).toHaveAttribute("href", "/stock/mouvements/m1");
+    expect(row).toHaveAttribute("href", "/stock/mouvements/fiche?id=m1");
     expect(
       within(row).getByText("Sortie hors vente · Produit endommagé"),
     ).toBeInTheDocument();

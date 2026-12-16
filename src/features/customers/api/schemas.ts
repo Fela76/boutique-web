@@ -13,6 +13,8 @@ export const customerSchema = z.object({
   dette: z.number(),
   ventes: z.number(),
   createdAt: z.string(),
+  /** Posé sur l'appareil : quelque chose pour ce client n'est pas encore envoyé. */
+  enAttente: z.boolean().optional(),
 });
 export type Customer = z.infer<typeof customerSchema>;
 
@@ -24,6 +26,7 @@ const paymentSchema = z.object({
   moyen: methodSchema,
   reference: z.string().nullable(),
   occurredAt: z.string(),
+  enAttente: z.boolean().optional(),
 });
 export type CustomerPayment = z.infer<typeof paymentSchema>;
 

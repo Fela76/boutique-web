@@ -24,7 +24,7 @@ import {
   quantityTone,
 } from "../lib/movement-display";
 import { ReverseSheet } from "./ReverseSheet";
-import { productHref } from "@/lib/routes";
+import { movementHref, productHref } from "@/lib/routes";
 
 const TONE_TEXT = {
   success: "text-success",
@@ -92,7 +92,7 @@ export function MovementDetailScreen({ id }: { id: string }) {
         onClose={() => setReverseOpen(false)}
         onReversed={(inverse) => {
           setReverseOpen(false);
-          router.push(`/stock/mouvements/${inverse.id}`);
+          router.push(movementHref(inverse.id));
         }}
       />
     </>
@@ -171,10 +171,10 @@ function Links({ movement }: { movement: Movement }) {
   const links = [
     movement.annuleParId === null
       ? null
-      : { href: `/stock/mouvements/${movement.annuleParId}`, text: t("annuleParLui") },
+      : { href: movementHref(movement.annuleParId), text: t("annuleParLui") },
     movement.annuleMouvementId === null
       ? null
-      : { href: `/stock/mouvements/${movement.annuleMouvementId}`, text: t("inverseDe") },
+      : { href: movementHref(movement.annuleMouvementId), text: t("inverseDe") },
   ].filter((link): link is { href: string; text: string } => link !== null);
 
   return (

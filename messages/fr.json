@@ -116,6 +116,7 @@
     "horsLigne": "Hors ligne",
     "synchronisation": "Synchronisation en cours",
     "erreur": "Erreur de synchronisation",
+    "pasEncoreEnvoye": "Pas encore envoyé",
     "message": {
       "horsLigne": "Vous êtes hors ligne",
       "horsLigneDonnees": "Hors ligne — données de {heure}",

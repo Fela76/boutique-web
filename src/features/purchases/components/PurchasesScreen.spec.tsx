@@ -74,7 +74,7 @@ describe("PurchasesScreen", () => {
     setup();
 
     const row = (await screen.findByText(/ACH-0001/)).closest("a") as HTMLElement;
-    expect(row).toHaveAttribute("href", "/achats/a1");
+    expect(row).toHaveAttribute("href", "/achats/fiche?id=a1");
     expect(within(row).getByText(/01\/12\/2026/)).toBeInTheDocument();
     expect(within(row).getByText(/Grossiste Diallo/)).toBeInTheDocument();
     expect(plain(within(row).getByText(/Reste/).textContent)).toBe("Reste 2 520 000 GNF");
