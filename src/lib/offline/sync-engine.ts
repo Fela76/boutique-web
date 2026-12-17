@@ -20,6 +20,8 @@ export const SYNC_CURSOR = "sync.cursor";
 export { SHOP_SETTINGS };
 
 const PUSH_BATCH = 100;
+/** Posée pendant un envoi : encore là au suivant, c'est que la réponse ne nous est jamais arrivée. */
+const PUSH_UNANSWERED = "sync.unanswered";
 /** Un envoi muet est abandonné puis repris : chaque opération ne s'applique qu'une fois (SYN-02). */
 const SYNC_TIMEOUT_MS = 60_000;
 const PULL_PAGE = 500;
@@ -111,6 +113,8 @@ export async function pushPending(
     if (batch.length === 0) {
       return summary;
     }
+    const unanswered = (await db.meta.get(PUSH_UNANSWERED)) !== undefined;
+    await db.meta.put({ key: PUSH_UNANSWERED, value: "1" });
     let response: PushResponse;
     try {
       response = await server.push(await Promise.all(batch.map((op) => toWire(db, op))));
@@ -120,6 +124,10 @@ export async function pushPending(
       );
       throw error;
     }
+    // Le serveur avait peut-être déjà appliqué ces opérations pendant qu'on les croyait en
+    // attente : le stock de l'appareil les a alors comptées deux fois. On le reprend en entier.
+    if (unanswered) await db.meta.delete(SYNC_CURSOR);
+    await db.meta.delete(PUSH_UNANSWERED);
     summary.sent += batch.length;
     const byId = new Map(response.resultats.map((r) => [r.opId, r]));
     const accepted: string[] = [];

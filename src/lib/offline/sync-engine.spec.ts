@@ -195,6 +195,27 @@ describe("moteur de synchronisation", () => {
       expect((await db.outbox.toArray())[0]?.attempts).toBe(1);
     });
 
+    it("après une réponse perdue, tout le stock sera redemandé au serveur", async () => {
+      await enqueue(db, { ...base, type: "sale.create", entityId: "s1", payload: {} });
+      const lost = server({ push: () => Promise.reject(new Error("réponse perdue")) });
+      await expect(pushPending(db, lost)).rejects.toThrow();
+      // Entre-temps, une réception a pu compter la vente deux fois et avancer le curseur.
+      await db.meta.put({ key: SYNC_CURSOR, value: "42" });
+
+      await pushPending(db, server());
+
+      expect(await db.meta.get(SYNC_CURSOR)).toBeUndefined();
+    });
+
+    it("un envoi sans histoire garde le curseur : rien à retélécharger", async () => {
+      await enqueue(db, { ...base, type: "sale.create", entityId: "s1", payload: {} });
+      await db.meta.put({ key: SYNC_CURSOR, value: "42" });
+
+      await pushPending(db, server());
+
+      expect((await db.meta.get(SYNC_CURSOR))?.value).toBe("42");
+    });
+
     it("plus de 100 opérations : plusieurs envois, dans l'ordre, sans perte", async () => {
       for (let i = 0; i < 230; i += 1) {
         await enqueue(db, {
