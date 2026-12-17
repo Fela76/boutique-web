@@ -178,7 +178,7 @@ describe("service worker", () => {
     const { run, get, fetchMock } = loadWorker();
     await run("install");
     fetchMock.mockRejectedValue(new Error("hors ligne"));
-    const response = await get("/depenses/d1/modifier", { mode: "navigate" });
+    const response = await get("/depenses/d1/historique", { mode: "navigate" });
     expect(await response.text()).toBe("/hors-ligne.html");
   });
 

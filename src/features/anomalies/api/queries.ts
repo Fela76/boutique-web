@@ -12,6 +12,8 @@ import {
 } from "@tanstack/react-query";
 import { api, type Page } from "@/lib/api/client";
 import { keys } from "@/lib/api/query-keys";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { saveOrQueue } from "@/lib/offline/save-or-queue";
 import {
   anomaliesSummarySchema,
   anomalySchema,
@@ -48,14 +50,42 @@ export function useAnomaliesSummary(): UseQueryResult<AnomaliesSummary> {
   });
 }
 
+/** Ce qu'un recomptage change au stock de l'appareil ; les autres choix attendent le serveur. */
+function recountDelta(anomaly: Anomaly, payload: ResolvePayload) {
+  if (payload.action !== "CORRIGER_STOCK") return [];
+  const product = anomaly.produits.find((p) => p.productId === payload.productId);
+  return product === undefined
+    ? []
+    : [
+        {
+          productId: product.productId,
+          quantite: payload.quantiteComptee - product.stock,
+        },
+      ];
+}
+
 /** `POST /anomalies/:id/resolve` : accepter, recompter un produit, ou annuler la vente. */
 export function useResolveAnomaly(
-  id: string,
+  anomaly: Anomaly,
 ): UseMutationResult<Anomaly, Error, ResolvePayload> {
   const queryClient = useQueryClient();
+  const author = useCurrentUser().data;
   return useMutation({
     mutationFn: (payload: ResolvePayload) =>
-      api.post(`/anomalies/${id}/resolve`, payload, anomalySchema),
+      saveOrQueue<Anomaly>({
+        author,
+        direct: () =>
+          api.post(`/anomalies/${anomaly.id}/resolve`, payload, anomalySchema, {
+            timeoutMs: 15_000,
+          }),
+        operation: () => ({
+          type: "anomaly.resolve",
+          entityId: anomaly.id,
+          payload,
+          local: { stock: recountDelta(anomaly, payload) },
+        }),
+        local: () => ({ ...anomaly, resolu: true, resoluLe: new Date().toISOString() }),
+      }),
     onSuccess: async () => {
       // Recompter ou annuler change le stock et les ventes : leurs écrans se relisent.
       await Promise.all([

@@ -51,6 +51,21 @@ export async function localChoice(id: string): Promise<LocalChoice | null> {
   return product === undefined ? null : toChoice(product);
 }
 
+/** Le produit qui porte ce code-barres, ou dont un conditionnement le porte. */
+export async function findLocalBarcode(code: string): Promise<LocalChoice | null> {
+  const db = getDb();
+  const direct = await db.products
+    .where("codeBarres")
+    .equals(code)
+    .filter((p) => p.actif)
+    .first();
+  if (direct !== undefined) return toChoice(direct);
+  const packaging = (await db.packagings.toArray()).find(
+    (p) => p.actif && p.codeBarres === code,
+  );
+  return packaging === undefined ? null : localChoice(packaging.productId);
+}
+
 export async function localPackagings(productId: string) {
   const rows = await getDb().packagings.where("productId").equals(productId).toArray();
   return rows

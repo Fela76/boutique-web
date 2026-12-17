@@ -33,7 +33,7 @@ export function ResolveSheet({
 
 function Body({ anomaly, onClose }: { anomaly: Anomaly; onClose: () => void }) {
   const t = useTranslations("anomalies.traiterFeuille");
-  const resolve = useResolveAnomaly(anomaly.id);
+  const resolve = useResolveAnomaly(anomaly);
   const [counts, setCounts] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
 

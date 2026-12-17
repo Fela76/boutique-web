@@ -79,12 +79,34 @@ export function useMovementUsers(): UseQueryResult<StockUser[]> {
 export function useReverseMovement(): UseMutationResult<
   Movement,
   Error,
-  { id: string; motif: string }
+  { movement: Movement; motif: string }
 > {
   const queryClient = useQueryClient();
+  const author = useCurrentUser().data;
   return useMutation({
-    mutationFn: ({ id, motif }: { id: string; motif: string }) =>
-      api.post(`/stock/movements/${id}/reverse`, { motif }, movementSchema),
+    // Sans Internet, le stock de l'appareil bouge tout de suite et l'annulation part plus tard.
+    mutationFn: ({ movement, motif }: { movement: Movement; motif: string }) =>
+      saveOrQueue<Movement>({
+        author,
+        direct: () =>
+          api.post(`/stock/movements/${movement.id}/reverse`, { motif }, movementSchema, {
+            timeoutMs: 15_000,
+          }),
+        operation: () => ({
+          type: "stock.reverse",
+          entityId: movement.id,
+          payload: { motif },
+          local: {
+            stock: [
+              {
+                productId: movement.produit.id,
+                quantite: movement.stockAvant - movement.stockApres,
+              },
+            ],
+          },
+        }),
+        local: () => ({ ...movement, annulable: false, enAttente: true }),
+      }),
     // Le stock des produits a changé : on recharge aussi leurs listes et fiches.
     onSuccess: async () => {
       await Promise.all([

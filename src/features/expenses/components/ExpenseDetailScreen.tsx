@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { isApiError } from "@/lib/api/errors";
 import { formatDate, formatDateTime, formatGNF } from "@/lib/format";
+import { expenseEditHref } from "@/lib/routes";
 import { useCancelExpense, useExpense } from "../api/queries";
 import type { Expense } from "../api/schemas";
 
@@ -61,7 +62,7 @@ function Fiche({ expense }: { expense: Expense }) {
         action={
           cancelled ? undefined : (
             <Link
-              href={`/depenses/${expense.id}/modifier`}
+              href={expenseEditHref(expense.id)}
               className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
             >
               <Pencil className="size-5" aria-hidden />

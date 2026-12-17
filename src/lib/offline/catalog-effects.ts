@@ -1,5 +1,6 @@
 import * as z from "zod";
 import type { BoutiqueDb, OutboxOperation } from "./db";
+import { SHOP_SETTINGS } from "./shop-settings-key";
 
 /**
  * L'effet, sur la copie de l'appareil, d'un produit, d'une catégorie, d'une unité ou d'un client
@@ -44,6 +45,20 @@ const named = z.object({
   decimale: z.boolean().optional(),
 });
 const contact = z.object({ nom: z.string().optional(), telephone: text });
+
+const ceiling = z.object({ plafondRemisePct: z.number() });
+
+/** Le plafond de remise changé sur cet appareil vaut tout de suite à la caisse. */
+async function updateShopSettings(db: BoutiqueDb, op: Effect): Promise<void> {
+  const change = ceiling.safeParse(op.payload);
+  const current = (await db.meta.get(SHOP_SETTINGS))?.value;
+  if (!change.success || current === undefined) return;
+  const settings = z.looseObject({}).parse(JSON.parse(current));
+  await db.meta.put({
+    key: SHOP_SETTINGS,
+    value: JSON.stringify({ ...settings, ...change.data }),
+  });
+}
 
 /** Sans les clés absentes : une modification ne remplace que ce qu'elle dit. */
 function defined<T extends object>(
@@ -150,6 +165,8 @@ export async function applyCatalogEffect(db: BoutiqueDb, op: Effect): Promise<vo
       await db.customers.update(op.entityId, defined({ nom, telephone }));
       return;
     }
+    case "boutique.update":
+      return updateShopSettings(db, op);
     default:
       return;
   }

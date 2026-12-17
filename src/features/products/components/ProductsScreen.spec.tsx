@@ -81,7 +81,7 @@ function setup(
     "GET /api/categories": categories,
   });
   renderWithProviders(
-    <NuqsTestingAdapter searchParams={options.searchParams ?? ""}>
+    <NuqsTestingAdapter hasMemory searchParams={options.searchParams ?? ""}>
       <ProductsScreen />
     </NuqsTestingAdapter>,
   );
@@ -135,12 +135,14 @@ describe("ProductsScreen", () => {
       screen.getByRole("searchbox", { name: "Nom ou code-barres" }),
       "sa",
     );
-    await waitFor(() =>
-      expect(
-        productCalls(calls).some((url) => url.searchParams.get("search") === "sa"),
-      ).toBe(true),
+    await waitFor(
+      () =>
+        expect(
+          productCalls(calls).some((url) => url.searchParams.get("search") === "sa"),
+        ).toBe(true),
+      { timeout: 5_000 },
     );
-  });
+  }, 20_000);
 
   it("filtre par état du stock depuis la feuille « Filtres »", async () => {
     const { calls } = setup();

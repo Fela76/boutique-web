@@ -275,7 +275,17 @@
       "purchase_create": "Achat",
       "purchase_receive": "Réception",
       "purchase_payment": "Paiement d'un achat",
-      "supplier_payment": "Paiement fournisseur"
+      "supplier_payment": "Paiement fournisseur",
+      "expense_update": "Dépense modifiée",
+      "expense_cancel": "Dépense annulée",
+      "stock_reverse": "Mouvement de stock annulé",
+      "inventory_record": "Inventaire validé",
+      "inventory_count": "Produit compté",
+      "inventory_uncount": "Produit retiré d’un inventaire",
+      "inventory_validate": "Inventaire validé",
+      "inventory_abandon": "Inventaire abandonné",
+      "anomaly_resolve": "Vente vérifiée",
+      "boutique_update": "Plafond de remise modifié"
     },
     "deconnexionBloquee": "Des opérations attendent d'être envoyées : la déconnexion est impossible tant qu'elles ne sont pas parties. Connectez-vous à Internet puis réessayez.",
     "alerteRefus": "Le serveur a refusé ce qui est listé ci-dessous : le motif est écrit en rouge. Corrigez la cause puis touchez « Réessayer », ou supprimez l'opération si elle n'a plus lieu d'être.",
@@ -923,7 +933,8 @@
         "termine": "Cet inventaire est terminé : il ne se modifie plus.",
         "entier": "Ce produit se compte en entiers.",
         "generale": "Impossible d'enregistrer. Réessayez."
-      }
+      },
+      "sansNumero": "Inventaire sur ce téléphone"
     },
     "miseEnAvant": {
       "titre": "Stock",

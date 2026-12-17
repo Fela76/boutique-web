@@ -31,6 +31,9 @@ export const supplierHref = (id: string): string =>
 export const expenseHref = (id: string): string =>
   `/depenses/fiche?id=${encodeURIComponent(id)}`;
 
+export const expenseEditHref = (id: string): string =>
+  `/depenses/fiche/modifier?id=${encodeURIComponent(id)}`;
+
 export const inventoryHref = (id: string): string =>
   `/stock/inventaires/fiche?id=${encodeURIComponent(id)}`;
 
