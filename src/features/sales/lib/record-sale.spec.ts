@@ -14,7 +14,6 @@ const savon: CartLine = {
   decimal: false,
   quantiteSaisie: 3,
   prixUnitaire: 2_500,
-  prixIndicatif: 2_500,
   prixMin: null,
   cout: null,
 };
@@ -28,7 +27,6 @@ const carton: CartLine = {
   decimal: false,
   quantiteSaisie: 2,
   prixUnitaire: 58_000,
-  prixIndicatif: 58_000,
   prixMin: null,
   cout: null,
 };

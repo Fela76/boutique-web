@@ -12,7 +12,6 @@ const savon = (quantiteSaisie: number): CartLine => ({
   decimal: false,
   quantiteSaisie,
   prixUnitaire: 2_500,
-  prixIndicatif: 2_500,
   prixMin: null,
   cout: null,
 });

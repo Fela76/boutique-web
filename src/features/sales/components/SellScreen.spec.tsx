@@ -102,6 +102,22 @@ function setup(role: "ADMIN" | "VENDEUR" = "VENDEUR") {
   renderWithProviders(<Harness />);
 }
 
+/** Le prix se donne à la vente : la ligne arrive sans prix, on le tape. */
+async function givePrice(nom: string, price: string): Promise<void> {
+  await userEvent.click(
+    screen.getByRole("button", { name: `Changer le prix de ${nom}` }),
+  );
+  const sheet = await screen.findByRole("dialog");
+  await userEvent.type(within(sheet).getByLabelText(/^Prix de vente/), price);
+  await userEvent.click(within(sheet).getByRole("button", { name: "Appliquer ce prix" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+}
+
+async function addSavon(): Promise<void> {
+  await userEvent.click(await screen.findByRole("button", { name: "Ajouter Savon Lux" }));
+  await givePrice("Savon Lux", "2500");
+}
+
 describe("SellScreen", () => {
   beforeEach(() => seed());
   afterEach(() => vi.unstubAllGlobals());
@@ -109,9 +125,7 @@ describe("SellScreen", () => {
   it("ajoute un article au panier d'un clic, puis le même article cumule", async () => {
     setup();
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
-    );
+    await addSavon();
     await userEvent.click(screen.getByRole("button", { name: "Ajouter Savon Lux" }));
 
     expect(screen.getByLabelText("Quantité de Savon Lux")).toHaveValue("2");
@@ -128,6 +142,7 @@ describe("SellScreen", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Ajouter Savon Lux en Carton de 24" }),
     );
+    await givePrice("Savon Lux", "58000");
 
     expect(screen.getByText(/\/ Carton de 24/, { selector: "span" })).toBeInTheDocument();
     expect(plain(screen.getByTestId("cart-total").textContent)).toContain("58 000 GNF");
@@ -139,6 +154,7 @@ describe("SellScreen", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Ajouter Riz en vrac" }),
     );
+    await givePrice("Riz en vrac", "12000");
     const field = screen.getByLabelText("Quantité de Riz en vrac");
     await userEvent.clear(field);
     await userEvent.type(field, "1,5");
@@ -186,9 +202,7 @@ describe("SellScreen", () => {
   it("encaisse en espèces avec la monnaie : vente, stock et file d'attente écrits ensemble", async () => {
     setup();
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
-    );
+    await addSavon();
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
     await screen.findByRole("heading", { name: "Encaisser" });
     await userEvent.type(
@@ -217,9 +231,7 @@ describe("SellScreen", () => {
   it("à crédit sans client : refusé ; avec un client : enregistré avec le reste dû", async () => {
     setup();
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
-    );
+    await addSavon();
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
     await screen.findByRole("heading", { name: "Encaisser" });
     const montant = screen.getByLabelText("Montant donné par le client (GNF)");
@@ -248,9 +260,7 @@ describe("SellScreen", () => {
   it("crée un client pendant la vente, sans réseau, et le vend à crédit", async () => {
     setup();
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
-    );
+    await addSavon();
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
     await screen.findByRole("heading", { name: "Encaisser" });
     const montant = screen.getByLabelText("Montant donné par le client (GNF)");
@@ -275,9 +285,7 @@ describe("SellScreen", () => {
   it("« Nouveau client » : nom et téléphone, le client est choisi et mis en file", async () => {
     setup();
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
-    );
+    await addSavon();
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
     await screen.findByRole("heading", { name: "Encaisser" });
     const montant = screen.getByLabelText("Montant donné par le client (GNF)");
@@ -313,9 +321,7 @@ describe("SellScreen", () => {
       telephone: "628 11 22 33",
     });
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
-    );
+    await addSavon();
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
     await screen.findByRole("heading", { name: "Encaisser" });
     const montant = screen.getByLabelText("Montant donné par le client (GNF)");
@@ -339,9 +345,7 @@ describe("SellScreen", () => {
   it("paiement partagé : espèces et Orange Money", async () => {
     setup();
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
-    );
+    await addSavon();
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
     await screen.findByRole("heading", { name: "Encaisser" });
     await userEvent.click(
@@ -360,9 +364,7 @@ describe("SellScreen", () => {
 
   it("seul l'admin voit la remise", async () => {
     setup("VENDEUR");
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
-    );
+    await addSavon();
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
     await screen.findByRole("heading", { name: "Encaisser" });
     expect(screen.queryByLabelText("Remise (GNF)")).not.toBeInTheDocument();
@@ -371,9 +373,7 @@ describe("SellScreen", () => {
   it("l'admin applique une remise : le total baisse", async () => {
     setup("ADMIN");
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
-    );
+    await addSavon();
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
     await screen.findByRole("heading", { name: "Encaisser" });
     await userEvent.type(screen.getByLabelText("Remise (GNF)"), "500");
@@ -390,9 +390,7 @@ describe("SellScreen", () => {
   it("« Nouvelle vente » vide le panier et le stock affiché est à jour", async () => {
     setup();
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
-    );
+    await addSavon();
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
     await userEvent.click(await screen.findByRole("button", { name: "Exact" }));
     await userEvent.click(await screen.findByRole("button", { name: /^Valider/ }));

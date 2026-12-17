@@ -41,7 +41,9 @@ export function ProductRow({ product }: { product: Product }) {
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{product.nom}</span>
         <span className="block truncate text-sm text-muted-foreground">
-          {product.prixVente === null ? t("prixALaVente") : formatGNF(product.prixVente)}{" "}
+          {product.prixMin === null
+            ? t("prixALaVente")
+            : t("prixMinCourt", { montant: formatGNF(product.prixMin) })}{" "}
           · {product.categorie?.nom ?? t("fiche.sansCategorie")}
         </span>
         {product.enAttente === true ? <PendingMark /> : null}

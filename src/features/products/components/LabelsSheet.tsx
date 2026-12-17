@@ -6,7 +6,6 @@ import { useState } from "react";
 import { FullScreenSheet } from "@/components/shared/FullScreenSheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatGNF } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Packaging, Product } from "../api/schemas";
 import {
@@ -48,7 +47,6 @@ function LabelsForm({
   const target = withCode.find((p) => p.id === packagingId);
   const preview = {
     nom: target === undefined ? product.nom : `${product.nom} — ${target.nom}`,
-    prix: target?.prixVente ?? product.prixVente,
     code: target?.codeBarres ?? product.codeBarres ?? "",
   };
 
@@ -62,9 +60,6 @@ function LabelsForm({
               className="flex flex-col items-center gap-1 rounded-field bg-card px-2 py-2.5 text-center"
             >
               <span className="w-full truncate text-xs">{preview.nom}</span>
-              <span className="text-sm font-bold">
-                {preview.prix === null ? "—" : formatGNF(preview.prix)}
-              </span>
               <span className="h-7 w-4/5 [background:repeating-linear-gradient(90deg,var(--color-foreground)_0_2px,transparent_2px_4px)]" />
               <span className="font-mono text-[9px] text-muted-foreground">
                 {preview.code}

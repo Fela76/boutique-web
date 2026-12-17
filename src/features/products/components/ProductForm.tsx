@@ -101,7 +101,6 @@ export function ProductForm({
   const unitId = useWatch({ control: form.control, name: "unitId" });
   const categoryId = useWatch({ control: form.control, name: "categoryId" });
   const supplierId = useWatch({ control: form.control, name: "supplierId" });
-  const prixVente = useWatch({ control: form.control, name: "prixVente" });
   const prixMin = useWatch({ control: form.control, name: "prixMin" });
   const prixAchat = useWatch({ control: form.control, name: "prixAchat" });
   const codeBarres = useWatch({ control: form.control, name: "codeBarres" });
@@ -296,28 +295,12 @@ export function ProductForm({
           </div>
         )}
 
-        <FormField
-          label={t("prixVente", { nom: inSentence(unitName) || t("uniteParDefaut") })}
-          id="prixVente"
-          error={fieldMessage("prixVente")}
-        >
-          <Input
-            id="prixVente"
-            inputMode="numeric"
-            placeholder={t("montantPlaceholder")}
-            aria-invalid={form.formState.errors.prixVente !== undefined}
-            {...form.register("prixVente")}
-          />
-        </FormField>
         <MinPriceField
           unitName={unitName}
           error={fieldMessage("prixMin")}
           input={form.register("prixMin")}
         />
-        <MarginWarning
-          prices={[prixVente, prixMin]}
-          prixAchat={toUnitPrice(prixAchat, perBasis)}
-        />
+        <MarginWarning prices={[prixMin]} prixAchat={toUnitPrice(prixAchat, perBasis)} />
 
         <FormField
           label={t("seuil", {

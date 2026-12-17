@@ -35,8 +35,8 @@ describe("toApiQuery", () => {
   });
 
   it("traduit chaque tri en champ et sens, et retombe sur les derniers ajoutés si le tri est inconnu", () => {
-    expect(toApiQuery({ ...base, tri: "prix-desc" }, "")).toMatchObject({
-      sortBy: "prixVente",
+    expect(toApiQuery({ ...base, tri: "nom-desc" }, "")).toMatchObject({
+      sortBy: "nom",
       sortOrder: "desc",
     });
     expect(toApiQuery({ ...base, tri: "recents" }, "")).toMatchObject({

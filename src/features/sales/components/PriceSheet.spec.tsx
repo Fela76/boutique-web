@@ -15,7 +15,6 @@ const line: CartLine = {
   decimal: false,
   quantiteSaisie: 1,
   prixUnitaire: 350_000,
-  prixIndicatif: 350_000,
   prixMin: 320_000,
   cout: 300_000,
 };

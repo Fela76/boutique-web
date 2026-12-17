@@ -81,7 +81,6 @@ export async function recordSale(
       quantiteSaisie: l.quantiteSaisie,
       quantite: baseQuantityOf(l),
       prixUnitaire: l.prixUnitaire ?? 0,
-      prixIndicatif: l.prixIndicatif,
       totalLigne: lineAmount(l),
     })),
     paiements,

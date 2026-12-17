@@ -157,9 +157,6 @@ function PriceCard({
     product.coutRevient !== undefined && product.coutRevient > 0
       ? product.coutRevient
       : product.prixAchat;
-  const margin =
-    cost === undefined || product.prixVente === null ? null : product.prixVente - cost;
-
   return (
     <Card className="flex flex-col gap-4 p-5">
       <div className="flex items-center gap-4">
@@ -183,21 +180,15 @@ function PriceCard({
       </div>
 
       <div className="flex items-baseline justify-between gap-3 border-t border-border pt-4">
-        <span className="text-sm text-muted-foreground">{t("prixDetail")}</span>
-        <span className="text-[22px] font-bold tabular-nums">
-          {product.prixVente === null
-            ? t("prixALaVente")
-            : t("prixParUnite", { prix: formatGNF(product.prixVente), unite: unit })}
-        </span>
-      </div>
-      {product.prixMin !== null ? (
-        <div className="-mt-2 flex items-baseline justify-between gap-3">
-          <span className="text-sm text-muted-foreground">{t("prixMin")}</span>
-          <span className="font-semibold tabular-nums">
+        <span className="text-sm text-muted-foreground">{t("prixMin")}</span>
+        {product.prixMin === null ? (
+          <span className="font-semibold">{t("sansMinimum")}</span>
+        ) : (
+          <span className="text-[22px] font-bold tabular-nums">
             {t("prixParUnite", { prix: formatGNF(product.prixMin), unite: unit })}
           </span>
-        </div>
-      ) : null}
+        )}
+      </div>
 
       {packagings.length > 0 ? (
         <section className="flex flex-col gap-2">
@@ -214,21 +205,11 @@ function PriceCard({
                   {packaging.nom} ({formatQuantity(packaging.quantiteBase)})
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {packaging.prixParUnite === null
-                    ? t("sansPrixDeGros", {
-                        quantite: formatQuantity(packaging.quantiteBase),
-                      })
-                    : t("soitParUnite", {
-                        prix: formatGNF(packaging.prixParUnite),
-                        unite: unit,
-                      })}
+                  {packaging.prixMin === null
+                    ? t("sansMinimumPropre")
+                    : t("minimumDuGros", { prix: formatGNF(packaging.prixMin) })}
                 </p>
               </div>
-              {packaging.prixVente !== null ? (
-                <span className="font-bold tabular-nums">
-                  {formatGNF(packaging.prixVente)}
-                </span>
-              ) : null}
             </div>
           ))}
         </section>
@@ -241,13 +222,6 @@ function PriceCard({
           ) : null}
           {product.coutRevient !== undefined ? (
             <Line label={t("coutRevient")} value={formatGNF(product.coutRevient)} />
-          ) : null}
-          {margin !== null ? (
-            <Line
-              label={t("marge")}
-              value={formatGNF(margin)}
-              className={margin >= 0 ? "text-success" : "text-destructive"}
-            />
           ) : null}
         </dl>
       ) : null}

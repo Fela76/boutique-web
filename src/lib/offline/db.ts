@@ -87,8 +87,6 @@ export interface LocalSale {
     quantiteSaisie: number;
     quantite: number;
     prixUnitaire: number;
-    /** Prix affiché par la fiche au moment de la vente ; absent sur les anciennes ventes. */
-    prixIndicatif?: number | null;
     totalLigne: number;
   }[];
   paiements: { moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO"; montant: number }[];

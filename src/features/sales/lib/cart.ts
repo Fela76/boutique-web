@@ -1,6 +1,5 @@
 import { toBaseQuantity } from "@/lib/domain/packaging";
 import {
-  indicativePrice,
   isBelowMinimum,
   maxDiscountKeepingFloors,
   minimumPrice,
@@ -26,8 +25,6 @@ export interface CartLine {
   quantiteSaisie: number;
   /** Le prix négocié d'une unité saisie ; `null` : pas encore de prix, à saisir. */
   prixUnitaire: number | null;
-  /** Le prix proposé par la fiche. */
-  prixIndicatif: number | null;
   prixMin: number | null;
   /** Coût d'une unité saisie ; `null` sur l'appareil d'un vendeur, ou coût inconnu. */
   cout: number | null;
@@ -63,8 +60,7 @@ export function newCartLine(
       quantiteBase: 1,
       decimal: unit?.decimale ?? false,
       quantiteSaisie: 1,
-      prixUnitaire: indicativePrice(priced(product), null),
-      prixIndicatif: indicativePrice(priced(product), null),
+      prixUnitaire: null,
       prixMin: minimumPrice(priced(product), null),
       cout: costOf(product, 1),
     };
@@ -83,8 +79,7 @@ export function newCartLine(
     quantiteBase: packaging.quantiteBase,
     decimal: false,
     quantiteSaisie: 1,
-    prixUnitaire: indicativePrice(priced(product), pack),
-    prixIndicatif: indicativePrice(priced(product), pack),
+    prixUnitaire: null,
     prixMin: minimumPrice(priced(product), pack),
     cout: costOf(product, packaging.quantiteBase),
   };

@@ -73,25 +73,13 @@ export function PackagingEditor({
                   }
                 />
               </Field>
-              <Field label={t("prix", { nom })} id={`prix-${draft.key}`}>
-                <Input
-                  id={`prix-${draft.key}`}
-                  inputMode="numeric"
-                  value={draft.prixVente}
-                  placeholder={t("prixPlaceholder")}
-                  aria-invalid={rowErrors.prix === true}
-                  onChange={(event) =>
-                    update(draft.key, { prixVente: event.target.value })
-                  }
-                />
-              </Field>
               <Field label={t("prixMin", { nom })} id={`prix-min-${draft.key}`}>
                 <Input
                   id={`prix-min-${draft.key}`}
                   inputMode="numeric"
                   value={draft.prixMin}
                   placeholder={t("prixPlaceholder")}
-                  aria-invalid={rowErrors.minimum !== undefined}
+                  aria-invalid={rowErrors.minimum === true}
                   onChange={(event) => update(draft.key, { prixMin: event.target.value })}
                 />
               </Field>
@@ -113,11 +101,9 @@ export function PackagingEditor({
                     ? t("erreurs.doublon")
                     : rowErrors.quantite === true
                       ? t("erreurs.quantite")
-                      : rowErrors.prix === true || rowErrors.minimum === "montant"
+                      : rowErrors.minimum === true
                         ? t("erreurs.prix")
-                        : rowErrors.minimum === "minimum"
-                          ? t("erreurs.minimum")
-                          : null
+                        : null
               }
             />
             <div className="flex items-center justify-between gap-3">
@@ -171,14 +157,14 @@ function Field({
   );
 }
 
-/** « soit 2 417 GNF / pièce », seulement quand la quantité et le prix de gros sont valides. */
+/** « soit 2 417 GNF / pièce », seulement quand la quantité et le prix minimum sont valides. */
 function perUnit(
   draft: PackagingDraft,
   unitName: string,
   t: ReturnType<typeof useTranslations>,
 ): string | null {
   const quantity = parseQuantity(draft.quantiteBase);
-  const price = parseAmount(draft.prixVente);
+  const price = parseAmount(draft.prixMin);
   if (
     quantity === null ||
     price === null ||

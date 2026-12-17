@@ -130,7 +130,6 @@ const line = (productId: string, quantite: number): CartLine => ({
   decimal: false,
   quantiteSaisie: quantite,
   prixUnitaire: PRICE,
-  prixIndicatif: null,
   prixMin: null,
   cout: null,
 });

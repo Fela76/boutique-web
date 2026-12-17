@@ -26,20 +26,18 @@ const line = newCartLine(riz, unit, null);
 const at = (price: number) => setPrice([line], line.key, price);
 
 describe("prix négocié dans le panier (RG-26)", () => {
-  it("la ligne arrive au prix affiché, avec son minimum et son coût", () => {
+  it("la ligne arrive sans prix, avec son minimum et son coût", () => {
     expect(line).toMatchObject({
-      prixUnitaire: 350_000,
-      prixIndicatif: 350_000,
+      prixUnitaire: null,
       prixMin: 320_000,
       cout: 300_000,
     });
   });
 
-  it("changer le prix garde le prix affiché", () => {
-    expect(at(330_000)[0]).toMatchObject({
-      prixUnitaire: 330_000,
-      prixIndicatif: 350_000,
-    });
+  it("un ancien prix de vente resté dans le catalogue ne remplit plus la ligne", () => {
+    expect(riz.prixVente).toBe(350_000);
+    expect(line.prixUnitaire).toBeNull();
+    expect(at(330_000)[0]).toMatchObject({ prixUnitaire: 330_000, prixMin: 320_000 });
   });
 
   it("le vendeur est bloqué sous le minimum, pas au minimum ; l'admin passe", () => {
@@ -72,7 +70,7 @@ describe("prix négocié dans le panier (RG-26)", () => {
       actif: true,
     };
     expect(newCartLine(riz, unit, carton)).toMatchObject({
-      prixUnitaire: 3_500_000,
+      prixUnitaire: null,
       prixMin: 3_200_000,
       cout: 3_000_000,
     });
