@@ -37,7 +37,6 @@ describe("validateProduct", () => {
     expect(validateProduct(EMPTY_VALUES, false)).toEqual({
       nom: "nom",
       unitId: "unite",
-      prixVente: "montant",
     });
   });
 
@@ -94,6 +93,7 @@ describe("toCreatePayload / toUpdatePayload", () => {
       categoryId: "c1",
       supplierId: null,
       prixVente: 2500,
+      prixMin: null,
       prixAchat: 1800,
       seuilAlerte: 5,
       datePeremption: null,
@@ -142,6 +142,7 @@ describe("valuesFromProduct", () => {
     categorie: { id: "c1", nom: "Alimentation" },
     fournisseurId: null,
     prixVente: 12000,
+    prixMin: null,
     prixAchat: 9000,
     coutRevient: 9500,
     seuilAlerte: 2.5,
@@ -161,6 +162,7 @@ describe("valuesFromProduct", () => {
       categoryId: "c1",
       supplierId: null,
       prixVente: "12000",
+      prixMin: "",
       prixAchat: "9000",
       seuilAlerte: "2,5",
       datePeremption: "2027-03-31",
@@ -225,6 +227,7 @@ describe("conditionnements", () => {
       nom: "Carton",
       quantiteBase: 24,
       prixVente: 58000,
+      prixMin: null,
       prixParUnite: 2417,
       codeBarres: "600",
     };
@@ -234,8 +237,15 @@ describe("conditionnements", () => {
     ];
 
     expect(toPackagingPayloads(drafts)).toEqual([
-      { id: "k1", nom: "Carton", quantiteBase: 24, prixVente: 58000, codeBarres: "600" },
-      { nom: "Pack", quantiteBase: 6, prixVente: null, codeBarres: null },
+      {
+        id: "k1",
+        nom: "Carton",
+        quantiteBase: 24,
+        prixVente: 58000,
+        prixMin: null,
+        codeBarres: "600",
+      },
+      { nom: "Pack", quantiteBase: 6, prixVente: null, prixMin: null, codeBarres: null },
     ]);
   });
 });

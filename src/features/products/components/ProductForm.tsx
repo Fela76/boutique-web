@@ -1,6 +1,5 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -30,7 +29,6 @@ import {
   EMPTY_VALUES,
   purchaseBases,
   rebasePrice,
-  sellsBelowPurchase,
   toCreatePayload,
   toPackagingPayloads,
   toUnitPrice,
@@ -45,6 +43,7 @@ import {
 import { BarcodeSection } from "./BarcodeSection";
 import { CategoryField } from "./CategoryField";
 import { FormField } from "./FormField";
+import { MarginWarning, MinPriceField } from "./MinPriceField";
 import { PackagingEditor } from "./PackagingEditor";
 import { ProductImageField } from "./ProductImageField";
 import { PurchasePriceField } from "./PurchasePriceField";
@@ -103,6 +102,7 @@ export function ProductForm({
   const categoryId = useWatch({ control: form.control, name: "categoryId" });
   const supplierId = useWatch({ control: form.control, name: "supplierId" });
   const prixVente = useWatch({ control: form.control, name: "prixVente" });
+  const prixMin = useWatch({ control: form.control, name: "prixMin" });
   const prixAchat = useWatch({ control: form.control, name: "prixAchat" });
   const codeBarres = useWatch({ control: form.control, name: "codeBarres" });
   const imageUrl = useWatch({ control: form.control, name: "imageUrl" });
@@ -309,18 +309,15 @@ export function ProductForm({
             {...form.register("prixVente")}
           />
         </FormField>
-        {sellsBelowPurchase({
-          prixVente,
-          prixAchat: toUnitPrice(prixAchat, perBasis),
-        }) ? (
-          <p
-            role="status"
-            className="flex items-start gap-2 rounded-card bg-warning-muted p-3 text-sm text-warning"
-          >
-            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {t("avertissementMarge")}
-          </p>
-        ) : null}
+        <MinPriceField
+          unitName={unitName}
+          error={fieldMessage("prixMin")}
+          input={form.register("prixMin")}
+        />
+        <MarginWarning
+          prices={[prixVente, prixMin]}
+          prixAchat={toUnitPrice(prixAchat, perBasis)}
+        />
 
         <FormField
           label={t("seuil", {

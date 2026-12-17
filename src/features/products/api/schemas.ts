@@ -10,7 +10,8 @@ export const productSchema = z.object({
   unite: z.object({ id: z.string(), nom: z.string(), decimale: z.boolean() }),
   categorie: z.object({ id: z.string(), nom: z.string() }).nullable(),
   fournisseurId: z.string().nullable(),
-  prixVente: z.number(),
+  prixVente: z.number().nullable(),
+  prixMin: z.number().nullable().default(null),
   // Absents sans la permission `products.read-cost` : jamais à zéro.
   prixAchat: z.number().optional(),
   coutRevient: z.number().optional(),
@@ -33,6 +34,7 @@ export const packagingSchema = z.object({
   nom: z.string(),
   quantiteBase: z.number(),
   prixVente: z.number().nullable(),
+  prixMin: z.number().nullable().default(null),
   prixParUnite: z.number().nullable(),
   codeBarres: z.string().nullable(),
 });
@@ -65,7 +67,8 @@ export interface ProductPayload {
   categoryId?: string | null;
   /** Fournisseur principal (facultatif, RG-23) ; `null` le retire. */
   supplierId?: string | null;
-  prixVente?: number;
+  prixVente?: number | null;
+  prixMin?: number | null;
   prixAchat?: number;
   seuilAlerte?: number;
   datePeremption?: string | null;
@@ -80,6 +83,7 @@ export interface PackagingPayload {
   nom: string;
   quantiteBase: number;
   prixVente: number | null;
+  prixMin: number | null;
   codeBarres: string | null;
 }
 

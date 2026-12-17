@@ -41,13 +41,16 @@ export async function recordSale(
   if (draft.lignes.length === 0) {
     throw new SaleRefusedError("empty");
   }
+  if (draft.lignes.some((l) => l.prixUnitaire === null)) {
+    throw new SaleRefusedError("invalid");
+  }
   const paiements = draft.paiements.filter((p) => p.montant > 0);
   let totals;
   try {
     totals = computeSaleTotals({
       lignes: draft.lignes.map((l) => ({
         quantite: l.quantiteSaisie,
-        prixUnitaire: l.prixUnitaire,
+        prixUnitaire: l.prixUnitaire ?? 0,
       })),
       remise: draft.remise,
       paiements,
@@ -77,7 +80,8 @@ export async function recordSale(
       libelle: l.libelle,
       quantiteSaisie: l.quantiteSaisie,
       quantite: baseQuantityOf(l),
-      prixUnitaire: l.prixUnitaire,
+      prixUnitaire: l.prixUnitaire ?? 0,
+      prixIndicatif: l.prixIndicatif,
       totalLigne: lineAmount(l),
     })),
     paiements,

@@ -165,8 +165,10 @@ function ResultRow({
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base font-semibold">{product.nom}</span>
           <span className="block text-sm text-muted-foreground">
-            {formatGNF(product.prixVente)} ·{" "}
-            {t("stock", { quantite: formatQuantity(entry.stock) })}
+            {product.prixVente === null
+              ? t("prix.aLaVente")
+              : formatGNF(product.prixVente)}{" "}
+            · {t("stock", { quantite: formatQuantity(entry.stock) })}
           </span>
         </span>
         <span

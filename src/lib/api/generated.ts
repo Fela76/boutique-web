@@ -1062,6 +1062,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_prices_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/stock": {
         parameters: {
             query?: never;
@@ -1465,8 +1481,10 @@ export interface components {
             categorie: components["schemas"]["ProductCategoryDto"] | null;
             /** Format: uuid */
             fournisseurId: string | null;
-            /** @description GNF, par unité de base. */
-            prixVente: number;
+            /** @description Prix indicatif, GNF, par unité de base. */
+            prixVente: number | null;
+            /** @description Prix minimum, GNF. */
+            prixMin: number | null;
             /** @description GNF. Absent sans la permission `products.read-cost`. */
             prixAchat?: number;
             /** @description GNF. Absent sans la permission `products.read-cost`. */
@@ -1494,6 +1512,7 @@ export interface components {
             quantiteBase: number;
             /** @description Prix de gros, en GNF. */
             prixVente: number | null;
+            prixMin: number | null;
             codeBarres: string | null;
         };
         CatalogItemDto: {
@@ -1507,7 +1526,8 @@ export interface components {
             /** Format: uuid */
             supplierId: string | null;
             /** @description GNF, par unité de base. */
-            prixVente: number;
+            prixVente: Record<string, never>;
+            prixMin: number | null;
             /** @description GNF. Absent sans la permission `products.read-cost` (SYN-04). */
             prixAchat?: number;
             /** @description GNF. Absent sans la permission `products.read-cost` (SYN-04). */
@@ -1537,6 +1557,8 @@ export interface components {
             quantiteBase: number;
             /** @description Prix de gros du conditionnement, en GNF. */
             prixVente: number | null;
+            /** @description Prix minimum, GNF. */
+            prixMin: number | null;
         };
         ScanResultDto: {
             produit: components["schemas"]["ProductResponseDto"];
@@ -1557,10 +1579,15 @@ export interface components {
              */
             unitId: string;
             /**
-             * @description Prix de vente de l’unité de base, en GNF.
+             * @description Prix de vente indicatif de l’unité de base, en GNF. Absent : le prix se fixe à la vente.
              * @example 2500
              */
-            prixVente: number;
+            prixVente: number | null;
+            /**
+             * @description Prix sous lequel un vendeur ne peut pas vendre, en GNF. Absent : pas de minimum.
+             * @example 2200
+             */
+            prixMin?: number | null;
             /**
              * @description Prix d’achat de référence, en GNF.
              * @default 0
@@ -1606,7 +1633,9 @@ export interface components {
              */
             supplierId?: Record<string, never> | null;
             /** @description Un changement de prix est ajouté à l’historique. */
-            prixVente?: number;
+            prixVente?: Record<string, never>;
+            /** @description `null` enlève le prix minimum. */
+            prixMin?: number | null;
             /** @description Un changement de prix est ajouté à l’historique. */
             prixAchat?: number;
             seuilAlerte?: number;
@@ -1631,6 +1660,8 @@ export interface components {
             quantiteBase: number;
             /** @description Prix de gros, en GNF. */
             prixVente: number | null;
+            /** @description Prix minimum, en GNF. */
+            prixMin: number | null;
             /**
              * @description Prix par unité de base qui en découle (« soit 24 167 / pièce »), arrondi au franc.
              * @example 24167
@@ -1664,6 +1695,8 @@ export interface components {
              * @example 55000
              */
             prixVente?: Record<string, never> | null;
+            /** @description Prix minimum du conditionnement, en GNF. Absent : le minimum de l’unité de base × la quantité. */
+            prixMin?: number | null;
             /** @example 6009999999990 */
             codeBarres?: Record<string, never> | null;
         };
@@ -2365,10 +2398,15 @@ export interface components {
              */
             packagingId?: string | null;
             /**
-             * @description Quantité dans l’unité choisie (2 cartons, ou 1,5 kg). Le prix n’est jamais envoyé : il vient du produit (RG-04).
+             * @description Quantité dans l’unité choisie (2 cartons, ou 1,5 kg).
              * @example 2
              */
             quantiteSaisie: number;
+            /**
+             * @description Prix négocié d’une unité saisie (pièce ou carton), GNF. Absent : le prix indicatif. Un vendeur ne descend pas sous le prix minimum (RG-26).
+             * @example 330000
+             */
+            prixUnitaire?: number;
         };
         SalePaymentInputDto: {
             /** @enum {string} */
@@ -2437,6 +2475,8 @@ export interface components {
              * @example 58000
              */
             prixUnitaire: number;
+            /** @description Prix proposé par la fiche au moment de la vente ; `null` : aucun. */
+            prixIndicatif: number | null;
             /** @example 116000 */
             totalLigne: number;
         };
@@ -2835,6 +2875,28 @@ export interface components {
             par: "quantite" | "montant";
             produits: components["schemas"]["TopProductDto"][];
         };
+        PracticedPriceDto: {
+            /** Format: uuid */
+            productId: string;
+            nom: string;
+            /**
+             * @description Pièce, carton…
+             * @example Carton de 24
+             */
+            libelle: string;
+            /** Format: uuid */
+            vendeurId: string;
+            vendeur: string;
+            /** @description Quantité vendue, dans l’unité du libellé. */
+            quantite: number;
+            /** @description Prix moyen d’une unité, GNF, avant remise. */
+            prixMoyen: number;
+            /** @description Écart moyen au prix affiché, GNF par unité (négatif : vendu moins cher). `null` : aucune de ces ventes n’avait de prix affiché. */
+            ecartMoyen: number | null;
+        };
+        PricesReportDto: {
+            lignes: components["schemas"]["PracticedPriceDto"][];
+        };
         LossByReasonDto: {
             /** @example PRODUIT_ENDOMMAGE */
             motif: string;
@@ -2902,7 +2964,8 @@ export interface components {
             unitId: string;
             supplierId: string | null;
             /** @description Prix de l’unité de base, GNF. */
-            prixVente: number;
+            prixVente: Record<string, never>;
+            prixMin: number | null;
             /** @description Seulement avec `products.read-cost` (SYN-04). */
             prixAchat?: number;
             /** @description Seulement avec `products.read-cost` (SYN-04). */
@@ -2926,6 +2989,7 @@ export interface components {
             nom: string;
             quantiteBase: number;
             prixVente: number | null;
+            prixMin: number | null;
             codeBarres: string | null;
             actif: boolean;
         };
@@ -5789,6 +5853,33 @@ export interface operations {
                     "application/json": components["schemas"]["TopProductsDto"];
                     "application/pdf": components["schemas"]["TopProductsDto"];
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["TopProductsDto"];
+                };
+            };
+        };
+    };
+    ReportsController_prices_v1: {
+        parameters: {
+            query?: {
+                /** @description Premier jour (inclus). Défaut : le 1er du mois. */
+                from?: string;
+                /** @description Dernier jour (inclus). Défaut : aujourd’hui. */
+                to?: string;
+                /** @description Absent : les chiffres en JSON. `pdf` ou `xlsx` : le même rapport en fichier à télécharger, avec l’en-tête de la boutique, la période et la date d’export (RAP-05). */
+                format?: "pdf" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Prix réellement pratiqués sur la période, par produit et par vendeur, avec l’écart au prix affiché (RG-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PricesReportDto"];
                 };
             };
         };

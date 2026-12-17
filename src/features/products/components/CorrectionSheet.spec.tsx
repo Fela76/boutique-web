@@ -13,6 +13,7 @@ const savon: Product = {
   categorie: null,
   fournisseurId: null,
   prixVente: 2500,
+  prixMin: null,
   prixAchat: 1800,
   coutRevient: 2000,
   seuilAlerte: 5,

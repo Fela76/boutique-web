@@ -1,4 +1,12 @@
-import { packagingSalePrice, toBaseQuantity } from "@/lib/domain/packaging";
+import { toBaseQuantity } from "@/lib/domain/packaging";
+import {
+  indicativePrice,
+  isBelowMinimum,
+  maxDiscountKeepingFloors,
+  minimumPrice,
+  type PricedPackaging,
+  type PricedProduct,
+} from "@/lib/domain/sale-price";
 import { lineTotal } from "@/lib/domain/sale-totals";
 import type { LocalPackaging, LocalProduct } from "@/lib/offline/db";
 
@@ -16,7 +24,22 @@ export interface CartLine {
   /** Seule l'unité de base d'une unité qui se divise (kg, litre) accepte les décimales. */
   decimal: boolean;
   quantiteSaisie: number;
-  prixUnitaire: number;
+  /** Le prix négocié d'une unité saisie ; `null` : pas encore de prix, à saisir. */
+  prixUnitaire: number | null;
+  /** Le prix proposé par la fiche. */
+  prixIndicatif: number | null;
+  prixMin: number | null;
+  /** Coût d'une unité saisie ; `null` sur l'appareil d'un vendeur, ou coût inconnu. */
+  cout: number | null;
+}
+
+function priced(product: LocalProduct): PricedProduct {
+  return { prixVente: product.prixVente, prixMin: product.prixMin ?? null };
+}
+
+function costOf(product: LocalProduct, quantiteBase: number): number | null {
+  const cout = product.coutRevient ?? 0;
+  return cout > 0 ? Math.round(cout * quantiteBase) : null;
 }
 
 export function cartKey(productId: string, packagingId: string | null): string {
@@ -40,9 +63,17 @@ export function newCartLine(
       quantiteBase: 1,
       decimal: unit?.decimale ?? false,
       quantiteSaisie: 1,
-      prixUnitaire: product.prixVente,
+      prixUnitaire: indicativePrice(priced(product), null),
+      prixIndicatif: indicativePrice(priced(product), null),
+      prixMin: minimumPrice(priced(product), null),
+      cout: costOf(product, 1),
     };
   }
+  const pack: PricedPackaging = {
+    quantiteBase: packaging.quantiteBase,
+    prixVente: packaging.prixVente,
+    prixMin: packaging.prixMin ?? null,
+  };
   return {
     key: cartKey(product.id, packaging.id),
     productId: product.id,
@@ -52,11 +83,10 @@ export function newCartLine(
     quantiteBase: packaging.quantiteBase,
     decimal: false,
     quantiteSaisie: 1,
-    prixUnitaire: packagingSalePrice(
-      packaging.quantiteBase,
-      product.prixVente,
-      packaging.prixVente,
-    ),
+    prixUnitaire: indicativePrice(priced(product), pack),
+    prixIndicatif: indicativePrice(priced(product), pack),
+    prixMin: minimumPrice(priced(product), pack),
+    cout: costOf(product, packaging.quantiteBase),
   };
 }
 
@@ -85,6 +115,44 @@ export function setQuantity(
   return lines.map((l) => (l.key === key ? { ...l, quantiteSaisie: quantity } : l));
 }
 
+/** Le prix négocié d'une ligne. */
+export function setPrice(
+  lines: readonly CartLine[],
+  key: string,
+  price: number,
+): CartLine[] {
+  return lines.map((l) => (l.key === key ? { ...l, prixUnitaire: price } : l));
+}
+
+/** Peut-on encaisser ce panier ? Chaque ligne a un prix ; un vendeur reste au-dessus des minimums. */
+export function cartBlock(
+  lines: readonly CartLine[],
+  isAdmin: boolean,
+): { reason: "noPrice" | "belowMin"; nom: string } | null {
+  for (const line of lines) {
+    if (line.prixUnitaire === null) return { reason: "noPrice", nom: line.nom };
+    if (!isAdmin && isBelowMinimum(line.prixUnitaire, line.prixMin))
+      return { reason: "belowMin", nom: line.nom };
+  }
+  return null;
+}
+
+/** La plus grosse remise qui ne fait passer aucun article sous son minimum. */
+export function maxDiscountAboveMinimums(lines: readonly CartLine[]): number {
+  return maxDiscountKeepingFloors(
+    cartSubtotal(lines),
+    lines.map((l) => ({ prixUnitaire: l.prixUnitaire ?? 0, plancher: l.prixMin })),
+  );
+}
+
+/** La plus grosse remise qui ne fait vendre aucun article à perte (admin). */
+export function maxDiscountAboveCost(lines: readonly CartLine[]): number {
+  return maxDiscountKeepingFloors(
+    cartSubtotal(lines),
+    lines.map((l) => ({ prixUnitaire: l.prixUnitaire ?? 0, plancher: l.cout })),
+  );
+}
+
 export function removeLine(lines: readonly CartLine[], key: string): CartLine[] {
   return lines.filter((l) => l.key !== key);
 }
@@ -95,7 +163,10 @@ export function baseQuantityOf(line: CartLine): number {
 }
 
 export function lineAmount(line: CartLine): number {
-  return lineTotal({ quantite: line.quantiteSaisie, prixUnitaire: line.prixUnitaire });
+  return lineTotal({
+    quantite: line.quantiteSaisie,
+    prixUnitaire: line.prixUnitaire ?? 0,
+  });
 }
 
 export function cartSubtotal(lines: readonly CartLine[]): number {

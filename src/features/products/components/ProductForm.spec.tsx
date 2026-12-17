@@ -41,6 +41,7 @@ const created = {
   categorie: null,
   fournisseurId: null,
   prixVente: 2500,
+  prixMin: null,
   seuilAlerte: 0,
   datePeremption: null,
   codeBarres: null,
@@ -66,6 +67,7 @@ const carton: Packaging = {
   nom: "Carton",
   quantiteBase: 24,
   prixVente: 58000,
+  prixMin: null,
   prixParUnite: 2417,
   codeBarres: null,
 };
@@ -138,6 +140,7 @@ describe("ProductForm — création", () => {
           categoryId: null,
           supplierId: null,
           prixVente: 2500,
+          prixMin: null,
           prixAchat: 1800,
           seuilAlerte: 5,
           datePeremption: null,
@@ -178,6 +181,7 @@ describe("ProductForm — création", () => {
           nom: "Carton",
           quantiteBase: 24,
           prixVente: 58000,
+          prixMin: null,
           codeBarres: null,
         },
       ],
@@ -200,7 +204,10 @@ describe("ProductForm — création", () => {
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     expect(await screen.findByText("Au moins 2 caractères.")).toBeInTheDocument();
-    expect(screen.getByText("Entrez un montant entier en GNF.")).toBeInTheDocument();
+    // Le prix de vente est facultatif : il se négocie à la vente (RG-26).
+    expect(
+      screen.queryByText("Entrez un montant entier en GNF."),
+    ).not.toBeInTheDocument();
     expect(writes(calls)).toHaveLength(0);
   });
 
@@ -496,7 +503,7 @@ describe("ProductForm — modification", () => {
     renderWithProviders(<ProductForm product={existing} packagings={[carton]} />);
 
     expect(screen.getByLabelText("Nom du produit *")).toHaveValue("Savon Lux 125 g");
-    expect(screen.getByLabelText("Prix de vente d'1 pièce *")).toHaveValue("2500");
+    expect(screen.getByLabelText("Prix de vente d'1 pièce")).toHaveValue("2500");
     expect(screen.getByLabelText(/Prix d'achat d'1 /)).toHaveValue("1800");
     expect(screen.getByLabelText("Code-barres", { selector: "#codeBarres" })).toHaveValue(
       "6001234567890",
@@ -510,7 +517,7 @@ describe("ProductForm — modification", () => {
   it("enregistre les changements sans renvoyer l'unité, puis la liste des conditionnements", async () => {
     const { calls } = baseApi();
     renderWithProviders(<ProductForm product={existing} packagings={[carton]} />);
-    const price = screen.getByLabelText("Prix de vente d'1 pièce *");
+    const price = screen.getByLabelText("Prix de vente d'1 pièce");
     await userEvent.clear(price);
     await userEvent.type(price, "2700");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
@@ -518,7 +525,11 @@ describe("ProductForm — modification", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/fiche?id=p1"));
     const [patch, put] = writes(calls);
     expect(patch).toMatchObject({ method: "PATCH", url: "/api/products/p1" });
-    expect(patch?.body).toMatchObject({ prixVente: 2700, prixAchat: 1800 });
+    expect(patch?.body).toMatchObject({
+      prixVente: 2700,
+      prixMin: null,
+      prixAchat: 1800,
+    });
     expect(patch?.body).not.toHaveProperty("unitId");
     expect(put).toMatchObject({
       method: "PUT",
@@ -530,6 +541,7 @@ describe("ProductForm — modification", () => {
             nom: "Carton",
             quantiteBase: 24,
             prixVente: 58000,
+            prixMin: null,
             codeBarres: null,
           },
         ],

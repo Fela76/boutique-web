@@ -59,6 +59,7 @@ async function newProduct(local: LocalProduct): Promise<Row> {
     categorie: category === undefined ? null : { id: category.id, nom: category.nom },
     fournisseurId: local.supplierId,
     prixVente: local.prixVente,
+    prixMin: local.prixMin ?? null,
     ...(local.prixAchat === undefined ? {} : { prixAchat: local.prixAchat }),
     seuilAlerte: local.seuilAlerte,
     datePeremption: null,
@@ -237,6 +238,7 @@ async function packagingsOf(id: string): Promise<unknown[] | null> {
     nom: line.nom,
     quantiteBase: line.quantiteBase,
     prixVente: line.prixVente ?? null,
+    prixMin: line.prixMin ?? null,
     prixParUnite:
       line.prixVente == null
         ? null

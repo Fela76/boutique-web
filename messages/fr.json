@@ -434,6 +434,15 @@
       "clients": "{count, plural, =0 {Aucun client ne doit d'argent} one {# client doit de l'argent} other {# clients doivent de l'argent}}",
       "plusGros": "Les plus gros débiteurs",
       "aucune": "Aucune dette."
+    },
+    "prix": {
+      "titre": "Prix pratiqués",
+      "aucun": "Aucune vente sur cette période.",
+      "sansPrixAffiche": "sans prix affiché",
+      "auPrix": "au prix affiché",
+      "moins": "{montant} de moins",
+      "plus": "{montant} de plus",
+      "voirPlus": "Voir plus"
     }
   },
   "aVenir": {
@@ -551,7 +560,9 @@
       "erreurCode": "Impossible de générer le code. Réessayez.",
       "imprimer": "Imprimer les étiquettes",
       "sansCode": "Ce produit n'a pas de code-barres. Un code interne permet de l'étiqueter et de le scanner en caisse.",
-      "corrigerStock": "Corriger le stock"
+      "corrigerStock": "Corriger le stock",
+      "prixALaVente": "Se fixe à la vente",
+      "prixMin": "Prix minimum"
     },
     "formulaire": {
       "optionsAide": "Prix d'achat, vente en carton ou en sac",
@@ -578,7 +589,7 @@
       "categorie": "Catégorie",
       "categoriePlaceholder": "Aucune catégorie",
       "categorieRetirer": "Retirer la catégorie",
-      "prixVente": "Prix de vente d'1 {nom} *",
+      "prixVente": "Prix de vente d'1 {nom}",
       "prixAchat": "Prix d'achat d'1 {nom}",
       "seuil": "M'avertir quand il reste ({unites})",
       "peremption": "Date de péremption",
@@ -598,7 +609,8 @@
         "peremption": "Date invalide.",
         "conditionnements": "Le produit est enregistré, mais pas ses conditionnements : {message}",
         "conditionnementsApresCreation": "Le produit est créé, mais ses conditionnements n’ont pas pu être enregistrés. Corrigez-les ci-dessous et enregistrez à nouveau.",
-        "codeInterne": "Le produit est enregistré, mais son code interne n'a pas pu être créé : vous pouvez le générer depuis sa fiche."
+        "codeInterne": "Le produit est enregistré, mais son code interne n'a pas pu être créé : vous pouvez le générer depuis sa fiche.",
+        "minimum": "Le prix minimum ne peut pas dépasser le prix de vente."
       },
       "genererCode": "Générer un code interne",
       "genererCodeApres": "Générer un code",
@@ -608,7 +620,9 @@
       "uniteParDefaut": "unité",
       "prixAchatPour": "Je connais le prix d'achat de",
       "unPour": "1 {nom}",
-      "prixAchatAide": "Facultatif. Pour la marchandise que vous avez déjà ; ensuite le prix vient de vos achats."
+      "prixAchatAide": "Facultatif. Pour la marchandise que vous avez déjà ; ensuite le prix vient de vos achats.",
+      "prixMin": "Prix minimum d'1 {nom}",
+      "prixMinAide": "Facultatif. En dessous, un vendeur ne pourra pas vendre."
     },
     "conditionnements": {
       "titre": "Vente en carton, sac ou paquet",
@@ -624,12 +638,14 @@
         "nom": "Indiquez un nom.",
         "quantite": "Un nombre entier supérieur à 1.",
         "prix": "Entrez un montant entier en GNF.",
-        "doublon": "Deux conditionnements portent le même nom."
+        "doublon": "Deux conditionnements portent le même nom.",
+        "minimum": "Le prix minimum ne peut pas dépasser le prix de vente."
       },
       "nomExemple": "ex. Carton",
       "nomParDefaut": "carton",
       "uniteParDefaut": "unité",
-      "prixPlaceholder": "Facultatif"
+      "prixPlaceholder": "Facultatif",
+      "prixMin": "Prix minimum d'1 {nom} (GNF)"
     },
     "importer": "Importer",
     "importerAide": "Depuis Excel ou CSV",
@@ -686,7 +702,8 @@
         "entier": "Ce produit se compte en entiers.",
         "generale": "Impossible d’enregistrer la correction."
       }
-    }
+    },
+    "prixALaVente": "Prix à la vente"
   },
   "erreurs": {
     "generique": "Une erreur est survenue. Réessayez.",
@@ -1513,6 +1530,25 @@
       "imprimer": "Imprimer",
       "pdf": "PDF",
       "whatsapp": "WhatsApp"
+    },
+    "prix": {
+      "titre": "Prix de « {nom} »",
+      "champ": "Prix de vente ({unite})",
+      "affiche": "Prix affiché",
+      "minimum": "Prix minimum",
+      "valider": "Appliquer ce prix",
+      "quandMeme": "Vendre quand même",
+      "remettre": "Remettre le prix affiché",
+      "tropBas": "Prix trop bas. Le minimum est {montant}.",
+      "sousMinimum": "Attention : c’est sous le prix minimum ({montant}).",
+      "perte": "Vente à perte : cet article vous coûte {montant}.",
+      "modifier": "Changer le prix de {nom}",
+      "mettre": "Mettre le prix",
+      "negocie": "Négocié · affiché {montant}",
+      "aLaVente": "Prix à la vente",
+      "remiseLimitee": "Remise maximum ici : {montant}. Au-delà, un article passe sous son prix minimum.",
+      "remiseSousMinimum": "Attention : avec cette remise, un article passe sous son prix minimum.",
+      "remisePerte": "Vente à perte : avec cette remise, un article est vendu moins cher que ce qu’il vous coûte."
     }
   },
   "paiement": {

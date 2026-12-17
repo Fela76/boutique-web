@@ -7,6 +7,7 @@ const packaging = (nom: string, quantiteBase: number): Packaging => ({
   nom,
   quantiteBase,
   prixVente: null,
+  prixMin: null,
   prixParUnite: null,
   codeBarres: null,
 });

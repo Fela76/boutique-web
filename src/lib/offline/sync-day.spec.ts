@@ -130,6 +130,9 @@ const line = (productId: string, quantite: number): CartLine => ({
   decimal: false,
   quantiteSaisie: quantite,
   prixUnitaire: PRICE,
+  prixIndicatif: null,
+  prixMin: null,
+  cout: null,
 });
 
 /** La journée d'un appareil : des ventes hors ligne, de 1 à 3 articles, payées en espèces. */
@@ -145,7 +148,10 @@ async function sellAll(
       line(id, 1 + Math.floor(random() * 3)),
     );
     if (lines.length === 0) lines.push(line("p1", 1));
-    const total = lines.reduce((sum, l) => sum + l.quantiteSaisie * l.prixUnitaire, 0);
+    const total = lines.reduce(
+      (sum, l) => sum + l.quantiteSaisie * (l.prixUnitaire ?? 0),
+      0,
+    );
     await recordSale(db, {
       userId,
       deviceId: userId,

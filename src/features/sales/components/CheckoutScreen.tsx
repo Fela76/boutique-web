@@ -13,7 +13,12 @@ import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { formatGNF } from "@/lib/format";
 import { getDb } from "@/lib/offline/db";
 import { useShopSettings } from "@/lib/offline/use-shop-settings";
-import { cartSubtotal } from "../lib/cart";
+import {
+  cartBlock,
+  cartSubtotal,
+  maxDiscountAboveCost,
+  maxDiscountAboveMinimums,
+} from "../lib/cart";
 import { useCart } from "../lib/cart-context";
 import { viewCheckout, type CheckoutState } from "../lib/checkout-model";
 import { CreditSection } from "./CreditSection";
@@ -64,8 +69,10 @@ export function CheckoutScreen() {
     router.prefetch("/vente");
   }, [router]);
 
-  // Panier vide (accès direct, vente déjà enregistrée) : retour à Vendre.
-  const empty = cart.lines.length === 0;
+  // Panier vide (accès direct, vente déjà enregistrée) ou prix à revoir : retour à Vendre.
+  const empty =
+    cart.lines.length === 0 ||
+    (user !== undefined && cartBlock(cart.lines, user.role === "ADMIN") !== null);
   useEffect(() => {
     if (empty && !pending) router.replace("/vente");
   }, [empty, pending, router]);
@@ -73,7 +80,27 @@ export function CheckoutScreen() {
   if (user === undefined || empty) return null;
 
   const discountPct = user.role === "ADMIN" ? 100 : (shop?.plafondRemisePct ?? 0);
-  const view = viewCheckout(cart.lines, state, discountPct > 0, discountPct);
+  const isAdmin = user.role === "ADMIN";
+  const roomAboveMinimums = maxDiscountAboveMinimums(cart.lines);
+  const view = viewCheckout(
+    cart.lines,
+    state,
+    discountPct > 0,
+    discountPct,
+    isAdmin ? Number.POSITIVE_INFINITY : roomAboveMinimums,
+  );
+  const typedDiscount = parsePaymentAmount(state.remiseText) ?? 0;
+  const discountWarning = !isAdmin
+    ? typedDiscount > roomAboveMinimums
+      ? t("prix.remiseLimitee", { montant: formatGNF(roomAboveMinimums) })
+      : null
+    : view.remise === 0
+      ? null
+      : view.remise > maxDiscountAboveCost(cart.lines)
+        ? t("prix.remisePerte")
+        : view.remise > roomAboveMinimums
+          ? t("prix.remiseSousMinimum")
+          : null;
   const subtotal = cartSubtotal(cart.lines);
   const customer = customers.find((c) => c.id === customerId) ?? null;
   const first = state.rows[0]?.moyen ?? "ESPECES";
@@ -139,9 +166,11 @@ export function CheckoutScreen() {
     ? t("paiement.enCours")
     : missingAmount
       ? t("paiement.saisirMontant")
-      : credit
-        ? t("paiement.validerCredit")
-        : t("paiement.valider");
+      : isAdmin && discountWarning !== null
+        ? t("prix.quandMeme")
+        : credit
+          ? t("paiement.validerCredit")
+          : t("paiement.valider");
   const card =
     "flex flex-col gap-3 rounded-card border border-border bg-card p-4 shadow-card";
 
@@ -198,6 +227,11 @@ export function CheckoutScreen() {
             value={state.remiseText}
             onChange={(remiseText) => setState({ ...state, remiseText })}
           />
+          {discountWarning !== null ? (
+            <p role="alert" className="text-sm font-semibold text-destructive">
+              {discountWarning}
+            </p>
+          ) : null}
         </section>
       ) : null}
 
