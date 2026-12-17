@@ -438,10 +438,6 @@
     "prix": {
       "titre": "Prix pratiqués",
       "aucun": "Aucune vente sur cette période.",
-      "sansPrixAffiche": "sans prix affiché",
-      "auPrix": "au prix affiché",
-      "moins": "{montant} de moins",
-      "plus": "{montant} de plus",
       "voirPlus": "Voir plus"
     }
   },
@@ -562,7 +558,10 @@
       "sansCode": "Ce produit n'a pas de code-barres. Un code interne permet de l'étiqueter et de le scanner en caisse.",
       "corrigerStock": "Corriger le stock",
       "prixALaVente": "Se fixe à la vente",
-      "prixMin": "Prix minimum"
+      "prixMin": "Prix minimum",
+      "sansMinimum": "Aucun",
+      "sansMinimumPropre": "Même minimum qu'à l'unité",
+      "minimumDuGros": "Minimum : {prix}"
     },
     "formulaire": {
       "optionsAide": "Prix d'achat, vente en carton ou en sac",
@@ -595,7 +594,7 @@
       "peremption": "Date de péremption",
       "codeBarres": "Code-barres",
       "codeBarresAide": "Scannez le code du fabricant ou saisissez-le.",
-      "avertissementMarge": "Le prix de vente est inférieur au prix d'achat. Vous pouvez enregistrer quand même.",
+      "avertissementMarge": "Le prix minimum est plus bas que le prix d'achat.",
       "enregistrer": "Enregistrer",
       "enregistrement": "Enregistrement…",
       "desactiver": "Désactiver ce produit",
@@ -610,7 +609,7 @@
         "conditionnements": "Le produit est enregistré, mais pas ses conditionnements : {message}",
         "conditionnementsApresCreation": "Le produit est créé, mais ses conditionnements n’ont pas pu être enregistrés. Corrigez-les ci-dessous et enregistrez à nouveau.",
         "codeInterne": "Le produit est enregistré, mais son code interne n'a pas pu être créé : vous pouvez le générer depuis sa fiche.",
-        "minimum": "Le prix minimum ne peut pas dépasser le prix de vente."
+        "minimum": "Entrez un montant entier en GNF."
       },
       "genererCode": "Générer un code interne",
       "genererCodeApres": "Générer un code",
@@ -633,13 +632,13 @@
       "quantite": "Combien de {unites} dans 1 {nom} ?",
       "prix": "Prix de vente d'1 {nom} (GNF)",
       "code": "Code-barres du gros emballage ({nom})",
-      "soit": "soit {prix} / {unite}",
+      "soit": "soit {prix} / {unite} au minimum",
       "erreurs": {
         "nom": "Indiquez un nom.",
         "quantite": "Un nombre entier supérieur à 1.",
         "prix": "Entrez un montant entier en GNF.",
         "doublon": "Deux conditionnements portent le même nom.",
-        "minimum": "Le prix minimum ne peut pas dépasser le prix de vente."
+        "minimum": "Entrez un montant entier en GNF."
       },
       "nomExemple": "ex. Carton",
       "nomParDefaut": "carton",
@@ -662,7 +661,7 @@
     "import": {
       "titre": "Importer des produits",
       "etape1": "1. Préparer le fichier",
-      "aideColonnes": "Un fichier Excel (.xlsx) ou CSV. Les colonnes Nom, Unité et Prix de vente sont obligatoires ; Prix d'achat, Catégorie, Seuil d'alerte, Date de péremption et Code-barres sont facultatives. L'unité et la catégorie doivent déjà exister.",
+      "aideColonnes": "Un fichier Excel (.xlsx) ou CSV. Les colonnes Nom et Unité sont obligatoires ; Prix minimum, Prix d'achat, Catégorie, Seuil d'alerte, Date de péremption et Code-barres sont facultatives. L'unité et la catégorie doivent déjà exister.",
       "modele": "Télécharger le modèle",
       "etape2": "2. Choisir et vérifier",
       "fichier": "Fichier à importer",
@@ -703,7 +702,8 @@
         "generale": "Impossible d’enregistrer la correction."
       }
     },
-    "prixALaVente": "Prix à la vente"
+    "prixALaVente": "Prix à la vente",
+    "prixMinCourt": "Min. {montant}"
   },
   "erreurs": {
     "generique": "Une erreur est survenue. Réessayez.",
@@ -1534,21 +1534,19 @@
     "prix": {
       "titre": "Prix de « {nom} »",
       "champ": "Prix de vente ({unite})",
-      "affiche": "Prix affiché",
       "minimum": "Prix minimum",
       "valider": "Appliquer ce prix",
       "quandMeme": "Vendre quand même",
-      "remettre": "Remettre le prix affiché",
       "tropBas": "Prix trop bas. Le minimum est {montant}.",
       "sousMinimum": "Attention : c’est sous le prix minimum ({montant}).",
       "perte": "Vente à perte : cet article vous coûte {montant}.",
       "modifier": "Changer le prix de {nom}",
       "mettre": "Mettre le prix",
-      "negocie": "Négocié · affiché {montant}",
       "aLaVente": "Prix à la vente",
       "remiseLimitee": "Remise maximum ici : {montant}. Au-delà, un article passe sous son prix minimum.",
       "remiseSousMinimum": "Attention : avec cette remise, un article passe sous son prix minimum.",
-      "remisePerte": "Vente à perte : avec cette remise, un article est vendu moins cher que ce qu’il vous coûte."
+      "remisePerte": "Vente à perte : avec cette remise, un article est vendu moins cher que ce qu’il vous coûte.",
+      "min": "Min. {montant}"
     }
   },
   "paiement": {

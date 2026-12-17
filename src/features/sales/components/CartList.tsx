@@ -128,13 +128,6 @@ function CartRow({
           </span>
           <Pencil className="size-3.5 shrink-0" aria-hidden />
         </button>
-        {line.prixUnitaire !== null &&
-        line.prixIndicatif !== null &&
-        line.prixUnitaire !== line.prixIndicatif ? (
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {t("prix.negocie", { montant: formatGNF(line.prixIndicatif) })}
-          </p>
-        ) : null}
         {others.length > 0 ? (
           <div className="mt-1 flex flex-wrap gap-1">
             {others.map((packaging) => (

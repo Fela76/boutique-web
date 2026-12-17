@@ -162,7 +162,9 @@ function ProductCard({
           {product.nom}
         </span>
         <span className="whitespace-nowrap px-0.5 text-xs font-bold tabular-nums min-[420px]:text-[13px]">
-          {product.prixVente === null ? t("prix.aLaVente") : formatGNF(product.prixVente)}
+          {product.prixMin == null
+            ? t("prix.aLaVente")
+            : t("prix.min", { montant: formatGNF(product.prixMin) })}
         </span>
       </button>
       {count > 0 ? (

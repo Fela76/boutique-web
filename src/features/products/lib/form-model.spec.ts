@@ -19,18 +19,14 @@ const valid: ProductFormValues = {
   ...EMPTY_VALUES,
   nom: "Savon Lux 125 g",
   unitId: "u1",
-  prixVente: "2 500",
   prixAchat: "1 800",
 };
 
 describe("validateProduct", () => {
-  it("accepte un produit minimal : nom, unité et prix de vente", () => {
-    expect(
-      validateProduct(
-        { ...EMPTY_VALUES, nom: "Eau", unitId: "u1", prixVente: "1000" },
-        false,
-      ),
-    ).toEqual({});
+  it("accepte un produit minimal : nom et unité", () => {
+    expect(validateProduct({ ...EMPTY_VALUES, nom: "Eau", unitId: "u1" }, false)).toEqual(
+      {},
+    );
   });
 
   it("signale les champs obligatoires manquants", () => {
@@ -41,11 +37,8 @@ describe("validateProduct", () => {
   });
 
   it("refuse un prix décimal ou négatif, mais pas un prix d'achat vide", () => {
-    const errors = validateProduct(
-      { ...valid, prixVente: "12,5", prixAchat: "-3" },
-      false,
-    );
-    expect(errors).toEqual({ prixVente: "montant", prixAchat: "montant" });
+    const errors = validateProduct({ ...valid, prixMin: "12,5", prixAchat: "-3" }, false);
+    expect(errors).toEqual({ prixMin: "montant", prixAchat: "montant" });
     expect(validateProduct({ ...valid, prixAchat: "" }, false)).toEqual({});
   });
 
@@ -72,16 +65,10 @@ describe("validateProduct", () => {
 
 describe("sellsBelowPurchase", () => {
   it("avertit quand la vente est sous l'achat, sans jamais bloquer", () => {
-    expect(sellsBelowPurchase({ ...valid, prixVente: "1000", prixAchat: "1800" })).toBe(
-      true,
-    );
-    expect(sellsBelowPurchase({ ...valid, prixVente: "2500", prixAchat: "1800" })).toBe(
-      false,
-    );
-    expect(sellsBelowPurchase({ ...valid, prixVente: "1000", prixAchat: "1000" })).toBe(
-      false,
-    );
-    expect(sellsBelowPurchase({ ...valid, prixAchat: "" })).toBe(false);
+    expect(sellsBelowPurchase({ prix: "1000", prixAchat: "1800" })).toBe(true);
+    expect(sellsBelowPurchase({ prix: "2500", prixAchat: "1800" })).toBe(false);
+    expect(sellsBelowPurchase({ prix: "1000", prixAchat: "1000" })).toBe(false);
+    expect(sellsBelowPurchase({ prix: "1000", prixAchat: "" })).toBe(false);
   });
 });
 
@@ -92,7 +79,6 @@ describe("toCreatePayload / toUpdatePayload", () => {
       unitId: "u1",
       categoryId: "c1",
       supplierId: null,
-      prixVente: 2500,
       prixMin: null,
       prixAchat: 1800,
       seuilAlerte: 5,
@@ -161,7 +147,6 @@ describe("valuesFromProduct", () => {
       unitId: "u-kg",
       categoryId: "c1",
       supplierId: null,
-      prixVente: "12000",
       prixMin: "",
       prixAchat: "9000",
       seuilAlerte: "2,5",
@@ -202,21 +187,18 @@ describe("conditionnements", () => {
 
   it("accepte un carton de 24 avec ou sans prix de gros", () => {
     expect(
-      validatePackagings([
-        draft({}),
-        draft({ nom: "Pack", quantiteBase: "6", prixVente: "30 000" }),
-      ]),
+      validatePackagings([draft({}), draft({ nom: "Pack", quantiteBase: "6" })]),
     ).toEqual({});
   });
 
   it("signale un nom vide, un prix invalide et un nom en double (casse et accents ignorés)", () => {
     const empty = draft({ nom: " " });
-    const badPrice = draft({ nom: "Pack", prixVente: "12,5" });
+    const badPrice = draft({ nom: "Pack", prixMin: "12,5" });
     const first = draft({ nom: "Boîte" });
     const second = draft({ nom: "BOITE" });
     const errors = validatePackagings([empty, badPrice, first, second]);
     expect(errors[empty.key]).toEqual({ nom: true });
-    expect(errors[badPrice.key]).toEqual({ prix: true });
+    expect(errors[badPrice.key]).toEqual({ minimum: true });
     expect(errors[first.key]).toBeUndefined();
     expect(errors[second.key]).toEqual({ doublon: true });
   });
@@ -241,7 +223,7 @@ describe("conditionnements", () => {
         id: "k1",
         nom: "Carton",
         quantiteBase: 24,
-        prixVente: 58000,
+        prixVente: null,
         prixMin: null,
         codeBarres: "600",
       },

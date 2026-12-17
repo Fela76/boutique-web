@@ -41,7 +41,7 @@ export function MinPriceField({
   );
 }
 
-/** Prévient, sans bloquer, quand le prix de vente ou le prix minimum est sous le prix d'achat. */
+/** Prévient, sans bloquer, quand le prix minimum est sous le prix d'achat. */
 export function MarginWarning({
   prices,
   prixAchat,
@@ -50,8 +50,7 @@ export function MarginWarning({
   prixAchat: string;
 }) {
   const t = useTranslations("produits.formulaire");
-  if (!prices.some((prixVente) => sellsBelowPurchase({ prixVente, prixAchat })))
-    return null;
+  if (!prices.some((prix) => sellsBelowPurchase({ prix, prixAchat }))) return null;
   return (
     <p
       role="status"

@@ -65,14 +65,6 @@ export function PriceSheet({ line, isAdmin, onSave, onClose }: PriceSheetProps) 
           onChange={setText}
         />
         <dl className="flex flex-col gap-1.5 text-sm">
-          {line.prixIndicatif !== null ? (
-            <div className="flex justify-between gap-3">
-              <dt className="text-muted-foreground">{t("affiche")}</dt>
-              <dd className="font-semibold tabular-nums">
-                {formatGNF(line.prixIndicatif)}
-              </dd>
-            </div>
-          ) : null}
           {line.prixMin !== null ? (
             <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">{t("minimum")}</dt>
@@ -97,15 +89,6 @@ export function PriceSheet({ line, isAdmin, onSave, onClose }: PriceSheetProps) 
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
             {warning}
           </p>
-        ) : null}
-        {line.prixIndicatif !== null && price !== line.prixIndicatif ? (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setText(String(line.prixIndicatif))}
-          >
-            {t("remettre")}
-          </Button>
         ) : null}
       </div>
     </Modal>

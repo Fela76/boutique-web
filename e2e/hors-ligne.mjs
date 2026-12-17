@@ -61,7 +61,8 @@ const produit = {
   categoryId: null,
   unitId: "un-1",
   supplierId: null,
-  prixVente: 5000,
+  prixVente: null,
+  prixMin: 5000,
   seuilAlerte: 2,
   codeBarres: null,
   imageUrl: null,
@@ -414,6 +415,13 @@ try {
   await context.setOffline(true);
   await stopServers();
 
+  await check("le prix se donne à la vente, sans réseau", async () => {
+    await p.getByRole("button", { name: `Changer le prix de ${PRODUIT}` }).click();
+    const feuille = p.getByRole("dialog");
+    await feuille.getByLabel(/^Prix de vente/).fill("5000");
+    await feuille.getByRole("button", { name: "Appliquer ce prix" }).click();
+    await feuille.waitFor({ state: "detached", timeout: 5_000 });
+  });
   await check("« Encaisser » ouvre l'écran d'encaissement", async () => {
     await p.getByRole("button", { name: "Encaisser" }).click();
     await see(p.getByTestId("checkout-total"));
@@ -611,7 +619,7 @@ try {
   await check("un nouveau produit s'enregistre et sa fiche s'ouvre", async () => {
     await open("/produits/nouveau");
     await p.locator("#nom").fill("Riz parfumé");
-    await p.locator("#prixVente").fill("12000");
+    await p.locator("#prixMin").fill("12000");
     await enregistrer();
     await p.waitForURL(/\/produits\/fiche\?id=/, { timeout: 15_000 });
     await see(p.getByRole("heading", { name: "Riz parfumé" }));
@@ -620,7 +628,7 @@ try {
   await check("changer son prix : 13 500", async () => {
     await modifier();
     await p.waitForURL(/\/produits\/fiche\/modifier\?id=/, { timeout: 15_000 });
-    await p.locator("#prixVente").fill("13500");
+    await p.locator("#prixMin").fill("13500");
     await enregistrer();
     await p.waitForURL(/\/produits\/fiche\?id=/, { timeout: 15_000 });
     await see(p.getByText(/13\s500/));
@@ -639,7 +647,7 @@ try {
   });
   await check("un produit existant change de prix sans réseau", async () => {
     await open("/produits/fiche/modifier?id=p-test");
-    await p.locator("#prixVente").fill("6000");
+    await p.locator("#prixMin").fill("6000");
     await enregistrer();
     await p.waitForURL(/\/produits\/fiche\?id=p-test/, { timeout: 15_000 });
     await see(p.getByText(/6\s000/));

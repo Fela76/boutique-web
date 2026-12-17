@@ -5,8 +5,6 @@
 export const SORTS = {
   "nom-asc": { sortBy: "nom", sortOrder: "asc" },
   "nom-desc": { sortBy: "nom", sortOrder: "desc" },
-  "prix-asc": { sortBy: "prixVente", sortOrder: "asc" },
-  "prix-desc": { sortBy: "prixVente", sortOrder: "desc" },
   recents: { sortBy: "createdAt", sortOrder: "desc" },
 } as const;
 

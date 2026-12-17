@@ -14,7 +14,6 @@ export interface ProductFormValues {
   unitId: string;
   categoryId: string | null;
   supplierId: string | null;
-  prixVente: string;
   prixMin: string;
   prixAchat: string;
   seuilAlerte: string;
@@ -29,7 +28,6 @@ export const EMPTY_VALUES: ProductFormValues = {
   unitId: "",
   categoryId: null,
   supplierId: null,
-  prixVente: "",
   prixMin: "",
   prixAchat: "",
   seuilAlerte: "",
@@ -44,7 +42,6 @@ export function valuesFromProduct(product: Product): ProductFormValues {
     unitId: product.unite.id,
     categoryId: product.categorie?.id ?? null,
     supplierId: product.fournisseurId,
-    prixVente: amountText(product.prixVente),
     prixMin: amountText(product.prixMin),
     prixAchat: product.prixAchat === undefined ? "" : String(product.prixAchat),
     seuilAlerte:
@@ -58,16 +55,9 @@ export function valuesFromProduct(product: Product): ProductFormValues {
 const amountText = (value: number | null): string =>
   value === null ? "" : String(value);
 
-/** Vrai si les deux montants sont donnés et que le minimum dépasse le prix de vente. */
-function minimumAbovePrice(prixVente: string, prixMin: string): boolean {
-  const sale = parseAmount(prixVente);
-  const min = parseAmount(prixMin);
-  return sale !== null && min !== null && min > sale;
-}
-
 /** Le code de l'erreur est aussi la clé du texte : `produits.formulaire.erreurs.<code>`. */
 export type ProductFieldError =
-  "nom" | "unite" | "montant" | "minimum" | "seuil" | "seuilEntier" | "peremption";
+  "nom" | "unite" | "montant" | "seuil" | "seuilEntier" | "peremption";
 
 export type ProductErrors = Partial<Record<keyof ProductFormValues, ProductFieldError>>;
 
@@ -79,13 +69,8 @@ export function validateProduct(
   const errors: ProductErrors = {};
   if (values.nom.trim().length < 2) errors.nom = "nom";
   if (values.unitId === "") errors.unitId = "unite";
-  if (!isBlank(values.prixVente) && parseAmount(values.prixVente) === null) {
-    errors.prixVente = "montant";
-  }
   if (!isBlank(values.prixMin) && parseAmount(values.prixMin) === null) {
     errors.prixMin = "montant";
-  } else if (minimumAbovePrice(values.prixVente, values.prixMin)) {
-    errors.prixMin = "minimum";
   }
   if (!isBlank(values.prixAchat) && parseAmount(values.prixAchat) === null) {
     errors.prixAchat = "montant";
@@ -106,10 +91,8 @@ export function validateProduct(
 }
 
 /** Vrai quand les deux prix sont valides et que la vente est sous l'achat : avertissement, jamais blocage. */
-export function sellsBelowPurchase(
-  values: Pick<ProductFormValues, "prixVente" | "prixAchat">,
-): boolean {
-  const sale = parseAmount(values.prixVente);
+export function sellsBelowPurchase(values: { prix: string; prixAchat: string }): boolean {
+  const sale = parseAmount(values.prix);
   const purchase = parseAmount(values.prixAchat);
   return sale !== null && purchase !== null && sale < purchase;
 }
@@ -118,14 +101,12 @@ const orNull = (text: string): string | null => (isBlank(text) ? null : text.tri
 
 /** Les champs communs à la création et à la modification. */
 function sharedPayload(values: ProductFormValues): ProductPayload {
-  const prixVente = parseAmount(values.prixVente);
   const prixAchat = parseAmount(values.prixAchat);
   const seuil = parseQuantity(values.seuilAlerte);
   return {
     nom: values.nom.trim(),
     categoryId: values.categoryId,
     supplierId: values.supplierId,
-    prixVente,
     prixMin: parseAmount(values.prixMin),
     ...(prixAchat !== null ? { prixAchat } : {}),
     seuilAlerte: seuil ?? 0,
@@ -191,7 +172,6 @@ export interface PackagingDraft {
   id?: string;
   nom: string;
   quantiteBase: string;
-  prixVente: string;
   prixMin: string;
   codeBarres: string;
 }
@@ -203,7 +183,6 @@ export function newDraft(partial: Partial<PackagingDraft> = {}): PackagingDraft 
     key: `draft-${nextKey}`,
     nom: "",
     quantiteBase: "",
-    prixVente: "",
     prixMin: "",
     codeBarres: "",
     ...partial,
@@ -216,7 +195,6 @@ export function draftsFromPackagings(packagings: readonly Packaging[]): Packagin
       id: packaging.id,
       nom: packaging.nom,
       quantiteBase: String(packaging.quantiteBase),
-      prixVente: amountText(packaging.prixVente),
       prixMin: amountText(packaging.prixMin),
       codeBarres: packaging.codeBarres ?? "",
     }),
@@ -226,8 +204,7 @@ export function draftsFromPackagings(packagings: readonly Packaging[]): Packagin
 export interface PackagingErrors {
   nom?: true;
   quantite?: true;
-  prix?: true;
-  minimum?: "montant" | "minimum";
+  minimum?: true;
   doublon?: true;
 }
 
@@ -245,11 +222,8 @@ export function validatePackagings(
     seen.add(name);
     const quantity = parseQuantity(draft.quantiteBase);
     if (quantity === null || !isValidPackagingQuantity(quantity)) row.quantite = true;
-    if (!isBlank(draft.prixVente) && parseAmount(draft.prixVente) === null)
-      row.prix = true;
     if (!isBlank(draft.prixMin) && parseAmount(draft.prixMin) === null)
-      row.minimum = "montant";
-    else if (minimumAbovePrice(draft.prixVente, draft.prixMin)) row.minimum = "minimum";
+      row.minimum = true;
     if (Object.keys(row).length > 0) errors[draft.key] = row;
   }
   return errors;
@@ -272,7 +246,7 @@ export function toPackagingPayloads(
     ...(draft.id !== undefined ? { id: draft.id } : {}),
     nom: draft.nom.trim(),
     quantiteBase: parseQuantity(draft.quantiteBase) ?? 0,
-    prixVente: parseAmount(draft.prixVente),
+    prixVente: null,
     prixMin: parseAmount(draft.prixMin),
     codeBarres: orNull(draft.codeBarres),
   }));

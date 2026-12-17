@@ -7,6 +7,7 @@ import {
   cartSubtotal,
   newCartLine,
   removeLine,
+  setPrice,
   setQuantity,
 } from "./cart";
 
@@ -34,13 +35,13 @@ const piece = { nom: "pièce", decimale: false };
 const kg = { nom: "kg", decimale: true };
 
 describe("newCartLine", () => {
-  it("l'unité de base : prix du produit, quantité 1", () => {
+  it("l'unité de base : sans prix, quantité 1", () => {
     expect(newCartLine(savon, piece, null)).toMatchObject({
       key: "p1",
       libelle: "pièce",
       quantiteBase: 1,
       quantiteSaisie: 1,
-      prixUnitaire: 2_500,
+      prixUnitaire: null,
       decimal: false,
     });
   });
@@ -49,20 +50,18 @@ describe("newCartLine", () => {
     expect(newCartLine(savon, kg, null).decimal).toBe(true);
   });
 
-  it("un carton : prix de gros, jamais de décimales", () => {
+  it("un carton : sans prix, jamais de décimales", () => {
     expect(newCartLine(savon, kg, carton)).toMatchObject({
       key: "p1|c1",
       libelle: "Carton de 24",
       quantiteBase: 24,
-      prixUnitaire: 58_000,
+      prixUnitaire: null,
       decimal: false,
     });
   });
 
-  it("un carton sans prix de gros : contenu × prix de l'unité", () => {
-    expect(newCartLine(savon, piece, { ...carton, prixVente: null }).prixUnitaire).toBe(
-      60_000,
-    );
+  it("un carton sans minimum propre : contenu × minimum de l'unité", () => {
+    expect(newCartLine({ ...savon, prixMin: 2_000 }, piece, carton).prixMin).toBe(48_000);
   });
 });
 
@@ -112,7 +111,7 @@ describe("panier", () => {
 
   it("2 cartons de 24 sortent 48 pièces et coûtent 116 000", () => {
     const cart = setQuantity(
-      addToCart([], newCartLine(savon, piece, carton)),
+      setPrice(addToCart([], newCartLine(savon, piece, carton)), "p1|c1", 58_000),
       "p1|c1",
       2,
     );
@@ -123,7 +122,11 @@ describe("panier", () => {
 
   it("1,5 kg à 12 000 : 18 000", () => {
     const riz = { ...savon, id: "p2", prixVente: 12_000 };
-    const cart = setQuantity(addToCart([], newCartLine(riz, kg, null)), "p2", 1.5);
+    const cart = setQuantity(
+      setPrice(addToCart([], newCartLine(riz, kg, null)), "p2", 12_000),
+      "p2",
+      1.5,
+    );
 
     expect(cartSubtotal(cart)).toBe(18_000);
   });

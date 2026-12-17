@@ -34,8 +34,8 @@ const savon: Product = {
   unite: { id: "u", nom: "pièce", decimale: false },
   categorie: { id: "c1", nom: "Hygiène" },
   fournisseurId: null,
-  prixVente: 2500,
-  prixMin: null,
+  prixVente: null,
+  prixMin: 2500,
   prixAchat: 1800,
   coutRevient: 2000,
   seuilAlerte: 5,
@@ -52,9 +52,9 @@ const carton: Packaging = {
   id: "k1",
   nom: "Carton",
   quantiteBase: 24,
-  prixVente: 58000,
-  prixMin: null,
-  prixParUnite: 2417,
+  prixVente: null,
+  prixMin: 58000,
+  prixParUnite: null,
   codeBarres: null,
 };
 
@@ -80,7 +80,7 @@ describe("ProductDetailScreen", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("montre le produit, son prix et ses conditionnements avec le prix par pièce", async () => {
+  it("montre le produit, son prix minimum et celui de ses conditionnements", async () => {
     setup(savon);
 
     expect(
@@ -89,8 +89,7 @@ describe("ProductDetailScreen", () => {
     expect(screen.getByText(/Hygiène · vendu en pièce/)).toBeInTheDocument();
     expect(screen.getByText("2 500 GNF / pièce")).toBeInTheDocument();
     expect(await screen.findByText("Carton (24)")).toBeInTheDocument();
-    expect(screen.getByText("soit 2 417 GNF / pièce")).toBeInTheDocument();
-    expect(screen.getByText("58 000 GNF")).toBeInTheDocument();
+    expect(screen.getByText("Minimum : 58 000 GNF")).toBeInTheDocument();
   });
 
   it("exprime le stock en conditionnements : 34 pièces = 1 carton + 10 pièces", async () => {
@@ -156,7 +155,7 @@ describe("ProductDetailScreen", () => {
     expect(screen.queryByRole("button", { name: "Corriger" })).not.toBeInTheDocument();
   });
 
-  it("l'admin voit le prix d'achat, le coût de revient et la marge", async () => {
+  it("l'admin voit le prix d'achat et le coût de revient", async () => {
     setup(savon);
 
     const section = (await screen.findByText("Coût réel (transport compris)")).closest(
@@ -164,19 +163,18 @@ describe("ProductDetailScreen", () => {
     ) as HTMLElement;
     expect(within(section).getByText("1 800 GNF")).toBeInTheDocument();
     expect(within(section).getByText("2 000 GNF")).toBeInTheDocument();
-    // Marge = prix de vente − coût de revient.
-    expect(within(section).getByText("500 GNF")).toHaveClass("text-success");
+    // Pas de marge sur la fiche : sans prix de vente, elle se connaît à la vente.
+    expect(within(section).queryByText("Marge")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Modifier" })).toHaveAttribute(
       "href",
       "/produits/fiche/modifier?id=p1",
     );
   });
 
-  it("une marge négative est signalée en rouge", async () => {
-    setup({ ...savon, coutRevient: 3000 });
+  it("sans prix minimum, la fiche le dit", async () => {
+    setup({ ...savon, prixMin: null }, []);
 
-    const margin = await screen.findByText("-500 GNF");
-    expect(margin).toHaveClass("text-destructive");
+    expect(await screen.findByText("Aucun")).toBeInTheDocument();
   });
 
   it("le vendeur ne voit ni coûts ni marge, ni le bouton Modifier", async () => {
