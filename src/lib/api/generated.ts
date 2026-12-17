@@ -4385,7 +4385,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description La session et ses lignes. En cours : l’écart se calcule avec le stock du moment. Validée : les chiffres sont ceux figés à la validation. */
+            /** @description La session et ses lignes. En cours : l’écart se calcule avec le stock à l’heure du comptage. Validée : les chiffres sont ceux figés à la validation. */
             200: {
                 headers: {
                     [name: string]: unknown;
