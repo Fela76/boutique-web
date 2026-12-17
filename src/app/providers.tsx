@@ -2,9 +2,10 @@
 
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ToastProvider } from "@/components/shared/Toast";
 import { isApiError } from "@/lib/api/errors";
+import { onFreshRead } from "@/lib/api/fresh-reads";
 
 /**
  * Une session morte (401 après tentative de renouvellement par le proxy)
@@ -44,6 +45,7 @@ export function Providers({ children }: { children: ReactNode }) {
         },
       }),
   );
+  useEffect(() => onFreshRead(() => void client.invalidateQueries()), [client]);
   return (
     <QueryClientProvider client={client}>
       <NuqsAdapter>
