@@ -33,6 +33,7 @@ function item(n: number, extra: Record<string, unknown> = {}) {
               nom: "Carton",
               quantiteBase: 24,
               prixVente: 58000,
+              prixMin: null,
               codeBarres: "6009999999990",
             },
           ]
@@ -83,6 +84,7 @@ describe("syncCatalog", () => {
         nom: "Carton",
         quantiteBase: 24,
         prixVente: 58000,
+        prixMin: null,
         codeBarres: "6009999999990",
         actif: true,
       },

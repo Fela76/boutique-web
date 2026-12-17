@@ -157,7 +157,8 @@ function PriceCard({
     product.coutRevient !== undefined && product.coutRevient > 0
       ? product.coutRevient
       : product.prixAchat;
-  const margin = cost === undefined ? null : product.prixVente - cost;
+  const margin =
+    cost === undefined || product.prixVente === null ? null : product.prixVente - cost;
 
   return (
     <Card className="flex flex-col gap-4 p-5">
@@ -184,9 +185,19 @@ function PriceCard({
       <div className="flex items-baseline justify-between gap-3 border-t border-border pt-4">
         <span className="text-sm text-muted-foreground">{t("prixDetail")}</span>
         <span className="text-[22px] font-bold tabular-nums">
-          {t("prixParUnite", { prix: formatGNF(product.prixVente), unite: unit })}
+          {product.prixVente === null
+            ? t("prixALaVente")
+            : t("prixParUnite", { prix: formatGNF(product.prixVente), unite: unit })}
         </span>
       </div>
+      {product.prixMin !== null ? (
+        <div className="-mt-2 flex items-baseline justify-between gap-3">
+          <span className="text-sm text-muted-foreground">{t("prixMin")}</span>
+          <span className="font-semibold tabular-nums">
+            {t("prixParUnite", { prix: formatGNF(product.prixMin), unite: unit })}
+          </span>
+        </div>
+      ) : null}
 
       {packagings.length > 0 ? (
         <section className="flex flex-col gap-2">

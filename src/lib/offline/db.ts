@@ -16,8 +16,10 @@ export interface LocalProduct {
   categoryId: string | null;
   unitId: string;
   supplierId: string | null;
-  /** Prix de l'unité de base. */
-  prixVente: number;
+  /** Prix indicatif de l'unité de base ; `null` : le prix se fixe à la vente (RG-26). */
+  prixVente: number | null;
+  /** Prix sous lequel un vendeur ne vend pas ; absent sur les anciennes copies. */
+  prixMin?: number | null;
   /** Absent pour un vendeur : les coûts ne sont jamais copiés (SYN-04). */
   prixAchat?: number;
   coutRevient?: number;
@@ -46,6 +48,8 @@ export interface LocalPackaging {
   quantiteBase: number;
   /** Prix de gros ; null = quantiteBase × prix unitaire. */
   prixVente: number | null;
+  /** Prix minimum ; null = quantiteBase × minimum de l'unité. Absent sur les anciennes copies. */
+  prixMin?: number | null;
   codeBarres: string | null;
   actif: boolean;
 }
@@ -83,6 +87,8 @@ export interface LocalSale {
     quantiteSaisie: number;
     quantite: number;
     prixUnitaire: number;
+    /** Prix affiché par la fiche au moment de la vente ; absent sur les anciennes ventes. */
+    prixIndicatif?: number | null;
     totalLigne: number;
   }[];
   paiements: { moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO"; montant: number }[];

@@ -37,6 +37,22 @@ export const topProductsSchema = z.object({
 });
 export type TopProducts = z.infer<typeof topProductsSchema>;
 
+export const pricesReportSchema = z.object({
+  lignes: z.array(
+    z.object({
+      productId: z.string(),
+      nom: z.string(),
+      libelle: z.string(),
+      vendeurId: z.string(),
+      vendeur: z.string(),
+      quantite: z.number(),
+      prixMoyen: z.number(),
+      ecartMoyen: z.number().nullable(),
+    }),
+  ),
+});
+export type PricesReport = z.infer<typeof pricesReportSchema>;
+
 export const stockReportSchema = z.object({
   valeur: z.number(),
   produits: z.number(),

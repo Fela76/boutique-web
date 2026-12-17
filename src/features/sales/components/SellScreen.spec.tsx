@@ -129,7 +129,7 @@ describe("SellScreen", () => {
       await screen.findByRole("button", { name: "Ajouter Savon Lux en Carton de 24" }),
     );
 
-    expect(screen.getByText(/\/ Carton de 24/, { selector: "p" })).toBeInTheDocument();
+    expect(screen.getByText(/\/ Carton de 24/, { selector: "span" })).toBeInTheDocument();
     expect(plain(screen.getByTestId("cart-total").textContent)).toContain("58 000 GNF");
   });
 

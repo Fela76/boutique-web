@@ -61,7 +61,7 @@ function score(entry: Indexed, tokens: readonly string[]): number | null {
 function compare(a: Indexed, b: Indexed, sortBy: CatalogSortKey, sign: 1 | -1): number {
   const byField =
     sortBy === "prixVente"
-      ? a.product.prixVente - b.product.prixVente
+      ? (a.product.prixVente ?? 0) - (b.product.prixVente ?? 0)
       : sortBy === "createdAt"
         ? (a.product.createdAt ?? "").localeCompare(b.product.createdAt ?? "")
         : a.name.localeCompare(b.name, "fr");

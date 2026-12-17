@@ -10,6 +10,7 @@ import {
   useTopProducts,
 } from "../api/queries";
 import type { PeriodQuery } from "../api/schemas";
+import { PricesBlock } from "./PricesBlock";
 import { BarRow, Empty, ListRow, Loading, Panel, StatTile } from "./parts";
 
 const METHOD_BARS: Record<string, string> = {
@@ -114,6 +115,7 @@ export function SalesBlocks({ period }: { period: PeriodQuery }) {
       </Panel>
 
       <TopProducts period={period} />
+      <PricesBlock period={period} />
     </>
   );
 }

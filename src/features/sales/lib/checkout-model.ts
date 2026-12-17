@@ -38,9 +38,11 @@ export function viewCheckout(
   discountAllowed: boolean,
   /** Plafond de la remise en % du sous-total : 100 pour l'admin, le plafond de la boutique pour un vendeur (RG-04). */
   maxPct = 100,
+  /** Plafond en GNF, en plus du pourcentage (prix minimum des articles, pour un vendeur). */
+  maxAmount = Number.POSITIVE_INFINITY,
 ): CheckoutView {
   const sousTotal = cartSubtotal(lines);
-  const ceiling = Math.floor((sousTotal * maxPct) / 100);
+  const ceiling = Math.min(Math.floor((sousTotal * maxPct) / 100), maxAmount);
   const remise = discountAllowed
     ? Math.min(parsePaymentAmount(state.remiseText) ?? 0, sousTotal, ceiling)
     : 0;
@@ -61,7 +63,7 @@ export function viewCheckout(
     const totals = computeSaleTotals({
       lignes: lines.map((l) => ({
         quantite: l.quantiteSaisie,
-        prixUnitaire: l.prixUnitaire,
+        prixUnitaire: l.prixUnitaire ?? 0,
       })),
       remise,
       paiements: state.rows.map((row, i) => ({

@@ -36,6 +36,7 @@ const product = (id: string, extra: object = {}) => ({
   unitId: "u",
   supplierId: null,
   prixVente: 2_500,
+  prixMin: null,
   seuilAlerte: 5,
   codeBarres: null,
   actif: true,

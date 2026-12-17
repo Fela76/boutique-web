@@ -85,6 +85,16 @@ export function PackagingEditor({
                   }
                 />
               </Field>
+              <Field label={t("prixMin", { nom })} id={`prix-min-${draft.key}`}>
+                <Input
+                  id={`prix-min-${draft.key}`}
+                  inputMode="numeric"
+                  value={draft.prixMin}
+                  placeholder={t("prixPlaceholder")}
+                  aria-invalid={rowErrors.minimum !== undefined}
+                  onChange={(event) => update(draft.key, { prixMin: event.target.value })}
+                />
+              </Field>
               <Field label={t("code", { nom })} id={`code-${draft.key}`}>
                 <Input
                   id={`code-${draft.key}`}
@@ -103,9 +113,11 @@ export function PackagingEditor({
                     ? t("erreurs.doublon")
                     : rowErrors.quantite === true
                       ? t("erreurs.quantite")
-                      : rowErrors.prix === true
+                      : rowErrors.prix === true || rowErrors.minimum === "montant"
                         ? t("erreurs.prix")
-                        : null
+                        : rowErrors.minimum === "minimum"
+                          ? t("erreurs.minimum")
+                          : null
               }
             />
             <div className="flex items-center justify-between gap-3">

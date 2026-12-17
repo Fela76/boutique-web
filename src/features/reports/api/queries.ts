@@ -6,12 +6,14 @@ import { keys } from "@/lib/api/query-keys";
 import {
   debtsReportSchema,
   expensesReportSchema,
+  pricesReportSchema,
   salesReportSchema,
   stockReportSchema,
   topProductsSchema,
   type DebtsReport,
   type ExpensesReport,
   type PeriodQuery,
+  type PricesReport,
   type SalesReport,
   type StockReport,
   type TopProducts,
@@ -32,6 +34,13 @@ export function useTopProducts(
     queryKey: keys.reports.top({ ...period, par }),
     queryFn: () =>
       api.get("/reports/top-products", topProductsSchema, { ...period, par, limit: 10 }),
+  });
+}
+
+export function usePricesReport(period: PeriodQuery): UseQueryResult<PricesReport> {
+  return useQuery({
+    queryKey: keys.reports.prices(period),
+    queryFn: () => api.get("/reports/prices", pricesReportSchema, period),
   });
 }
 

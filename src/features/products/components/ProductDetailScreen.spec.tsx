@@ -35,6 +35,7 @@ const savon: Product = {
   categorie: { id: "c1", nom: "Hygiène" },
   fournisseurId: null,
   prixVente: 2500,
+  prixMin: null,
   prixAchat: 1800,
   coutRevient: 2000,
   seuilAlerte: 5,
@@ -52,6 +53,7 @@ const carton: Packaging = {
   nom: "Carton",
   quantiteBase: 24,
   prixVente: 58000,
+  prixMin: null,
   prixParUnite: 2417,
   codeBarres: null,
 };

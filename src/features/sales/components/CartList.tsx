@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus, ScanLine, Trash2 } from "lucide-react";
+import { Minus, Pencil, Plus, ScanLine, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { CategoryTile } from "@/components/shared/CategoryTile";
@@ -14,6 +14,8 @@ interface CartListProps {
   lines: readonly CartLine[];
   onQuantity: (key: string, quantity: number) => void;
   onRemove: (key: string) => void;
+  /** Ouvre la négociation du prix d'une ligne. */
+  onEditPrice: (key: string) => void;
   /** Catégorie du produit d'une ligne, pour la couleur de sa pastille. */
   categoryOf: (productId: string) => {
     id: string | null;
@@ -88,6 +90,7 @@ function CartRow({
   categoryOf,
   packagingsOf,
   onAddPackaging,
+  onEditPrice,
 }: CartListProps & { line: CartLine }) {
   const t = useTranslations("vente");
   const category = categoryOf(line.productId);
@@ -106,9 +109,32 @@ function CartRow({
       />
       <div className="min-w-0 flex-1">
         <p className="truncate text-base font-semibold leading-tight">{line.nom}</p>
-        <p className="truncate text-sm text-muted-foreground">
-          {formatGNF(line.prixUnitaire)} / {line.libelle}
-        </p>
+        <button
+          type="button"
+          onClick={() => onEditPrice(line.key)}
+          aria-label={t("prix.modifier", { nom: line.nom })}
+          className={cn(
+            "press relative mt-0.5 flex min-h-8 max-w-full items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold",
+            "before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-['']",
+            line.prixUnitaire === null
+              ? "bg-destructive/10 text-destructive"
+              : "bg-muted text-foreground",
+          )}
+        >
+          <span className="truncate">
+            {line.prixUnitaire === null
+              ? t("prix.mettre")
+              : `${formatGNF(line.prixUnitaire)} / ${line.libelle}`}
+          </span>
+          <Pencil className="size-3.5 shrink-0" aria-hidden />
+        </button>
+        {line.prixUnitaire !== null &&
+        line.prixIndicatif !== null &&
+        line.prixUnitaire !== line.prixIndicatif ? (
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {t("prix.negocie", { montant: formatGNF(line.prixIndicatif) })}
+          </p>
+        ) : null}
         {others.length > 0 ? (
           <div className="mt-1 flex flex-wrap gap-1">
             {others.map((packaging) => (

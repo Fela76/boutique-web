@@ -24,7 +24,8 @@ const catalogItemSchema = z.object({
   unitId: z.string(),
   categoryId: z.string().nullable(),
   supplierId: z.string().nullable(),
-  prixVente: z.number(),
+  prixVente: z.number().nullable(),
+  prixMin: z.number().nullable().default(null),
   // Absents pour un vendeur : on ne copie jamais ce que l'API ne lui a pas donné (SYN-04).
   prixAchat: z.number().optional(),
   coutRevient: z.number().optional(),
@@ -39,6 +40,7 @@ const catalogItemSchema = z.object({
       nom: z.string(),
       quantiteBase: z.number(),
       prixVente: z.number().nullable(),
+      prixMin: z.number().nullable().default(null),
       codeBarres: z.string().nullable(),
     }),
   ),
@@ -88,6 +90,7 @@ function toRows(items: readonly CatalogItem[]): Rows {
       unitId: item.unitId,
       supplierId: item.supplierId,
       prixVente: item.prixVente,
+      prixMin: item.prixMin,
       ...(item.prixAchat !== undefined ? { prixAchat: item.prixAchat } : {}),
       ...(item.coutRevient !== undefined ? { coutRevient: item.coutRevient } : {}),
       seuilAlerte: item.seuilAlerte,
@@ -104,6 +107,7 @@ function toRows(items: readonly CatalogItem[]): Rows {
         nom: packaging.nom,
         quantiteBase: packaging.quantiteBase,
         prixVente: packaging.prixVente,
+        prixMin: packaging.prixMin,
         codeBarres: packaging.codeBarres,
         actif: true,
       });

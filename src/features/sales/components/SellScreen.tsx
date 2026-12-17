@@ -3,7 +3,7 @@
 import { Check, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ConnectionIndicator } from "@/components/shared/ConnectionIndicator";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { Button } from "@/components/ui/button";
@@ -18,10 +18,13 @@ import {
   cartSubtotal,
   newCartLine,
   removeLine,
+  cartBlock,
+  setPrice,
   setQuantity,
 } from "../lib/cart";
 import { useCart } from "../lib/cart-context";
 import { CartList } from "./CartList";
+import { PriceSheet } from "./PriceSheet";
 import { ProductPicker } from "./ProductPicker";
 import { QuickAdd } from "./QuickAdd";
 import { ReceiptView } from "./ReceiptView";
@@ -36,6 +39,9 @@ export function SellScreen() {
   const router = useRouter();
   const wide = useMediaQuery("(min-width: 768px)");
   const { lines, setLines, done, setDone, version, bumpVersion } = useCart();
+  const [editing, setEditing] = useState<string | null>(null);
+  const closePrice = useCallback(() => setEditing(null), []);
+  const isAdmin = user?.role === "ADMIN";
   const [search, setSearch] = useState("");
   const index = useCatalog(version);
 
@@ -110,6 +116,7 @@ export function SellScreen() {
       lines={lines}
       onQuantity={(key, quantity) => setLines((c) => setQuantity(c, key, quantity))}
       onRemove={(key) => setLines((c) => removeLine(c, key))}
+      onEditPrice={setEditing}
       categoryOf={categoryOf}
       packagingsOf={(productId) => index?.findById(productId)?.packagings ?? []}
       onAddPackaging={(productId, packaging) => {
@@ -138,7 +145,12 @@ export function SellScreen() {
     <Button
       className="w-full justify-between gap-3 pr-2 max-md:w-auto max-md:min-w-[150px]"
       disabled={count === 0}
-      onClick={() => router.push("/vente/encaisser")}
+      onClick={() => {
+        // Un article sans prix, ou sous son minimum : on ouvre son prix au lieu d'encaisser.
+        const blocked = lines.find((l) => cartBlock([l], isAdmin) !== null);
+        if (blocked !== undefined) setEditing(blocked.key);
+        else router.push("/vente/encaisser");
+      }}
     >
       {t("encaisser")}
       <span
@@ -152,6 +164,18 @@ export function SellScreen() {
 
   return (
     <div className={CART_WIDTH}>
+      {(() => {
+        const line = lines.find((l) => l.key === editing);
+        return line === undefined ? null : (
+          <PriceSheet
+            key={line.key}
+            line={line}
+            isAdmin={isAdmin}
+            onSave={(price) => setLines((c) => setPrice(c, line.key, price))}
+            onClose={closePrice}
+          />
+        );
+      })()}
       <div className="animate-screen flex flex-col gap-4 md:pb-24 md:pr-[calc(var(--cart-w)+16px)]">
         {/* Téléphone : l'en-tête reste en haut. Dès qu'un article est au panier, il laisse la place au total et à « Encaisser ». */}
         <div className="max-md:sticky max-md:top-0 max-md:z-30 max-md:-mx-4 max-md:-mt-4 max-md:bg-background max-md:px-4 max-md:pb-2 max-md:pt-[max(1rem,env(safe-area-inset-top))]">

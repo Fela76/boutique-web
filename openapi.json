@@ -4883,6 +4883,66 @@
         ]
       }
     },
+    "/api/v1/reports/prices": {
+      "get": {
+        "operationId": "ReportsController_prices_v1",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Premier jour (inclus). Défaut : le 1er du mois.",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Dernier jour (inclus). Défaut : aujourd’hui.",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "Absent : les chiffres en JSON. `pdf` ou `xlsx` : le même rapport en fichier à télécharger, avec l’en-tête de la boutique, la période et la date d’export (RAP-05).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pdf",
+                "xlsx"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Prix réellement pratiqués sur la période, par produit et par vendeur, avec l’écart au prix affiché (RG-26).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricesReportDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reports"
+        ]
+      }
+    },
     "/api/v1/reports/stock": {
       "get": {
         "operationId": "ReportsController_stock_v1",
@@ -6218,7 +6278,13 @@
           },
           "prixVente": {
             "type": "number",
-            "description": "GNF, par unité de base."
+            "nullable": true,
+            "description": "Prix indicatif, GNF, par unité de base."
+          },
+          "prixMin": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix minimum, GNF."
           },
           "prixAchat": {
             "type": "number",
@@ -6275,6 +6341,7 @@
           "categorie",
           "fournisseurId",
           "prixVente",
+          "prixMin",
           "seuilAlerte",
           "datePeremption",
           "codeBarres",
@@ -6306,6 +6373,10 @@
             "nullable": true,
             "description": "Prix de gros, en GNF."
           },
+          "prixMin": {
+            "type": "number",
+            "nullable": true
+          },
           "codeBarres": {
             "type": "string",
             "nullable": true
@@ -6316,6 +6387,7 @@
           "nom",
           "quantiteBase",
           "prixVente",
+          "prixMin",
           "codeBarres"
         ]
       },
@@ -6344,8 +6416,12 @@
             "nullable": true
           },
           "prixVente": {
-            "type": "number",
+            "type": "object",
             "description": "GNF, par unité de base."
+          },
+          "prixMin": {
+            "type": "number",
+            "nullable": true
           },
           "prixAchat": {
             "type": "number",
@@ -6390,6 +6466,7 @@
           "categoryId",
           "supplierId",
           "prixVente",
+          "prixMin",
           "seuilAlerte",
           "codeBarres",
           "imageUrl",
@@ -6418,13 +6495,19 @@
             "type": "number",
             "nullable": true,
             "description": "Prix de gros du conditionnement, en GNF."
+          },
+          "prixMin": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix minimum, GNF."
           }
         },
         "required": [
           "id",
           "nom",
           "quantiteBase",
-          "prixVente"
+          "prixVente",
+          "prixMin"
         ]
       },
       "ScanResultDto": {
@@ -6469,7 +6552,14 @@
           "prixVente": {
             "type": "number",
             "example": 2500,
-            "description": "Prix de vente de l’unité de base, en GNF."
+            "nullable": true,
+            "description": "Prix de vente indicatif de l’unité de base, en GNF. Absent : le prix se fixe à la vente."
+          },
+          "prixMin": {
+            "type": "number",
+            "example": 2200,
+            "nullable": true,
+            "description": "Prix sous lequel un vendeur ne peut pas vendre, en GNF. Absent : pas de minimum."
           },
           "prixAchat": {
             "type": "number",
@@ -6537,8 +6627,13 @@
             "description": "`null` retire le fournisseur."
           },
           "prixVente": {
-            "type": "number",
+            "type": "object",
             "description": "Un changement de prix est ajouté à l’historique."
+          },
+          "prixMin": {
+            "type": "number",
+            "nullable": true,
+            "description": "`null` enlève le prix minimum."
           },
           "prixAchat": {
             "type": "number",
@@ -6589,6 +6684,11 @@
             "nullable": true,
             "description": "Prix de gros, en GNF."
           },
+          "prixMin": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix minimum, en GNF."
+          },
           "prixParUnite": {
             "type": "number",
             "nullable": true,
@@ -6605,6 +6705,7 @@
           "nom",
           "quantiteBase",
           "prixVente",
+          "prixMin",
           "prixParUnite",
           "codeBarres"
         ]
@@ -6637,6 +6738,11 @@
             "example": 55000,
             "nullable": true,
             "description": "Prix de gros du conditionnement, en GNF. Absent : le prix de l’unité de base × la quantité."
+          },
+          "prixMin": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix minimum du conditionnement, en GNF. Absent : le minimum de l’unité de base × la quantité."
           },
           "codeBarres": {
             "type": "object",
@@ -8473,7 +8579,12 @@
           "quantiteSaisie": {
             "type": "number",
             "example": 2,
-            "description": "Quantité dans l’unité choisie (2 cartons, ou 1,5 kg). Le prix n’est jamais envoyé : il vient du produit (RG-04)."
+            "description": "Quantité dans l’unité choisie (2 cartons, ou 1,5 kg)."
+          },
+          "prixUnitaire": {
+            "type": "number",
+            "example": 330000,
+            "description": "Prix négocié d’une unité saisie (pièce ou carton), GNF. Absent : le prix indicatif. Un vendeur ne descend pas sous le prix minimum (RG-26)."
           }
         },
         "required": [
@@ -8606,6 +8717,11 @@
             "example": 58000,
             "description": "Prix d’une unité choisie, figé à la vente (RG-05)."
           },
+          "prixIndicatif": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix proposé par la fiche au moment de la vente ; `null` : aucun."
+          },
           "totalLigne": {
             "type": "number",
             "example": 116000
@@ -8619,6 +8735,7 @@
           "quantiteSaisie",
           "quantite",
           "prixUnitaire",
+          "prixIndicatif",
           "totalLigne"
         ]
       },
@@ -9759,6 +9876,67 @@
           "produits"
         ]
       },
+      "PracticedPriceDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "libelle": {
+            "type": "string",
+            "example": "Carton de 24",
+            "description": "Pièce, carton…"
+          },
+          "vendeurId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vendeur": {
+            "type": "string"
+          },
+          "quantite": {
+            "type": "number",
+            "description": "Quantité vendue, dans l’unité du libellé."
+          },
+          "prixMoyen": {
+            "type": "number",
+            "description": "Prix moyen d’une unité, GNF, avant remise."
+          },
+          "ecartMoyen": {
+            "type": "number",
+            "nullable": true,
+            "description": "Écart moyen au prix affiché, GNF par unité (négatif : vendu moins cher). `null` : aucune de ces ventes n’avait de prix affiché."
+          }
+        },
+        "required": [
+          "productId",
+          "nom",
+          "libelle",
+          "vendeurId",
+          "vendeur",
+          "quantite",
+          "prixMoyen",
+          "ecartMoyen"
+        ]
+      },
+      "PricesReportDto": {
+        "type": "object",
+        "properties": {
+          "lignes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticedPriceDto"
+            }
+          }
+        },
+        "required": [
+          "lignes"
+        ]
+      },
       "LossByReasonDto": {
         "type": "object",
         "properties": {
@@ -9959,8 +10137,12 @@
             "nullable": true
           },
           "prixVente": {
-            "type": "number",
+            "type": "object",
             "description": "Prix de l’unité de base, GNF."
+          },
+          "prixMin": {
+            "type": "number",
+            "nullable": true
           },
           "prixAchat": {
             "type": "number",
@@ -9998,6 +10180,7 @@
           "unitId",
           "supplierId",
           "prixVente",
+          "prixMin",
           "seuilAlerte",
           "codeBarres",
           "imageUrl",
@@ -10026,6 +10209,10 @@
             "type": "number",
             "nullable": true
           },
+          "prixMin": {
+            "type": "number",
+            "nullable": true
+          },
           "codeBarres": {
             "type": "string",
             "nullable": true
@@ -10040,6 +10227,7 @@
           "nom",
           "quantiteBase",
           "prixVente",
+          "prixMin",
           "codeBarres",
           "actif"
         ]
