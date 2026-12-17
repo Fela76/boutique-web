@@ -31,6 +31,7 @@ const DETAIL_PAGES = [
     target: "/fournisseurs/fiche/modifier",
   },
   { pattern: /^\/depenses\/([^/]+)$/, target: "/depenses/fiche" },
+  { pattern: /^\/depenses\/([^/]+)\/modifier$/, target: "/depenses/fiche/modifier" },
   { pattern: /^\/stock\/inventaires\/([^/]+)$/, target: "/stock/inventaires/fiche" },
   { pattern: /^\/stock\/mouvements\/([^/]+)$/, target: "/stock/mouvements/fiche" },
 ];

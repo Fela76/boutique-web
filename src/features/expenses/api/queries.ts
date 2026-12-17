@@ -17,6 +17,7 @@ import { keys } from "@/lib/api/query-keys";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { getDb } from "@/lib/offline/db";
 import { enqueue } from "@/lib/offline/outbox";
+import { saveOrQueue, updateOperation } from "@/lib/offline/save-or-queue";
 import {
   expenseCategorySchema,
   expenseSchema,
@@ -126,9 +127,24 @@ export function useUpdateExpense(): UseMutationResult<
   { id: string; payload: ExpensePayload }
 > {
   const invalidate = useInvalidate();
+  const queryClient = useQueryClient();
+  const author = useCurrentUser().data;
   return useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: ExpensePayload }) =>
-      api.patch(`/expenses/${id}`, payload, expenseSchema),
+    mutationFn: ({ id, payload }: { id: string; payload: ExpensePayload }) => {
+      const direct = () =>
+        api.patch(`/expenses/${id}`, payload, expenseSchema, { timeoutMs: 15_000 });
+      const before = queryClient.getQueryData<Expense>(keys.expenses.detail(id));
+      if (before === undefined) return direct();
+      return saveOrQueue<Expense>({
+        author,
+        direct,
+        operation: () => {
+          const op = updateOperation("expense.update", id, payload, before);
+          return op === null ? null : { ...op, local: { avant: before } };
+        },
+        local: () => expenseSchema.parse({ ...before, ...payload, id, enAttente: true }),
+      });
+    },
     onSuccess: invalidate,
   });
 }
@@ -138,9 +154,36 @@ export function useCancelExpense(
   id: string,
 ): UseMutationResult<Expense, Error, { motif: string }> {
   const invalidate = useInvalidate();
+  const queryClient = useQueryClient();
+  const author = useCurrentUser().data;
   return useMutation({
-    mutationFn: (payload: { motif: string }) =>
-      api.post(`/expenses/${id}/cancel`, payload, expenseSchema),
+    mutationFn: (payload: { motif: string }) => {
+      const direct = () =>
+        api.post(`/expenses/${id}/cancel`, payload, expenseSchema, {
+          timeoutMs: 15_000,
+        });
+      const before = queryClient.getQueryData<Expense>(keys.expenses.detail(id));
+      if (before === undefined) return direct();
+      return saveOrQueue<Expense>({
+        author,
+        direct,
+        operation: () => ({
+          type: "expense.cancel",
+          entityId: id,
+          payload,
+          local: { avant: before },
+        }),
+        local: () => ({
+          ...before,
+          annulation: {
+            le: new Date().toISOString(),
+            motif: payload.motif,
+            par: author?.nom ?? "",
+          },
+          enAttente: true,
+        }),
+      });
+    },
     onSuccess: invalidate,
   });
 }

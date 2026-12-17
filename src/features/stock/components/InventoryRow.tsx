@@ -28,7 +28,7 @@ export function InventoryRow({ inventory }: { inventory: InventorySummary }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">
-          {inventory.numero} · {formatDate(inventory.createdAt)}
+          {inventory.numero || t("sansNumero")} · {formatDate(inventory.createdAt)}
         </span>
         <span className="block truncate text-sm text-muted-foreground">
           {t("produits", { count: inventory.produits })} · {inventory.creePar}

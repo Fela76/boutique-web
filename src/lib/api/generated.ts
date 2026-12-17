@@ -2980,7 +2980,7 @@ export interface components {
              */
             opId: string;
             /** @enum {string} */
-            type: "sale.create" | "sale.cancel" | "customer.create" | "customer.payment" | "product.create" | "product.update" | "product.packagings" | "customer.update" | "supplier.create" | "supplier.update" | "category.create" | "category.update" | "unit.create" | "stock.correction" | "stock.exit" | "expense.create" | "purchase.create" | "purchase.receive" | "purchase.payment" | "supplier.payment";
+            type: "sale.create" | "sale.cancel" | "customer.create" | "customer.payment" | "product.create" | "product.update" | "product.packagings" | "customer.update" | "supplier.create" | "supplier.update" | "category.create" | "category.update" | "unit.create" | "expense.update" | "expense.cancel" | "stock.reverse" | "inventory.record" | "inventory.count" | "inventory.uncount" | "inventory.validate" | "inventory.abandon" | "anomaly.resolve" | "boutique.update" | "stock.correction" | "stock.exit" | "expense.create" | "purchase.create" | "purchase.receive" | "purchase.payment" | "supplier.payment";
             /**
              * Format: uuid
              * @description L’objet concerné : la vente, le client, le produit…

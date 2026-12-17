@@ -25,7 +25,7 @@ export function ReverseSheet({
   movement: Movement;
   open: boolean;
   onClose: () => void;
-  /** Reçoit le mouvement inverse créé. */
+  /** Reçoit le mouvement inverse créé ; sans Internet, le mouvement lui-même, en attente. */
   onReversed: (inverse: Movement) => void;
 }) {
   const t = useTranslations("stock.mouvements.annuler");
@@ -50,7 +50,7 @@ export function ReverseSheet({
     }
     setError(null);
     reverse.mutate(
-      { id: movement.id, motif: text },
+      { movement, motif: text },
       {
         onSuccess: (inverse) => {
           setMotif("");

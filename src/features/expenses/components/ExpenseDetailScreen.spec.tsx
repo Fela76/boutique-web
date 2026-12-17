@@ -39,7 +39,7 @@ describe("ExpenseDetailScreen", () => {
     expect(screen.getByText("Loyer de décembre")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Modifier" })).toHaveAttribute(
       "href",
-      "/depenses/e1/modifier",
+      "/depenses/fiche/modifier?id=e1",
     );
   });
 

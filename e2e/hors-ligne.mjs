@@ -50,6 +50,8 @@ const user = {
     "inventories.manage",
     "expenses.manage",
     "users.manage",
+    "stock.reverse",
+    "boutique.write",
   ],
 };
 const unite = { id: "un-1", nom: "pièce", decimale: false, actif: true };
@@ -65,6 +67,54 @@ const produit = {
   imageUrl: null,
   createdAt: "2026-01-01T00:00:00.000Z",
   actif: true,
+};
+const depense = (id, description, montant) => ({
+  id,
+  categoryId: "ec-1",
+  categorie: "Transport",
+  montant,
+  moyen: "ESPECES",
+  date: new Date().toISOString().slice(0, 10),
+  description,
+  creePar: "Test Admin",
+  annulation: null,
+  createdAt: new Date().toISOString(),
+});
+const depenses = [
+  depense("e-1", "Taxi Madina", 50_000),
+  depense("e-2", "Essence", 20_000),
+];
+const mouvement = {
+  id: "m-1",
+  type: "SORTIE",
+  quantite: -3,
+  stockAvant: 43,
+  stockApres: 40,
+  coutUnitaire: 2000,
+  valeur: 6000,
+  motif: "PRODUIT_ENDOMMAGE",
+  precision: "Carton mouillé",
+  refType: null,
+  refId: null,
+  annuleMouvementId: null,
+  annuleParId: null,
+  annulable: true,
+  produit: { id: "p-test", nom: PRODUIT, unite: "pièce", decimale: false },
+  utilisateur: { id: "u-test", nom: "Test Admin" },
+  appareil: null,
+  occurredAt: new Date().toISOString(),
+};
+const anomalie = {
+  id: "a-1",
+  type: "STOCK_NEGATIF",
+  message: "Cette vente a fait passer le stock sous zéro.",
+  entityType: "sale",
+  entityId: "v-1",
+  resolu: false,
+  resoluLe: null,
+  createdAt: new Date().toISOString(),
+  vente: null,
+  produits: [],
 };
 const ok = (data, meta = {}) => [200, { success: true, data, meta }];
 const page = (items) =>
@@ -171,16 +221,25 @@ const routes = {
       parCategorie: [],
     }),
   "GET /api/v1/stock/reorder": () => ok({ produits: 0, total: 0, groupes: [] }),
-  "GET /api/v1/stock/movements": () => page([]),
+  "GET /api/v1/stock/movements": () => page([mouvement]),
   "GET /api/v1/inventories": () => page([]),
   "GET /api/v1/suppliers": annuaire(fournisseurs),
   "GET /api/v1/suppliers/summary": () => ok({ totalDette: 0, avecDette: 0 }),
   "GET /api/v1/purchases": () => page([]),
   "GET /api/v1/customers": annuaire(clients),
   "GET /api/v1/customers/summary": () => ok({ totalDette: 0, avecDette: 0 }),
-  "GET /api/v1/expenses": () => page([]),
-  "GET /api/v1/expenses/summary": () => ok({ total: 0, nombre: 0, parCategorie: [] }),
-  "GET /api/v1/expense-categories": () => ok([]),
+  "GET /api/v1/expenses": () => page(depenses),
+  "GET /api/v1/expenses/summary": () =>
+    ok({
+      total: 70_000,
+      nombre: 2,
+      parCategorie: [
+        { categoryId: "ec-1", categorie: "Transport", total: 70_000, nombre: 2 },
+      ],
+    }),
+  "GET /api/v1/expense-categories": () =>
+    ok([{ id: "ec-1", nom: "Transport", actif: true, depenses: 2 }]),
+  "GET /api/v1/anomalies": () => page([anomalie]),
   "GET /api/v1/devices": () => ok([]),
   "GET /api/v1/reports/sales": () =>
     ok({
@@ -210,8 +269,15 @@ const routes = {
   "GET /api/v1/reports/debts": () => ok({ totalDette: 0, avecDette: 0, clients: [] }),
   "GET /api/v1/units": () => ok([{ ...unite, code: "PIECE" }]),
   "GET /api/v1/boutique": () =>
-    ok({ nom: "Boutique test", adresse: null, telephone: null }),
-  "GET /api/v1/anomalies/summary": () => ok({ aVerifier: 0 }),
+    ok({
+      id: "b-test",
+      nom: "Boutique test",
+      adresse: null,
+      telephone: null,
+      logoUrl: null,
+      plafondRemisePct: 5,
+    }),
+  "GET /api/v1/anomalies/summary": () => ok({ aVerifier: 1 }),
 };
 /** `true` : l'API reçoit les appels et ne répond jamais (crédit épuisé, 2G). */
 let muette = false;
@@ -620,6 +686,71 @@ try {
     await see(p.getByText("Madina", { exact: true }));
   });
 
+  console.log("\nLe reste, réseau coupé");
+  await check("modifier une dépense : 65 000", async () => {
+    await open("/depenses/fiche?id=e-1");
+    await modifier();
+    await p.waitForURL(/\/depenses\/fiche\/modifier\?id=e-1/, { timeout: 15_000 });
+    await p.fill("#depense-montant", "65000");
+    await cliquer(bouton("Enregistrer"));
+    await p.waitForURL((url) => !url.pathname.endsWith("/modifier"), { timeout: 15_000 });
+    await open("/depenses/fiche?id=e-1");
+    await see(p.getByText(/65\s000/));
+  });
+  await check("annuler une dépense : elle est marquée annulée", async () => {
+    await open("/depenses/fiche?id=e-2");
+    await cliquer(bouton("Annuler la dépense"));
+    await p.fill("#motif-depense", "Saisie deux fois");
+    await cliquer(bouton("Annuler cette dépense"));
+    await see(p.getByText(/Saisie deux fois/));
+  });
+  await check("annuler un mouvement de stock", async () => {
+    await open("/stock/mouvements/fiche?id=m-1");
+    await cliquer(bouton("Annuler ce mouvement"));
+    await p.fill("#reverse-motif", "Erreur de saisie");
+    await cliquer(bouton("Créer le mouvement inverse"));
+    await bouton("Annuler ce mouvement").waitFor({ state: "detached", timeout: 10_000 });
+  });
+  await check("commencer un inventaire et compter un produit", async () => {
+    await open("/stock/inventaires");
+    await cliquer(bouton("Nouvel inventaire"));
+    await p.waitForURL(/\/stock\/inventaires\/fiche\?id=/, { timeout: 15_000 });
+    await cliquer(bouton(/Choisir un produit|Produit/));
+    await cliquer(
+      p.getByRole("dialog").getByRole("button", { name: new RegExp(PRODUIT) }),
+    );
+    await p.fill("#count-quantity", "30");
+    await cliquer(bouton("Ajouter"));
+    await see(p.getByLabel(`Quantité comptée de ${PRODUIT}`));
+  });
+  await check("après un rechargement, le comptage est toujours là", async () => {
+    await p.reload({ timeout: 15_000 });
+    await see(p.getByLabel(`Quantité comptée de ${PRODUIT}`));
+  });
+  await check("le valider : stock ajusté, en attente d'envoi", async () => {
+    await cliquer(bouton("Valider l'inventaire"));
+    await cliquer(bouton("Valider et ajuster le stock"));
+    await see(p.getByText("Inventaire validé · stock ajusté."));
+    await open("/stock/inventaires");
+    await see(p.getByText(/Inventaire sur ce téléphone/));
+  });
+  await check("traiter une vente « À vérifier »", async () => {
+    await open("/ventes/a-verifier");
+    await cliquer(bouton(/Traiter/));
+    await cliquer(bouton("Marquer comme vérifiée"));
+    await p
+      .getByText("Cette vente a fait passer le stock sous zéro.")
+      .first()
+      .waitFor({ state: "detached", timeout: 10_000 });
+  });
+  await check("changer le plafond de remise : 10 %", async () => {
+    await open("/reglages");
+    await cliquer(bouton("Augmenter le plafond de 5 %"));
+    await see(p.getByText("10 %"));
+    await p.reload({ timeout: 15_000 });
+    await see(p.getByText("10 %"));
+  });
+
   for (const path of ["/plus", "/reglages"]) {
     await check(`${path} (jamais visitée) s'ouvre`, async () => {
       await open(path);
@@ -627,7 +758,7 @@ try {
     });
   }
   await check("une page impossible à garder dit « besoin d'Internet »", async () => {
-    await open("/depenses/inconnu-123/modifier");
+    await open("/depenses/inconnu-123/historique");
     await see(p.getByText(/besoin d.Internet/));
   });
 
@@ -669,6 +800,12 @@ try {
       "customer.update",
       "supplier.create",
       "supplier.update",
+      "expense.update",
+      "expense.cancel",
+      "stock.reverse",
+      "inventory.record",
+      "anomaly.resolve",
+      "boutique.update",
     ];
     const recu = () =>
       envoyes.map((op) => op.type).filter((type) => attendu.includes(type));

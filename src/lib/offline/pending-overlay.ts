@@ -1,6 +1,9 @@
 import * as z from "zod";
 import { getDb, type OutboxOperation } from "./db";
 import { withPendingCatalog } from "./pending-catalog";
+import { withPendingAdmin } from "./pending-admin";
+import { withPendingExpenses } from "./pending-expenses";
+import { withPendingInventories } from "./pending-inventories";
 import { withPendingStock } from "./pending-stock";
 
 /**
@@ -14,14 +17,6 @@ const paymentSchema = z.object({
   moyen: z.string(),
   occurredAt: z.string(),
 });
-const expenseSchema = z.object({
-  categoryId: z.string(),
-  montant: z.number(),
-  moyen: z.string(),
-  date: z.string(),
-  description: z.string().nullish(),
-});
-
 const customerSchema = z.looseObject({ id: z.string(), dette: z.number() });
 type Customer = z.infer<typeof customerSchema>;
 
@@ -130,100 +125,6 @@ async function customerDetail(id: string, payload: unknown) {
   };
 }
 
-async function categoryName(id: string): Promise<string> {
-  const entry = await getDb().reads.get("/expense-categories?");
-  const parsed = z
-    .object({ data: z.array(z.object({ id: z.string(), nom: z.string() })) })
-    .safeParse(entry?.payload);
-  const found = parsed.success ? parsed.data.data.find((c) => c.id === id) : undefined;
-  return found?.nom ?? "—";
-}
-
-async function pendingExpenses(query: URLSearchParams) {
-  const from = query.get("from");
-  const to = query.get("to");
-  const category = query.get("categoryId");
-  if (query.has("search") || query.get("statut") === "ANNULEE") return [];
-  const found = [];
-  for (const op of await waiting()) {
-    if (op.type !== "expense.create") continue;
-    const parsed = expenseSchema.safeParse(op.payload);
-    if (!parsed.success) continue;
-    const e = parsed.data;
-    if ((from !== null && e.date < from) || (to !== null && e.date > to)) continue;
-    if (category !== null && e.categoryId !== category) continue;
-    found.push({
-      id: op.entityId,
-      categoryId: e.categoryId,
-      categorie: await categoryName(e.categoryId),
-      montant: e.montant,
-      moyen: e.moyen,
-      date: e.date,
-      description: e.description ?? null,
-      creePar: "",
-      annulation: null,
-      createdAt: op.occurredAt,
-      enAttente: true,
-    });
-  }
-  return found;
-}
-
-async function expensesList(payload: unknown, query: URLSearchParams) {
-  if (Number(query.get("page") ?? 1) !== 1) return payload;
-  const parsed = z
-    .looseObject({ data: z.array(z.looseObject({ id: z.string() })) })
-    .safeParse(payload);
-  if (!parsed.success) return payload;
-  const present = new Set(parsed.data.data.map((row) => row.id));
-  const extra = (await pendingExpenses(query)).filter((e) => !present.has(e.id));
-  return extra.length === 0
-    ? payload
-    : { ...parsed.data, data: [...extra, ...parsed.data.data] };
-}
-
-const summarySchema = z.looseObject({
-  data: z.looseObject({
-    total: z.number(),
-    nombre: z.number(),
-    parCategorie: z.array(
-      z.object({
-        categoryId: z.string(),
-        categorie: z.string(),
-        total: z.number(),
-        nombre: z.number(),
-      }),
-    ),
-  }),
-});
-
-async function expensesSummary(payload: unknown, query: URLSearchParams) {
-  const parsed = summarySchema.safeParse(payload);
-  if (!parsed.success) return payload;
-  const extra = await pendingExpenses(query);
-  if (extra.length === 0) return payload;
-  const summary = structuredClone(parsed.data);
-  for (const expense of extra) {
-    summary.data.total += expense.montant;
-    summary.data.nombre += 1;
-    const line = summary.data.parCategorie.find(
-      (c) => c.categoryId === expense.categoryId,
-    );
-    if (line === undefined) {
-      summary.data.parCategorie.push({
-        categoryId: expense.categoryId,
-        categorie: expense.categorie,
-        total: expense.montant,
-        nombre: 1,
-      });
-    } else {
-      line.total += expense.montant;
-      line.nombre += 1;
-    }
-  }
-  return summary;
-}
-
 /** La réponse de lecture `key`, complétée par ce qui attend d'être envoyé. */
 export async function withPending(key: string, payload: unknown): Promise<unknown> {
   try {
@@ -231,8 +132,9 @@ export async function withPending(key: string, payload: unknown): Promise<unknow
     const query = new URLSearchParams(search);
     payload = await withPendingCatalog(path, query, payload);
     if (path === "/customers") return await customersList(payload, query);
-    if (path === "/expenses") return await expensesList(payload, query);
-    if (path === "/expenses/summary") return await expensesSummary(payload, query);
+    payload = await withPendingExpenses(path, query, payload);
+    payload = await withPendingAdmin(path, query, payload);
+    payload = await withPendingInventories(path, query, payload);
     const customer = /^\/customers\/([^/]+)$/.exec(path)?.[1];
     if (customer !== undefined && customer !== "summary")
       return await customerDetail(customer, payload);

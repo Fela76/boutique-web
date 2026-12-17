@@ -18,6 +18,9 @@ export function useRefreshWhenSent(): void {
       void queryClient.invalidateQueries({ queryKey: keys.suppliers.all });
       void queryClient.invalidateQueries({ queryKey: keys.stock.all });
       void queryClient.invalidateQueries({ queryKey: keys.products.all });
+      void queryClient.invalidateQueries({ queryKey: keys.inventories.all });
+      void queryClient.invalidateQueries({ queryKey: keys.anomalies.all });
+      void queryClient.invalidateQueries({ queryKey: keys.boutique.settings() });
     }
     before.current = pending;
   }, [pending, queryClient]);

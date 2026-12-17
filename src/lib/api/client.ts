@@ -2,6 +2,7 @@ import * as z from "zod";
 import { answerFromCopies } from "@/lib/offline/directories";
 import { answerFromPendingCatalog } from "@/lib/offline/pending-catalog";
 import { withPending } from "@/lib/offline/pending-overlay";
+import { answerFromPendingExpenses } from "@/lib/offline/pending-expenses";
 import { answerFromPending } from "@/lib/offline/pending-stock";
 import { keepRead, readKey, recallRead } from "@/lib/offline/read-cache";
 import { ApiError } from "./errors";
@@ -77,6 +78,7 @@ async function send(
     async () =>
       (await answerFromPending(key)) ??
       (await answerFromPendingCatalog(key)) ??
+      (await answerFromPendingExpenses(key)) ??
       (await recallRead(key)) ??
       answerFromCopies(key),
   );

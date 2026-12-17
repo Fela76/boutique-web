@@ -10,6 +10,17 @@ const effectSchema = z.discriminatedUnion("type", [
     local: z.object({ lignes: z.array(line) }),
   }),
   z.object({
+    // Annulation d'un mouvement, inventaire validé, produit recompté : l'appareil a calculé
+    // l'écart au moment du geste.
+    type: z.enum([
+      "stock.reverse",
+      "inventory.validate",
+      "inventory.record",
+      "anomaly.resolve",
+    ]),
+    local: z.object({ stock: z.array(line) }),
+  }),
+  z.object({
     type: z.literal("purchase.create"),
     local: z.object({
       detail: z.object({ statutReception: z.string(), lignes: z.array(line) }),
@@ -20,6 +31,11 @@ type Effect = z.infer<typeof effectSchema>;
 
 function linesOf(op: Effect): { productId: string; delta: number }[] {
   switch (op.type) {
+    case "stock.reverse":
+    case "inventory.validate":
+    case "inventory.record":
+    case "anomaly.resolve":
+      return op.local.stock.map((l) => ({ productId: l.productId, delta: l.quantite }));
     case "stock.exit":
       return [{ productId: op.payload.productId, delta: -op.payload.quantite }];
     case "purchase.receive":

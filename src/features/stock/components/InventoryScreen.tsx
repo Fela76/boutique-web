@@ -125,7 +125,7 @@ function Session({ inventory }: { inventory: InventoryDetail }) {
   return (
     <>
       <ScreenHeader
-        title={inventory.numero}
+        title={inventory.numero || t("sansNumero")}
         subtitle={`${formatDate(inventory.createdAt)} · ${inventory.creePar}`}
         backHref="/stock/inventaires"
       />

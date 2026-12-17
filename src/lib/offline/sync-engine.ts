@@ -4,6 +4,7 @@ import { isOfflineError } from "@/lib/api/errors";
 import { applyCatalogEffect } from "./catalog-effects";
 import { getDb, type BoutiqueDb, type OutboxOperation } from "./db";
 import { resetCatalogIndex } from "./local-catalog";
+import { SHOP_SETTINGS } from "./shop-settings-key";
 import { stockDeltas } from "./stock-effects";
 import { markDone, markFailed, markRejected, nextBatch, resetSending } from "./outbox";
 import {
@@ -16,7 +17,7 @@ import {
 /** Les mêmes clés que `catalog-sync.ts` : la copie reste lisible par tout le reste de l'application. */
 export const CATALOG_SYNCED_AT = "catalog.syncedAt";
 export const SYNC_CURSOR = "sync.cursor";
-export const SHOP_SETTINGS = "boutique.settings";
+export { SHOP_SETTINGS };
 
 const PUSH_BATCH = 100;
 /** Un envoi muet est abandonné puis repris : chaque opération ne s'applique qu'une fois (SYN-02). */
@@ -242,12 +243,13 @@ async function applyPull(db: BoutiqueDb, page: Pull, now: Date): Promise<void> {
         .where("status")
         .anyOf("pending", "sending", "error")
         .sortBy("seq");
-      for (const op of waiting) await applyCatalogEffect(db, op);
       await db.meta.bulkPut([
         { key: SYNC_CURSOR, value: page.cursor },
         { key: SHOP_SETTINGS, value: JSON.stringify(page.boutique) },
         { key: CATALOG_SYNCED_AT, value: now.toISOString() },
       ]);
+      // Après les réglages reçus : un plafond changé ici et pas encore parti reste en place.
+      for (const op of waiting) await applyCatalogEffect(db, op);
     },
   );
 }

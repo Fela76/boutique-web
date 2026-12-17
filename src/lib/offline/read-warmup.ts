@@ -60,6 +60,12 @@ export function screenReads(now: Date): Read[] {
       query: { sortOrder: "desc", ...first },
       permission: "inventories.manage",
     },
+    {
+      path: "/anomalies",
+      query: { resolu: false, ...first },
+      permission: "anomalies.manage",
+    },
+    { path: "/anomalies/summary", permission: "anomalies.manage" },
     { path: "/categories", permission: "products.read" },
     { path: "/units", permission: "products.read" },
     { path: "/purchases", query: first, permission: "purchases.manage" },

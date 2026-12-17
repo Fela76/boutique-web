@@ -10,6 +10,8 @@ import {
 import * as z from "zod";
 import { api } from "@/lib/api/client";
 import { keys } from "@/lib/api/query-keys";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { saveOrQueue, updateOperation } from "@/lib/offline/save-or-queue";
 import { boutiqueSchema, deviceSchema, type Boutique, type Device } from "./schemas";
 
 export function useBoutique(enabled: boolean): UseQueryResult<Boutique> {
@@ -23,9 +25,23 @@ export function useBoutique(enabled: boolean): UseQueryResult<Boutique> {
 /** `PATCH /boutique` : ici, seulement le plafond de remise. */
 export function useUpdateDiscountCeiling(): UseMutationResult<Boutique, Error, number> {
   const queryClient = useQueryClient();
+  const author = useCurrentUser().data;
   return useMutation({
-    mutationFn: (plafondRemisePct: number) =>
-      api.patch("/boutique", { plafondRemisePct }, boutiqueSchema),
+    mutationFn: (plafondRemisePct: number) => {
+      const direct = () =>
+        api.patch("/boutique", { plafondRemisePct }, boutiqueSchema, {
+          timeoutMs: 15_000,
+        });
+      const before = queryClient.getQueryData<Boutique>(keys.boutique.settings());
+      if (before === undefined) return direct();
+      return saveOrQueue<Boutique>({
+        author,
+        direct,
+        operation: () =>
+          updateOperation("boutique.update", before.id, { plafondRemisePct }, before),
+        local: () => ({ ...before, plafondRemisePct }),
+      });
+    },
     onSuccess: (boutique) => {
       queryClient.setQueryData(keys.boutique.settings(), boutique);
     },

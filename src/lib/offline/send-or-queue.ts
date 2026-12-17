@@ -46,6 +46,7 @@ export async function queueOperation(
     db.units,
     db.categories,
     db.customers,
+    db.meta,
   ];
   await db.transaction("rw", tables, async () => {
     await applyCatalogEffect(db, op);
