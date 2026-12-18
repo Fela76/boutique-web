@@ -350,7 +350,9 @@
     },
     "export": {
       "pdf": "Exporter en PDF",
-      "excel": "Exporter en Excel"
+      "excel": "Exporter en Excel",
+      "telecharge": "Téléchargé : {nom}",
+      "echec": "Impossible de préparer le rapport. Réessayez."
     },
     "sections": {
       "ventes": "Ventes",

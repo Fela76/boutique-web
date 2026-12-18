@@ -2,6 +2,9 @@
 
 import { Download, FileText } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState, type ReactNode } from "react";
+import { useToast } from "@/components/shared/Toast";
+import { fetchFile, saveFile } from "@/lib/api/download";
 import type { PeriodQuery } from "../api/schemas";
 import { Panel } from "./parts";
 
@@ -29,19 +32,72 @@ export function exportHref(
   return `/api/reports/${endpoint}?${params.toString()}`;
 }
 
+/**
+ * Un bouton d'export : le fichier est demandé, puis enregistré. Un PDF s'ouvre aussi dans un nouvel
+ * onglet pour qu'on le voie tout de suite ; un message dit ce qui s'est passé (dans une fenêtre
+ * d'application, un simple lien de téléchargement ne montrait rien).
+ */
+function ExportButton({
+  href,
+  filename,
+  label,
+  className,
+  children,
+}: {
+  href: string;
+  filename: string;
+  label: string;
+  className: string;
+  children: ReactNode;
+}) {
+  const t = useTranslations("rapports.export");
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+
+  async function run(): Promise<void> {
+    if (busy) return;
+    setBusy(true);
+    // Ouvert tout de suite, pendant le clic : sinon le navigateur bloque la fenêtre.
+    const viewer = filename.endsWith(".pdf") ? window.open("", "_blank") : null;
+    const blob = await fetchFile(href);
+    if (blob === null) {
+      viewer?.close();
+      toast.show(t("echec"), "error");
+    } else {
+      if (viewer !== null) viewer.location.href = URL.createObjectURL(blob);
+      saveFile(blob, filename);
+      toast.show(t("telecharge", { nom: filename }));
+    }
+    setBusy(false);
+  }
+
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-busy={busy}
+      disabled={busy}
+      onClick={() => void run()}
+      className={className}
+    >
+      {children}
+    </button>
+  );
+}
+
 /** Le bouton « PDF » de l'en-tête : le rapport des ventes de la période. */
 export function PdfButton({ period }: { period: PeriodQuery }) {
   const t = useTranslations("rapports.export");
   return (
-    <a
+    <ExportButton
       href={exportHref("ventes", "pdf", period)}
-      download="rapport-ventes.pdf"
-      aria-label={t("pdf")}
-      className="press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground"
+      filename="rapport-ventes.pdf"
+      label={t("pdf")}
+      className="press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-60"
     >
       <Download className="size-4" aria-hidden />
       PDF
-    </a>
+    </ExportButton>
   );
 }
 
@@ -57,24 +113,24 @@ export function ExportPanel({ period }: { period: PeriodQuery }) {
           <li key={key} className="flex items-center justify-between gap-3 py-2">
             <span className="font-semibold">{t(`sections.${key}`)}</span>
             <span className="flex gap-2">
-              <a
+              <ExportButton
                 className={link}
                 href={exportHref(key, "pdf", period)}
-                download={`rapport-${key}.pdf`}
-                aria-label={`${t("export.pdf")} · ${t(`sections.${key}`)}`}
+                filename={`rapport-${key}.pdf`}
+                label={`${t("export.pdf")} · ${t(`sections.${key}`)}`}
               >
                 <FileText className="size-4" aria-hidden />
                 PDF
-              </a>
-              <a
+              </ExportButton>
+              <ExportButton
                 className={link}
                 href={exportHref(key, "xlsx", period)}
-                download={`rapport-${key}.xlsx`}
-                aria-label={`${t("export.excel")} · ${t(`sections.${key}`)}`}
+                filename={`rapport-${key}.xlsx`}
+                label={`${t("export.excel")} · ${t(`sections.${key}`)}`}
               >
                 <Download className="size-4" aria-hidden />
                 Excel
-              </a>
+              </ExportButton>
             </span>
           </li>
         ))}
