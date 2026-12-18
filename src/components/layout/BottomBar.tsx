@@ -60,7 +60,9 @@ export function BottomBar({ user, onScan }: { user: NavUser; onScan: () => void 
       aria-label={t("navigation.principale")}
       className="fixed inset-x-0 bottom-0 z-40 flex items-end bg-sidebar px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:hidden"
     >
-      <div className="flex min-w-0 flex-1">{left.map(renderTab)}</div>
+      <div className="flex min-w-0 flex-1" style={{ flexGrow: Math.max(left.length, 1) }}>
+        {left.map(renderTab)}
+      </div>
       {/* Le bouton Scanner reste dans la barre : seul le haut dépasse, cerclé de la couleur de la barre. */}
       <div className="relative h-14 w-[76px] shrink-0">
         <button
@@ -72,7 +74,12 @@ export function BottomBar({ user, onScan }: { user: NavUser; onScan: () => void 
           <span className="sr-only">{t("navigation.scanner")}</span>
         </button>
       </div>
-      <div className="flex min-w-0 flex-1">{right.map(renderTab)}</div>
+      <div
+        className="flex min-w-0 flex-1"
+        style={{ flexGrow: Math.max(right.length, 1) }}
+      >
+        {right.map(renderTab)}
+      </div>
     </nav>
   );
 }

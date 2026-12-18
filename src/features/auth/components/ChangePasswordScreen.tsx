@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useForm, useWatch } from "react-hook-form";
 import { FormError } from "@/components/shared/FormError";
+import { LogoutButton } from "@/components/shared/LogoutButton";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -62,7 +63,7 @@ export function ChangePasswordScreen() {
     <div className="mx-auto flex w-full max-w-md flex-col gap-4">
       <span
         aria-hidden
-        className="flex size-[60px] items-center justify-center rounded-card bg-muted text-primary"
+        className="flex size-[60px] items-center justify-center rounded-card bg-accent text-accent-foreground shadow-card"
       >
         <Lock className="size-6" />
       </span>
@@ -111,6 +112,7 @@ export function ChangePasswordScreen() {
           </Button>
         </form>
       </Card>
+      <LogoutButton />
     </div>
   );
 }

@@ -253,7 +253,7 @@ export function phoneTabs(user: NavUser): { left: NavItem[]; right: NavItem[] } 
   const tabs =
     user.role === "ADMIN"
       ? [find("accueil"), find("vendre"), find("ventesDuJour"), MORE_TAB]
-      : [find("vendre"), find("mesVentes"), find("produits")];
+      : [find("vendre"), find("mesVentes"), find("produits"), find("reglages")];
   const visible = visibleItems(user, tabs);
   return { left: visible.slice(0, 2), right: visible.slice(2) };
 }

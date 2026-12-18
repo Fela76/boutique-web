@@ -64,10 +64,10 @@ describe("barre du bas du téléphone", () => {
     expect(labels(right)).toEqual(["ventesDuJour", "plus"]);
   });
 
-  it("vendeur : Vendre, Mes ventes | Produits", () => {
+  it("vendeur : Vendre, Mes ventes | Produits, Réglages (deux de chaque côté du scan)", () => {
     const { left, right } = phoneTabs(vendeur);
     expect(labels(left)).toEqual(["vendre", "mesVentes"]);
-    expect(labels(right)).toEqual(["produits"]);
+    expect(labels(right)).toEqual(["produits", "reglages"]);
   });
 });
 

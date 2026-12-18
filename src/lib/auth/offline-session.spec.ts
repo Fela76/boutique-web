@@ -6,6 +6,7 @@ import {
   loadOfflineUser,
   refreshOfflineSession,
   saveOfflineSession,
+  updateOfflinePassword,
   verifyOfflineLogin,
 } from "./offline-session";
 import type { SessionUser } from "./session-user";
@@ -88,6 +89,18 @@ describe("session hors ligne (SYN-05)", () => {
     );
 
     expect(await loadOfflineUser(db, new Date(t0.getTime() + 8 * day))).toBeNull();
+  });
+
+  it("après un changement de mot de passe, seul le nouveau ouvre la session hors ligne", async () => {
+    const provisional = { ...creds, motDePasse: "provisoire-1" };
+    await saveOfflineSession(db, provisional, { ...user, mustChangePassword: true }, t0);
+
+    await updateOfflinePassword(db, "nouveau-mdp-2", user, t0);
+
+    expect(await verifyOfflineLogin(db, provisional, t0)).toBeNull();
+    expect(
+      await verifyOfflineLogin(db, { ...creds, motDePasse: "nouveau-mdp-2" }, t0),
+    ).toEqual(user);
   });
 
   it("sans session gardée : rien", async () => {

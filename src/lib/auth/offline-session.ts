@@ -60,6 +60,31 @@ export async function saveOfflineSession(
   await db.meta.put({ key: KEY, value: JSON.stringify(stored) });
 }
 
+/**
+ * Après un changement de mot de passe : l'empreinte gardée devient celle du NOUVEAU mot de passe
+ * (l'ancien, provisoire, ne doit plus ouvrir la session hors ligne).
+ */
+export async function updateOfflinePassword(
+  db: BoutiqueDb,
+  newPassword: string,
+  user: SessionUser,
+  now: Date = new Date(),
+): Promise<void> {
+  const stored = await read(db);
+  if (stored === null || stored.user.id !== user.id) return;
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  await db.meta.put({
+    key: KEY,
+    value: JSON.stringify({
+      ...stored,
+      salt: toBase64(salt),
+      hash: await derive(newPassword, salt),
+      user,
+      savedAt: now.toISOString(),
+    }),
+  });
+}
+
 /** Le serveur vient de confirmer la session : le droit de travailler hors ligne repart pour 7 jours. */
 export async function refreshOfflineSession(
   db: BoutiqueDb,
