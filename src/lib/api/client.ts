@@ -6,6 +6,7 @@ import { answerFromPendingExpenses } from "@/lib/offline/pending-expenses";
 import { answerFromPending } from "@/lib/offline/pending-stock";
 import { keepRead, readKey, recallRead } from "@/lib/offline/read-cache";
 import { ApiError } from "./errors";
+import { announceFreshRead } from "./fresh-reads";
 import { serverOrCopy } from "./slow-network";
 
 /**
@@ -69,18 +70,26 @@ async function send(
 ) {
   const key = method === "GET" ? readKey(buildUrl(path, query)) : null;
   if (key === null) return request(method, path, body, query, options);
+  let copyShown = false;
   const answer = await serverOrCopy(
     async () => {
       const payload = await request(method, path, body, query);
-      void keepRead(key, payload);
+      // Réseau lent : la copie est déjà à l'écran. Si la vraie réponse diffère, l'écran relit.
+      void keepRead(key, payload).then((changed) => {
+        if (changed && copyShown) announceFreshRead();
+      });
       return { payload };
     },
-    async () =>
-      (await answerFromPending(key)) ??
-      (await answerFromPendingCatalog(key)) ??
-      (await answerFromPendingExpenses(key)) ??
-      (await recallRead(key)) ??
-      answerFromCopies(key),
+    async () => {
+      const copy =
+        (await answerFromPending(key)) ??
+        (await answerFromPendingCatalog(key)) ??
+        (await answerFromPendingExpenses(key)) ??
+        (await recallRead(key)) ??
+        (await answerFromCopies(key));
+      copyShown = copy !== null;
+      return copy;
+    },
   );
   return withPending(key, answer.payload);
 }

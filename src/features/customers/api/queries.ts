@@ -106,6 +106,17 @@ function defined(payload: CustomerPayload): Partial<Customer> {
   );
 }
 
+/** L'encaissement choisit le client dans la copie de l'appareil : elle suit tout de suite. */
+async function rememberOnDevice(customer: Customer): Promise<Customer> {
+  try {
+    const { id, nom, telephone } = customer;
+    await getDb().customers.put({ id, nom, telephone });
+  } catch {
+    // Pas de stockage : la prochaine synchronisation l'apportera.
+  }
+  return customer;
+}
+
 function useInvalidateCustomers(): () => Promise<void> {
   const queryClient = useQueryClient();
   return () => queryClient.invalidateQueries({ queryKey: keys.customers.all });
@@ -120,10 +131,12 @@ export function useCreateCustomer(): UseMutationResult<Customer, Error, Customer
       const id = crypto.randomUUID();
       return saveOrQueue<Customer>({
         author: user,
-        direct: () =>
-          api.post("/customers", { ...payload, id }, customerSchema, {
-            timeoutMs: 15_000,
-          }),
+        direct: async () =>
+          rememberOnDevice(
+            await api.post("/customers", { ...payload, id }, customerSchema, {
+              timeoutMs: 15_000,
+            }),
+          ),
         operation: () => ({ type: "customer.create", entityId: id, payload }),
         local: () => ({ ...emptyCustomer(id), ...defined(payload) }),
       });
@@ -146,8 +159,12 @@ export function useUpdateCustomer(): UseMutationResult<
       const before = queryClient.getQueryData<Customer>(keys.customers.detail(id));
       return saveOrQueue<Customer>({
         author: user,
-        direct: () =>
-          api.patch(`/customers/${id}`, payload, customerSchema, { timeoutMs: 15_000 }),
+        direct: async () =>
+          rememberOnDevice(
+            await api.patch(`/customers/${id}`, payload, customerSchema, {
+              timeoutMs: 15_000,
+            }),
+          ),
         operation: () => updateOperation("customer.update", id, payload, before),
         local: () => ({ ...(before ?? emptyCustomer(id)), ...defined(payload) }),
       });

@@ -42,10 +42,14 @@ export function readKey(url: string): string | null {
   return `${path}?${parsed.searchParams.toString()}`;
 }
 
-/** Garde une réponse. Ne bloque jamais l'écran : un appareil sans stockage continue en ligne. */
-export async function keepRead(key: string, payload: unknown): Promise<void> {
+/**
+ * Garde une réponse. Ne bloque jamais l'écran : un appareil sans stockage continue en ligne.
+ * Rend `true` si elle diffère de la copie précédente.
+ */
+export async function keepRead(key: string, payload: unknown): Promise<boolean> {
   try {
     const db = getDb();
+    const before = await db.reads.get(key);
     await db.reads.put({ key, payload, savedAt: Date.now() });
     const excess = (await db.reads.count()) - MAX_ENTRIES;
     if (excess > 0) {
@@ -53,8 +57,10 @@ export async function keepRead(key: string, payload: unknown): Promise<void> {
         await db.reads.orderBy("savedAt").limit(excess).primaryKeys(),
       );
     }
+    return JSON.stringify(before?.payload) !== JSON.stringify(payload);
   } catch {
     // Stockage plein ou indisponible.
+    return false;
   }
 }
 

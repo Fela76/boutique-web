@@ -62,3 +62,24 @@ describe("serverOrCopy", () => {
     ).rejects.toMatchObject({ status: 403 });
   });
 });
+
+describe("réponse arrivée après la copie", () => {
+  it("la copie est rendue, et la réponse du serveur est quand même lue jusqu'au bout", async () => {
+    const received = vi.fn();
+    const result = serverOrCopy(
+      () =>
+        new Promise<string>((resolve) =>
+          setTimeout(() => {
+            received();
+            resolve("tard");
+          }, 9_000),
+        ),
+      () => Promise.resolve("copie"),
+      6_000,
+    );
+    await vi.advanceTimersByTimeAsync(6_000);
+    await expect(result).resolves.toBe("copie");
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(received).toHaveBeenCalledOnce();
+  });
+});
