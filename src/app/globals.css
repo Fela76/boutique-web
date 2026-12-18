@@ -230,6 +230,10 @@ body {
 
 /* Impression du reçu : seul le reçu sort, en ticket (80 mm) ou en page A4. */
 @media print {
+  /* Pas de marge du navigateur : le reçu règle la sienne (ticket collé en haut, A4 centrée). */
+  @page {
+    margin: 0;
+  }
   body * {
     visibility: hidden;
   }
@@ -242,14 +246,24 @@ body {
     left: 0;
     top: 0;
     width: 80mm;
+    max-width: none;
+    margin: 0;
+    padding: 4mm;
     border: 0;
     border-radius: 0;
     box-shadow: none;
     background: #fff;
     color: #000;
+    print-color-adjust: exact;
   }
+  /* A4 : un reçu de 150 mm de large, centré, à taille de lecture confortable. */
   #recu[data-format="a4"] {
-    width: 190mm;
+    left: 50%;
+    top: 15mm;
+    width: 150mm;
+    padding: 10mm;
+    font-size: 14px;
+    transform: translateX(-50%);
   }
 }
 

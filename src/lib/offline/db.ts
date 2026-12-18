@@ -96,6 +96,15 @@ export interface LocalSale {
   montantRegle: number;
   monnaieRendue: number;
   resteDu: number;
+  /** Ce que le serveur dit avoir été remboursé sur cette vente (absent : vente locale). */
+  rembourse?: number;
+  /** Reste à payer aujourd'hui : `resteDu` moins `rembourse`. */
+  resteActuel?: number;
+  remboursements?: {
+    le: string;
+    montant: number;
+    moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+  }[];
   /** Posé quand l'admin annule la vente sur cet appareil (SYN-11). */
   annulee?: { motif: string; le: string };
 }

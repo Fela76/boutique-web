@@ -5,10 +5,12 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatGNF, formatTime } from "@/lib/format";
 import type { SaleListItem } from "../api/schemas";
 import { saleHref } from "@/lib/routes";
+import { repaymentView } from "../lib/repayments";
 
 /** Une vente dans une liste : heure et numéro, montant, résumé, état (Ventes du jour et Historique). */
 export function SaleRow({ sale }: { sale: SaleListItem }) {
   const t = useTranslations("ventesJour");
+  const repayment = repaymentView(sale);
   return (
     <Link
       href={saleHref(sale.id)}
@@ -40,9 +42,14 @@ export function SaleRow({ sale }: { sale: SaleListItem }) {
             <X className="mr-1 size-3.5" aria-hidden />
             {t("annulee")}
           </StatusBadge>
+        ) : repayment.soldee ? (
+          <StatusBadge tone="success">
+            <Check className="mr-1 size-3.5" aria-hidden />
+            {t("soldee")}
+          </StatusBadge>
         ) : sale.resteDu > 0 ? (
           <StatusBadge tone="warning">
-            {t("credit", { montant: formatGNF(sale.resteDu) })}
+            {t("credit", { montant: formatGNF(repayment.reste) })}
           </StatusBadge>
         ) : (
           <StatusBadge tone="success">

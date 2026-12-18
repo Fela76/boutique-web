@@ -1,5 +1,6 @@
 import { formatDateTime, formatGNF, formatQuantity } from "@/lib/format";
 import type { LocalSale } from "@/lib/offline/db";
+import { repaymentView } from "./repayments";
 
 export interface ReceiptShop {
   nom: string;
@@ -29,6 +30,7 @@ export function receiptText(
   labels: PaymentLabels,
   title: string,
 ): string {
+  const repayment = repaymentView(sale);
   const lines = [
     `*${shop?.nom ?? "Boutik"}*`,
     `${title} ${provisionalRef(sale.id)} · ${formatDateTime(sale.occurredAt)}`,
@@ -43,6 +45,14 @@ export function receiptText(
     ...sale.paiements.map((p) => `${labels[p.moyen]} : ${formatGNF(p.montant)}`),
     ...(sale.monnaieRendue > 0 ? [`Monnaie : ${formatGNF(sale.monnaieRendue)}`] : []),
     ...(sale.resteDu > 0 ? [`Reste dû : ${formatGNF(sale.resteDu)}`] : []),
+    ...(sale.resteDu > 0 && repayment.rembourse > 0
+      ? [
+          `Remboursé : ${formatGNF(repayment.rembourse)}`,
+          repayment.soldee
+            ? "Vente soldée"
+            : `Reste à payer : ${formatGNF(repayment.reste)}`,
+        ]
+      : []),
   ];
   return lines.join("\n");
 }

@@ -4,7 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { Check, Clock, FileText, MessageCircle, Printer, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { formatGNF, formatQuantity } from "@/lib/format";
+import { formatDateTime, formatGNF, formatQuantity } from "@/lib/format";
 import { getDb, type LocalSale } from "@/lib/offline/db";
 import { cn } from "@/lib/utils";
 import { useBoutiqueInfo } from "../api/useBoutiqueInfo";
@@ -14,6 +14,7 @@ import {
   whatsappLink,
   type PaymentLabels,
 } from "../lib/receipt";
+import { repaymentView } from "../lib/repayments";
 import { Receipt, useQrImage } from "./Receipt";
 
 export type SaleStatus = "synchronisee" | "enAttente" | "annulee";
@@ -56,6 +57,7 @@ export function SaleDetailView({
   const articles = sale.lignes.length;
   const text = receiptText(sale, shop, labels, tr("titreCourt"));
   const cancelled = status === "annulee";
+  const repayment = repaymentView(sale);
 
   return (
     <div className="flex flex-col gap-3.5">
@@ -133,6 +135,33 @@ export function SaleDetailView({
             <li className="flex justify-between py-3 font-bold text-destructive">
               <span>{tr("resteDu")}</span>
               <span className="tabular-nums">{formatGNF(sale.resteDu)}</span>
+            </li>
+          ) : null}
+          {(sale.remboursements ?? []).map((repayment, index) => (
+            <li
+              key={`r${index}`}
+              className="flex justify-between gap-3 py-3 text-success"
+            >
+              <span className="min-w-0">
+                {tr("remboursementLe", { date: formatDateTime(repayment.le) })}
+                <span className="block text-[13px] text-muted-foreground">
+                  {labels[repayment.moyen]}
+                </span>
+              </span>
+              <span className="shrink-0 tabular-nums">
+                −{formatGNF(repayment.montant)}
+              </span>
+            </li>
+          ))}
+          {sale.resteDu > 0 && repayment.rembourse > 0 ? (
+            <li
+              className={cn(
+                "flex justify-between py-3 font-bold",
+                repayment.soldee ? "text-success" : "text-destructive",
+              )}
+            >
+              <span>{repayment.soldee ? tr("soldee") : tr("resteAPayer")}</span>
+              <span className="tabular-nums">{formatGNF(repayment.reste)}</span>
             </li>
           ) : null}
         </ul>

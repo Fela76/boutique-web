@@ -7,6 +7,7 @@ import { formatDateTime, formatGNF, formatQuantity } from "@/lib/format";
 import type { LocalSale } from "@/lib/offline/db";
 import { cn } from "@/lib/utils";
 import { provisionalRef, receiptQrValue, type ReceiptShop } from "../lib/receipt";
+import { repaymentView } from "../lib/repayments";
 
 export type ReceiptFormat = "ticket" | "a4";
 
@@ -31,6 +32,7 @@ export function Receipt({
   const t = useTranslations("vente.recu");
   const tt = useTranslations("paiement");
   const qr = useQrImage(receiptQrValue({ id: sale.id, numero }));
+  const repayment = repaymentView(sale);
   return (
     <article
       id="recu"
@@ -95,6 +97,17 @@ export function Receipt({
         ) : null}
         {sale.resteDu > 0 ? (
           <Row label={t("resteDu")} value={formatGNF(sale.resteDu)} bold tone="danger" />
+        ) : null}
+        {sale.resteDu > 0 && repayment.rembourse > 0 ? (
+          <>
+            <Row label={t("rembourse")} value={`−${formatGNF(repayment.rembourse)}`} />
+            <Row
+              label={repayment.soldee ? t("soldee") : t("resteAPayer")}
+              value={formatGNF(repayment.reste)}
+              bold
+              tone={repayment.soldee ? "success" : "danger"}
+            />
+          </>
         ) : null}
       </dl>
 
