@@ -1190,6 +1190,7 @@
       "annulation": "Le {date} par {par} : {motif}",
       "annulationLocale": "Le {date} : {motif}. L'annulation partira vers le serveur avec la vente.",
       "annuler": "Annuler la vente",
+      "corriger": "Corriger cette vente",
       "etat": {
         "synchronisee": "Synchronisée",
         "enAttente": "En attente",
@@ -1200,6 +1201,22 @@
       "qrAide": "QR du reçu · scannez-le depuis Ventes pour rouvrir cette vente.",
       "mouvementsLies": "Mouvements de stock liés",
       "mouvementsLiesNote": "Vente archivée : mouvements consultables dans Stock › Mouvements."
+    },
+    "correction": {
+      "reussi": "Vente annulée : refaites-la avec les bonnes valeurs.",
+      "articlesManquants": "Vente annulée. {count, plural, one {# article n'existe plus} other {# articles n'existent plus}} : ajoutez-les à la main.",
+      "titre": "Corriger la vente {numero}",
+      "explication": "La vente est annulée (le stock est remis, la dette du client corrigée), puis ses articles reviennent dans le panier pour la refaire correctement. Le client et la remise sont à remettre à l'encaissement.",
+      "exemple": "ex. mauvais prix",
+      "motifParDefaut": "Correction",
+      "motif": "Motif *",
+      "valider": "Annuler et refaire la vente",
+      "enCours": "Annulation…",
+      "erreurs": {
+        "motif": "Indiquez le motif (3 lettres au moins).",
+        "deja": "Cette vente est déjà annulée.",
+        "generale": "Impossible de corriger la vente."
+      }
     },
     "annulation": {
       "reussi": "Vente annulée",
@@ -1292,6 +1309,16 @@
     "cree": "{nom} ajouté aux clients"
   },
   "achats": {
+    "modifier": {
+      "titre": "Modifier l'achat",
+      "chargement": "Chargement de l'achat",
+      "introuvable": "Achat introuvable.",
+      "erreur": "Impossible de charger l'achat.",
+      "plusModifiable": "Cet achat est déjà en partie reçu : il ne se modifie plus.",
+      "dejaPaye": "Déjà payé : {montant}. Les paiements ne changent pas.",
+      "enregistrer": "Enregistrer les changements",
+      "horsLigne": "Une correction demande une connexion. Réessayez quand le réseau est revenu."
+    },
     "titre": "Achats",
     "sousTitre": "Commandes, paiements et réceptions",
     "nouveau": "Nouvel achat",
@@ -1323,6 +1350,7 @@
     },
     "detail": {
       "nouvelAchat": "Nouvel achat",
+      "modifier": "Modifier l'achat",
       "titre": "Détail de l'achat",
       "chargement": "Chargement…",
       "introuvable": "Cet achat n'existe pas.",

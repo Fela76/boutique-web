@@ -92,6 +92,8 @@ export const keys = {
     detail: (id: string) => [...keys.purchases.all, "detail", id] as const,
     products: (filters: Filters) => [...keys.purchases.all, "products", filters] as const,
     suppliers: () => [...keys.purchases.all, "suppliers"] as const,
+    editDrafts: (id: string, lines: number) =>
+      [...keys.purchases.all, "edit", id, lines] as const,
     prefill: (lines: readonly string[]) =>
       [...keys.purchases.all, "prefill", lines] as const,
   },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { FormError } from "@/components/shared/FormError";
@@ -18,6 +19,8 @@ import { cancelSaleLocally } from "@/lib/offline/offline-ops";
 import { useCancelSale, useSale } from "../api/queries";
 import type { Sale } from "../api/schemas";
 import { useToast } from "@/components/shared/Toast";
+import { cartFromSale } from "../lib/correction";
+import { useCart } from "../lib/cart-context";
 import { SaleDetailView } from "./SaleDetailView";
 
 /** « Annuler la vente » : la pilule rose du design. */
@@ -112,6 +115,7 @@ function Detail({ sale }: { sale: Sale }) {
   const t = useTranslations("ventesJour.detail");
   const user = useCurrentUser().data;
   const [cancelling, setCancelling] = useState(false);
+  const [correcting, setCorrecting] = useState(false);
   const cancelled = sale.statut === "ANNULEE";
 
   return (
@@ -145,6 +149,15 @@ function Detail({ sale }: { sale: Sale }) {
         {!cancelled && can(user, "sales.cancel") ? (
           <button
             type="button"
+            className="press flex min-h-12 w-full items-center justify-center rounded-full border border-border-strong bg-card text-base font-bold"
+            onClick={() => setCorrecting(true)}
+          >
+            {t("corriger")}
+          </button>
+        ) : null}
+        {!cancelled && can(user, "sales.cancel") ? (
+          <button
+            type="button"
             className={CANCEL_CLASS}
             onClick={() => setCancelling(true)}
           >
@@ -158,6 +171,13 @@ function Detail({ sale }: { sale: Sale }) {
         open={cancelling}
         onClose={() => setCancelling(false)}
       />
+      <CancelSheet
+        id={sale.id}
+        numero={sale.numero}
+        open={correcting}
+        onClose={() => setCorrecting(false)}
+        correction={sale}
+      />
     </>
   );
 }
@@ -168,6 +188,7 @@ function CancelSheet({
   open,
   onClose,
   local = false,
+  correction,
 }: {
   id: string;
   numero: string;
@@ -175,14 +196,28 @@ function CancelSheet({
   onClose: () => void;
   /** Vente présente seulement sur cet appareil : l'annulation est faite ici et part plus tard (SYN-11). */
   local?: boolean;
+  /** Corriger : la vente est annulée, puis ses articles reviennent dans le panier. */
+  correction?: Sale;
 }) {
-  const t = useTranslations("ventesJour.annulation");
+  const t = useTranslations(
+    correction === undefined ? "ventesJour.annulation" : "ventesJour.correction",
+  );
+  const router = useRouter();
+  const { setLines } = useCart();
   const cancel = useCancelSale(id);
   const toast = useToast();
   const user = useCurrentUser().data;
   const [localPending, setLocalPending] = useState(false);
-  const [motif, setMotif] = useState("");
+  const [motif, setMotif] = useState(correction === undefined ? "" : t("motifParDefaut"));
   const [error, setError] = useState<string | null>(null);
+
+  async function refill(sale: Sale): Promise<void> {
+    const { lines, missing } = await cartFromSale(getDb(), sale.lignes);
+    setLines(lines);
+    toast.show(missing > 0 ? t("articlesManquants", { count: missing }) : t("reussi"));
+    onClose();
+    router.push("/vente");
+  }
 
   function submit(event: FormEvent): void {
     event.preventDefault();
@@ -211,6 +246,10 @@ function CancelSheet({
       { motif: motif.trim() },
       {
         onSuccess: () => {
+          if (correction !== undefined) {
+            void refill(correction);
+            return;
+          }
           toast.show(t("reussi"));
           onClose();
         },

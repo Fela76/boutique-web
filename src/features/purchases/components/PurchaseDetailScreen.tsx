@@ -1,14 +1,15 @@
 "use client";
 
 import { supplierHref } from "@/lib/routes";
-import { Truck, Wallet } from "lucide-react";
+import { Pencil, Truck, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { PaymentSheet } from "@/components/shared/PaymentSheet";
 import { PendingMark } from "@/components/shared/PendingMark";
-import { receptionHref } from "@/lib/routes";
+import { purchaseEditHref, receptionHref } from "@/lib/routes";
+import { DeleteRecord } from "@/components/shared/DeleteRecord";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { isApiError } from "@/lib/api/errors";
 import { formatDate, formatGNF, formatQuantity } from "@/lib/format";
@@ -113,12 +114,24 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
   const pay = usePayPurchase(purchase.id);
   const [payOpen, setPayOpen] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
+  const editable = purchase.receptions.length === 0 && purchase.enAttente !== true;
   return (
     <>
       <ScreenHeader
         title={purchase.numero === "" ? tt("nouvelAchat") : purchase.numero}
         subtitle={`${formatDate(purchase.date)} · ${supplierLabel(purchase, t("fournisseurNonPrecise"))}`}
         backHref="/achats"
+        action={
+          editable ? (
+            <Link
+              href={purchaseEditHref(purchase.id)}
+              className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+            >
+              <Pencil className="size-5" aria-hidden />
+              <span className="sr-only">{tt("modifier")}</span>
+            </Link>
+          ) : undefined
+        }
       />
       <div className="flex flex-col gap-4">
         {purchase.enAttente === true ? <PendingMark /> : null}
@@ -262,6 +275,14 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
 
         {purchase.notes !== null ? (
           <p className="text-sm text-muted-foreground">{purchase.notes}</p>
+        ) : null}
+        {purchase.receptions.length === 0 && purchase.paiements.length === 0 ? (
+          <DeleteRecord
+            kind="purchase"
+            id={purchase.id}
+            name={purchase.numero}
+            backHref="/achats"
+          />
         ) : null}
         <p className="text-center text-xs text-muted-foreground">
           {tt("creePar", { nom: purchase.creePar })}

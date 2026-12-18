@@ -356,6 +356,22 @@ export interface paths {
         patch: operations["ExpenseCategoriesController_update_v1"];
         trace?: never;
     };
+    "/api/v1/purchases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PurchasesController_get_v1"];
+        put: operations["PurchasesController_update_v1"];
+        post?: never;
+        delete: operations["DeletionController_purchase_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products/import/template": {
         parameters: {
             query?: never;
@@ -736,22 +752,6 @@ export interface paths {
         get: operations["PurchasesController_list_v1"];
         put?: never;
         post: operations["PurchasesController_create_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/purchases/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["PurchasesController_get_v1"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2304,6 +2304,22 @@ export interface components {
             lignes: components["schemas"]["PurchaseLineDto"][];
             paiements: components["schemas"]["PurchasePaymentDto"][];
             receptions: components["schemas"]["ReceptionDto"][];
+        };
+        UpdatePurchaseDto: {
+            /**
+             * @description Défaut : la date actuelle de l’achat.
+             * @example 2026-12-02
+             */
+            date?: string;
+            /**
+             * Format: uuid
+             * @description Absent et sans nom libre : l’achat n’a plus de fournisseur.
+             */
+            supplierId?: string;
+            /** @description Nom libre du fournisseur, ignoré si `supplierId` est donné. */
+            fournisseurLibre?: string;
+            notes?: string;
+            lignes: components["schemas"]["PurchaseLineInputDto"][];
         };
         ReceptionLineInputDto: {
             /**
@@ -4209,6 +4225,94 @@ export interface operations {
             };
         };
     };
+    PurchasesController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseDetailDto"];
+                };
+            };
+            /** @description Achat introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PurchasesController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePurchaseDto"];
+            };
+        };
+        responses: {
+            /** @description Remplace les lignes, le fournisseur, la date et les notes d’un achat pas encore reçu. PURCHASE_NOT_EDITABLE (409) si une réception existe ou si le nouveau total est sous ce qui est payé. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseDetailDto"];
+                };
+            };
+            /** @description Achat introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DeletionController_purchase_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Achat supprimé. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CANNOT_DELETE_HAS_HISTORY : la fiche a un historique (ventes, achats, stock…) ; la désactiver à la place. `details.blockers` liste ce qui l’en empêche. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ProductsImportController_template_v1: {
         parameters: {
             query?: never;
@@ -5204,34 +5308,6 @@ export interface operations {
             };
             /** @description DECIMAL_NOT_ALLOWED : quantité décimale refusée (`details.unit`). PAYMENT_EXCEEDS_DEBT : le paiement dépasse le total (`details.resteDu`). */
             422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PurchasesController_get_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseDetailDto"];
-                };
-            };
-            /** @description Achat introuvable. */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };

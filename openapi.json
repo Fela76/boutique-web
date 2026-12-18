@@ -1377,6 +1377,119 @@
         ]
       }
     },
+    "/api/v1/purchases/{id}": {
+      "delete": {
+        "operationId": "DeletionController_purchase_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Achat supprimé."
+          },
+          "409": {
+            "description": "CANNOT_DELETE_HAS_HISTORY : la fiche a un historique (ventes, achats, stock…) ; la désactiver à la place. `details.blockers` liste ce qui l’en empêche."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "suppressions"
+        ]
+      },
+      "put": {
+        "operationId": "PurchasesController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePurchaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Remplace les lignes, le fournisseur, la date et les notes d’un achat pas encore reçu. PURCHASE_NOT_EDITABLE (409) si une réception existe ou si le nouveau total est sous ce qui est payé.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Achat introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "purchases"
+        ]
+      },
+      "get": {
+        "operationId": "PurchasesController_get_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Achat introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "purchases"
+        ]
+      }
+    },
     "/api/v1/products/import/template": {
       "get": {
         "operationId": "ProductsImportController_template_v1",
@@ -3189,44 +3302,6 @@
           },
           "422": {
             "description": "DECIMAL_NOT_ALLOWED : quantité décimale refusée (`details.unit`). PAYMENT_EXCEEDS_DEBT : le paiement dépasse le total (`details.resteDu`)."
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "purchases"
-        ]
-      }
-    },
-    "/api/v1/purchases/{id}": {
-      "get": {
-        "operationId": "PurchasesController_get_v1",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PurchaseDetailDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Achat introuvable."
           }
         },
         "security": [
@@ -8555,6 +8630,37 @@
           "lignes",
           "paiements",
           "receptions"
+        ]
+      },
+      "UpdatePurchaseDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-02",
+            "description": "Défaut : la date actuelle de l’achat."
+          },
+          "supplierId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Absent et sans nom libre : l’achat n’a plus de fournisseur."
+          },
+          "fournisseurLibre": {
+            "type": "string",
+            "description": "Nom libre du fournisseur, ignoré si `supplierId` est donné."
+          },
+          "notes": {
+            "type": "string"
+          },
+          "lignes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseLineInputDto"
+            }
+          }
+        },
+        "required": [
+          "lignes"
         ]
       },
       "ReceptionLineInputDto": {

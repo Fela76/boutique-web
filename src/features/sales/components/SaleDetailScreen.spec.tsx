@@ -6,6 +6,7 @@ import { getDb } from "@/lib/offline/db";
 import { apiError, stubApi } from "@/test/fake-api";
 import { renderWithProviders } from "@/test/render";
 import type { Sale } from "../api/schemas";
+import { CartProvider, useCart } from "../lib/cart-context";
 import { SaleDetailScreen } from "./SaleDetailScreen";
 
 const sale: Sale = {
@@ -46,6 +47,23 @@ const me = (permissions: string[]) => ({
   permissions,
 });
 
+const push = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push, replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
+}));
+
+/** Montre le contenu du panier : la correction y remet les articles de la vente. */
+function CartCount() {
+  const { lines } = useCart();
+  return (
+    <p data-testid="panier">
+      {lines
+        .map((l) => `${l.nom}:${l.quantiteSaisie}:${String(l.prixUnitaire)}`)
+        .join("|")}
+    </p>
+  );
+}
+
 function setup(
   data: Sale = sale,
   permissions = ["sales.read-own", "sales.cancel"],
@@ -57,7 +75,12 @@ function setup(
     "GET /api/boutique": { nom: "Chez Fodé", adresse: null, telephone: null },
     ...extra,
   });
-  renderWithProviders(<SaleDetailScreen id="s1" />);
+  renderWithProviders(
+    <CartProvider>
+      <SaleDetailScreen id="s1" />
+      <CartCount />
+    </CartProvider>,
+  );
   return api;
 }
 
@@ -140,6 +163,42 @@ describe("SaleDetailScreen", () => {
     expect(
       screen.queryByRole("button", { name: "Annuler la vente" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("corriger : la vente est annulée puis ses articles reviennent dans le panier", async () => {
+    const db = getDb();
+    await db.units.put({ id: "u", nom: "pièce", decimale: false, actif: true });
+    await db.products.put({
+      id: sale.lignes[0]?.productId ?? "",
+      nom: sale.lignes[0]?.nom ?? "",
+      categoryId: null,
+      unitId: "u",
+      supplierId: null,
+      prixVente: 2500,
+      prixMin: null,
+      seuilAlerte: 1,
+      codeBarres: null,
+      actif: true,
+    });
+    push.mockClear();
+    const { calls } = setup(sale, ["sales.read-own", "sales.cancel"], {
+      "POST /api/sales/s1/cancel": { ...sale, statut: "ANNULEE" },
+    });
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Corriger cette vente" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Annuler et refaire la vente" }),
+    );
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/vente"));
+    expect(calls.find((c) => c.method === "POST")?.body).toEqual({ motif: "Correction" });
+    const first = sale.lignes[0];
+    expect(screen.getByTestId("panier")).toHaveTextContent(
+      `${first?.nom ?? ""}:${String(first?.quantiteSaisie)}:${String(first?.prixUnitaire)}`,
+    );
   });
 
   it("le motif est obligatoire : rien n'est envoyé sans lui", async () => {
