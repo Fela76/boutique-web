@@ -345,6 +345,35 @@
         "tags": [
           "users"
         ]
+      },
+      "delete": {
+        "operationId": "DeletionController_user_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Utilisateur supprimé."
+          },
+          "409": {
+            "description": "CANNOT_DELETE_HAS_HISTORY : la fiche a un historique (ventes, achats, stock…) ; la désactiver à la place. `details.blockers` liste ce qui l’en empêche."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "suppressions"
+        ]
       }
     },
     "/api/v1/users/{id}/reset-password": {
@@ -779,6 +808,573 @@
         "tags": [
           "categories"
         ]
+      },
+      "delete": {
+        "operationId": "DeletionController_category_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Catégorie supprimée."
+          },
+          "409": {
+            "description": "CANNOT_DELETE_HAS_HISTORY : la fiche a un historique (ventes, achats, stock…) ; la désactiver à la place. `details.blockers` liste ce qui l’en empêche."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "suppressions"
+        ]
+      }
+    },
+    "/api/v1/customers/{id}": {
+      "delete": {
+        "operationId": "DeletionController_customer_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Client supprimé."
+          },
+          "409": {
+            "description": "CANNOT_DELETE_HAS_HISTORY : la fiche a un historique (ventes, achats, stock…) ; la désactiver à la place. `details.blockers` liste ce qui l’en empêche."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "suppressions"
+        ]
+      },
+      "get": {
+        "operationId": "CustomersController_get_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La fiche : dette, ventes récentes, remboursements (CLI-04).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Client introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "customers"
+        ]
+      },
+      "patch": {
+        "operationId": "CustomersController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCustomerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Modifie la fiche ou la désactive (`actif: false`). Une fiche ne se supprime jamais.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Client introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "customers"
+        ]
+      }
+    },
+    "/api/v1/suppliers/{id}": {
+      "delete": {
+        "operationId": "DeletionController_supplier_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Fournisseur supprimé."
+          },
+          "409": {
+            "description": "CANNOT_DELETE_HAS_HISTORY : la fiche a un historique (ventes, achats, stock…) ; la désactiver à la place. `details.blockers` liste ce qui l’en empêche."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "suppressions"
+        ]
+      },
+      "get": {
+        "operationId": "SuppliersController_get_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fournisseur introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "suppliers"
+        ]
+      },
+      "patch": {
+        "operationId": "SuppliersController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSupplierDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Modifie la fiche ou la désactive (`actif: false`). Une fiche ne se supprime jamais.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fournisseur introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "suppliers"
+        ]
+      }
+    },
+    "/api/v1/products/{id}": {
+      "delete": {
+        "operationId": "DeletionController_product_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Produit supprimé."
+          },
+          "409": {
+            "description": "CANNOT_DELETE_HAS_HISTORY : la fiche a un historique (ventes, achats, stock…) ; la désactiver à la place. `details.blockers` liste ce qui l’en empêche."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "suppressions"
+        ]
+      },
+      "get": {
+        "operationId": "ProductsController_get_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produit introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "products"
+        ]
+      },
+      "patch": {
+        "operationId": "ProductsController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produit introuvable."
+          },
+          "409": {
+            "description": "BARCODE_ALREADY_USED : ce code appartient déjà à un produit actif (`details.productId`)."
+          },
+          "422": {
+            "description": "DECIMAL_NOT_ALLOWED : l’unité se compte en entiers (`details.unit`)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/v1/expenses/{id}": {
+      "delete": {
+        "operationId": "DeletionController_expense_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Dépense supprimée."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "suppressions"
+        ]
+      },
+      "get": {
+        "operationId": "ExpensesController_get_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dépense introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "expenses"
+        ]
+      },
+      "patch": {
+        "operationId": "ExpensesController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateExpenseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dépense introuvable."
+          },
+          "409": {
+            "description": "EXPENSE_CANCELLED : une dépense annulée ne se modifie plus."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "expenses"
+        ]
+      }
+    },
+    "/api/v1/expense-categories/{id}": {
+      "delete": {
+        "operationId": "DeletionController_expenseCategory_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Catégorie de dépenses supprimée."
+          },
+          "409": {
+            "description": "CANNOT_DELETE_HAS_HISTORY : la fiche a un historique (ventes, achats, stock…) ; la désactiver à la place. `details.blockers` liste ce qui l’en empêche."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "suppressions"
+        ]
+      },
+      "patch": {
+        "operationId": "ExpenseCategoriesController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateExpenseCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseCategoryDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Catégorie introuvable."
+          },
+          "409": {
+            "description": "NAME_ALREADY_USED : ce nom existe déjà."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "expense-categories"
+        ]
       }
     },
     "/api/v1/products/import/template": {
@@ -1129,96 +1725,6 @@
           },
           "404": {
             "description": "Aucun produit actif avec ce code."
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "products"
-        ]
-      }
-    },
-    "/api/v1/products/{id}": {
-      "get": {
-        "operationId": "ProductsController_get_v1",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProductResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Produit introuvable."
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "products"
-        ]
-      },
-      "patch": {
-        "operationId": "ProductsController_update_v1",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateProductDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProductResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Produit introuvable."
-          },
-          "409": {
-            "description": "BARCODE_ALREADY_USED : ce code appartient déjà à un produit actif (`details.productId`)."
-          },
-          "422": {
-            "description": "DECIMAL_NOT_ALLOWED : l’unité se compte en entiers (`details.unit`)."
           }
         },
         "security": [
@@ -2499,90 +3005,6 @@
                 }
               }
             }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "suppliers"
-        ]
-      }
-    },
-    "/api/v1/suppliers/{id}": {
-      "get": {
-        "operationId": "SuppliersController_get_v1",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupplierDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Fournisseur introuvable."
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "suppliers"
-        ]
-      },
-      "patch": {
-        "operationId": "SuppliersController_update_v1",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSupplierDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Modifie la fiche ou la désactive (`actif: false`). Une fiche ne se supprime jamais.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupplierDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Fournisseur introuvable."
           }
         },
         "security": [
@@ -3994,90 +4416,6 @@
         ]
       }
     },
-    "/api/v1/customers/{id}": {
-      "get": {
-        "operationId": "CustomersController_get_v1",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "La fiche : dette, ventes récentes, remboursements (CLI-04).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomerDetailDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Client introuvable."
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "customers"
-        ]
-      },
-      "patch": {
-        "operationId": "CustomersController_update_v1",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateCustomerDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Modifie la fiche ou la désactive (`actif: false`). Une fiche ne se supprime jamais.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomerDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Client introuvable."
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "customers"
-        ]
-      }
-    },
     "/api/v1/customers/{id}/payments": {
       "post": {
         "operationId": "CustomersController_pay_v1",
@@ -4180,57 +4518,6 @@
                 }
               }
             }
-          },
-          "409": {
-            "description": "NAME_ALREADY_USED : ce nom existe déjà."
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "expense-categories"
-        ]
-      }
-    },
-    "/api/v1/expense-categories/{id}": {
-      "patch": {
-        "operationId": "ExpenseCategoriesController_update_v1",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateExpenseCategoryDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExpenseCategoryDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Catégorie introuvable."
           },
           "409": {
             "description": "NAME_ALREADY_USED : ce nom existe déjà."
@@ -4540,93 +4827,6 @@
                 }
               }
             }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "expenses"
-        ]
-      }
-    },
-    "/api/v1/expenses/{id}": {
-      "get": {
-        "operationId": "ExpensesController_get_v1",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExpenseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Dépense introuvable."
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "expenses"
-        ]
-      },
-      "patch": {
-        "operationId": "ExpensesController_update_v1",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateExpenseDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExpenseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Dépense introuvable."
-          },
-          "409": {
-            "description": "EXPENSE_CANCELLED : une dépense annulée ne se modifie plus."
           }
         },
         "security": [
@@ -5735,7 +5935,8 @@
                 "reports.read",
                 "reports.read-own",
                 "sync.push",
-                "anomalies.manage"
+                "anomalies.manage",
+                "records.delete"
               ]
             }
           }
@@ -10373,6 +10574,27 @@
           "quantite"
         ]
       },
+      "PullDeletedDto": {
+        "type": "object",
+        "properties": {
+          "entity": {
+            "type": "string",
+            "enum": [
+              "product",
+              "category",
+              "customer"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "entity",
+          "id"
+        ]
+      },
       "PullDto": {
         "type": "object",
         "properties": {
@@ -10428,6 +10650,13 @@
             "items": {
               "$ref": "#/components/schemas/PullStockDto"
             }
+          },
+          "supprimes": {
+            "description": "Fiches supprimées par l’admin : à effacer de la copie de l’appareil.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PullDeletedDto"
+            }
           }
         },
         "required": [
@@ -10439,7 +10668,8 @@
           "categories",
           "unites",
           "clients",
-          "stocks"
+          "stocks",
+          "supprimes"
         ]
       },
       "PushOperationDto": {

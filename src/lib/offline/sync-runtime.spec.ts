@@ -19,6 +19,7 @@ const emptyPull: Pull = {
   unites: [],
   clients: [],
   stocks: [],
+  supprimes: [],
 };
 const network = () =>
   new ApiError({ status: 0, code: "NETWORK", message: "Pas de connexion." });

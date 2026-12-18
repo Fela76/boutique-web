@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { FormError } from "@/components/shared/FormError";
+import { DeleteRecord } from "@/components/shared/DeleteRecord";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { PendingMark } from "@/components/shared/PendingMark";
 import { PaymentSheet } from "@/components/shared/PaymentSheet";
@@ -194,6 +195,12 @@ function Fiche({ supplier }: { supplier: Supplier }) {
         >
           {supplier.actif ? t("desactiver") : t("reactiver")}
         </button>
+        <DeleteRecord
+          kind="supplier"
+          id={supplier.id}
+          name={supplier.nom}
+          backHref="/fournisseurs"
+        />
         <p className="text-center text-xs text-muted-foreground">{t("jamaisSupprime")}</p>
       </div>
       <PaymentSheet

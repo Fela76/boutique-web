@@ -8,6 +8,7 @@ import { FormError } from "@/components/shared/FormError";
 import { FullScreenSheet } from "@/components/shared/FullScreenSheet";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { DeleteRecord } from "@/components/shared/DeleteRecord";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -167,6 +168,12 @@ function CategoryForm({
           >
             {category.actif ? t("desactiver") : t("reactiver")}
           </Button>
+          <DeleteRecord
+            kind="expenseCategory"
+            id={category.id}
+            name={category.nom}
+            backHref="/depenses"
+          />
         </div>
       ) : null}
     </div>

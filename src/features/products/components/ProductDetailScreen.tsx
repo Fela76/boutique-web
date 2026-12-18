@@ -8,6 +8,7 @@ import { useState } from "react";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { CategoryTile } from "@/components/shared/CategoryTile";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { DeleteRecord } from "@/components/shared/DeleteRecord";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { can } from "@/lib/auth/permissions";
@@ -126,6 +127,7 @@ export function ProductDetailScreen({ id }: { id: string }) {
             {t("auPanier")}
           </Link>
         </div>
+        <DeleteRecord kind="product" id={data.id} name={data.nom} backHref="/produits" />
       </div>
       <CorrectionSheet
         product={data}

@@ -187,7 +187,7 @@
       "moyen": "Payé par",
       "creePar": "Saisie par",
       "description": "Description",
-      "jamaisSupprime": "Une dépense ne se supprime jamais : on l'annule, avec un motif."
+      "jamaisSupprime": "Une dépense se corrige ou s'annule avec un motif ; l'administrateur peut aussi la supprimer."
     },
     "annulation": {
       "titre": "Annuler la dépense",
@@ -453,6 +453,18 @@
     "inactif": "Désactivé",
     "motDePasseProvisoire": "Mot de passe provisoire",
     "creer": "Créer le compte",
+    "erreur": "Impossible de modifier ce compte.",
+    "enregistrer": "Enregistrer",
+    "enregistre": "Compte mis à jour.",
+    "nouveauMotDePasse": "Nouveau mot de passe provisoire",
+    "changerMotDePasse": "Changer le mot de passe",
+    "motDePasseChange": "Mot de passe changé : la personne devra le renouveler à sa prochaine connexion.",
+    "suspendre": "Suspendre le compte",
+    "reactiver": "Réactiver le compte",
+    "suspendu": "Compte suspendu : cette personne ne peut plus se connecter.",
+    "reactive": "Compte réactivé.",
+    "cestVous": "C'est votre compte : vous ne pouvez ni le suspendre, ni le supprimer, ni changer votre rôle.",
+    "noteSuppression": "Un compte qui a déjà vendu ou saisi quelque chose ne se supprime pas : suspendez-le.",
     "aucun": "Aucun compte pour le moment.",
     "roles": {
       "ADMIN": "Administrateur",
@@ -956,6 +968,16 @@
       "faibles": "Stock faible"
     }
   },
+  "suppression": {
+    "bouton": "Supprimer",
+    "titre": "Supprimer « {nom} » ?",
+    "avertissement": "La fiche disparaît pour de bon, sur tous les appareils. Cela n'est possible que si elle n'a aucun historique (vente, achat, mouvement de stock…).",
+    "confirmer": "Oui, supprimer",
+    "encours": "Suppression…",
+    "desactiverPlutot": "Désactivez-la à la place.",
+    "horsLigne": "Une suppression demande une connexion. Réessayez quand le réseau est revenu.",
+    "erreur": "Impossible de supprimer pour le moment."
+  },
   "fournisseurs": {
     "titre": "Fournisseurs",
     "sousTitre": "Ce que vous devez à chacun",
@@ -990,7 +1012,7 @@
       "desactiver": "Désactiver ce fournisseur",
       "reactiver": "Réactiver ce fournisseur",
       "erreurStatut": "Impossible de changer le statut.",
-      "jamaisSupprime": "Une fiche ne se supprime jamais : ses achats et sa dette restent."
+      "jamaisSupprime": "Une fiche qui a des achats ou une dette ne se supprime pas : désactivez-la."
     },
     "formulaire": {
       "titreNouveau": "Nouveau fournisseur",
@@ -1238,7 +1260,7 @@
       "desactiver": "Désactiver ce client",
       "reactiver": "Réactiver ce client",
       "erreurStatut": "Impossible de changer le statut.",
-      "jamaisSupprime": "Une fiche ne se supprime jamais : ses ventes et sa dette restent."
+      "jamaisSupprime": "Une fiche qui a des ventes ou une dette ne se supprime pas : désactivez-la."
     },
     "formulaire": {
       "titreNouveau": "Nouveau client",

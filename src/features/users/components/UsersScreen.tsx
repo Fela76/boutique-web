@@ -3,6 +3,7 @@
 import { AddButton } from "@/components/shared/AddButton";
 
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { parseAsString, useQueryState } from "nuqs";
 import { FilterableList } from "@/components/shared/list/FilterableList";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
@@ -11,6 +12,7 @@ import { formatPhone } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useUsers } from "../api/useUsers";
 import type { User } from "../api/schemas";
+import { UserSheet } from "./UserSheet";
 
 const initials = (name: string): string => name.trim().slice(0, 2).toUpperCase();
 
@@ -19,6 +21,8 @@ export function UsersScreen() {
   const t = useTranslations("utilisateurs");
   const [q, setQ] = useQueryState("q", parseAsString.withDefault(""));
   const { data, isPending, isError, refetch } = useUsers(1);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const opened = (data?.items ?? []).find((user) => user.id === openId);
 
   const needle = q.trim().toLowerCase();
   const items = (data?.items ?? [])
@@ -44,7 +48,7 @@ export function UsersScreen() {
         total={items.length}
         status={isPending ? "loading" : isError ? "error" : "ready"}
         getKey={(user) => user.id}
-        renderItem={(user) => <UserRow user={user} />}
+        renderItem={(user) => <UserRow user={user} onOpen={() => setOpenId(user.id)} />}
         searchValue={q}
         onSearchChange={(value) => void setQ(value === "" ? null : value)}
         searchPlaceholder={t("rechercher")}
@@ -58,15 +62,23 @@ export function UsersScreen() {
         onRetry={() => void refetch()}
         emptyMessage={t("aucun")}
       />
+      {opened !== undefined ? (
+        <UserSheet key={opened.id} user={opened} onClose={() => setOpenId(null)} />
+      ) : null}
     </>
   );
 }
 
-function UserRow({ user }: { user: User }) {
+function UserRow({ user, onOpen }: { user: User; onOpen: () => void }) {
   const t = useTranslations("utilisateurs");
   return (
-    <div
-      className={cn("flex min-h-16 items-center gap-3 py-3", !user.actif && "opacity-60")}
+    <button
+      type="button"
+      onClick={onOpen}
+      className={cn(
+        "press flex min-h-16 w-full items-center gap-3 py-3 text-left",
+        !user.actif && "opacity-60",
+      )}
     >
       <span
         aria-hidden
@@ -84,6 +96,6 @@ function UserRow({ user }: { user: User }) {
         </span>
       </span>
       <StatusBadge>{t(`roles.${user.role}`)}</StatusBadge>
-    </div>
+    </button>
   );
 }

@@ -142,7 +142,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["DeletionController_user_v1"];
         options?: never;
         head?: never;
         patch: operations["UsersController_update_v1"];
@@ -270,10 +270,90 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["DeletionController_category_v1"];
         options?: never;
         head?: never;
         patch: operations["CategoriesController_update_v1"];
+        trace?: never;
+    };
+    "/api/v1/customers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CustomersController_get_v1"];
+        put?: never;
+        post?: never;
+        delete: operations["DeletionController_customer_v1"];
+        options?: never;
+        head?: never;
+        patch: operations["CustomersController_update_v1"];
+        trace?: never;
+    };
+    "/api/v1/suppliers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SuppliersController_get_v1"];
+        put?: never;
+        post?: never;
+        delete: operations["DeletionController_supplier_v1"];
+        options?: never;
+        head?: never;
+        patch: operations["SuppliersController_update_v1"];
+        trace?: never;
+    };
+    "/api/v1/products/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductsController_get_v1"];
+        put?: never;
+        post?: never;
+        delete: operations["DeletionController_product_v1"];
+        options?: never;
+        head?: never;
+        patch: operations["ProductsController_update_v1"];
+        trace?: never;
+    };
+    "/api/v1/expenses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExpensesController_get_v1"];
+        put?: never;
+        post?: never;
+        delete: operations["DeletionController_expense_v1"];
+        options?: never;
+        head?: never;
+        patch: operations["ExpensesController_update_v1"];
+        trace?: never;
+    };
+    "/api/v1/expense-categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["DeletionController_expenseCategory_v1"];
+        options?: never;
+        head?: never;
+        patch: operations["ExpenseCategoriesController_update_v1"];
         trace?: never;
     };
     "/api/v1/products/import/template": {
@@ -356,22 +436,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
-        trace?: never;
-    };
-    "/api/v1/products/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ProductsController_get_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["ProductsController_update_v1"];
         trace?: never;
     };
     "/api/v1/products/{id}/internal-code": {
@@ -662,22 +726,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/suppliers/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["SuppliersController_get_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["SuppliersController_update_v1"];
-        trace?: never;
-    };
     "/api/v1/purchases": {
         parameters: {
             query?: never;
@@ -886,22 +934,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/customers/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["CustomersController_get_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["CustomersController_update_v1"];
-        trace?: never;
-    };
     "/api/v1/customers/{id}/payments": {
         parameters: {
             query?: never;
@@ -934,22 +966,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/expense-categories/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["ExpenseCategoriesController_update_v1"];
-        trace?: never;
-    };
     "/api/v1/expenses": {
         parameters: {
             query?: never;
@@ -980,22 +996,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
-        trace?: never;
-    };
-    "/api/v1/expenses/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ExpensesController_get_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["ExpensesController_update_v1"];
         trace?: never;
     };
     "/api/v1/expenses/{id}/cancel": {
@@ -1275,7 +1275,7 @@ export interface components {
             deviceId: string | null;
             /** @description Mot de passe provisoire à changer. */
             mustChangePassword: boolean;
-            permissions: ("boutique.read" | "boutique.write" | "users.manage" | "devices.manage" | "units.read" | "units.write" | "categories.read" | "categories.write" | "products.read" | "products.read-cost" | "products.write" | "stock.read" | "stock.adjust" | "stock.reverse" | "inventories.manage" | "sales.create" | "sales.read-own" | "sales.read-all" | "sales.cancel" | "sales.export" | "customers.create" | "customers.read" | "customers.payments" | "suppliers.manage" | "purchases.manage" | "expenses.manage" | "reports.read" | "reports.read-own" | "sync.push" | "anomalies.manage")[];
+            permissions: ("boutique.read" | "boutique.write" | "users.manage" | "devices.manage" | "units.read" | "units.write" | "categories.read" | "categories.write" | "products.read" | "products.read-cost" | "products.write" | "stock.read" | "stock.adjust" | "stock.reverse" | "inventories.manage" | "sales.create" | "sales.read-own" | "sales.read-all" | "sales.cancel" | "sales.export" | "customers.create" | "customers.read" | "customers.payments" | "suppliers.manage" | "purchases.manage" | "expenses.manage" | "reports.read" | "reports.read-own" | "sync.push" | "anomalies.manage" | "records.delete")[];
         };
         AuthResponseDto: {
             accessToken: string;
@@ -3037,6 +3037,12 @@ export interface components {
             /** @description Stock du serveur, unité de base (peut être négatif). */
             quantite: number;
         };
+        PullDeletedDto: {
+            /** @enum {string} */
+            entity: "product" | "category" | "customer";
+            /** Format: uuid */
+            id: string;
+        };
         PullDto: {
             /**
              * @description À renvoyer tel quel au prochain pull (`since`). Il ne recule jamais.
@@ -3053,6 +3059,8 @@ export interface components {
             unites: components["schemas"]["PullUnitDto"][];
             clients: components["schemas"]["PullCustomerDto"][];
             stocks: components["schemas"]["PullStockDto"][];
+            /** @description Fiches supprimées par l’admin : à effacer de la copie de l’appareil. */
+            supprimes: components["schemas"]["PullDeletedDto"][];
         };
         PushOperationDto: {
             /**
@@ -3395,6 +3403,33 @@ export interface operations {
             };
         };
     };
+    DeletionController_user_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Utilisateur supprimé. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CANNOT_DELETE_HAS_HISTORY : la fiche a un historique (ventes, achats, stock…) ; la désactiver à la place. `details.blockers` liste ce qui l’en empêche. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     UsersController_update_v1: {
         parameters: {
             query?: never;
@@ -3684,6 +3719,33 @@ export interface operations {
             };
         };
     };
+    DeletionController_category_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Catégorie supprimée. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CANNOT_DELETE_HAS_HISTORY : la fiche a un historique (ventes, achats, stock…) ; la désactiver à la place. `details.blockers` liste ce qui l’en empêche. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     CategoriesController_update_v1: {
         parameters: {
             query?: never;
@@ -3706,6 +3768,437 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CategoryResponseDto"];
                 };
+            };
+            /** @description NAME_ALREADY_USED : ce nom existe déjà. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CustomersController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La fiche : dette, ventes récentes, remboursements (CLI-04). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetailDto"];
+                };
+            };
+            /** @description Client introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DeletionController_customer_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Client supprimé. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CANNOT_DELETE_HAS_HISTORY : la fiche a un historique (ventes, achats, stock…) ; la désactiver à la place. `details.blockers` liste ce qui l’en empêche. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CustomersController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCustomerDto"];
+            };
+        };
+        responses: {
+            /** @description Modifie la fiche ou la désactive (`actif: false`). Une fiche ne se supprime jamais. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDto"];
+                };
+            };
+            /** @description Client introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SuppliersController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDto"];
+                };
+            };
+            /** @description Fournisseur introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DeletionController_supplier_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fournisseur supprimé. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CANNOT_DELETE_HAS_HISTORY : la fiche a un historique (ventes, achats, stock…) ; la désactiver à la place. `details.blockers` liste ce qui l’en empêche. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SuppliersController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSupplierDto"];
+            };
+        };
+        responses: {
+            /** @description Modifie la fiche ou la désactive (`actif: false`). Une fiche ne se supprime jamais. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDto"];
+                };
+            };
+            /** @description Fournisseur introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductResponseDto"];
+                };
+            };
+            /** @description Produit introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DeletionController_product_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Produit supprimé. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CANNOT_DELETE_HAS_HISTORY : la fiche a un historique (ventes, achats, stock…) ; la désactiver à la place. `details.blockers` liste ce qui l’en empêche. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProductDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductResponseDto"];
+                };
+            };
+            /** @description Produit introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description BARCODE_ALREADY_USED : ce code appartient déjà à un produit actif (`details.productId`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description DECIMAL_NOT_ALLOWED : l’unité se compte en entiers (`details.unit`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpensesController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseDto"];
+                };
+            };
+            /** @description Dépense introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DeletionController_expense_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dépense supprimée. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpensesController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateExpenseDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseDto"];
+                };
+            };
+            /** @description Dépense introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description EXPENSE_CANCELLED : une dépense annulée ne se modifie plus. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DeletionController_expenseCategory_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Catégorie de dépenses supprimée. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CANNOT_DELETE_HAS_HISTORY : la fiche a un historique (ventes, achats, stock…) ; la désactiver à la place. `details.blockers` liste ce qui l’en empêche. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpenseCategoriesController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateExpenseCategoryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseCategoryDto"];
+                };
+            };
+            /** @description Catégorie introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description NAME_ALREADY_USED : ce nom existe déjà. */
             409: {
@@ -3898,80 +4391,6 @@ export interface operations {
             };
             /** @description Aucun produit actif avec ce code. */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ProductsController_get_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProductResponseDto"];
-                };
-            };
-            /** @description Produit introuvable. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ProductsController_update_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateProductDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProductResponseDto"];
-                };
-            };
-            /** @description Produit introuvable. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description BARCODE_ALREADY_USED : ce code appartient déjà à un produit actif (`details.productId`). */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description DECIMAL_NOT_ALLOWED : l’unité se compte en entiers (`details.unit`). */
-            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4720,67 +5139,6 @@ export interface operations {
             };
         };
     };
-    SuppliersController_get_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplierDto"];
-                };
-            };
-            /** @description Fournisseur introuvable. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    SuppliersController_update_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateSupplierDto"];
-            };
-        };
-        responses: {
-            /** @description Modifie la fiche ou la désactive (`actif: false`). Une fiche ne se supprime jamais. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplierDto"];
-                };
-            };
-            /** @description Fournisseur introuvable. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     PurchasesController_list_v1: {
         parameters: {
             query?: {
@@ -5389,68 +5747,6 @@ export interface operations {
             };
         };
     };
-    CustomersController_get_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description La fiche : dette, ventes récentes, remboursements (CLI-04). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CustomerDetailDto"];
-                };
-            };
-            /** @description Client introuvable. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CustomersController_update_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateCustomerDto"];
-            };
-        };
-        responses: {
-            /** @description Modifie la fiche ou la désactive (`actif: false`). Une fiche ne se supprime jamais. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CustomerDto"];
-                };
-            };
-            /** @description Client introuvable. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     CustomersController_pay_v1: {
         parameters: {
             query?: never;
@@ -5531,45 +5827,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ExpenseCategoryDto"];
                 };
-            };
-            /** @description NAME_ALREADY_USED : ce nom existe déjà. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ExpenseCategoriesController_update_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateExpenseCategoryDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ExpenseCategoryDto"];
-                };
-            };
-            /** @description Catégorie introuvable. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description NAME_ALREADY_USED : ce nom existe déjà. */
             409: {
@@ -5676,73 +5933,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ExpensesSummaryDto"];
                 };
-            };
-        };
-    };
-    ExpensesController_get_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ExpenseDto"];
-                };
-            };
-            /** @description Dépense introuvable. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ExpensesController_update_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateExpenseDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ExpenseDto"];
-                };
-            };
-            /** @description Dépense introuvable. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description EXPENSE_CANCELLED : une dépense annulée ne se modifie plus. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

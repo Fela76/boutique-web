@@ -72,5 +72,11 @@ export const pullSchema = z.object({
     }),
   ),
   stocks: z.array(z.object({ productId: z.string(), quantite: z.number() })),
+  /** Fiches supprimées par l'administrateur : à retirer de la copie de l'appareil. */
+  supprimes: z
+    .array(
+      z.object({ entity: z.enum(["product", "category", "customer"]), id: z.string() }),
+    )
+    .default([]),
 });
 export type Pull = z.infer<typeof pullSchema>;

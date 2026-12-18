@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { FormError } from "@/components/shared/FormError";
+import { DeleteRecord } from "@/components/shared/DeleteRecord";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -111,6 +112,12 @@ export function CategoryForm({ category, onDone }: CategoryFormProps) {
           >
             {category.actif ? t("desactiver") : t("reactiver")}
           </Button>
+          <DeleteRecord
+            kind="category"
+            id={category.id}
+            name={category.nom}
+            backHref="/produits/categories"
+          />
         </div>
       ) : null}
     </div>

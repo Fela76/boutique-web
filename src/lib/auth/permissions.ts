@@ -36,6 +36,7 @@ export const PERMISSION_KEYS = [
   "reports.read-own",
   "sync.push",
   "anomalies.manage",
+  "records.delete",
 ] as const;
 
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];
