@@ -76,6 +76,34 @@ describe("SaleDetailScreen", () => {
     expect(screen.getByText(/Savon Lux \(pièce\)/)).toBeInTheDocument();
   });
 
+  it("trace le remboursement sur la vente : remboursé, reste à payer", async () => {
+    setup({
+      ...sale,
+      rembourse: 1_000,
+      resteActuel: 1_500,
+      remboursements: [
+        { le: "2026-12-05T10:00:00.000Z", montant: 1_000, moyen: "ORANGE_MONEY" },
+      ],
+    });
+
+    expect((await screen.findAllByText(/Remboursé le/)).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Reste à payer").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/1\s500\s*GNF/).length).toBeGreaterThan(0);
+  });
+
+  it("une vente entièrement remboursée est dite soldée", async () => {
+    setup({
+      ...sale,
+      rembourse: 2_500,
+      resteActuel: 0,
+      remboursements: [
+        { le: "2026-12-05T10:00:00.000Z", montant: 2_500, moyen: "ESPECES" },
+      ],
+    });
+
+    expect((await screen.findAllByText("Soldée")).length).toBeGreaterThan(0);
+  });
+
   it("l'admin annule avec un motif ; la vente se relit annulée", async () => {
     let cancelled = false;
     const cancelledSale: Sale = {

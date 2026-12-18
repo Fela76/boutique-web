@@ -15,6 +15,8 @@ export const saleListItemSchema = z.object({
   total: z.number(),
   montantRegle: z.number(),
   resteDu: z.number(),
+  rembourse: z.number().optional(),
+  resteActuel: z.number().optional(),
 });
 export type SaleListItem = z.infer<typeof saleListItemSchema>;
 
@@ -54,6 +56,11 @@ export const saleSchema = z.object({
   montantRegle: z.number(),
   monnaieRendue: z.number(),
   resteDu: z.number(),
+  rembourse: z.number().optional(),
+  resteActuel: z.number().optional(),
+  remboursements: z
+    .array(z.object({ le: z.string(), montant: z.number(), moyen: methodSchema }))
+    .optional(),
   annulation: z.object({ le: z.string(), motif: z.string(), par: z.string() }).nullable(),
 });
 export type Sale = z.infer<typeof saleSchema>;

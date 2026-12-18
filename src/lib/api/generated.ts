@@ -2376,6 +2376,10 @@ export interface components {
             total: number;
             montantRegle: number;
             resteDu: number;
+            /** @description Déjà remboursé sur cette vente. */
+            rembourse: number;
+            /** @description Reste à payer aujourd’hui (0 si annulée). */
+            resteActuel: number;
         };
         SalesSummaryDto: {
             /** @description Nombre de ventes validées (hors annulées). */
@@ -2486,6 +2490,14 @@ export interface components {
             montant: number;
             reference: string | null;
         };
+        SaleRepaymentDto: {
+            /** @example 2026-12-18T10:30:00.000Z */
+            le: string;
+            /** @description Part de ce remboursement qui solde cette vente. */
+            montant: number;
+            /** @enum {string} */
+            moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO";
+        };
         SaleCancellationDto: {
             /** @example 2026-12-02T10:00:00.000Z */
             le: string;
@@ -2519,6 +2531,11 @@ export interface components {
             monnaieRendue: number;
             /** @description Ajouté à la dette du client quand il est positif (RG-08). */
             resteDu: number;
+            /** @description Déjà remboursé sur cette vente : les remboursements du client soldent ses ventes à crédit de la plus ancienne à la plus récente. */
+            rembourse: number;
+            /** @description Ce qui reste à payer aujourd’hui sur cette vente (resteDu moins rembourse ; 0 si la vente est annulée). */
+            resteActuel: number;
+            remboursements: components["schemas"]["SaleRepaymentDto"][];
             /** @description Quand, pourquoi et par qui, si la vente est annulée. */
             annulation: components["schemas"]["SaleCancellationDto"] | null;
         };

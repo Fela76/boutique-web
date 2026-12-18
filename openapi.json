@@ -8517,6 +8517,14 @@
           },
           "resteDu": {
             "type": "number"
+          },
+          "rembourse": {
+            "type": "number",
+            "description": "Déjà remboursé sur cette vente."
+          },
+          "resteActuel": {
+            "type": "number",
+            "description": "Reste à payer aujourd’hui (0 si annulée)."
           }
         },
         "required": [
@@ -8529,7 +8537,9 @@
           "articles",
           "total",
           "montantRegle",
-          "resteDu"
+          "resteDu",
+          "rembourse",
+          "resteActuel"
         ]
       },
       "SalesSummaryDto": {
@@ -8765,6 +8775,32 @@
           "reference"
         ]
       },
+      "SaleRepaymentDto": {
+        "type": "object",
+        "properties": {
+          "le": {
+            "type": "string",
+            "example": "2026-12-18T10:30:00.000Z"
+          },
+          "montant": {
+            "type": "number",
+            "description": "Part de ce remboursement qui solde cette vente."
+          },
+          "moyen": {
+            "type": "string",
+            "enum": [
+              "ESPECES",
+              "ORANGE_MONEY",
+              "MTN_MOMO"
+            ]
+          }
+        },
+        "required": [
+          "le",
+          "montant",
+          "moyen"
+        ]
+      },
       "SaleCancellationDto": {
         "type": "object",
         "properties": {
@@ -8855,6 +8891,20 @@
             "type": "number",
             "description": "Ajouté à la dette du client quand il est positif (RG-08)."
           },
+          "rembourse": {
+            "type": "number",
+            "description": "Déjà remboursé sur cette vente : les remboursements du client soldent ses ventes à crédit de la plus ancienne à la plus récente."
+          },
+          "resteActuel": {
+            "type": "number",
+            "description": "Ce qui reste à payer aujourd’hui sur cette vente (resteDu moins rembourse ; 0 si la vente est annulée)."
+          },
+          "remboursements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleRepaymentDto"
+            }
+          },
           "annulation": {
             "nullable": true,
             "description": "Quand, pourquoi et par qui, si la vente est annulée.",
@@ -8881,6 +8931,9 @@
           "montantRegle",
           "monnaieRendue",
           "resteDu",
+          "rembourse",
+          "resteActuel",
+          "remboursements",
           "annulation"
         ]
       },

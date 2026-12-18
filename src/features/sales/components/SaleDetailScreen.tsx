@@ -64,6 +64,9 @@ function toReceiptSale(sale: Sale): LocalSale {
     montantRegle: sale.montantRegle,
     monnaieRendue: sale.monnaieRendue,
     resteDu: sale.resteDu,
+    ...(sale.rembourse !== undefined ? { rembourse: sale.rembourse } : {}),
+    ...(sale.resteActuel !== undefined ? { resteActuel: sale.resteActuel } : {}),
+    ...(sale.remboursements !== undefined ? { remboursements: sale.remboursements } : {}),
   };
 }
 

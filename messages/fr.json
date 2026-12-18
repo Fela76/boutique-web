@@ -1152,6 +1152,7 @@
     "synchronisee": "Synchronisée",
     "articles": "{count, plural, =0 {0 article} one {# article} other {# articles}}",
     "credit": "Reste {montant}",
+    "soldee": "Soldée",
     "filtre": {
       "statut": "Statut",
       "validees": "Validées",
@@ -1516,6 +1517,10 @@
       "rendu": "Rendu",
       "vendeurMerci": "Vendeur : {nom} · Merci de votre visite",
       "resteDu": "Reste dû",
+      "rembourse": "Remboursé",
+      "remboursementLe": "Remboursé le {date}",
+      "resteAPayer": "Reste à payer",
+      "soldee": "Soldée",
       "qr": "QR code de la vente",
       "merci": "Merci de votre visite !",
       "qrLegende": "Scannez ce code pour retrouver la vente {ref}",
