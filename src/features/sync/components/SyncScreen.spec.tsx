@@ -90,6 +90,7 @@ describe("SyncScreen", () => {
         unites: [],
         clients: [],
         stocks: [],
+        supprimes: [],
       },
     });
     renderWithProviders(<SyncScreen />);

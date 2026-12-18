@@ -110,6 +110,7 @@ class FlakyServer {
       unites: [],
       clients: [],
       stocks: [...this.stock].map(([productId, quantite]) => ({ productId, quantite })),
+      supprimes: [],
     });
   };
 }

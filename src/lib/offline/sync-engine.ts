@@ -196,6 +196,18 @@ async function pendingSaleQuantities(db: BoutiqueDb): Promise<Map<string, number
 
 const round3 = (value: number): number => Math.round(value * 1000) / 1000;
 
+/** Retire de la copie locale les fiches que l'administrateur a supprimées. */
+async function removeDeleted(db: BoutiqueDb, deleted: Pull["supprimes"]): Promise<void> {
+  const ids = (entity: Pull["supprimes"][number]["entity"]): string[] =>
+    deleted.filter((d) => d.entity === entity).map((d) => d.id);
+  const products = ids("product");
+  await db.products.bulkDelete(products);
+  await db.stock.bulkDelete(products);
+  await db.packagings.where("productId").anyOf(products).delete();
+  await db.categories.bulkDelete(ids("category"));
+  await db.customers.bulkDelete(ids("customer"));
+}
+
 /** Écrit une page reçue du serveur, en une seule transaction. */
 async function applyPull(db: BoutiqueDb, page: Pull, now: Date): Promise<void> {
   const pending = await pendingSaleQuantities(db);
@@ -247,6 +259,7 @@ async function applyPull(db: BoutiqueDb, page: Pull, now: Date): Promise<void> {
           quantite: round3(s.quantite - (pending.get(s.productId) ?? 0)),
         })),
       );
+      await removeDeleted(db, page.supprimes);
       // Ce qui a été créé ou modifié ici et attend encore reste visible par-dessus.
       const waiting = await db.outbox
         .where("status")
@@ -286,6 +299,7 @@ export async function pullChanges(
       result.clients.length +
       result.stocks.length +
       result.categories.length +
+      result.supprimes.length +
       result.unites.length;
     cursor = result.cursor;
     if (!result.hasMore) break;

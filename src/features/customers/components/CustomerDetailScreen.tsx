@@ -11,6 +11,7 @@ import { PaymentSheet } from "@/components/shared/PaymentSheet";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { PendingMark } from "@/components/shared/PendingMark";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { DeleteRecord } from "@/components/shared/DeleteRecord";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { isApiError } from "@/lib/api/errors";
@@ -208,6 +209,12 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
         ) : null}
 
         <History customer={customer} />
+        <DeleteRecord
+          kind="customer"
+          id={customer.id}
+          name={customer.nom}
+          backHref="/clients"
+        />
         <p className="text-center text-xs text-muted-foreground">{t("jamaisSupprime")}</p>
       </div>
       <PaymentSheet

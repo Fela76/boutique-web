@@ -26,6 +26,7 @@ const emptyPull = (over: Partial<Pull> = {}): Pull => ({
   unites: [],
   clients: [],
   stocks: [],
+  supprimes: [],
   ...over,
 });
 
@@ -303,6 +304,44 @@ describe("moteur de synchronisation", () => {
       await pullChanges(db, api);
 
       expect((await db.products.get("p1"))?.actif).toBe(false);
+    });
+
+    it("une fiche supprimée par l'administrateur disparaît de l'appareil", async () => {
+      await db.products.put(product("p1") as never);
+      await db.stock.put({ productId: "p1", quantite: 3 });
+      await db.packagings.put({
+        id: "k1",
+        productId: "p1",
+        nom: "Carton",
+        quantiteBase: 12,
+        prixVente: null,
+        prixMin: null,
+        codeBarres: null,
+        actif: true,
+      });
+      await db.categories.put({ id: "c1", nom: "Vieille", actif: true });
+      await db.customers.put({ id: "k2", nom: "Parti", telephone: null });
+      const api = server({
+        pull: () =>
+          Promise.resolve(
+            emptyPull({
+              cursor: "2",
+              supprimes: [
+                { entity: "product", id: "p1" },
+                { entity: "category", id: "c1" },
+                { entity: "customer", id: "k2" },
+              ],
+            }),
+          ),
+      });
+
+      await pullChanges(db, api);
+
+      expect(await db.products.get("p1")).toBeUndefined();
+      expect(await db.stock.get("p1")).toBeUndefined();
+      expect(await db.packagings.where("productId").equals("p1").count()).toBe(0);
+      expect(await db.categories.get("c1")).toBeUndefined();
+      expect(await db.customers.get("k2")).toBeUndefined();
     });
 
     it("jamais de coût copié pour un vendeur (SYN-04)", async () => {

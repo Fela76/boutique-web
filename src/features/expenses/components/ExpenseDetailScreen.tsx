@@ -8,6 +8,7 @@ import { FormError } from "@/components/shared/FormError";
 import { FullScreenSheet } from "@/components/shared/FullScreenSheet";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { DeleteRecord } from "@/components/shared/DeleteRecord";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -113,6 +114,12 @@ function Fiche({ expense }: { expense: Expense }) {
             {t("annuler")}
           </Button>
         )}
+        <DeleteRecord
+          kind="expense"
+          id={expense.id}
+          name={expense.categorie}
+          backHref="/depenses"
+        />
         <p className="text-center text-xs text-muted-foreground">{t("jamaisSupprime")}</p>
       </div>
       <CancelSheet

@@ -133,7 +133,7 @@ describe("SupplierDetailScreen", () => {
       expect(calls.find((c) => c.method === "PATCH")?.body).toEqual({ actif: false }),
     );
     expect(calls.some((c) => c.method === "DELETE")).toBe(false);
-    expect(screen.getByText(/ne se supprime jamais/)).toBeInTheDocument();
+    expect(screen.getByText(/ne se supprime pas : désactivez-la/)).toBeInTheDocument();
   });
 
   it("une fiche désactivée se réactive", async () => {
