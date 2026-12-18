@@ -80,6 +80,25 @@ const callsTo = (calls: { url: string }[], path: string) =>
     .filter((c) => c.url.startsWith(`/api/reports/${path}`))
     .map((c) => new URL(c.url, "http://x"));
 
+/** Les téléchargements de la fenêtre de test : les noms de fichiers enregistrés. */
+let saved: string[] = [];
+function stubFiles(): void {
+  saved = [];
+  vi.stubGlobal(
+    "URL",
+    Object.assign(URL, {
+      createObjectURL: () => "blob:test",
+      revokeObjectURL: () => undefined,
+    }),
+  );
+  vi.stubGlobal("open", () => ({ location: { href: "" }, close: () => undefined }));
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    saved.push(this.download);
+  });
+}
+
 describe("ReportsScreen", () => {
   afterEach(() => vi.unstubAllGlobals());
 
@@ -167,29 +186,58 @@ describe("ReportsScreen", () => {
     ).toHaveAttribute("href", "/ventes/historique");
   });
 
-  it("le bouton PDF exporte les ventes de la période choisie", async () => {
-    setup("?periode=jour");
+  it("le bouton PDF exporte les ventes de la période choisie, enregistre et le dit", async () => {
+    const { calls } = setup("?periode=jour");
+    stubFiles();
 
-    const pdf = await screen.findAllByRole("link", { name: "Exporter en PDF" });
-    const url = new URL(pdf[0]?.getAttribute("href") ?? "", "http://x");
+    const pdf = await screen.findAllByRole("button", { name: "Exporter en PDF" });
+    await userEvent.click(pdf[0] as HTMLElement);
+
+    expect(
+      await screen.findByText("Téléchargé : rapport-ventes.pdf"),
+    ).toBeInTheDocument();
+    const url = new URL(
+      calls.filter((c) => c.url.includes("format=pdf")).at(-1)?.url ?? "",
+      "http://x",
+    );
     expect(url.pathname).toBe("/api/reports/sales");
-    expect(url.searchParams.get("format")).toBe("pdf");
     expect(url.searchParams.get("from")).toBe(url.searchParams.get("to"));
+    expect(saved).toEqual(["rapport-ventes.pdf"]);
+  });
+
+  it("un export refusé par le serveur est dit, rien n'est enregistré", async () => {
+    setup("", { "GET /api/reports/debts": () => new Response("x", { status: 500 }) });
+    stubFiles();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Exporter en PDF · Dettes" }),
+    );
+
+    expect(
+      await screen.findByText(/Impossible de préparer le rapport/),
+    ).toBeInTheDocument();
+    expect(saved).toEqual([]);
   });
 
   it("chaque rapport s'exporte en PDF ou Excel ; les dettes sans période", async () => {
-    setup();
+    const { calls } = setup();
+    stubFiles();
 
-    const debts = await screen.findByRole("link", {
-      name: "Exporter en PDF · Dettes",
-    });
-    const url = new URL(debts.getAttribute("href") ?? "", "http://x");
-    expect(url.pathname).toBe("/api/reports/debts");
-    expect([...url.searchParams.keys()]).toEqual(["format"]);
-    const excel = screen.getByRole("link", { name: "Exporter en Excel · Stock" });
-    expect(
-      new URL(excel.getAttribute("href") ?? "", "http://x").searchParams.get("format"),
-    ).toBe("xlsx");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Exporter en PDF · Dettes" }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Exporter en Excel · Stock" }),
+    );
+
+    await waitFor(() => expect(saved).toHaveLength(2));
+    const debtsUrl = new URL(
+      calls.filter((c) => c.url.includes("format=pdf")).at(-1)?.url ?? "",
+      "http://x",
+    );
+    expect(debtsUrl.pathname).toBe("/api/reports/debts");
+    expect([...debtsUrl.searchParams.keys()]).toEqual(["format"]);
+    expect(saved).toEqual(["rapport-dettes.pdf", "rapport-stock.xlsx"]);
   });
 
   it("une erreur de chargement est dite", async () => {

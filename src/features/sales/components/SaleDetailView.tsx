@@ -3,6 +3,8 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { Check, Clock, FileText, MessageCircle, Printer, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { flushSync } from "react-dom";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatDateTime, formatGNF, formatQuantity } from "@/lib/format";
 import { getDb, type LocalSale } from "@/lib/offline/db";
@@ -15,7 +17,7 @@ import {
   type PaymentLabels,
 } from "../lib/receipt";
 import { repaymentView } from "../lib/repayments";
-import { Receipt, useQrImage } from "./Receipt";
+import { Receipt, useQrImage, type ReceiptFormat } from "./Receipt";
 
 export type SaleStatus = "synchronisee" | "enAttente" | "annulee";
 
@@ -39,6 +41,12 @@ export function SaleDetailView({
   const tr = useTranslations("vente.recu");
   const tt = useTranslations("paiement");
   const shop = useBoutiqueInfo();
+  const [printFormat, setPrintFormat] = useState<ReceiptFormat>("ticket");
+  /** Ticket (80 mm) pour une imprimante à tickets ; A4 centrée pour le PDF et les imprimantes de bureau. */
+  function printAs(format: ReceiptFormat): void {
+    flushSync(() => setPrintFormat(format));
+    window.print();
+  }
   const qr = useQrImage(receiptQrValue({ id: sale.id, numero }));
   const phone = useLiveQuery(
     async () =>
@@ -171,10 +179,10 @@ export function SaleDetailView({
         <ActionPill
           icon={Printer}
           label={t("reimprimer")}
-          onClick={() => window.print()}
+          onClick={() => printAs("ticket")}
         />
-        {/* Le PDF se fait par la fenêtre d'impression (« Enregistrer en PDF ») : même rendu. */}
-        <ActionPill icon={FileText} label={tr("pdf")} onClick={() => window.print()} />
+        {/* Le PDF : page A4 par la fenêtre d'impression (« Enregistrer en PDF »). */}
+        <ActionPill icon={FileText} label={tr("pdf")} onClick={() => printAs("a4")} />
         <ActionPill
           icon={MessageCircle}
           label={tr("whatsapp")}
@@ -202,7 +210,7 @@ export function SaleDetailView({
           sale={sale}
           shop={shop}
           seller={seller}
-          format="ticket"
+          format={printFormat}
           numero={numero}
         />
       </div>

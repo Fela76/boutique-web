@@ -13,7 +13,8 @@ import { createUserFormSchema, type CreateUserForm as Form } from "../api/schema
 
 const TEXT_FIELDS = [
   { name: "nom", type: "text" },
-  { name: "identifiant", type: "tel" },
+  // Un identifiant est un nom ou un numéro : clavier des lettres, sans majuscule ni correction.
+  { name: "identifiant", type: "text" },
   { name: "motDePasseProvisoire", type: "password" },
 ] as const;
 
@@ -65,6 +66,15 @@ export function CreateUserForm({ onCreated }: { onCreated?: () => void } = {}) {
           <Input
             id={name}
             type={type}
+            {...(name === "identifiant"
+              ? {
+                  inputMode: "text" as const,
+                  autoCapitalize: "none",
+                  autoCorrect: "off",
+                  spellCheck: false,
+                  autoComplete: "off",
+                }
+              : {})}
             aria-invalid={form.formState.errors[name] !== undefined}
             {...form.register(name)}
           />
