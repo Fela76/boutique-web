@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { formatGNF } from "@/lib/format";
 import { getDb } from "@/lib/offline/db";
-import { useShopSettings } from "@/lib/offline/use-shop-settings";
 import {
   cartBlock,
   cartSubtotal,
@@ -52,7 +51,6 @@ export function CheckoutScreen() {
   const tm = useTranslations("paiement");
   const router = useRouter();
   const user = useCurrentUser().data;
-  const shop = useShopSettings();
   const cart = useCart();
   const [state, setState] = useState<CheckoutState>(INITIAL);
   const [customerId, setCustomerId] = useState<string | null>(null);
@@ -79,7 +77,7 @@ export function CheckoutScreen() {
 
   if (user === undefined || empty) return null;
 
-  const discountPct = user.role === "ADMIN" ? 100 : (shop?.plafondRemisePct ?? 0);
+  const discountPct = user.role === "ADMIN" ? 100 : 0;
   const isAdmin = user.role === "ADMIN";
   const roomAboveMinimums = maxDiscountAboveMinimums(cart.lines);
   const view = viewCheckout(

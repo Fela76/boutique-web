@@ -16,7 +16,6 @@ import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useBoutique } from "../api/queries";
 import { DevicesList } from "./DevicesList";
-import { DiscountCeiling } from "./DiscountCeiling";
 import { ProfileHeader } from "./ProfileHeader";
 import { ShopCard } from "./ShopCard";
 import { ThemeSwitchRow } from "./ThemeSwitchRow";
@@ -29,7 +28,7 @@ interface SettingLink {
 }
 
 /**
- * Réglages du design : profil connecté, fiche boutique, plafond de remise, raccourcis (utilisateurs, catégories),
+ * Réglages du design : profil connecté, fiche boutique, raccourcis (utilisateurs, catégories),
  * mode sombre, appareils, déconnexion. Les blocs réservés à l'admin n'apparaissent que s'il en a le droit.
  */
 export function SettingsScreen() {
@@ -64,12 +63,6 @@ export function SettingsScreen() {
       <div className="flex flex-col gap-3.5">
         {user !== undefined ? <ProfileHeader user={user} /> : null}
         {boutique.data !== undefined ? <ShopCard boutique={boutique.data} /> : null}
-        {boutique.data !== undefined ? (
-          <DiscountCeiling
-            value={boutique.data.plafondRemisePct}
-            canEdit={can(user, "boutique.write")}
-          />
-        ) : null}
         <ul className="divide-y divide-border rounded-card border border-border bg-card px-3.5 shadow-card">
           {links.map(({ href, icon: Icon, label, hint }) => (
             <li key={href}>

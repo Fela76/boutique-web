@@ -159,6 +159,9 @@ function NewCustomerSheet({
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
+    // Cette fenêtre est dans le formulaire de l'encaissement : sans ceci, « Créer le client »
+    // validerait aussi la vente (qui s'annulait, panier vidé).
+    event.stopPropagation();
     if (nom.trim().length < 2) {
       setError(t("clientNomErreur"));
       return;

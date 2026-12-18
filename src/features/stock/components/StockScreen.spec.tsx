@@ -121,13 +121,13 @@ describe("StockScreen", () => {
     expect(within(faible).queryByText(/carton/)).not.toBeInTheDocument();
   });
 
-  it("interroge l'API : le stock le plus bas d'abord, 20 par page", async () => {
+  it("interroge l'API : le dernier produit ajouté d'abord, 20 par page", async () => {
     const { calls } = setup();
     await screen.findByText("Savon Lux");
 
     expect(Object.fromEntries(stockCalls(calls)[0]?.searchParams ?? [])).toEqual({
-      sortBy: "stock",
-      sortOrder: "asc",
+      sortBy: "createdAt",
+      sortOrder: "desc",
       page: "1",
       limit: "20",
     });

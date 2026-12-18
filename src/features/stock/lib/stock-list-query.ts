@@ -3,14 +3,15 @@
  * fait pour interroger l'API.
  */
 export const SORTS = {
+  recent: { sortBy: "createdAt", sortOrder: "desc" },
   "stock-asc": { sortBy: "stock", sortOrder: "asc" },
   "stock-desc": { sortBy: "stock", sortOrder: "desc" },
   "nom-asc": { sortBy: "nom", sortOrder: "asc" },
 } as const;
 
 export type SortKey = keyof typeof SORTS;
-/** Le stock le plus bas d'abord : c'est ce qui presse (design). */
-export const DEFAULT_SORT: SortKey = "stock-asc";
+/** Le dernier produit ajouté en haut : on retrouve tout de suite ce qu'on vient de saisir. */
+export const DEFAULT_SORT: SortKey = "recent";
 
 export function isSortKey(value: string): value is SortKey {
   return value in SORTS;
