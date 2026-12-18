@@ -75,10 +75,10 @@ describe("BottomBar (téléphone)", () => {
     expect(onScan).toHaveBeenCalledOnce();
   });
 
-  it("vendeur : Vendre, Mes ventes, scan, Produits", () => {
+  it("vendeur : Vendre, Mes ventes, scan, Produits, Réglages (pas de trou à droite)", () => {
     renderWithProviders(<BottomBar user={vendeur} onScan={onScan} />);
     const nav = screen.getByRole("navigation", { name: "Menu principal" });
-    expect(linkNames(nav)).toEqual(["Vendre", "Mes ventes", "Produits"]);
+    expect(linkNames(nav)).toEqual(["Vendre", "Mes ventes", "Produits", "Réglages"]);
     expect(
       within(nav).getByRole("button", { name: "Scanner un produit" }),
     ).toBeInTheDocument();

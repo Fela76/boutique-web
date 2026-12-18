@@ -2,34 +2,44 @@
 
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { ToastProvider } from "@/components/shared/Toast";
 import { isApiError } from "@/lib/api/errors";
 import { onFreshRead } from "@/lib/api/fresh-reads";
 import { noteVisit } from "@/lib/navigation/history";
+import {
+  CHANGE_PASSWORD_PATH,
+  LOGIN_PATH,
+  redirectTo,
+  registerNavigator,
+} from "@/lib/navigation/redirects";
 
 /**
  * Une session morte (401 après tentative de renouvellement par le proxy)
  * renvoie vers la connexion ; un mot de passe provisoire vers son écran.
  */
-function handleGlobalError(error: unknown): void {
+export function handleGlobalError(error: unknown): void {
   if (!isApiError(error)) {
     return;
   }
-  // Rechargement complet voulu : il vide le cache de la session morte.
   if (error.status === 401) {
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- rechargement complet voulu
-    window.location.assign("/connexion?expire=1");
+    // Rechargement complet voulu : il vide le cache de la session morte.
+    redirectTo(`${LOGIN_PATH}?expire=1`, { reload: true });
   } else if (error.code === "MUST_CHANGE_PASSWORD") {
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- hors composant : pas de routeur
-    window.location.assign("/changer-mot-de-passe");
+    // Sans rechargement, et jamais vers l'écran où l'on est déjà (sinon : boucle).
+    redirectTo(CHANGE_PASSWORD_PATH);
   }
 }
 
 export function Providers({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   useEffect(() => noteVisit(pathname), [pathname]);
+  useEffect(() => {
+    registerNavigator((path) => router.replace(path));
+    return () => registerNavigator(null);
+  }, [router]);
   const [client] = useState(
     () =>
       new QueryClient({

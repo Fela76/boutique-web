@@ -12,6 +12,7 @@ import { useReadWarmup } from "@/lib/offline/read-warmup";
 import { useRefreshWhenSent } from "@/lib/offline/use-refresh-when-sent";
 import { useOfflineWarmup } from "@/lib/offline/use-offline-warmup";
 import { useSyncRuntime } from "@/lib/offline/use-sync-runtime";
+import { CHANGE_PASSWORD_PATH } from "@/lib/navigation/redirects";
 import { cn } from "@/lib/utils";
 import { BottomBar } from "./BottomBar";
 import { ConnectionToast } from "./ConnectionToast";
@@ -19,7 +20,6 @@ import { Sidebar } from "./Sidebar";
 import { SideRail } from "./SideRail";
 import { TopBar } from "./TopBar";
 
-const CHANGE_PASSWORD_PATH = "/changer-mot-de-passe";
 /** L'Accueil gère lui-même ses marges et son en-tête : plein cadre. */
 const FULL_BLEED_PATHS = ["/accueil"];
 /** Vendre gère lui-même sa colonne de droite : le contenu prend toute la largeur. */
@@ -47,10 +47,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // Mot de passe provisoire : tout le reste est bloqué par l'API.
   useEffect(() => {
-    if (user?.mustChangePassword === true && pathname !== CHANGE_PASSWORD_PATH) {
-      router.replace(CHANGE_PASSWORD_PATH);
-    }
-  }, [user, pathname, router]);
+    if (user?.mustChangePassword === true) router.replace(CHANGE_PASSWORD_PATH);
+  }, [user, router]);
+
+  // Mot de passe provisoire : aucun élément du cadre ne s'affiche, donc aucune requête ne part
+  // (menu, alertes, cloche…) ; l'écran de changement de mot de passe est hors de ce cadre.
+  const mustChange = user?.mustChangePassword === true;
 
   const [scanOpen, setScanOpen] = useState(false);
   const wideScreen = useMediaQuery("(min-width: 768px)");
@@ -62,6 +64,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const fullBleed = FULL_BLEED_PATHS.includes(pathname);
   const wide = WIDE_PATHS.includes(pathname);
   const focus = FOCUS_PATHS.includes(pathname) || isFormPath(pathname);
+
+  if (mustChange) {
+    return <div role="status" aria-busy className="min-h-dvh bg-background" />;
+  }
 
   return (
     <div
