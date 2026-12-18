@@ -116,6 +116,26 @@ export function useCreatePurchase(): UseMutationResult<
   });
 }
 
+/** `PUT /purchases/:id` : corriger un achat pas encore reçu (en ligne seulement). */
+export function useUpdatePurchase(
+  id: string,
+): UseMutationResult<
+  PurchaseDetail,
+  Error,
+  Omit<PurchasePayload, "paiement" | "reception">
+> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload) => api.put(`/purchases/${id}`, payload, purchaseDetailSchema),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: keys.purchases.all }),
+        queryClient.invalidateQueries({ queryKey: keys.suppliers.all }),
+      ]);
+    },
+  });
+}
+
 /** Les produits actifs qui correspondent à la recherche (20 au plus), pour les ajouter à l'achat. */
 export function useProductsToBuy(search: string): UseQueryResult<PurchasableProduct[]> {
   const text = search.trim();

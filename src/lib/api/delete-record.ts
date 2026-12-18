@@ -10,6 +10,7 @@ export type DeletableKind =
   | "product"
   | "expense"
   | "expenseCategory"
+  | "purchase"
   | "user";
 
 const PATHS: Record<DeletableKind, string> = {
@@ -19,6 +20,7 @@ const PATHS: Record<DeletableKind, string> = {
   product: "products",
   expense: "expenses",
   expenseCategory: "expense-categories",
+  purchase: "purchases",
   user: "users",
 };
 

@@ -25,6 +25,9 @@ export const receptionHref = (id: string): string =>
 export const purchaseHref = (id: string): string =>
   `/achats/fiche?id=${encodeURIComponent(id)}`;
 
+export const purchaseEditHref = (id: string): string =>
+  `/achats/fiche/modifier?id=${encodeURIComponent(id)}`;
+
 export const supplierHref = (id: string): string =>
   `/fournisseurs/fiche?id=${encodeURIComponent(id)}`;
 
