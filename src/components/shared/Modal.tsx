@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 
 interface ModalProps {
@@ -36,9 +37,11 @@ export function Modal({ open, title, onClose, children, actions }: ModalProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  return (
+  // Montée sur <body> : une fenêtre ouverte depuis un formulaire (encaissement…) ne doit pas
+  // être un formulaire imbriqué, sinon son bouton « Créer » valide le formulaire du dessous.
+  return createPortal(
     <div
       className="animate-modal fixed inset-0 z-50 flex items-end justify-center bg-overlay backdrop-blur-[4px] md:items-center md:p-6"
       onClick={onClose}
@@ -83,6 +86,7 @@ export function Modal({ open, title, onClose, children, actions }: ModalProps) {
           </footer>
         ) : null}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

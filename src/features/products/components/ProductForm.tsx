@@ -319,6 +319,13 @@ export function ProductForm({
         </FormField>
       </FormSection>
 
+      <PackagingEditor
+        drafts={drafts}
+        onChange={setDrafts}
+        errors={packagingErrors}
+        unitName={unitName}
+      />
+
       <BarcodeSection
         input={form.register("codeBarres")}
         error={fieldMessage("codeBarres")}
@@ -344,7 +351,6 @@ export function ProductForm({
         hint={t("optionsAide")}
         defaultOpen={isEdit || notice !== null}
         forceOpen={
-          Object.keys(packagingErrors).length > 0 ||
           form.formState.errors.prixAchat !== undefined ||
           form.formState.errors.datePeremption !== undefined
         }
@@ -361,13 +367,6 @@ export function ProductForm({
             />
           </FormSection>
         ) : null}
-
-        <PackagingEditor
-          drafts={drafts}
-          onChange={setDrafts}
-          errors={packagingErrors}
-          unitName={unitName}
-        />
 
         {isEdit ? (
           <FormSection>

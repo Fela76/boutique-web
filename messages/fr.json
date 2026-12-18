@@ -95,12 +95,6 @@
     "utilisateursAide": "Ajouter, rôles, mots de passe",
     "categoriesProduits": "Catégories de produits",
     "categoriesDepenses": "Catégories de dépenses",
-    "plafond": {
-      "titre": "Plafond de remise vendeur",
-      "aide": "Le propriétaire peut le dépasser",
-      "moins": "Diminuer le plafond de 5 %",
-      "plus": "Augmenter le plafond de 5 %"
-    },
     "appareils": {
       "titre": "Appareils",
       "cetAppareil": "Cet appareil",
@@ -565,7 +559,7 @@
       "minimumDuGros": "Minimum : {prix}"
     },
     "formulaire": {
-      "optionsAide": "Prix d'achat, vente en carton ou en sac",
+      "optionsAide": "Prix d'achat",
       "titreNouveau": "Nouveau produit",
       "titreModifier": "Modifier le produit",
       "nom": "Nom du produit *",

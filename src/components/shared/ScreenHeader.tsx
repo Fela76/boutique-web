@@ -1,8 +1,8 @@
 import { ChevronLeft, X } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { BackLink } from "./BackLink";
 
 interface ScreenHeaderProps {
   title: string;
@@ -27,7 +27,7 @@ export function ScreenHeader({
   return (
     <header className="animate-screen mb-4 flex items-center gap-3 xl:mb-5 xl:border-b xl:border-border xl:pb-5">
       {backHref !== undefined || closeHref !== undefined ? (
-        <Link
+        <BackLink
           href={closeHref ?? backHref ?? "/"}
           className={cn(
             "press flex size-11 shrink-0 items-center justify-center rounded-full border border-border-strong bg-card",
@@ -43,7 +43,7 @@ export function ScreenHeader({
           <span className="sr-only">
             {closeHref !== undefined ? t("fermer") : t("retour")}
           </span>
-        </Link>
+        </BackLink>
       ) : null}
       <div className="min-w-0 flex-1">
         <h1

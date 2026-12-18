@@ -2,10 +2,12 @@
 
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { ToastProvider } from "@/components/shared/Toast";
 import { isApiError } from "@/lib/api/errors";
 import { onFreshRead } from "@/lib/api/fresh-reads";
+import { noteVisit } from "@/lib/navigation/history";
 
 /**
  * Une session morte (401 après tentative de renouvellement par le proxy)
@@ -26,6 +28,8 @@ function handleGlobalError(error: unknown): void {
 }
 
 export function Providers({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  useEffect(() => noteVisit(pathname), [pathname]);
   const [client] = useState(
     () =>
       new QueryClient({

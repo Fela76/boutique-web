@@ -45,7 +45,7 @@ export function screenReads(now: Date): Read[] {
   const reads: Read[] = [
     {
       path: "/stock",
-      query: { sortBy: "stock", sortOrder: "asc", ...first },
+      query: { sortBy: "createdAt", sortOrder: "desc", ...first },
       permission: "stock.read",
     },
     { path: "/stock/summary", permission: "stock.read" },

@@ -6,16 +6,16 @@ const base: StockListState = {
   categorie: null,
   etat: null,
   peremption: null,
-  tri: "stock-asc",
+  tri: "recent",
 };
 
 describe("toApiQuery (écran Stock)", () => {
-  it("par défaut : le stock le plus bas d'abord", () => {
-    expect(toApiQuery(base, "")).toEqual({ sortBy: "stock", sortOrder: "asc" });
+  it("par défaut : le dernier produit ajouté d'abord", () => {
+    expect(toApiQuery(base, "")).toEqual({ sortBy: "createdAt", sortOrder: "desc" });
   });
 
   it("la recherche ne part qu'à 2 caractères", () => {
-    expect(toApiQuery(base, "s")).toEqual({ sortBy: "stock", sortOrder: "asc" });
+    expect(toApiQuery(base, "s")).toEqual({ sortBy: "createdAt", sortOrder: "desc" });
     expect(toApiQuery(base, " sa ")).toMatchObject({ search: "sa" });
   });
 
@@ -26,8 +26,8 @@ describe("toApiQuery (écran Stock)", () => {
       categoryId: "c1",
       etatStock: "FAIBLE",
       bientotPerime: true,
-      sortBy: "stock",
-      sortOrder: "asc",
+      sortBy: "createdAt",
+      sortOrder: "desc",
     });
   });
 
@@ -41,8 +41,8 @@ describe("toApiQuery (écran Stock)", () => {
       sortOrder: "desc",
     });
     expect(toApiQuery({ ...base, tri: "n'importe quoi" }, "")).toMatchObject({
-      sortBy: "stock",
-      sortOrder: "asc",
+      sortBy: "createdAt",
+      sortOrder: "desc",
     });
   });
 });

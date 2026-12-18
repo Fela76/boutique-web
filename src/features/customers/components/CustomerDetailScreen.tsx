@@ -139,11 +139,16 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
             </p>
           </div>
           {customer.dette > 0 ? (
-            <div className="flex w-full gap-2.5">
+            <div
+              className={cn(
+                "grid w-full gap-2.5",
+                customer.telephone !== null ? "grid-cols-2" : "grid-cols-1",
+              )}
+            >
               <Button
                 type="button"
                 size="lg"
-                className="flex-1"
+                className="w-full min-w-0 px-3"
                 onClick={() => setPayOpen(true)}
               >
                 {t("rembourser")}
@@ -159,7 +164,7 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="press flex min-h-14 items-center justify-center gap-2 rounded-full bg-success-muted px-5 text-base font-bold text-success"
+                  className="press flex min-h-14 w-full min-w-0 items-center justify-center gap-2 rounded-full bg-success-muted px-3 text-base font-bold text-success"
                 >
                   <MessageCircle className="size-5" aria-hidden />
                   {t("rappel")}

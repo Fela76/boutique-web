@@ -751,14 +751,6 @@ try {
       .first()
       .waitFor({ state: "detached", timeout: 10_000 });
   });
-  await check("changer le plafond de remise : 10 %", async () => {
-    await open("/reglages");
-    await cliquer(bouton("Augmenter le plafond de 5 %"));
-    await see(p.getByText("10 %"));
-    await p.reload({ timeout: 15_000 });
-    await see(p.getByText("10 %"));
-  });
-
   for (const path of ["/plus", "/reglages"]) {
     await check(`${path} (jamais visitée) s'ouvre`, async () => {
       await open(path);
@@ -813,7 +805,6 @@ try {
       "stock.reverse",
       "inventory.record",
       "anomaly.resolve",
-      "boutique.update",
     ];
     const recu = () =>
       envoyes.map((op) => op.type).filter((type) => attendu.includes(type));

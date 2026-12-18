@@ -67,7 +67,7 @@ describe("SettingsScreen", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("l'admin voit la boutique, le plafond de remise, les raccourcis et les appareils", async () => {
+  it("l'admin voit la boutique, les raccourcis et les appareils", async () => {
     stubSystemTheme(false);
     stubApi({ "GET /api/boutique": boutique, "GET /api/devices": devices });
     renderWithProviders(<SettingsScreen />);
@@ -75,7 +75,7 @@ describe("SettingsScreen", () => {
     expect(await screen.findByText("Alimentation Bah & Frères")).toBeInTheDocument();
     expect(screen.getByText("Fatou")).toBeInTheDocument();
     expect(screen.getByText("Administrateur")).toBeInTheDocument();
-    expect(screen.getByText("5 %")).toBeInTheDocument();
+    expect(screen.queryByText(/Plafond de remise/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Utilisateurs/ })).toHaveAttribute(
       "href",
       "/reglages/utilisateurs",
@@ -87,25 +87,6 @@ describe("SettingsScreen", () => {
     expect(screen.getByText("Cet appareil")).toBeInTheDocument();
     expect(screen.getByText("Vu il y a 2 h")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Se déconnecter" })).toBeInTheDocument();
-  });
-
-  it("le plafond se règle par pas de 5 % et s'enregistre", async () => {
-    stubSystemTheme(false);
-    const { calls } = stubApi({
-      "GET /api/boutique": boutique,
-      "GET /api/devices": devices,
-      "PATCH /api/boutique": { ...boutique, plafondRemisePct: 10 },
-    });
-    renderWithProviders(<SettingsScreen />);
-
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Augmenter le plafond de 5 %" }),
-    );
-
-    await waitFor(() => expect(screen.getByText("10 %")).toBeInTheDocument());
-    expect(calls.find((call) => call.method === "PATCH")?.body).toEqual({
-      plafondRemisePct: 10,
-    });
   });
 
   it("révoquer un autre appareil envoie actif: false", async () => {

@@ -305,7 +305,11 @@ describe("SellScreen", () => {
       "aria-pressed",
       "true",
     );
-    const [op] = await getDb().outbox.toArray();
+    // Créer le client ne valide pas la vente : on est toujours sur l'encaissement.
+    expect(screen.getByRole("heading", { name: "Encaisser" })).toBeInTheDocument();
+    const queued = await getDb().outbox.toArray();
+    expect(queued.map((item) => item.type)).toEqual(["customer.create"]);
+    const [op] = queued;
     expect(op?.type).toBe("customer.create");
     expect(op?.payload).toMatchObject({
       nom: "Kadiatou Sylla",

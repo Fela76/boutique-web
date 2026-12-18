@@ -4120,7 +4120,7 @@ export interface operations {
             query?: {
                 page?: components["schemas"]["Object"];
                 limit?: components["schemas"]["Object"];
-                sortBy?: "nom" | "stock";
+                sortBy?: "nom" | "stock" | "createdAt";
                 sortOrder?: "asc" | "desc";
                 /** @description Nom ou code-barres. */
                 search?: string;
