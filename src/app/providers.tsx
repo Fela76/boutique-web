@@ -5,7 +5,9 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { ToastProvider } from "@/components/shared/Toast";
+import { AccountDisabledBanner } from "@/components/layout/AccountDisabledBanner";
 import { isApiError } from "@/lib/api/errors";
+import { currentDeadline, noteAccountDisabled } from "@/lib/auth/account-disabled";
 import { onFreshRead } from "@/lib/api/fresh-reads";
 import { noteVisit } from "@/lib/navigation/history";
 import {
@@ -23,7 +25,11 @@ export function handleGlobalError(error: unknown): void {
   if (!isApiError(error)) {
     return;
   }
-  if (error.status === 401) {
+  if (error.code === "ACCOUNT_DISABLED") {
+    // Compte désactivé pendant la session : un message, puis la déconnexion 60 s plus tard.
+    noteAccountDisabled();
+  } else if (error.status === 401 && currentDeadline() === null) {
+    // (Pendant le compte à rebours d'un compte désactivé, les 401 qui suivent ne coupent rien.)
     // Rechargement complet voulu : il vide le cache de la session morte.
     redirectTo(`${LOGIN_PATH}?expire=1`, { reload: true });
   } else if (error.code === "MUST_CHANGE_PASSWORD") {
@@ -63,7 +69,10 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={client}>
       <NuqsAdapter>
-        <ToastProvider>{children}</ToastProvider>
+        <ToastProvider>
+          {children}
+          <AccountDisabledBanner />
+        </ToastProvider>
       </NuqsAdapter>
     </QueryClientProvider>
   );

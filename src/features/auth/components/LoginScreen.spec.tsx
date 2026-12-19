@@ -34,6 +34,30 @@ describe("LoginScreen", () => {
   beforeEach(() => replace.mockReset());
   afterEach(() => vi.unstubAllGlobals());
 
+  it("compte désactivé : la page de connexion le dit clairement", async () => {
+    respond(403, {
+      success: false,
+      error: {
+        statusCode: 403,
+        code: "ACCOUNT_DISABLED",
+        message: "Votre compte est désactivé.",
+      },
+    });
+    renderWithProviders(<LoginScreen />);
+    await fillAndSubmit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Votre compte est désactivé. Contactez l'administrateur",
+    );
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("déconnecté parce que le compte a été désactivé : le motif s'affiche dès l'ouverture", () => {
+    renderWithProviders(<LoginScreen disabled />);
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Votre compte est désactivé");
+  });
+
   it("appelle /api/login puis ouvre l'accueil", async () => {
     respond(200, { success: true, data: { user }, meta: {} });
     renderWithProviders(<LoginScreen />);

@@ -6,9 +6,13 @@ import {
   type UseMutationResult,
 } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
-import { isOfflineError } from "@/lib/api/errors";
+import { isApiError, isOfflineError } from "@/lib/api/errors";
 import { keys } from "@/lib/api/query-keys";
-import { saveOfflineSession, verifyOfflineLogin } from "@/lib/auth/offline-session";
+import {
+  clearOfflineSession,
+  saveOfflineSession,
+  verifyOfflineLogin,
+} from "@/lib/auth/offline-session";
 import type { SessionUser } from "@/lib/auth/session-user";
 import { getDb } from "@/lib/offline/db";
 import { sessionResponseSchema, type LoginForm } from "./schemas";
@@ -27,6 +31,10 @@ export function useLogin(): UseMutationResult<SessionUser, Error, LoginForm> {
         await saveOfflineSession(getDb(), form, user).catch(() => undefined);
         return user;
       } catch (error) {
+        if (isApiError(error) && error.code === "ACCOUNT_DISABLED") {
+          // Compte coupé : plus de connexion sans réseau non plus.
+          await clearOfflineSession(getDb()).catch(() => undefined);
+        }
         if (!isOfflineError(error)) throw error;
         const user = await verifyOfflineLogin(getDb(), form).catch(() => null);
         if (user === null) throw error;
