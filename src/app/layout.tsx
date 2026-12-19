@@ -27,9 +27,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#262a4f",
+  // Les couleurs de la barre système suivent celle du menu du bas ; `cover` laisse l'application
+  // se dessiner jusque sous la barre de gestes (sinon une bande claire apparaît sous le menu).
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#262a4f" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1e3a" },
+  ],
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
