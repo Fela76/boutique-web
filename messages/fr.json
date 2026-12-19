@@ -13,7 +13,12 @@
     "enCours": "Connexion…",
     "expiree": "Votre session a expiré. Reconnectez-vous.",
     "erreurIdentifiants": "Identifiant ou mot de passe incorrect.",
+    "desactive": "Votre compte est désactivé. Contactez l'administrateur de la boutique pour le réactiver.",
     "horsLigne": "Pas de connexion Internet. La connexion hors ligne arrivera avec la synchronisation."
+  },
+  "compteDesactive": {
+    "titre": "Votre compte a été désactivé",
+    "texte": "Vous allez être déconnecté dans {secondes} s. Terminez ce que vous faites."
   },
   "motDePasse": {
     "titre": "Choisissez votre mot de passe",

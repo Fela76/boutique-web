@@ -17,7 +17,14 @@ import { cn } from "@/lib/utils";
 import { useLogin } from "../api/useLogin";
 import { loginFormSchema, type LoginForm } from "../api/schemas";
 
-export function LoginScreen({ expired = false }: { expired?: boolean }) {
+export function LoginScreen({
+  expired = false,
+  disabled = false,
+}: {
+  expired?: boolean;
+  /** Déconnecté parce que l'administrateur a désactivé le compte. */
+  disabled?: boolean;
+}) {
   const t = useTranslations();
   const router = useRouter();
   const login = useLogin();
@@ -30,12 +37,14 @@ export function LoginScreen({ expired = false }: { expired?: boolean }) {
   function errorMessage(): string | null {
     const error = login.error;
     if (error === null) {
+      if (disabled) return t("connexion.desactive");
       return expired ? t("connexion.expiree") : null;
     }
     if (!isApiError(error)) return t("erreurs.generique");
     if (error.code === "NETWORK") return t("connexion.horsLigne");
     // Message de l'API : il contient le temps d'attente exact.
     if (error.code === "LOGIN_TEMPORARILY_LOCKED") return error.message;
+    if (error.code === "ACCOUNT_DISABLED") return t("connexion.desactive");
     if (error.status === 401) return t("connexion.erreurIdentifiants");
     return t("erreurs.generique");
   }

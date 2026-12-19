@@ -14,6 +14,7 @@ import { useOfflineWarmup } from "@/lib/offline/use-offline-warmup";
 import { useSyncRuntime } from "@/lib/offline/use-sync-runtime";
 import { CHANGE_PASSWORD_PATH } from "@/lib/navigation/redirects";
 import { cn } from "@/lib/utils";
+import { AccountWatch } from "./AccountWatch";
 import { BottomBar } from "./BottomBar";
 import { ConnectionToast } from "./ConnectionToast";
 import { Sidebar } from "./Sidebar";
@@ -126,6 +127,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         />
       ) : null}
+      <AccountWatch enabled={user !== undefined} />
       <ConnectionToast />
       <ScanSheet open={scanOpen} onClose={() => setScanOpen(false)} />
     </div>

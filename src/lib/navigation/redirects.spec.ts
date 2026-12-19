@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/errors";
 import { handleGlobalError } from "@/app/providers";
+import { resetAccountDisabled } from "@/lib/auth/account-disabled";
 import { redirectTo, registerNavigator } from "./redirects";
 
 const navigate = vi.fn();
@@ -23,6 +24,7 @@ describe("redirections globales", () => {
     registerNavigator(navigate);
   });
   afterEach(() => {
+    resetAccountDisabled();
     registerNavigator(null);
     vi.unstubAllGlobals();
   });
@@ -61,6 +63,17 @@ describe("redirections globales", () => {
     at("/changer-mot-de-passe");
     redirectTo("/changer-mot-de-passe");
     expect(assign).toHaveBeenCalledTimes(1);
+  });
+
+  it("compte désactivé : le message part, pas de redirection pendant le compte à rebours", () => {
+    at("/stock");
+    handleGlobalError(
+      new ApiError({ status: 401, code: "ACCOUNT_DISABLED", message: "Désactivé." }),
+    );
+    // Les requêtes suivantes échouent en 401 (cookies coupés) : elles ne doivent rien couper.
+    handleGlobalError(new ApiError({ status: 401, message: "Non connecté." }));
+    expect(assign).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it("les autres erreurs ne redirigent pas", () => {
