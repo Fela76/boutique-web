@@ -113,6 +113,38 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        patch: operations["ProfileController_update_v1"];
+        trace?: never;
+    };
+    "/api/v1/auth/me/identifiant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ProfileController_changeIdentifiant_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/me/appareils": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProfileController_sessions_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -210,6 +242,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["BoutiqueController_update_v1"];
+        trace?: never;
+    };
+    "/api/v1/boutique/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["BoutiqueController_setLogo_v1"];
+        post?: never;
+        delete: operations["BoutiqueController_removeLogo_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/units": {
@@ -1267,6 +1315,10 @@ export interface components {
             /** Format: uuid */
             id: string;
             nom: string;
+            identifiant: string;
+            telephone: string | null;
+            /** @description Photo de profil ; null = initiales. */
+            photoUrl: string | null;
             /** @enum {string} */
             role: "ADMIN" | "VENDEUR";
             /** Format: uuid */
@@ -1293,6 +1345,29 @@ export interface components {
         ChangePasswordDto: {
             motDePasseActuel: string;
             nouveauMotDePasse: string;
+        };
+        UpdateProfileDto: {
+            nom?: string;
+            /** @description Vide = aucun. */
+            telephone?: string;
+            /** @description Photo « data:image/jpeg|png|webp;base64,… » ; null la retire (retour aux initiales). */
+            photo?: string | null;
+        };
+        ChangeIdentifiantDto: {
+            /** @example mamadou.diallo */
+            identifiant: string;
+            /** @description Mot de passe actuel, exigé pour confirmer. */
+            motDePasse: string;
+        };
+        MySessionDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description Nom de l’appareil enregistré ; null = navigateur. */
+            appareil: string | null;
+            dernierUsageAt: string;
+            creeeLe: string;
+            /** @description Vrai pour l’appareil qui fait cette demande. */
+            courant: boolean;
         };
         Object: Record<string, never>;
         UserResponseDto: {
@@ -1354,18 +1429,67 @@ export interface components {
             /** Format: uuid */
             id: string;
             nom: string;
+            slogan: string | null;
             adresse: string | null;
+            quartier: string | null;
+            ville: string | null;
             telephone: string | null;
+            telephone2: string | null;
+            whatsapp: string | null;
+            /** @description Réservé à l’administrateur. */
+            email: string | null;
+            /** @description Le vendeur ne le reçoit que si le reçu l’affiche. */
+            rccm: string | null;
+            nif: string | null;
             logoUrl: string | null;
             plafondRemisePct: number;
+            recuAfficheLogo: boolean;
+            recuAfficheAdresse: boolean;
+            recuAfficheTelephones: boolean;
+            recuAfficheLegal: boolean;
+            recuAfficheQr: boolean;
+            /** @enum {number} */
+            recuLargeurMm: 58 | 80;
+            messageRecu: string | null;
+            moyensPaiement: ("ESPECES" | "ORANGE_MONEY" | "MTN_MOMO")[];
+            numeroMarchand: string | null;
         };
         UpdateBoutiqueDto: {
             nom?: string;
+            /** @description Facultatif ; vide = aucun. */
+            slogan?: string;
             adresse?: string;
+            quartier?: string;
+            ville?: string;
             /** @example +224 622 00 00 00 */
             telephone?: string;
+            telephone2?: string;
+            whatsapp?: string;
+            email?: string;
+            /** @description Registre du commerce (facultatif). */
+            rccm?: string;
+            /** @description Numéro d’identification fiscale. */
+            nif?: string;
             /** @description Remise maximale autorisée au vendeur, en % (RG-04). */
             plafondRemisePct?: number;
+            recuAfficheLogo?: boolean;
+            recuAfficheAdresse?: boolean;
+            recuAfficheTelephones?: boolean;
+            /** @description RCCM et NIF sur le reçu. */
+            recuAfficheLegal?: boolean;
+            recuAfficheQr?: boolean;
+            /** @enum {number} */
+            recuLargeurMm?: 58 | 80;
+            /** @description Message en bas du reçu ; vide = aucun. */
+            messageRecu?: string;
+            /** @description Moyens de paiement acceptés ; au moins un. */
+            moyensPaiement?: ("ESPECES" | "ORANGE_MONEY" | "MTN_MOMO")[];
+            /** @description Numéro marchand imprimé sur le reçu. */
+            numeroMarchand?: string;
+        };
+        SetLogoDto: {
+            /** @description Image « data:image/jpeg|png|webp;base64,… » déjà recadrée et compressée (≤ 512 px, ≤ 150 Ko). */
+            image: string;
         };
         UnitResponseDto: {
             /** Format: uuid */
@@ -2988,6 +3112,23 @@ export interface components {
             telephone: string | null;
             /** @description Remise maximale autorisée au vendeur, en % (RG-04). */
             plafondRemisePct: number;
+            slogan: string | null;
+            quartier: string | null;
+            ville: string | null;
+            telephone2: string | null;
+            whatsapp: string | null;
+            /** @description Seulement si le reçu affiche RCCM et NIF. */
+            rccm: string | null;
+            nif: string | null;
+            recuAfficheLogo: boolean;
+            recuAfficheAdresse: boolean;
+            recuAfficheTelephones: boolean;
+            recuAfficheLegal: boolean;
+            recuAfficheQr: boolean;
+            recuLargeurMm: number;
+            messageRecu: string | null;
+            moyensPaiement: ("ESPECES" | "ORANGE_MONEY" | "MTN_MOMO")[];
+            numeroMarchand: string | null;
         };
         PullProductDto: {
             /** Format: uuid */
@@ -3370,6 +3511,73 @@ export interface operations {
             };
         };
     };
+    ProfileController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileDto"];
+            };
+        };
+        responses: {
+            /** @description IMAGE_INVALID, IMAGE_TOO_LARGE (details.maxKo). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionUserDto"];
+                };
+            };
+        };
+    };
+    ProfileController_changeIdentifiant_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeIdentifiantDto"];
+            };
+        };
+        responses: {
+            /** @description WRONG_PASSWORD (403) ou IDENTIFIANT_ALREADY_USED (409). La prochaine connexion se fait avec le nouvel identifiant. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionUserDto"];
+                };
+            };
+        };
+    };
+    ProfileController_sessions_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MySessionDto"][];
+                };
+            };
+        };
+    };
     UsersController_list_v1: {
         parameters: {
             query?: {
@@ -3592,6 +3800,49 @@ export interface operations {
                 "application/json": components["schemas"]["UpdateBoutiqueDto"];
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoutiqueResponseDto"];
+                };
+            };
+        };
+    };
+    BoutiqueController_setLogo_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetLogoDto"];
+            };
+        };
+        responses: {
+            /** @description IMAGE_INVALID (format), IMAGE_TOO_LARGE (details.maxKo). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoutiqueResponseDto"];
+                };
+            };
+        };
+    };
+    BoutiqueController_removeLogo_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {

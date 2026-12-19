@@ -22,7 +22,8 @@ import {
 } from "@/config/navigation";
 import { useBoutiqueInfo } from "@/features/sales/api/useBoutiqueInfo";
 import { cn } from "@/lib/utils";
-import { BrandMark } from "./BrandMark";
+import { APP_NAME } from "@/lib/app-info";
+import { BoutiqueLogo } from "./BoutiqueLogo";
 import { StockBadge } from "./StockBadge";
 import { useStockAlerts } from "./use-stock-alerts";
 
@@ -91,10 +92,10 @@ export function Sidebar({
       )}
     >
       <div className="flex h-16 shrink-0 items-center gap-3 border-b border-sidebar-foreground/15 px-4">
-        <BrandMark />
+        <BoutiqueLogo logoUrl={boutique?.logoUrl} />
         <div className="min-w-0">
           <p className="text-lg font-extrabold leading-tight text-sidebar-foreground">
-            {t("app.nom")}
+            {APP_NAME}
           </p>
           {boutique !== undefined ? (
             <p className="truncate text-xs text-sidebar-foreground/80">{boutique.nom}</p>

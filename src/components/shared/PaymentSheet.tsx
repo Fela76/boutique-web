@@ -33,6 +33,7 @@ export function PaymentSheet({
   error,
   onSubmit,
   onClose,
+  methods = PAYMENT_METHODS,
 }: {
   open: boolean;
   title: string;
@@ -47,6 +48,8 @@ export function PaymentSheet({
   error: string | null;
   onSubmit: (montant: number, moyen: PaymentMethod) => void;
   onClose: () => void;
+  /** Les moyens proposés ; par défaut tous (un achat se paie comme on veut, un encaissement suit les réglages). */
+  methods?: readonly PaymentMethod[];
 }) {
   const t = useTranslations("paiement");
   const [text, setText] = useState("");
@@ -118,10 +121,12 @@ export function PaymentSheet({
         </div>
         <ChoiceChips
           label={t("moyen")}
-          options={PAYMENT_METHODS.map((value) => ({
-            value,
-            label: t(`moyens.${value}`),
-          }))}
+          options={PAYMENT_METHODS.filter((value) => methods.includes(value)).map(
+            (value) => ({
+              value,
+              label: t(`moyens.${value}`),
+            }),
+          )}
           value={moyen}
           onChange={setMoyen}
           tone="success"

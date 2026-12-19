@@ -3,7 +3,9 @@ import { Geist_Mono, Manrope } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { RegisterServiceWorker } from "@/components/shared/RegisterServiceWorker";
+import { APP_NAME } from "@/lib/app-info";
 import { THEME_INIT_SCRIPT } from "@/lib/theme/theme";
+import { TEXT_SIZE_INIT_SCRIPT } from "@/lib/theme/text-size";
 import "./globals.css";
 import { Providers } from "./providers";
 
@@ -20,7 +22,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Boutik",
+  title: APP_NAME,
   description: "Gestion de boutique : ventes, stock, clients.",
 };
 
@@ -41,6 +43,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_INIT_SCRIPT }} />
       </head>
       <body>
         <NextIntlClientProvider>

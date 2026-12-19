@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { APP_NAME, APP_SHORT_NAME } from "@/lib/app-info";
 
 /**
  * Manifeste PWA : l'application s'installe sur l'écran d'accueil.
@@ -6,8 +7,8 @@ import type { MetadataRoute } from "next";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Boutik",
-    short_name: "Boutique",
+    name: APP_NAME,
+    short_name: APP_SHORT_NAME,
     description: "Ventes, stock et clients, même sans Internet.",
     id: "/accueil",
     scope: "/",

@@ -5,6 +5,10 @@ import { PERMISSION_KEYS } from "./permissions";
 export const sessionUserSchema = z.object({
   id: z.string(),
   nom: z.string(),
+  // Absents d'une session gardée avant les réglages : facultatifs.
+  identifiant: z.string().optional(),
+  telephone: z.string().nullable().optional(),
+  photoUrl: z.string().nullable().optional(),
   role: z.enum(["ADMIN", "VENDEUR"]),
   boutiqueId: z.string(),
   deviceId: z.string().nullable(),

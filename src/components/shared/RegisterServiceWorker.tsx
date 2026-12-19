@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { usePendingOperations } from "@/lib/offline/use-pending-operations";
+import { publishUpdate } from "@/lib/pwa/update-available";
 
 /**
  * Enregistre le service worker (production seulement) et propose la mise à jour
@@ -62,6 +63,14 @@ export function RegisterServiceWorker() {
         registered.current = false;
       });
   }, [pathname]);
+
+  // « À propos » propose aussi « Recharger » quand une version attend.
+  useEffect(() => {
+    publishUpdate(waiting, () => {
+      updateAsked.current = true;
+    });
+    return () => publishUpdate(null, null);
+  }, [waiting]);
 
   if (waiting === null) return null;
   const blocked = pending > 0;

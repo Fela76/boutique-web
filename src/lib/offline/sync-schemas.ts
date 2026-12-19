@@ -22,6 +22,23 @@ export const pullSchema = z.object({
     adresse: z.string().nullable(),
     telephone: z.string().nullable(),
     plafondRemisePct: z.number(),
+    // Réglages de la boutique copiés sur l'appareil (reçu, moyens de paiement) : jamais le logo.
+    slogan: z.string().nullable().optional(),
+    quartier: z.string().nullable().optional(),
+    ville: z.string().nullable().optional(),
+    telephone2: z.string().nullable().optional(),
+    whatsapp: z.string().nullable().optional(),
+    rccm: z.string().nullable().optional(),
+    nif: z.string().nullable().optional(),
+    recuAfficheLogo: z.boolean().optional(),
+    recuAfficheAdresse: z.boolean().optional(),
+    recuAfficheTelephones: z.boolean().optional(),
+    recuAfficheLegal: z.boolean().optional(),
+    recuAfficheQr: z.boolean().optional(),
+    recuLargeurMm: z.number().optional(),
+    messageRecu: z.string().nullable().optional(),
+    moyensPaiement: z.array(z.enum(["ESPECES", "ORANGE_MONEY", "MTN_MOMO"])).optional(),
+    numeroMarchand: z.string().nullable().optional(),
   }),
   produits: z.array(
     z.object({

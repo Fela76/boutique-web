@@ -25,6 +25,10 @@ export const API_ERROR_CODES = [
   "CANNOT_DELETE_HAS_HISTORY",
   "PURCHASE_NOT_EDITABLE",
   "ACCOUNT_DISABLED",
+  "PAYMENT_METHOD_DISABLED",
+  "IMAGE_TOO_LARGE",
+  "IMAGE_INVALID",
+  "WRONG_PASSWORD",
   // Posé par le proxy Next.js quand l'API ne répond pas.
   "BACKEND_UNREACHABLE",
   // Posé par le client quand le réseau est coupé.

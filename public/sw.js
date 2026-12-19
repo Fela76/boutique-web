@@ -1,4 +1,4 @@
-/* Service worker de Boutik : fait marcher l'application sans réseau.
+/* Service worker de l’application : fait marcher l'application sans réseau.
  * - Fichiers fixes (/_next/static, icônes, lecteur de codes-barres) : cache d'abord.
  * - Pages (HTML) : réseau d'abord, la dernière copie en secours. Clé : le chemin, sans paramètres.
  * - Navigation interne de Next (en-tête `RSC: 1`) : réseau d'abord, en secours la réponse complète

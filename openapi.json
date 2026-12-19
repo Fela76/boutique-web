@@ -177,6 +177,105 @@
         "tags": [
           "auth"
         ]
+      },
+      "patch": {
+        "operationId": "ProfileController_update_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "IMAGE_INVALID, IMAGE_TOO_LARGE (details.maxKo).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionUserDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/me/identifiant": {
+      "post": {
+        "operationId": "ProfileController_changeIdentifiant_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeIdentifiantDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "WRONG_PASSWORD (403) ou IDENTIFIANT_ALREADY_USED (409). La prochaine connexion se fait avec le nouvel identifiant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionUserDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/me/appareils": {
+      "get": {
+        "operationId": "ProfileController_sessions_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MySessionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/v1/users": {
@@ -560,6 +659,66 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoutiqueResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "boutique"
+        ]
+      }
+    },
+    "/api/v1/boutique/logo": {
+      "put": {
+        "operationId": "BoutiqueController_setLogo_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetLogoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "IMAGE_INVALID (format), IMAGE_TOO_LARGE (details.maxKo).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoutiqueResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "boutique"
+        ]
+      },
+      "delete": {
+        "operationId": "BoutiqueController_removeLogo_v1",
+        "parameters": [],
         "responses": {
           "200": {
             "description": "",
@@ -5956,6 +6115,18 @@
           "nom": {
             "type": "string"
           },
+          "identifiant": {
+            "type": "string"
+          },
+          "telephone": {
+            "type": "string",
+            "nullable": true
+          },
+          "photoUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Photo de profil ; null = initiales."
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -6019,6 +6190,9 @@
         "required": [
           "id",
           "nom",
+          "identifiant",
+          "telephone",
+          "photoUrl",
           "role",
           "boutiqueId",
           "deviceId",
@@ -6082,6 +6256,71 @@
         "required": [
           "motDePasseActuel",
           "nouveauMotDePasse"
+        ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "nom": {
+            "type": "string"
+          },
+          "telephone": {
+            "type": "string",
+            "description": "Vide = aucun."
+          },
+          "photo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Photo « data:image/jpeg|png|webp;base64,… » ; null la retire (retour aux initiales)."
+          }
+        }
+      },
+      "ChangeIdentifiantDto": {
+        "type": "object",
+        "properties": {
+          "identifiant": {
+            "type": "string",
+            "example": "mamadou.diallo"
+          },
+          "motDePasse": {
+            "type": "string",
+            "description": "Mot de passe actuel, exigé pour confirmer."
+          }
+        },
+        "required": [
+          "identifiant",
+          "motDePasse"
+        ]
+      },
+      "MySessionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "appareil": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nom de l’appareil enregistré ; null = navigateur."
+          },
+          "dernierUsageAt": {
+            "type": "string"
+          },
+          "creeeLe": {
+            "type": "string"
+          },
+          "courant": {
+            "type": "boolean",
+            "description": "Vrai pour l’appareil qui fait cette demande."
+          }
+        },
+        "required": [
+          "id",
+          "appareil",
+          "dernierUsageAt",
+          "creeeLe",
+          "courant"
         ]
       },
       "Object": {
@@ -6256,11 +6495,45 @@
           "nom": {
             "type": "string"
           },
+          "slogan": {
+            "type": "string",
+            "nullable": true
+          },
           "adresse": {
             "type": "string",
             "nullable": true
           },
+          "quartier": {
+            "type": "string",
+            "nullable": true
+          },
+          "ville": {
+            "type": "string",
+            "nullable": true
+          },
           "telephone": {
+            "type": "string",
+            "nullable": true
+          },
+          "telephone2": {
+            "type": "string",
+            "nullable": true
+          },
+          "whatsapp": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "Réservé à l’administrateur."
+          },
+          "rccm": {
+            "type": "string",
+            "nullable": true,
+            "description": "Le vendeur ne le reçoit que si le reçu l’affiche."
+          },
+          "nif": {
             "type": "string",
             "nullable": true
           },
@@ -6270,15 +6543,73 @@
           },
           "plafondRemisePct": {
             "type": "number"
+          },
+          "recuAfficheLogo": {
+            "type": "boolean"
+          },
+          "recuAfficheAdresse": {
+            "type": "boolean"
+          },
+          "recuAfficheTelephones": {
+            "type": "boolean"
+          },
+          "recuAfficheLegal": {
+            "type": "boolean"
+          },
+          "recuAfficheQr": {
+            "type": "boolean"
+          },
+          "recuLargeurMm": {
+            "type": "number",
+            "enum": [
+              58,
+              80
+            ]
+          },
+          "messageRecu": {
+            "type": "string",
+            "nullable": true
+          },
+          "moyensPaiement": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ESPECES",
+                "ORANGE_MONEY",
+                "MTN_MOMO"
+              ]
+            }
+          },
+          "numeroMarchand": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
           "id",
           "nom",
+          "slogan",
           "adresse",
+          "quartier",
+          "ville",
           "telephone",
+          "telephone2",
+          "whatsapp",
+          "email",
+          "rccm",
+          "nif",
           "logoUrl",
-          "plafondRemisePct"
+          "plafondRemisePct",
+          "recuAfficheLogo",
+          "recuAfficheAdresse",
+          "recuAfficheTelephones",
+          "recuAfficheLegal",
+          "recuAfficheQr",
+          "recuLargeurMm",
+          "messageRecu",
+          "moyensPaiement",
+          "numeroMarchand"
         ]
       },
       "UpdateBoutiqueDto": {
@@ -6287,20 +6618,102 @@
           "nom": {
             "type": "string"
           },
+          "slogan": {
+            "type": "string",
+            "description": "Facultatif ; vide = aucun."
+          },
           "adresse": {
+            "type": "string"
+          },
+          "quartier": {
+            "type": "string"
+          },
+          "ville": {
             "type": "string"
           },
           "telephone": {
             "type": "string",
             "example": "+224 622 00 00 00"
           },
+          "telephone2": {
+            "type": "string"
+          },
+          "whatsapp": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "rccm": {
+            "type": "string",
+            "description": "Registre du commerce (facultatif)."
+          },
+          "nif": {
+            "type": "string",
+            "description": "Numéro d’identification fiscale."
+          },
           "plafondRemisePct": {
             "type": "number",
             "minimum": 0,
             "maximum": 100,
             "description": "Remise maximale autorisée au vendeur, en % (RG-04)."
+          },
+          "recuAfficheLogo": {
+            "type": "boolean"
+          },
+          "recuAfficheAdresse": {
+            "type": "boolean"
+          },
+          "recuAfficheTelephones": {
+            "type": "boolean"
+          },
+          "recuAfficheLegal": {
+            "type": "boolean",
+            "description": "RCCM et NIF sur le reçu."
+          },
+          "recuAfficheQr": {
+            "type": "boolean"
+          },
+          "recuLargeurMm": {
+            "type": "number",
+            "enum": [
+              58,
+              80
+            ]
+          },
+          "messageRecu": {
+            "type": "string",
+            "description": "Message en bas du reçu ; vide = aucun."
+          },
+          "moyensPaiement": {
+            "type": "array",
+            "description": "Moyens de paiement acceptés ; au moins un.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ESPECES",
+                "ORANGE_MONEY",
+                "MTN_MOMO"
+              ]
+            }
+          },
+          "numeroMarchand": {
+            "type": "string",
+            "description": "Numéro marchand imprimé sur le reçu."
           }
         }
+      },
+      "SetLogoDto": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string",
+            "description": "Image « data:image/jpeg|png|webp;base64,… » déjà recadrée et compressée (≤ 512 px, ≤ 150 Ko)."
+          }
+        },
+        "required": [
+          "image"
+        ]
       },
       "UnitResponseDto": {
         "type": "object",
@@ -10467,13 +10880,95 @@
           "plafondRemisePct": {
             "type": "number",
             "description": "Remise maximale autorisée au vendeur, en % (RG-04)."
+          },
+          "slogan": {
+            "type": "string",
+            "nullable": true
+          },
+          "quartier": {
+            "type": "string",
+            "nullable": true
+          },
+          "ville": {
+            "type": "string",
+            "nullable": true
+          },
+          "telephone2": {
+            "type": "string",
+            "nullable": true
+          },
+          "whatsapp": {
+            "type": "string",
+            "nullable": true
+          },
+          "rccm": {
+            "type": "string",
+            "nullable": true,
+            "description": "Seulement si le reçu affiche RCCM et NIF."
+          },
+          "nif": {
+            "type": "string",
+            "nullable": true
+          },
+          "recuAfficheLogo": {
+            "type": "boolean"
+          },
+          "recuAfficheAdresse": {
+            "type": "boolean"
+          },
+          "recuAfficheTelephones": {
+            "type": "boolean"
+          },
+          "recuAfficheLegal": {
+            "type": "boolean"
+          },
+          "recuAfficheQr": {
+            "type": "boolean"
+          },
+          "recuLargeurMm": {
+            "type": "number"
+          },
+          "messageRecu": {
+            "type": "string",
+            "nullable": true
+          },
+          "moyensPaiement": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ESPECES",
+                "ORANGE_MONEY",
+                "MTN_MOMO"
+              ]
+            }
+          },
+          "numeroMarchand": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
           "nom",
           "adresse",
           "telephone",
-          "plafondRemisePct"
+          "plafondRemisePct",
+          "slogan",
+          "quartier",
+          "ville",
+          "telephone2",
+          "whatsapp",
+          "rccm",
+          "nif",
+          "recuAfficheLogo",
+          "recuAfficheAdresse",
+          "recuAfficheTelephones",
+          "recuAfficheLegal",
+          "recuAfficheQr",
+          "recuLargeurMm",
+          "messageRecu",
+          "moyensPaiement",
+          "numeroMarchand"
         ]
       },
       "PullProductDto": {

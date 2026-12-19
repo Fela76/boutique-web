@@ -10,6 +10,7 @@ type Filters = Record<string, unknown>;
 export const keys = {
   auth: {
     me: () => ["auth", "me"] as const,
+    sessions: () => ["auth", "sessions"] as const,
   },
   users: {
     all: ["users"] as const,

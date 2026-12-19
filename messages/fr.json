@@ -1,7 +1,4 @@
 {
-  "app": {
-    "nom": "Boutik"
-  },
   "connexion": {
     "titre": "Connexion",
     "identifiant": "Téléphone ou nom",
@@ -108,7 +105,139 @@
       "jamaisVu": "Jamais connecté",
       "vuHeures": "{count, plural, =0 {Vu à l'instant} one {Vu il y a # h} other {Vu il y a # h}}",
       "vuJours": "{count, plural, one {Vu il y a # jour} other {Vu il y a # jours}}"
-    }
+    },
+    "sections": {
+      "profil": "Mon profil",
+      "boutique": "Ma boutique",
+      "recu": "Reçu",
+      "paiements": "Ventes et paiements",
+      "equipe": "Équipe et appareils",
+      "apparence": "Apparence",
+      "apropos": "À propos"
+    },
+    "resume": {
+      "profilVide": "Nom, téléphone, photo",
+      "boutiqueVide": "Nom, logo, adresse",
+      "recuLargeur": "Ticket {mm} mm",
+      "paiements": "{count, plural, one {# moyen actif} other {# moyens actifs}}",
+      "equipe": "Utilisateurs, appareils, catégories",
+      "apparence": "{theme} · texte {taille}",
+      "apropos": "Version {version}"
+    },
+    "liste": "Sections des réglages",
+    "profil": {
+      "photo": "Photo de profil",
+      "nom": "Nom complet",
+      "telephone": "Téléphone",
+      "telephoneAide": "Facultatif",
+      "role": "Rôle",
+      "compte": "Connexion",
+      "identifiant": {
+        "titre": "Identifiant de connexion",
+        "actuel": "Identifiant actuel : {identifiant}",
+        "nouveau": "Nouvel identifiant",
+        "motDePasse": "Mot de passe actuel",
+        "avertissement": "Votre prochaine connexion se fera avec le nouvel identifiant. Notez-le bien.",
+        "bouton": "Changer l’identifiant",
+        "ok": "Identifiant changé. Connectez-vous avec « {identifiant} » la prochaine fois.",
+        "pris": "Cet identifiant est déjà utilisé. Choisissez-en un autre.",
+        "mauvaisMotDePasse": "Mot de passe incorrect."
+      },
+      "motDePasse": {
+        "titre": "Mot de passe",
+        "aide": "Changer mon mot de passe"
+      },
+      "appareils": {
+        "titre": "Mes appareils connectés",
+        "courant": "Cet appareil",
+        "navigateur": "Navigateur",
+        "vu": "Dernière activité {quand}",
+        "aucun": "Aucun appareil connecté."
+      }
+    },
+    "boutique": {
+      "identite": "Identité",
+      "logo": "Logo",
+      "nom": "Nom de la boutique",
+      "slogan": "Slogan",
+      "sloganAide": "Facultatif, imprimé sous le nom",
+      "coordonnees": "Adresse et contacts",
+      "adresse": "Adresse",
+      "quartier": "Quartier",
+      "ville": "Ville",
+      "telephone": "Téléphone principal",
+      "telephone2": "Deuxième téléphone",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "legal": "Informations légales",
+      "legalAide": "Facultatif. Affichées sur le reçu si vous le choisissez.",
+      "rccm": "RCCM",
+      "nif": "NIF",
+      "nomObligatoire": "Le nom de la boutique est obligatoire.",
+      "emailInvalide": "Cette adresse e-mail n’est pas valide."
+    },
+    "recu": {
+      "afficher": "Ce que le reçu affiche",
+      "logo": "Logo",
+      "adresse": "Adresse",
+      "telephones": "Téléphones",
+      "legal": "RCCM et NIF",
+      "qr": "QR code",
+      "message": "Message en bas du reçu",
+      "messagePlaceholder": "Merci de votre visite",
+      "largeur": "Largeur du ticket",
+      "largeurAide": "Pour l’impression. Le PDF reste en A4.",
+      "mm58": "58 mm",
+      "mm80": "80 mm",
+      "apercu": "Aperçu en direct",
+      "apercuAide": "Un exemple de vente : il change quand vous modifiez les réglages."
+    },
+    "paiements": {
+      "moyens": "Moyens de paiement acceptés",
+      "aide": "Au moins un moyen doit rester actif.",
+      "auMoinsUn": "Gardez au moins un moyen de paiement actif.",
+      "numeroMarchand": "Numéro marchand",
+      "numeroAide": "Imprimé sur le reçu pour un paiement Orange Money ou MTN Mobile Money."
+    },
+    "equipe": {
+      "utilisateurs": "Utilisateurs",
+      "utilisateursAide": "Ajouter, rôles, mots de passe",
+      "categories": "Catégories",
+      "appareilsAide": "Appareils autorisés à vendre"
+    },
+    "apparence": {
+      "theme": {
+        "titre": "Thème",
+        "clair": "Clair",
+        "sombre": "Sombre",
+        "systeme": "Comme le téléphone"
+      },
+      "texte": {
+        "titre": "Taille du texte",
+        "normal": "Normale",
+        "grand": "Grande",
+        "aide": "« Grande » agrandit le texte dans toute l’application, utile en boutique.",
+        "exemple": "Exemple de texte"
+      },
+      "immediat": "Ce choix s’applique tout de suite sur cet appareil."
+    },
+    "apropos": {
+      "application": "Application",
+      "version": "Version",
+      "synchro": "État de la synchronisation",
+      "synchroAide": "Voir ce qui attend d’être envoyé",
+      "miseAJour": "Mise à jour",
+      "disponible": "Une nouvelle version est prête.",
+      "attendre": "Envoyez d’abord les ventes en attente ({nombre}), puis rechargez.",
+      "recharger": "Recharger",
+      "aJour": "L’application est à jour.",
+      "assistance": "Assistance",
+      "assistanceTexte": "Une question ou un problème ? Contactez l’administrateur de votre boutique."
+    },
+    "nav": {
+      "retour": "Retour aux réglages"
+    },
+    "reserve": "Cette section est réservée à l’administrateur de la boutique."
   },
   "connexionReseau": {
     "enLigne": "En ligne",
@@ -1552,7 +1681,8 @@
       "vide": "Ajoutez au moins un article.",
       "client": "Choisissez le client pour vendre à crédit.",
       "invalide": "Vérifiez les montants : les paiements ne peuvent pas dépasser le total.",
-      "generale": "Impossible d'enregistrer la vente."
+      "generale": "Impossible d'enregistrer la vente.",
+      "moyen": "Ce moyen de paiement n’est plus accepté par la boutique. Choisissez-en un autre."
     },
     "fait": {
       "titre": "Vente enregistrée",
@@ -1586,7 +1716,10 @@
       "a4": "A4",
       "imprimer": "Imprimer",
       "pdf": "PDF",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "numeroMarchand": "N° marchand : {numero}",
+      "exempleArticle1": "Savon de ménage",
+      "exempleArticle2": "Huile 1 L"
     },
     "prix": {
       "titre": "Prix de « {nom} »",
@@ -1687,5 +1820,24 @@
   },
   "commun": {
     "plusOptions": "Plus d'options"
+  },
+  "image": {
+    "choisir": "Choisir une image",
+    "changer": "Changer l’image",
+    "retirer": "Retirer",
+    "aide": "JPG, PNG ou WebP. Recadrée en carré, {px} px et {ko} Ko au plus.",
+    "format": "Ce fichier n’est pas une image JPG, PNG ou WebP.",
+    "lecture": "Impossible de lire cette image. Essayez-en une autre.",
+    "poids": "Cette image est trop lourde, même réduite. Essayez-en une plus simple."
+  },
+  "enregistrement": {
+    "region": "Enregistrer les changements",
+    "annuler": "Annuler",
+    "enregistrer": "Enregistrer",
+    "enCours": "Enregistrement…",
+    "enregistre": "Enregistré",
+    "erreur": "Impossible d’enregistrer. Vérifiez votre connexion et réessayez.",
+    "horsLigne": "Les réglages se modifient en ligne. Reconnectez-vous puis réessayez.",
+    "quitter": "Vous avez des changements non enregistrés. Quitter sans les enregistrer ?"
   }
 }
