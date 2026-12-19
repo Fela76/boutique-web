@@ -173,6 +173,11 @@
   --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
 }
 
+/* Taille du texte « Grande » (Réglages > Apparence) : tout l'écran grandit d'un huitième. */
+html[data-text-size="large"] {
+  zoom: 1.125;
+}
+
 html {
   font-size: 16px;
 }
@@ -255,6 +260,12 @@ body {
     background: #fff;
     color: #000;
     print-color-adjust: exact;
+  }
+  /* Ticket étroit (58 mm) : même mise en page, sur un papier plus étroit. */
+  #recu[data-largeur="58"]:not([data-format="a4"]) {
+    width: 58mm;
+    padding: 2mm;
+    font-size: 11px;
   }
   /* A4 : un reçu de 150 mm de large, centré, à taille de lecture confortable. */
   #recu[data-format="a4"] {
