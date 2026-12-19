@@ -58,7 +58,7 @@ export function BottomBar({ user, onScan }: { user: NavUser; onScan: () => void 
   return (
     <nav
       aria-label={t("navigation.principale")}
-      className="fixed inset-x-0 bottom-0 z-40 flex items-end rounded-t-[22px] bg-sidebar px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-6px_20px_rgb(0_0_0/0.12)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex items-end bg-sidebar px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:hidden"
     >
       <div className="flex min-w-0 flex-1" style={{ flexGrow: Math.max(left.length, 1) }}>
         {left.map(renderTab)}
