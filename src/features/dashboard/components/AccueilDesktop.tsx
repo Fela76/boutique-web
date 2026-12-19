@@ -1,5 +1,7 @@
 "use client";
 
+import { BoutiqueLogo } from "@/components/layout/BoutiqueLogo";
+import { useBoutiqueBrand } from "@/lib/brand/boutique-brand";
 import {
   Banknote,
   History,
@@ -36,19 +38,25 @@ export function AccueilDesktop({
   stock?: ReactNode;
 }) {
   const t = useTranslations("accueil");
+  const brand = useBoutiqueBrand();
   return (
     <div className="animate-screen mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-6 py-6 pb-24 xl:px-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[28px] font-extrabold leading-tight tracking-[-0.025em]">
-            {t("tableauDeBord")}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {greeting}
-            {data === undefined
-              ? null
-              : ` · ${t("nombreVentes", { count: data.ventes.nombre })}`}
-          </p>
+        <div className="flex items-center gap-4">
+          {brand !== null ? (
+            <BoutiqueLogo logoUrl={brand.logoUrl} className="size-14" />
+          ) : null}
+          <div>
+            <h1 className="text-[28px] font-extrabold leading-tight tracking-[-0.025em]">
+              {brand?.nom ?? t("tableauDeBord")}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {greeting}
+              {data === undefined
+                ? null
+                : ` · ${t("nombreVentes", { count: data.ventes.nombre })}`}
+            </p>
+          </div>
         </div>
         <div className="flex gap-3">
           <Link

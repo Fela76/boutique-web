@@ -1,6 +1,8 @@
 "use client";
 
 import { Bell, History, Menu, ShoppingBag } from "lucide-react";
+import { BoutiqueLogo } from "@/components/layout/BoutiqueLogo";
+import { useBoutiqueBrand } from "@/lib/brand/boutique-brand";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -36,6 +38,7 @@ export function AccueilScreen({ stock }: { stock?: ReactNode }) {
   const wideScreen = useMediaQuery("(min-width: 768px)");
   const { data: user } = useCurrentUser();
   const isSeller = user !== undefined && !can(user, "reports.read");
+  const brand = useBoutiqueBrand();
   const dashboard = useDashboard(isSeller ? undefined : user?.id);
 
   useEffect(() => {
@@ -99,6 +102,12 @@ export function AccueilScreen({ stock }: { stock?: ReactNode }) {
           </div>
 
           <div>
+            {brand !== null ? (
+              <div className="mb-3 flex items-center gap-2">
+                <BoutiqueLogo logoUrl={brand.logoUrl} className="size-8 rounded-field" />
+                <p className="truncate text-sm font-bold text-white">{brand.nom}</p>
+              </div>
+            ) : null}
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-sidebar-foreground">
               {t(greeting, { nom: firstName })}
             </p>

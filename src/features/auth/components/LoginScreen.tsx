@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BoutiqueLogo } from "@/components/layout/BoutiqueLogo";
+import { useBoutiqueBrand } from "@/lib/brand/boutique-brand";
 import { isApiError } from "@/lib/api/errors";
 import { useOnlineStatus } from "@/lib/offline/use-online-status";
 import { cn } from "@/lib/utils";
@@ -29,6 +31,7 @@ export function LoginScreen({
   const router = useRouter();
   const login = useLogin();
   const online = useOnlineStatus();
+  const brand = useBoutiqueBrand();
   const form = useForm<LoginForm>({
     resolver: zodResolver(loginFormSchema),
     defaultValues: { identifiant: "", motDePasse: "" },
@@ -64,14 +67,21 @@ export function LoginScreen({
 
       <section className="hero-surface hero-flat relative flex flex-col items-center px-6 pb-24 pt-16 max-md:min-h-[52dvh] max-md:justify-center text-center md:pb-28 md:pt-10 lg:w-1/2 lg:items-start lg:justify-center lg:px-16 lg:pb-16 lg:pt-16 lg:text-left">
         <div className="relative flex flex-col items-center gap-3 lg:items-start lg:gap-4">
-          <span
-            aria-hidden
-            className="flex size-20 items-center justify-center rounded-card bg-accent text-accent-foreground shadow-modal md:size-14 md:rounded-card lg:size-[72px] lg:rounded-card"
-          >
-            <Store className="size-10 md:size-7 lg:size-9" />
-          </span>
+          {brand?.logoUrl != null && brand.logoUrl !== "" ? (
+            <BoutiqueLogo
+              logoUrl={brand.logoUrl}
+              className="size-20 rounded-card bg-card shadow-modal md:size-14 lg:size-[72px]"
+            />
+          ) : (
+            <span
+              aria-hidden
+              className="flex size-20 items-center justify-center rounded-card bg-accent text-accent-foreground shadow-modal md:size-14 lg:size-[72px]"
+            >
+              <Store className="size-10 md:size-7 lg:size-9" />
+            </span>
+          )}
           <h1 className="text-[36px] font-extrabold leading-none tracking-[-0.03em] text-white md:text-[30px] lg:text-[52px]">
-            {t("connexion.bienvenue")}
+            {brand?.nom ?? t("connexion.bienvenue")}
           </h1>
           <p className="text-base font-medium text-sidebar-foreground">
             {t("connexion.accroche")}
