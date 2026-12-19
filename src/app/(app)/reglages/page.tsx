@@ -1,5 +1,5 @@
-import { SettingsScreen } from "@/features/settings/components/SettingsScreen";
+import { SettingsHome } from "@/features/settings/components/SettingsHome";
 
 export default function ReglagesPage() {
-  return <SettingsScreen />;
+  return <SettingsHome />;
 }

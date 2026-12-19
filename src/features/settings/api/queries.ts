@@ -10,8 +10,17 @@ import {
 import * as z from "zod";
 import { api } from "@/lib/api/client";
 import { keys } from "@/lib/api/query-keys";
-import { boutiqueSchema, deviceSchema, type Boutique, type Device } from "./schemas";
+import { sessionUserSchema, type SessionUser } from "@/lib/auth/session-user";
+import {
+  boutiqueSchema,
+  deviceSchema,
+  mySessionSchema,
+  type Boutique,
+  type Device,
+  type MySession,
+} from "./schemas";
 
+/** La fiche de la boutique. Sans réseau, la dernière copie lue est servie (`lib/offline/read-cache`). */
 export function useBoutique(enabled: boolean): UseQueryResult<Boutique> {
   return useQuery({
     queryKey: keys.boutique.settings(),
@@ -38,5 +47,85 @@ export function useSetDeviceActive(): UseMutationResult<
   return useMutation({
     mutationFn: ({ id, actif }) => api.patch(`/devices/${id}`, { actif }, deviceSchema),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.devices.all }),
+  });
+}
+
+/** Mes appareils connectés : le mien est marqué « cet appareil ». */
+export function useMySessions(): UseQueryResult<MySession[]> {
+  return useQuery({
+    queryKey: keys.auth.sessions(),
+    queryFn: () => api.get("/auth/me/appareils", z.array(mySessionSchema)),
+  });
+}
+
+/** Ce que l'écran garde de la boutique après un enregistrement. */
+function useBoutiqueRefresh(): () => Promise<void> {
+  const queryClient = useQueryClient();
+  return async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: keys.boutique.settings() }),
+      queryClient.invalidateQueries({ queryKey: keys.boutique.current() }),
+    ]);
+  };
+}
+
+/** `PATCH /boutique` : les champs envoyés seulement ; une chaîne vide efface une valeur facultative. */
+export function useUpdateBoutique(): UseMutationResult<
+  Boutique,
+  Error,
+  Record<string, unknown>
+> {
+  const refresh = useBoutiqueRefresh();
+  return useMutation({
+    mutationFn: (changes) => api.patch("/boutique", changes, boutiqueSchema),
+    onSuccess: refresh,
+  });
+}
+
+/** `PUT /boutique/logo` (image déjà recadrée et compressée) ; `null` retire le logo. */
+export function useSetLogo(): UseMutationResult<Boutique | null, Error, string | null> {
+  const refresh = useBoutiqueRefresh();
+  return useMutation({
+    mutationFn: async (image) => {
+      if (image === null) {
+        await api.delete("/boutique/logo");
+        return null;
+      }
+      return api.put("/boutique/logo", { image }, boutiqueSchema);
+    },
+    onSuccess: refresh,
+  });
+}
+
+function useMeRefresh(): (user: SessionUser) => void {
+  const queryClient = useQueryClient();
+  return (user) => {
+    queryClient.setQueryData(keys.auth.me(), user);
+  };
+}
+
+/** `PATCH /auth/me` : nom, téléphone, photo (`null` retire la photo). */
+export function useUpdateProfile(): UseMutationResult<
+  SessionUser,
+  Error,
+  { nom?: string; telephone?: string; photo?: string | null }
+> {
+  const store = useMeRefresh();
+  return useMutation({
+    mutationFn: (changes) => api.patch("/auth/me", changes, sessionUserSchema),
+    onSuccess: store,
+  });
+}
+
+/** `POST /auth/me/identifiant` : le mot de passe actuel est exigé. */
+export function useChangeIdentifiant(): UseMutationResult<
+  SessionUser,
+  Error,
+  { identifiant: string; motDePasse: string }
+> {
+  const store = useMeRefresh();
+  return useMutation({
+    mutationFn: (body) => api.post("/auth/me/identifiant", body, sessionUserSchema),
+    onSuccess: store,
   });
 }
