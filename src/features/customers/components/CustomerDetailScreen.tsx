@@ -8,6 +8,7 @@ import { useState } from "react";
 import { FormError } from "@/components/shared/FormError";
 import { useToast } from "@/components/shared/Toast";
 import { PaymentSheet } from "@/components/shared/PaymentSheet";
+import { useAcceptedPayments } from "@/lib/offline/use-shop-settings";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { PendingMark } from "@/components/shared/PendingMark";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -70,6 +71,7 @@ export function CustomerDetailScreen({ id }: { id: string }) {
 }
 
 function Fiche({ customer }: { customer: CustomerDetail }) {
+  const accepted = useAcceptedPayments();
   const t = useTranslations("clients.fiche");
   const tPay = useTranslations("paiement");
   const update = useUpdateCustomer();
@@ -218,6 +220,7 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
         <p className="text-center text-xs text-muted-foreground">{t("jamaisSupprime")}</p>
       </div>
       <PaymentSheet
+        methods={accepted}
         open={payOpen}
         title={tPay("titreClient")}
         subtitle={tPay("sousTitreClient", {

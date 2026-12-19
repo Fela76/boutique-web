@@ -39,8 +39,24 @@ function setup() {
   stubApi({
     "GET /api/boutique": {
       nom: "Chez Fodé",
+      slogan: null,
       adresse: "Madina",
+      quartier: null,
+      ville: null,
       telephone: "+224 622 00 00 00",
+      telephone2: null,
+      whatsapp: null,
+      rccm: null,
+      nif: null,
+      logoUrl: null,
+      messageRecu: null,
+      numeroMarchand: null,
+      recuLargeurMm: 80,
+      recuAfficheLogo: true,
+      recuAfficheAdresse: true,
+      recuAfficheTelephones: true,
+      recuAfficheLegal: false,
+      recuAfficheQr: true,
     },
   });
   renderWithProviders(<ReceiptView sale={sale} seller="Aminata" />);

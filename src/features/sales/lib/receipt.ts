@@ -1,11 +1,88 @@
+import { APP_NAME } from "@/lib/app-info";
 import { formatDateTime, formatGNF, formatQuantity } from "@/lib/format";
 import type { LocalSale } from "@/lib/offline/db";
 import { repaymentView } from "./repayments";
 
+/** Ce que le reçu imprime ou masque (Réglages > Reçu). */
+export interface ReceiptDisplay {
+  logo: boolean;
+  adresse: boolean;
+  telephones: boolean;
+  legal: boolean;
+  qr: boolean;
+}
+
+export const DEFAULT_RECEIPT_DISPLAY: ReceiptDisplay = {
+  logo: true,
+  adresse: true,
+  telephones: true,
+  legal: false,
+  qr: true,
+};
+
+/** La boutique telle que le reçu la montre ; les champs ajoutés par les réglages sont facultatifs. */
 export interface ReceiptShop {
   nom: string;
   adresse: string | null;
   telephone: string | null;
+  slogan?: string | null;
+  quartier?: string | null;
+  ville?: string | null;
+  telephone2?: string | null;
+  whatsapp?: string | null;
+  rccm?: string | null;
+  nif?: string | null;
+  logoUrl?: string | null;
+  messageRecu?: string | null;
+  numeroMarchand?: string | null;
+  largeurMm?: number;
+  affiche?: ReceiptDisplay;
+}
+
+export interface ReceiptHeader {
+  name: string;
+  tagline: string | null;
+  logo: string | null;
+  address: string | null;
+  phones: string[];
+  legal: string[];
+}
+
+const filled = (value: string | null | undefined): value is string =>
+  value !== null && value !== undefined && value.trim() !== "";
+
+/** L'en-tête du reçu : ce qui est affiché dépend des cases cochées dans les Réglages. */
+export function receiptHeader(shop: ReceiptShop | undefined): ReceiptHeader {
+  const show = shop?.affiche ?? DEFAULT_RECEIPT_DISPLAY;
+  const place = [shop?.adresse, shop?.quartier, shop?.ville].filter(filled).join(", ");
+  return {
+    name: shop?.nom ?? APP_NAME,
+    tagline: filled(shop?.slogan) ? shop.slogan : null,
+    logo: show.logo && filled(shop?.logoUrl) ? shop.logoUrl : null,
+    address: show.adresse && place !== "" ? place : null,
+    phones: show.telephones
+      ? [
+          shop?.telephone,
+          shop?.telephone2,
+          shop?.whatsapp ? `WhatsApp ${shop.whatsapp}` : null,
+        ].filter(filled)
+      : [],
+    legal: show.legal
+      ? [
+          shop?.rccm ? `RCCM ${shop.rccm}` : null,
+          shop?.nif ? `NIF ${shop.nif}` : null,
+        ].filter(filled)
+      : [],
+  };
+}
+
+/** Le numéro marchand ne sert que pour un paiement mobile : il est imprimé dans ce cas seulement. */
+export function merchantNumberFor(
+  shop: ReceiptShop | undefined,
+  sale: Pick<LocalSale, "paiements">,
+): string | null {
+  const mobile = sale.paiements.some((p) => p.moyen !== "ESPECES" && p.montant > 0);
+  return mobile && filled(shop?.numeroMarchand) ? shop.numeroMarchand : null;
 }
 
 export type PaymentLabels = Record<LocalSale["paiements"][number]["moyen"], string>;
@@ -31,8 +108,13 @@ export function receiptText(
   title: string,
 ): string {
   const repayment = repaymentView(sale);
+  const header = receiptHeader(shop);
+  const merchant = merchantNumberFor(shop, sale);
   const lines = [
-    `*${shop?.nom ?? "Boutik"}*`,
+    `*${header.name}*`,
+    ...(header.address !== null ? [header.address] : []),
+    ...header.phones,
+    ...header.legal,
     `${title} ${provisionalRef(sale.id)} · ${formatDateTime(sale.occurredAt)}`,
     "",
     ...sale.lignes.map(
@@ -53,6 +135,8 @@ export function receiptText(
             : `Reste à payer : ${formatGNF(repayment.reste)}`,
         ]
       : []),
+    ...(merchant !== null ? [`N° marchand : ${merchant}`] : []),
+    ...(filled(shop?.messageRecu) ? ["", shop.messageRecu] : []),
   ];
   return lines.join("\n");
 }

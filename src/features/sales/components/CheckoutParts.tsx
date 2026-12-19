@@ -24,9 +24,12 @@ const QUICK_CASH = [5000, 10000, 20000, 50000, 100000] as const;
 /** Les trois moyens de paiement, en cartes à choix unique. */
 export function MethodCards({
   value,
+  methods,
   onChange,
 }: {
   value: PaymentMethod;
+  /** Les moyens que la boutique accepte (Réglages > Ventes et paiements). */
+  methods: readonly PaymentMethod[];
   onChange: (method: PaymentMethod) => void;
 }) {
   const t = useTranslations("vente.paiement");
@@ -35,9 +38,16 @@ export function MethodCards({
     <div
       role="radiogroup"
       aria-label={t("moyenTitre")}
-      className="grid grid-cols-3 gap-2.5"
+      className={cn(
+        "grid gap-2.5",
+        methods.length >= 3
+          ? "grid-cols-3"
+          : methods.length === 2
+            ? "grid-cols-2"
+            : "grid-cols-1",
+      )}
     >
-      {PAYMENT_METHODS.map((method) => {
+      {PAYMENT_METHODS.filter((method) => methods.includes(method)).map((method) => {
         const on = method === value;
         return (
           <button
@@ -158,19 +168,23 @@ export function QuickCash({
 export function SplitRows({
   state,
   montants,
+  methods,
   onChange,
 }: {
   state: CheckoutState;
+  methods: readonly PaymentMethod[];
   /** Montant réellement retenu pour chaque ligne. */
   montants: readonly number[];
   onChange: (state: CheckoutState) => void;
 }) {
   const t = useTranslations("vente.paiement");
   const tt = useTranslations("paiement");
-  const options = PAYMENT_METHODS.map((value) => ({
-    value,
-    label: tt(`moyens.${value}`),
-  }));
+  const options = PAYMENT_METHODS.filter((value) => methods.includes(value)).map(
+    (value) => ({
+      value,
+      label: tt(`moyens.${value}`),
+    }),
+  );
   const update = (index: number, patch: Partial<CheckoutState["rows"][number]>) =>
     onChange({
       ...state,

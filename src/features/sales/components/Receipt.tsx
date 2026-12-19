@@ -6,7 +6,14 @@ import { useEffect, useState } from "react";
 import { formatDateTime, formatGNF, formatQuantity } from "@/lib/format";
 import type { LocalSale } from "@/lib/offline/db";
 import { cn } from "@/lib/utils";
-import { provisionalRef, receiptQrValue, type ReceiptShop } from "../lib/receipt";
+import {
+  merchantNumberFor,
+  provisionalRef,
+  receiptHeader,
+  receiptQrValue,
+  DEFAULT_RECEIPT_DISPLAY,
+  type ReceiptShop,
+} from "../lib/receipt";
 import { repaymentView } from "../lib/repayments";
 
 export type ReceiptFormat = "ticket" | "a4";
@@ -33,19 +40,39 @@ export function Receipt({
   const tt = useTranslations("paiement");
   const qr = useQrImage(receiptQrValue({ id: sale.id, numero }));
   const repayment = repaymentView(sale);
+  const header = receiptHeader(shop);
+  const merchant = merchantNumberFor(shop, sale);
+  const showQr = (shop?.affiche ?? DEFAULT_RECEIPT_DISPLAY).qr;
   return (
     <article
       id="recu"
       data-format={format}
+      data-largeur={shop?.largeurMm === 58 ? "58" : "80"}
       className="mx-auto flex w-full max-w-sm flex-col gap-3 rounded-card border border-border bg-card p-5 text-sm shadow-card"
     >
-      <header className="flex flex-col gap-0.5 text-center">
-        <p className="text-[17px] font-bold">{shop?.nom ?? "Boutik"}</p>
-        {shop?.adresse != null ? (
-          <p className="text-muted-foreground">{shop.adresse}</p>
+      <header className="flex flex-col items-center gap-0.5 text-center">
+        {header.logo !== null ? (
+          // eslint-disable-next-line @next/next/no-img-element -- logo de la boutique, déjà compressé
+          <img
+            src={header.logo}
+            alt=""
+            className="mb-1 size-14 rounded-field object-cover"
+          />
         ) : null}
-        {shop?.telephone != null ? (
-          <p className="text-muted-foreground">{shop.telephone}</p>
+        <p className="text-[17px] font-bold">{header.name}</p>
+        {header.tagline !== null ? (
+          <p className="text-xs italic text-muted-foreground">{header.tagline}</p>
+        ) : null}
+        {header.address !== null ? (
+          <p className="text-muted-foreground">{header.address}</p>
+        ) : null}
+        {header.phones.map((phone) => (
+          <p key={phone} className="text-muted-foreground">
+            {phone}
+          </p>
+        ))}
+        {header.legal.length > 0 ? (
+          <p className="text-xs text-muted-foreground">{header.legal.join(" · ")}</p>
         ) : null}
       </header>
       <div className="flex flex-col gap-0.5 border-t border-dashed border-border-strong pt-3 text-center">
@@ -111,7 +138,12 @@ export function Receipt({
         ) : null}
       </dl>
 
-      {qr !== null ? (
+      {merchant !== null ? (
+        <p className="border-t border-dashed border-border-strong pt-3 text-center text-xs text-muted-foreground">
+          {t("numeroMarchand", { numero: merchant })}
+        </p>
+      ) : null}
+      {showQr && qr !== null ? (
         <div className="flex items-center gap-3 border-t border-dashed border-border-strong pt-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- QR généré sur l'appareil (data:), rien à optimiser */}
           <img src={qr} alt={t("qr")} className="size-[76px] shrink-0 rounded-lg" />
@@ -121,7 +153,11 @@ export function Receipt({
         </div>
       ) : null}
       <p className="border-t border-dashed border-border-strong pt-3 text-center text-muted-foreground">
-        {seller !== null ? t("vendeurMerci", { nom: seller }) : t("merci")}
+        {shop?.messageRecu != null && shop.messageRecu !== ""
+          ? shop.messageRecu
+          : seller !== null
+            ? t("vendeurMerci", { nom: seller })
+            : t("merci")}
       </p>
     </article>
   );

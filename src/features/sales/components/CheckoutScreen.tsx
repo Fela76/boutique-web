@@ -19,6 +19,7 @@ import {
   maxDiscountAboveMinimums,
 } from "../lib/cart";
 import { useCart } from "../lib/cart-context";
+import { useAcceptedPayments } from "@/lib/offline/use-shop-settings";
 import { viewCheckout, type CheckoutState } from "../lib/checkout-model";
 import { CreditSection } from "./CreditSection";
 import { recordSale, SaleRefusedError } from "../lib/record-sale";
@@ -52,6 +53,7 @@ export function CheckoutScreen() {
   const router = useRouter();
   const user = useCurrentUser().data;
   const cart = useCart();
+  const accepted = useAcceptedPayments();
   const [state, setState] = useState<CheckoutState>(INITIAL);
   const [customerId, setCustomerId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -61,6 +63,26 @@ export function CheckoutScreen() {
     [],
     [],
   );
+
+  // Un moyen désactivé dans les réglages ne se propose plus : la première ligne prend le premier moyen actif.
+  useEffect(() => {
+    const firstRow = state.rows[0];
+    const fallback = accepted[0];
+    if (
+      firstRow === undefined ||
+      fallback === undefined ||
+      accepted.includes(firstRow.moyen)
+    ) {
+      return;
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- corrige la ligne quand la liste des moyens actifs change
+    setState((current) => ({
+      ...current,
+      rows: current.rows.map((row, i) =>
+        i === 0 ? { moyen: fallback, texte: null } : row,
+      ),
+    }));
+  }, [accepted, state.rows]);
 
   // Après la vente on revient sur Vendre : la page est préparée d'avance.
   useEffect(() => {
@@ -133,6 +155,10 @@ export function CheckoutScreen() {
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
     if (user === undefined) return;
+    if (state.rows.some((row) => !accepted.includes(row.moyen))) {
+      setError(t("erreurs.moyen"));
+      return;
+    }
     setPending(true);
     setError(null);
     try {
@@ -237,7 +263,7 @@ export function CheckoutScreen() {
         <h2 id="moyen-titre" className="text-base font-bold">
           {t("paiement.moyenTitre")}
         </h2>
-        <MethodCards value={first} onChange={setMethod} />
+        <MethodCards value={first} methods={accepted} onChange={setMethod} />
       </section>
 
       {!hasCash && state.rows.length === 1 ? (
@@ -268,7 +294,12 @@ export function CheckoutScreen() {
         </section>
       ) : null}
 
-      <SplitRows state={state} montants={view.montants} onChange={setState} />
+      <SplitRows
+        state={state}
+        methods={accepted}
+        montants={view.montants}
+        onChange={setState}
+      />
 
       {view.totals === null ? (
         <FormError message={t("paiement.depasse")} />
