@@ -6976,11 +6976,6 @@
             "nullable": true,
             "description": "Prix minimum, GNF."
           },
-          "prixGros": {
-            "type": "number",
-            "nullable": true,
-            "description": "Prix indicatif GROS, en GNF."
-          },
           "prixMinGros": {
             "type": "number",
             "nullable": true,
@@ -7042,7 +7037,6 @@
           "fournisseurId",
           "prixVente",
           "prixMin",
-          "prixGros",
           "prixMinGros",
           "seuilAlerte",
           "datePeremption",
@@ -7079,11 +7073,6 @@
             "type": "number",
             "nullable": true
           },
-          "prixGros": {
-            "type": "number",
-            "nullable": true,
-            "description": "Prix indicatif GROS, en GNF."
-          },
           "prixMinGros": {
             "type": "number",
             "nullable": true,
@@ -7100,7 +7089,6 @@
           "quantiteBase",
           "prixVente",
           "prixMin",
-          "prixGros",
           "prixMinGros",
           "codeBarres"
         ]
@@ -7136,11 +7124,6 @@
           "prixMin": {
             "type": "number",
             "nullable": true
-          },
-          "prixGros": {
-            "type": "number",
-            "nullable": true,
-            "description": "Prix indicatif GROS, en GNF."
           },
           "prixMinGros": {
             "type": "number",
@@ -7191,7 +7174,6 @@
           "supplierId",
           "prixVente",
           "prixMin",
-          "prixGros",
           "prixMinGros",
           "seuilAlerte",
           "codeBarres",
@@ -7227,11 +7209,6 @@
             "nullable": true,
             "description": "Prix minimum, GNF."
           },
-          "prixGros": {
-            "type": "number",
-            "nullable": true,
-            "description": "Prix indicatif GROS, en GNF."
-          },
           "prixMinGros": {
             "type": "number",
             "nullable": true,
@@ -7244,7 +7221,6 @@
           "quantiteBase",
           "prixVente",
           "prixMin",
-          "prixGros",
           "prixMinGros"
         ]
       },
@@ -7298,11 +7274,6 @@
             "example": 2200,
             "nullable": true,
             "description": "Prix sous lequel un vendeur ne peut pas vendre, en GNF. Absent : pas de minimum."
-          },
-          "prixGros": {
-            "type": "number",
-            "nullable": true,
-            "description": "Prix indicatif GROS, en GNF. Absent ou `null` : le prix détail s’applique."
           },
           "prixMinGros": {
             "type": "number",
@@ -7383,11 +7354,6 @@
             "nullable": true,
             "description": "`null` enlève le prix minimum."
           },
-          "prixGros": {
-            "type": "number",
-            "nullable": true,
-            "description": "Prix indicatif GROS, en GNF. Absent ou `null` : le prix détail s’applique."
-          },
           "prixMinGros": {
             "type": "number",
             "nullable": true,
@@ -7447,11 +7413,6 @@
             "nullable": true,
             "description": "Prix minimum, en GNF."
           },
-          "prixGros": {
-            "type": "number",
-            "nullable": true,
-            "description": "Prix indicatif GROS, en GNF."
-          },
           "prixMinGros": {
             "type": "number",
             "nullable": true,
@@ -7474,7 +7435,6 @@
           "quantiteBase",
           "prixVente",
           "prixMin",
-          "prixGros",
           "prixMinGros",
           "prixParUnite",
           "codeBarres"
@@ -7513,11 +7473,6 @@
             "type": "number",
             "nullable": true,
             "description": "Prix minimum du conditionnement, en GNF. Absent : le minimum de l’unité de base × la quantité."
-          },
-          "prixGros": {
-            "type": "number",
-            "nullable": true,
-            "description": "Prix indicatif GROS, en GNF. Absent ou `null` : le prix détail s’applique."
           },
           "prixMinGros": {
             "type": "number",
@@ -11109,10 +11064,6 @@
             "type": "number",
             "nullable": true
           },
-          "prixGros": {
-            "type": "number",
-            "nullable": true
-          },
           "prixMinGros": {
             "type": "number",
             "nullable": true
@@ -11154,7 +11105,6 @@
           "supplierId",
           "prixVente",
           "prixMin",
-          "prixGros",
           "prixMinGros",
           "seuilAlerte",
           "codeBarres",
@@ -11188,10 +11138,6 @@
             "type": "number",
             "nullable": true
           },
-          "prixGros": {
-            "type": "number",
-            "nullable": true
-          },
           "prixMinGros": {
             "type": "number",
             "nullable": true
@@ -11211,7 +11157,6 @@
           "quantiteBase",
           "prixVente",
           "prixMin",
-          "prixGros",
           "prixMinGros",
           "codeBarres",
           "actif"

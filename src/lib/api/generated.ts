@@ -1609,8 +1609,6 @@ export interface components {
             prixVente: number | null;
             /** @description Prix minimum, GNF. */
             prixMin: number | null;
-            /** @description Prix indicatif GROS, en GNF. */
-            prixGros: number | null;
             /** @description Prix minimum GROS, en GNF. */
             prixMinGros: number | null;
             /** @description GNF. Absent sans la permission `products.read-cost`. */
@@ -1641,8 +1639,6 @@ export interface components {
             /** @description Prix de gros, en GNF. */
             prixVente: number | null;
             prixMin: number | null;
-            /** @description Prix indicatif GROS, en GNF. */
-            prixGros: number | null;
             /** @description Prix minimum GROS, en GNF. */
             prixMinGros: number | null;
             codeBarres: string | null;
@@ -1660,8 +1656,6 @@ export interface components {
             /** @description GNF, par unité de base. */
             prixVente: Record<string, never>;
             prixMin: number | null;
-            /** @description Prix indicatif GROS, en GNF. */
-            prixGros: number | null;
             /** @description Prix minimum GROS, en GNF. */
             prixMinGros: number | null;
             /** @description GNF. Absent sans la permission `products.read-cost` (SYN-04). */
@@ -1695,8 +1689,6 @@ export interface components {
             prixVente: number | null;
             /** @description Prix minimum, GNF. */
             prixMin: number | null;
-            /** @description Prix indicatif GROS, en GNF. */
-            prixGros: number | null;
             /** @description Prix minimum GROS, en GNF. */
             prixMinGros: number | null;
         };
@@ -1728,8 +1720,6 @@ export interface components {
              * @example 2200
              */
             prixMin?: number | null;
-            /** @description Prix indicatif GROS, en GNF. Absent ou `null` : le prix détail s’applique. */
-            prixGros?: number | null;
             /** @description Prix minimum GROS, en GNF. `null` : pas de minimum gros. */
             prixMinGros?: number | null;
             /**
@@ -1780,8 +1770,6 @@ export interface components {
             prixVente?: Record<string, never>;
             /** @description `null` enlève le prix minimum. */
             prixMin?: number | null;
-            /** @description Prix indicatif GROS, en GNF. Absent ou `null` : le prix détail s’applique. */
-            prixGros?: number | null;
             /** @description Prix minimum GROS, en GNF. `null` : pas de minimum gros. */
             prixMinGros?: number | null;
             /** @description Un changement de prix est ajouté à l’historique. */
@@ -1810,8 +1798,6 @@ export interface components {
             prixVente: number | null;
             /** @description Prix minimum, en GNF. */
             prixMin: number | null;
-            /** @description Prix indicatif GROS, en GNF. */
-            prixGros: number | null;
             /** @description Prix minimum GROS, en GNF. */
             prixMinGros: number | null;
             /**
@@ -1849,8 +1835,6 @@ export interface components {
             prixVente?: Record<string, never> | null;
             /** @description Prix minimum du conditionnement, en GNF. Absent : le minimum de l’unité de base × la quantité. */
             prixMin?: number | null;
-            /** @description Prix indicatif GROS, en GNF. Absent ou `null` : le prix détail s’applique. */
-            prixGros?: number | null;
             /** @description Prix minimum GROS, en GNF. `null` : pas de minimum gros. */
             prixMinGros?: number | null;
             /** @example 6009999999990 */
@@ -3183,7 +3167,6 @@ export interface components {
             /** @description Prix de l’unité de base, GNF. */
             prixVente: Record<string, never>;
             prixMin: number | null;
-            prixGros: number | null;
             prixMinGros: number | null;
             /** @description Seulement avec `products.read-cost` (SYN-04). */
             prixAchat?: number;
@@ -3209,7 +3192,6 @@ export interface components {
             quantiteBase: number;
             prixVente: number | null;
             prixMin: number | null;
-            prixGros: number | null;
             prixMinGros: number | null;
             codeBarres: string | null;
             actif: boolean;
