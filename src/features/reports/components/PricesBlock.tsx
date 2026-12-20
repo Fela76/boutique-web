@@ -12,6 +12,7 @@ const SHOWN = 6;
 /** « À quel prix on vend vraiment » : par article et par vendeur (RG-26). */
 export function PricesBlock({ period }: { period: PeriodQuery }) {
   const t = useTranslations("rapports.prix");
+  const tTarif = useTranslations("rapports.ventes.tarifs");
   const report = usePricesReport(period);
   const [all, setAll] = useState(false);
   const rows = report.data?.lignes ?? [];
@@ -24,9 +25,20 @@ export function PricesBlock({ period }: { period: PeriodQuery }) {
           <ul className="divide-y divide-border">
             {(all ? rows : rows.slice(0, SHOWN)).map((row) => (
               <ListRow
-                key={`${row.productId}|${row.libelle}|${row.vendeurId}`}
+                key={`${row.productId}|${row.libelle}|${row.tarif ?? "-"}|${row.vendeurId}`}
                 label={`${row.nom} · ${row.libelle}`}
-                sub={row.vendeur}
+                sub={[
+                  row.tarif === null ? null : tTarif(row.tarif),
+                  row.vendeur,
+                  row.prixBas === row.prixHaut
+                    ? null
+                    : t("fourchette", {
+                        bas: formatGNF(row.prixBas),
+                        haut: formatGNF(row.prixHaut),
+                      }),
+                ]
+                  .filter((part) => part !== null)
+                  .join(" · ")}
                 value={formatGNF(row.prixMoyen)}
               />
             ))}

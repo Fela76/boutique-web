@@ -20,7 +20,29 @@ const sales = {
     { moyen: "ORANGE_MONEY", montant: 100_000 },
   ],
   parVendeur: [{ vendeurId: "u2", vendeur: "Aminata", nombre: 12, total: 450_000 }],
+  parTarif: [
+    { tarif: "DETAIL", ventes: 8, montant: 300_000 },
+    { tarif: "GROS", ventes: 3, montant: 120_000 },
+    { tarif: null, ventes: 1, montant: 30_000 },
+  ],
   parJour: [{ date: "2026-12-02", nombre: 12, total: 450_000 }],
+};
+const prices = {
+  lignes: [
+    {
+      productId: "p1",
+      nom: "Savon Lux",
+      libelle: "pièce",
+      tarif: "GROS",
+      vendeurId: "u2",
+      vendeur: "Aminata",
+      quantite: 30,
+      prixMoyen: 2_300,
+      prixBas: 2_100,
+      prixHaut: 2_500,
+      ecartMoyen: null,
+    },
+  ],
 };
 const top = {
   par: "montant",
@@ -62,6 +84,7 @@ function setup(searchParams = "", extra: Record<string, unknown> = {}) {
   const api = stubApi({
     "GET /api/reports/sales": sales,
     "GET /api/reports/top-products": top,
+    "GET /api/reports/prices": prices,
     "GET /api/reports/stock": stock,
     "GET /api/reports/expenses": expenses,
     "GET /api/reports/debts": debts,
@@ -129,6 +152,28 @@ describe("ReportsScreen", () => {
       plain(within(methods).getByText("Crédit").parentElement?.textContent ?? ""),
     ).toContain("60 000 GNF");
     expect(screen.getByText("Aminata")).toBeInTheDocument();
+  });
+
+  it("détail et gros : le montant de chaque tarif, et les ventes d'avant sont « Non classé »", async () => {
+    setup();
+
+    const panel = (await screen.findByRole("heading", { name: "Détail et gros" }))
+      .parentElement?.parentElement as HTMLElement;
+    expect(
+      plain(within(panel).getByText("Détail").parentElement?.textContent ?? ""),
+    ).toContain("300 000 GNF");
+    expect(
+      plain(within(panel).getByText("Gros").parentElement?.textContent ?? ""),
+    ).toContain("120 000 GNF");
+    expect(within(panel).getByText("Non classé")).toBeInTheDocument();
+  });
+
+  it("prix pratiqués : le tarif, le prix le plus bas et le plus haut", async () => {
+    setup();
+
+    expect(
+      await screen.findByText(/Gros · Aminata · de 2 100 GNF à 2 500 GNF/),
+    ).toBeInTheDocument();
   });
 
   it("meilleures ventes : par montant, puis par quantité", async () => {

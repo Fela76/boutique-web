@@ -1,6 +1,8 @@
 import * as z from "zod";
 
 const methodSchema = z.enum(["ESPECES", "ORANGE_MONEY", "MTN_MOMO"]);
+/** Détail ou gros ; `null` : vente d'avant les tarifs (« non classé »). */
+const tarifSchema = z.enum(["DETAIL", "GROS"]).nullable();
 
 export const salesReportSchema = z.object({
   from: z.string(),
@@ -20,6 +22,9 @@ export const salesReportSchema = z.object({
       total: z.number(),
     }),
   ),
+  parTarif: z
+    .array(z.object({ tarif: tarifSchema, ventes: z.number(), montant: z.number() }))
+    .default([]),
   parJour: z.array(z.object({ date: z.string(), nombre: z.number(), total: z.number() })),
 });
 export type SalesReport = z.infer<typeof salesReportSchema>;
@@ -43,10 +48,13 @@ export const pricesReportSchema = z.object({
       productId: z.string(),
       nom: z.string(),
       libelle: z.string(),
+      tarif: tarifSchema.default(null),
       vendeurId: z.string(),
       vendeur: z.string(),
       quantite: z.number(),
       prixMoyen: z.number(),
+      prixBas: z.number(),
+      prixHaut: z.number(),
       ecartMoyen: z.number().nullable(),
     }),
   ),

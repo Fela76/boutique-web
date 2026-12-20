@@ -9,7 +9,7 @@ import {
   useSalesReport,
   useTopProducts,
 } from "../api/queries";
-import type { PeriodQuery } from "../api/schemas";
+import type { PeriodQuery, SalesReport } from "../api/schemas";
 import { PricesBlock } from "./PricesBlock";
 import { BarRow, Empty, ListRow, Loading, Panel, StatTile } from "./parts";
 
@@ -97,6 +97,8 @@ export function SalesBlocks({ period }: { period: PeriodQuery }) {
         )}
       </Panel>
 
+      <TarifPanel parTarif={data.parTarif} />
+
       <Panel title={t("parVendeur")}>
         {data.parVendeur.length === 0 ? (
           <Empty>{t("aucune")}</Empty>
@@ -117,6 +119,36 @@ export function SalesBlocks({ period }: { period: PeriodQuery }) {
       <TopProducts period={period} />
       <PricesBlock period={period} />
     </>
+  );
+}
+
+/** Détail, gros, et les ventes d'avant les tarifs : ce qui se vend à quel tarif. */
+function TarifPanel({ parTarif }: { parTarif: SalesReport["parTarif"] }) {
+  const t = useTranslations("rapports.ventes");
+  const total = parTarif.reduce((sum, row) => sum + row.montant, 0);
+  const bars = {
+    DETAIL: "bg-primary",
+    GROS: "bg-brand-mtn",
+    NON_CLASSE: "bg-border-strong",
+  };
+  return (
+    <Panel title={t("parTarif")}>
+      {total === 0 ? (
+        <Empty>{t("aucune")}</Empty>
+      ) : (
+        <ul>
+          {parTarif.map((row) => (
+            <BarRow
+              key={row.tarif ?? "NON_CLASSE"}
+              label={t(`tarifs.${row.tarif ?? "NON_CLASSE"}`)}
+              value={formatGNF(row.montant)}
+              share={row.montant / total}
+              barClassName={bars[row.tarif ?? "NON_CLASSE"]}
+            />
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }
 
