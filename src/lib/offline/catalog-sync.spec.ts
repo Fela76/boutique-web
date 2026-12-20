@@ -85,7 +85,6 @@ describe("syncCatalog", () => {
         quantiteBase: 24,
         prixVente: 58000,
         prixMin: null,
-        prixGros: null,
         prixMinGros: null,
         codeBarres: "6009999999990",
         actif: true,

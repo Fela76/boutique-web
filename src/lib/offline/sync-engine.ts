@@ -237,7 +237,6 @@ async function applyPull(db: BoutiqueDb, page: Pull, now: Date): Promise<void> {
           supplierId: p.supplierId,
           prixVente: p.prixVente,
           prixMin: p.prixMin,
-          prixGros: p.prixGros,
           prixMinGros: p.prixMinGros,
           ...(p.prixAchat !== undefined ? { prixAchat: p.prixAchat } : {}),
           ...(p.coutRevient !== undefined ? { coutRevient: p.coutRevient } : {}),
