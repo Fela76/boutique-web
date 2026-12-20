@@ -704,7 +704,19 @@
       "prixMin": "Prix minimum",
       "sansMinimum": "Aucun",
       "sansMinimumPropre": "Même minimum qu'à l'unité",
-      "minimumDuGros": "Minimum : {prix}"
+      "minimumDuGros": "Minimum : {prix}",
+      "minDetailCourt": "Détail min. {prix}",
+      "minGrosCourt": "Gros min. {prix}",
+      "tarifs": {
+        "titre": "Prix d'1 {unite}",
+        "prix": "Prix",
+        "detail": "Détail",
+        "gros": "Gros",
+        "minimum": "Minimum",
+        "conseille": "Conseillé",
+        "aucun": "—",
+        "commeLeDetail": "Comme le détail"
+      }
     },
     "formulaire": {
       "optionsAide": "Prix d'achat",
@@ -752,7 +764,8 @@
         "conditionnements": "Le produit est enregistré, mais pas ses conditionnements : {message}",
         "conditionnementsApresCreation": "Le produit est créé, mais ses conditionnements n’ont pas pu être enregistrés. Corrigez-les ci-dessous et enregistrez à nouveau.",
         "codeInterne": "Le produit est enregistré, mais son code interne n'a pas pu être créé : vous pouvez le générer depuis sa fiche.",
-        "minimum": "Entrez un montant entier en GNF."
+        "minimum": "Entrez un montant entier en GNF.",
+        "minimumTropHaut": "Le minimum ne peut pas dépasser le prix conseillé."
       },
       "genererCode": "Générer un code interne",
       "genererCodeApres": "Générer un code",
@@ -764,7 +777,21 @@
       "unPour": "1 {nom}",
       "prixAchatAide": "Facultatif. Pour la marchandise que vous avez déjà ; ensuite le prix vient de vos achats.",
       "prixMin": "Prix minimum d'1 {nom}",
-      "prixMinAide": "Facultatif. En dessous, un vendeur ne pourra pas vendre."
+      "prixMinAide": "Facultatif. En dessous, un vendeur ne pourra pas vendre.",
+      "tarifs": {
+        "groupe": "Prix d'1 {unite}",
+        "titre": "Prix d'1 {unite}",
+        "aide": "Facultatif. Sous le minimum, un vendeur ne peut pas vendre. Gros vide : le prix détail s’applique.",
+        "minDetail": "Minimum détail d'1 {unite}",
+        "minGros": "Minimum gros d'1 {unite}",
+        "conseilleDetail": "Prix conseillé détail d'1 {unite}",
+        "conseilleGros": "Prix conseillé gros d'1 {unite}",
+        "conseilles": "Prix conseillés",
+        "conseillesAide": "Facultatif : prix proposé au panier",
+        "conseilleAide": "Proposé tout de suite au panier ; le vendeur peut ensuite le négocier.",
+        "placeholder": "Facultatif",
+        "grosPlusCher": "Le prix gros est plus élevé que le prix détail : vérifiez que ce n’est pas une inversion."
+      }
     },
     "conditionnements": {
       "titre": "Vente en carton, sac ou paquet",

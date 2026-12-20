@@ -40,11 +40,13 @@ import {
   type PackagingErrors,
   type ProductFormValues,
 } from "../lib/form-model";
+import { TARIFF_KEYS, type TariffErrors } from "../lib/tariffs";
 import { BarcodeSection } from "./BarcodeSection";
 import { CategoryField } from "./CategoryField";
 import { FormField } from "./FormField";
-import { MarginWarning, MinPriceField } from "./MinPriceField";
+import { MarginWarning } from "./MinPriceField";
 import { PackagingEditor } from "./PackagingEditor";
+import { TariffGrid } from "./TariffGrid";
 import { ProductImageField } from "./ProductImageField";
 import { PurchasePriceField } from "./PurchasePriceField";
 import { SupplierField } from "./SupplierField";
@@ -101,7 +103,16 @@ export function ProductForm({
   const unitId = useWatch({ control: form.control, name: "unitId" });
   const categoryId = useWatch({ control: form.control, name: "categoryId" });
   const supplierId = useWatch({ control: form.control, name: "supplierId" });
-  const prixMin = useWatch({ control: form.control, name: "prixMin" });
+  const tariffs = useWatch({
+    control: form.control,
+    name: ["prixMin", "prixMinGros", "prixVente", "prixGros"],
+  });
+  const tariffValues = {
+    prixMin: tariffs[0],
+    prixMinGros: tariffs[1],
+    prixVente: tariffs[2],
+    prixGros: tariffs[3],
+  };
   const prixAchat = useWatch({ control: form.control, name: "prixAchat" });
   const codeBarres = useWatch({ control: form.control, name: "codeBarres" });
   const imageUrl = useWatch({ control: form.control, name: "imageUrl" });
@@ -126,6 +137,12 @@ export function ProductForm({
     const typed = form.getValues("prixAchat");
     form.setValue("prixAchat", rebasePrice(typed, product?.prixAchat, perBasis, next));
     setBasis(key);
+  }
+
+  const tariffErrors: TariffErrors = {};
+  for (const key of TARIFF_KEYS) {
+    const code = form.formState.errors[key]?.message;
+    if (code === "montant" || code === "minimumTropHaut") tariffErrors[key] = code;
   }
 
   function fieldMessage(name: keyof ProductFormValues): string | null {
@@ -295,12 +312,29 @@ export function ProductForm({
           </div>
         )}
 
-        <MinPriceField
-          unitName={unitName}
-          error={fieldMessage("prixMin")}
-          input={form.register("prixMin")}
+        <TariffGrid
+          idPrefix="piece"
+          unitLabel={inSentence(unitName) || t("uniteParDefaut")}
+          values={tariffValues}
+          onChange={(patch) => {
+            for (const [name, value] of Object.entries(patch)) {
+              if (
+                name === "prixMin" ||
+                name === "prixMinGros" ||
+                name === "prixVente" ||
+                name === "prixGros"
+              ) {
+                form.setValue(name, value, { shouldDirty: true });
+                form.clearErrors(name);
+              }
+            }
+          }}
+          errors={tariffErrors}
         />
-        <MarginWarning prices={[prixMin]} prixAchat={toUnitPrice(prixAchat, perBasis)} />
+        <MarginWarning
+          prices={Object.values(tariffValues)}
+          prixAchat={toUnitPrice(prixAchat, perBasis)}
+        />
 
         <FormField
           label={t("seuil", {

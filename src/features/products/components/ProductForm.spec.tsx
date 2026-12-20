@@ -42,6 +42,8 @@ const created = {
   fournisseurId: null,
   prixVente: null,
   prixMin: 2500,
+  prixGros: null,
+  prixMinGros: null,
   seuilAlerte: 0,
   datePeremption: null,
   codeBarres: null,
@@ -68,6 +70,8 @@ const carton: Packaging = {
   quantiteBase: 24,
   prixVente: null,
   prixMin: 58000,
+  prixGros: null,
+  prixMinGros: null,
   prixParUnite: null,
   codeBarres: null,
 };
@@ -139,6 +143,9 @@ describe("ProductForm — création", () => {
           categoryId: null,
           supplierId: null,
           prixMin: null,
+          prixVente: null,
+          prixGros: null,
+          prixMinGros: null,
           prixAchat: 1800,
           seuilAlerte: 5,
           datePeremption: null,
@@ -160,10 +167,7 @@ describe("ProductForm — création", () => {
     );
     await userEvent.type(screen.getByLabelText("Nom (carton, sac, paquet…)"), "Carton");
     await userEvent.type(screen.getByLabelText(/Combien de pièces dans 1 /), "24");
-    await userEvent.type(
-      screen.getByLabelText("Prix minimum d'1 carton (GNF)"),
-      "58 000",
-    );
+    await userEvent.type(screen.getByLabelText("Minimum détail d'1 carton"), "58 000");
     expect(screen.getByText("soit 2 417 GNF / pièce au minimum")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
@@ -180,6 +184,8 @@ describe("ProductForm — création", () => {
           quantiteBase: 24,
           prixVente: null,
           prixMin: 58000,
+          prixGros: null,
+          prixMinGros: null,
           codeBarres: null,
         },
       ],
@@ -226,11 +232,82 @@ describe("ProductForm — création", () => {
     expect(writes(calls)).toHaveLength(0);
   });
 
+  it("tarifs : enregistre le minimum et le prix conseillé, au détail comme en gros", async () => {
+    const { calls } = baseApi();
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+    await userEvent.type(screen.getByLabelText("Minimum détail d'1 pièce"), "1800");
+    await userEvent.type(screen.getByLabelText("Minimum gros d'1 pièce"), "1 700");
+    await userEvent.click(screen.getByRole("button", { name: "Prix conseillés" }));
+    await userEvent.type(
+      screen.getByLabelText("Prix conseillé détail d'1 pièce"),
+      "2000",
+    );
+    await userEvent.type(screen.getByLabelText("Prix conseillé gros d'1 pièce"), "1900");
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/fiche?id=p-new"));
+    expect(writes(calls)[0]?.body).toMatchObject({
+      prixMin: 1800,
+      prixMinGros: 1700,
+      prixVente: 2000,
+      prixGros: 1900,
+    });
+  });
+
+  it("tarifs : un minimum au-dessus du prix conseillé du même tarif est refusé", async () => {
+    const { calls } = baseApi();
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+    await userEvent.type(screen.getByLabelText("Minimum gros d'1 pièce"), "2500");
+    await userEvent.click(screen.getByRole("button", { name: "Prix conseillés" }));
+    await userEvent.type(screen.getByLabelText("Prix conseillé gros d'1 pièce"), "2000");
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    expect(
+      await screen.findByText("Le minimum ne peut pas dépasser le prix conseillé."),
+    ).toBeInTheDocument();
+    expect(writes(calls)).toHaveLength(0);
+  });
+
+  it("tarifs : prévient, sans bloquer, quand le gros est plus cher que le détail", async () => {
+    baseApi();
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+    await userEvent.type(screen.getByLabelText("Minimum détail d'1 pièce"), "1800");
+    await userEvent.type(screen.getByLabelText("Minimum gros d'1 pièce"), "2100");
+
+    expect(
+      await screen.findByText(/Le prix gros est plus élevé que le prix détail/),
+    ).toBeInTheDocument();
+  });
+
+  it("tarifs : un carton a ses propres prix détail et gros", async () => {
+    const { calls } = baseApi({ "PUT /api/products/p-new/packagings": [carton] });
+    renderWithProviders(<ProductForm />);
+    await fillRequired();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Ajouter un carton ou sac" }),
+    );
+    await userEvent.type(screen.getByLabelText("Nom (carton, sac, paquet…)"), "Carton");
+    await userEvent.type(screen.getByLabelText(/Combien de pièces dans 1 /), "24");
+    await userEvent.type(screen.getByLabelText("Minimum détail d'1 carton"), "58 000");
+    await userEvent.type(screen.getByLabelText("Minimum gros d'1 carton"), "52 000");
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/fiche?id=p-new"));
+    expect(calls.at(-1)?.body).toMatchObject({
+      conditionnements: [
+        { nom: "Carton", prixMin: 58000, prixMinGros: 52000, prixGros: null },
+      ],
+    });
+  });
+
   it("avertit, sans bloquer, quand le prix minimum est sous le prix d'achat", async () => {
     baseApi();
     renderWithProviders(<ProductForm />);
     await openOptions();
-    await userEvent.type(screen.getByLabelText(/Prix minimum d'1 /), "1000");
+    await userEvent.type(screen.getByLabelText(/Minimum détail d'1 /), "1000");
     await userEvent.type(screen.getByLabelText(/Prix d'achat d'1 /), "1800");
 
     expect(await screen.findByRole("status")).toHaveTextContent(
@@ -501,7 +578,7 @@ describe("ProductForm — modification", () => {
     renderWithProviders(<ProductForm product={existing} packagings={[carton]} />);
 
     expect(screen.getByLabelText("Nom du produit *")).toHaveValue("Savon Lux 125 g");
-    expect(screen.getByLabelText("Prix minimum d'1 pièce")).toHaveValue("2500");
+    expect(screen.getByLabelText("Minimum détail d'1 pièce")).toHaveValue("2500");
     expect(screen.queryByLabelText(/Prix de vente/)).not.toBeInTheDocument();
     expect(screen.getByLabelText(/Prix d'achat d'1 /)).toHaveValue("1800");
     expect(screen.getByLabelText("Code-barres", { selector: "#codeBarres" })).toHaveValue(
@@ -516,7 +593,7 @@ describe("ProductForm — modification", () => {
   it("enregistre les changements sans renvoyer l'unité, puis la liste des conditionnements", async () => {
     const { calls } = baseApi();
     renderWithProviders(<ProductForm product={existing} packagings={[carton]} />);
-    const price = screen.getByLabelText("Prix minimum d'1 pièce");
+    const price = screen.getByLabelText("Minimum détail d'1 pièce");
     await userEvent.clear(price);
     await userEvent.type(price, "2700");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
@@ -526,6 +603,8 @@ describe("ProductForm — modification", () => {
     expect(patch).toMatchObject({ method: "PATCH", url: "/api/products/p1" });
     expect(patch?.body).toMatchObject({
       prixMin: 2700,
+      prixGros: null,
+      prixMinGros: null,
       prixAchat: 1800,
     });
     expect(patch?.body).not.toHaveProperty("unitId");
@@ -540,6 +619,8 @@ describe("ProductForm — modification", () => {
             quantiteBase: 24,
             prixVente: null,
             prixMin: 58000,
+            prixGros: null,
+            prixMinGros: null,
             codeBarres: null,
           },
         ],

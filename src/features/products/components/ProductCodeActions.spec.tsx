@@ -14,6 +14,8 @@ const product: Product = {
   fournisseurId: null,
   prixVente: 4000,
   prixMin: null,
+  prixGros: null,
+  prixMinGros: null,
   seuilAlerte: 0,
   datePeremption: null,
   codeBarres: "2000000000015",
@@ -29,6 +31,8 @@ const carton: Packaging = {
   quantiteBase: 6,
   prixVente: 22000,
   prixMin: null,
+  prixGros: null,
+  prixMinGros: null,
   prixParUnite: 3667,
   codeBarres: "6009999999990",
 };

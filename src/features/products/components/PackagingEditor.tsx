@@ -10,6 +10,7 @@ import { unitPriceFromPackaging } from "@/lib/domain/packaging";
 import { formatGNF } from "@/lib/format";
 import { inSentence, plural } from "@/lib/text/plural";
 import { parseAmount, parseQuantity } from "../lib/amounts";
+import { TariffGrid } from "./TariffGrid";
 import { newDraft, type PackagingDraft, type PackagingErrors } from "../lib/form-model";
 
 interface PackagingEditorProps {
@@ -73,16 +74,6 @@ export function PackagingEditor({
                   }
                 />
               </Field>
-              <Field label={t("prixMin", { nom })} id={`prix-min-${draft.key}`}>
-                <Input
-                  id={`prix-min-${draft.key}`}
-                  inputMode="numeric"
-                  value={draft.prixMin}
-                  placeholder={t("prixPlaceholder")}
-                  aria-invalid={rowErrors.minimum === true}
-                  onChange={(event) => update(draft.key, { prixMin: event.target.value })}
-                />
-              </Field>
               <Field label={t("code", { nom })} id={`code-${draft.key}`}>
                 <Input
                   id={`code-${draft.key}`}
@@ -93,6 +84,13 @@ export function PackagingEditor({
                 />
               </Field>
             </div>
+            <TariffGrid
+              idPrefix={`tarifs-${draft.key}`}
+              unitLabel={nom}
+              values={draft}
+              onChange={(patch) => update(draft.key, patch)}
+              errors={rowErrors.tarifs}
+            />
             <FormError
               message={
                 rowErrors.nom === true
@@ -101,9 +99,7 @@ export function PackagingEditor({
                     ? t("erreurs.doublon")
                     : rowErrors.quantite === true
                       ? t("erreurs.quantite")
-                      : rowErrors.minimum === true
-                        ? t("erreurs.prix")
-                        : null
+                      : null
               }
             />
             <div className="flex items-center justify-between gap-3">

@@ -4,6 +4,7 @@ import { productEditHref } from "@/lib/routes";
 import { ChevronRight, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { packagingTariffLine, ProductTariffs } from "./ProductTariffs";
 import { useState } from "react";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { CategoryTile } from "@/components/shared/CategoryTile";
@@ -181,16 +182,7 @@ function PriceCard({
         </div>
       </div>
 
-      <div className="flex items-baseline justify-between gap-3 border-t border-border pt-4">
-        <span className="text-sm text-muted-foreground">{t("prixMin")}</span>
-        {product.prixMin === null ? (
-          <span className="font-semibold">{t("sansMinimum")}</span>
-        ) : (
-          <span className="text-[22px] font-bold tabular-nums">
-            {t("prixParUnite", { prix: formatGNF(product.prixMin), unite: unit })}
-          </span>
-        )}
-      </div>
+      <ProductTariffs prices={product} unit={unit} />
 
       {packagings.length > 0 ? (
         <section className="flex flex-col gap-2">
@@ -207,9 +199,7 @@ function PriceCard({
                   {packaging.nom} ({formatQuantity(packaging.quantiteBase)})
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {packaging.prixMin === null
-                    ? t("sansMinimumPropre")
-                    : t("minimumDuGros", { prix: formatGNF(packaging.prixMin) })}
+                  {packagingTariffLine(packaging, t)}
                 </p>
               </div>
             </div>

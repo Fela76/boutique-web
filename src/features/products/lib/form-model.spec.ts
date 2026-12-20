@@ -80,6 +80,9 @@ describe("toCreatePayload / toUpdatePayload", () => {
       categoryId: "c1",
       supplierId: null,
       prixMin: null,
+      prixVente: null,
+      prixGros: null,
+      prixMinGros: null,
       prixAchat: 1800,
       seuilAlerte: 5,
       datePeremption: null,
@@ -129,6 +132,8 @@ describe("valuesFromProduct", () => {
     fournisseurId: null,
     prixVente: 12000,
     prixMin: null,
+    prixGros: null,
+    prixMinGros: null,
     prixAchat: 9000,
     coutRevient: 9500,
     seuilAlerte: 2.5,
@@ -148,6 +153,9 @@ describe("valuesFromProduct", () => {
       categoryId: "c1",
       supplierId: null,
       prixMin: "",
+      prixMinGros: "",
+      prixVente: "12000",
+      prixGros: "",
       prixAchat: "9000",
       seuilAlerte: "2,5",
       datePeremption: "2027-03-31",
@@ -198,7 +206,7 @@ describe("conditionnements", () => {
     const second = draft({ nom: "BOITE" });
     const errors = validatePackagings([empty, badPrice, first, second]);
     expect(errors[empty.key]).toEqual({ nom: true });
-    expect(errors[badPrice.key]).toEqual({ minimum: true });
+    expect(errors[badPrice.key]).toEqual({ tarifs: { prixMin: "montant" } });
     expect(errors[first.key]).toBeUndefined();
     expect(errors[second.key]).toEqual({ doublon: true });
   });
@@ -210,6 +218,8 @@ describe("conditionnements", () => {
       quantiteBase: 24,
       prixVente: 58000,
       prixMin: null,
+      prixGros: null,
+      prixMinGros: null,
       prixParUnite: 2417,
       codeBarres: "600",
     };
@@ -223,11 +233,21 @@ describe("conditionnements", () => {
         id: "k1",
         nom: "Carton",
         quantiteBase: 24,
-        prixVente: null,
+        prixVente: 58000,
         prixMin: null,
+        prixGros: null,
+        prixMinGros: null,
         codeBarres: "600",
       },
-      { nom: "Pack", quantiteBase: 6, prixVente: null, prixMin: null, codeBarres: null },
+      {
+        nom: "Pack",
+        quantiteBase: 6,
+        prixVente: null,
+        prixMin: null,
+        prixGros: null,
+        prixMinGros: null,
+        codeBarres: null,
+      },
     ]);
   });
 });

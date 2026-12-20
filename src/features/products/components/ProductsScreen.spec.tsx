@@ -43,6 +43,8 @@ function product(partial: Partial<Product> & { id: string; nom: string }): Produ
     fournisseurId: null,
     prixVente: 2500,
     prixMin: null,
+    prixGros: null,
+    prixMinGros: null,
     seuilAlerte: 5,
     datePeremption: null,
     codeBarres: null,
@@ -62,6 +64,8 @@ const eau = product({
   categorie: null,
   prixVente: 4000,
   prixMin: null,
+  prixGros: null,
+  prixMinGros: null,
   stock: 3,
   etatStock: "FAIBLE",
 });
@@ -249,6 +253,8 @@ const catalogItem = (n: number, extra: Record<string, unknown> = {}) => ({
             quantiteBase: 24,
             prixVente: 58000,
             prixMin: null,
+            prixGros: null,
+            prixMinGros: null,
             codeBarres: "6009999999990",
           },
         ]
