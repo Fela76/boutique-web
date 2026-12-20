@@ -59,6 +59,7 @@ function toReceiptSale(sale: Sale): LocalSale {
       quantite: line.quantite,
       prixUnitaire: line.prixUnitaire,
       totalLigne: line.totalLigne,
+      tarif: line.tarif ?? null,
     })),
     paiements: sale.paiements,
     sousTotal: sale.sousTotal,

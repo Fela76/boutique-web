@@ -148,6 +148,38 @@ describe("SellScreen", () => {
     expect(plain(screen.getByTestId("cart-total").textContent)).toContain("58 000 GNF");
   });
 
+  it("tarif gros : le minimum de gros s'applique, le tarif suit la ligne jusqu'à l'envoi", async () => {
+    await getDb().products.update("p1", { prixMin: 2_000, prixMinGros: 1_500 });
+    resetCatalogIndex();
+    setup();
+
+    await userEvent.click(await screen.findByRole("radio", { name: "Gros" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ajouter Savon Lux" }),
+    );
+    await givePrice("Savon Lux", "1600");
+    expect(screen.getByRole("button", { name: /tarif Gros/ })).toBeInTheDocument();
+
+    // Au détail, 1 600 est sous le minimum (2 000) : un vendeur ne peut pas encaisser.
+    await userEvent.click(screen.getByRole("button", { name: /tarif Gros/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Le minimum est 2 000");
+    await userEvent.click(screen.getByRole("button", { name: "Fermer" }));
+
+    // Revenu en gros, la vente passe et part avec son tarif.
+    await userEvent.click(screen.getByRole("button", { name: /tarif Détail/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
+    await screen.findByRole("heading", { name: "Encaisser" });
+    await userEvent.type(
+      screen.getByLabelText("Montant donné par le client (GNF)"),
+      "1600",
+    );
+    await userEvent.click(screen.getByRole("button", { name: /^Valider/ }));
+    await screen.findByText("Vente enregistrée");
+    const op = (await getDb().outbox.toArray())[0];
+    expect(op?.payload).toMatchObject({ lignes: [{ productId: "p1", tarif: "GROS" }] });
+  });
+
   it("un kg accepte la virgule : 1,5 kg à 12 000 = 18 000", async () => {
     setup();
 

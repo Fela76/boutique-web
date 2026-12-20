@@ -6,6 +6,8 @@ interface SoldLine {
   quantiteSaisie: number;
   quantite: number;
   prixUnitaire: number;
+  /** Le tarif de la vente corrigée : la correction le garde. Absent : détail. */
+  tarif?: "DETAIL" | "GROS" | null;
 }
 
 /**
@@ -36,9 +38,11 @@ export async function cartFromSale(
       missing += 1;
       continue;
     }
-    const line = newCartLine(product, unit, packaging);
+    const tarif = item.tarif ?? "DETAIL";
+    const line = newCartLine(product, unit, packaging, tarif);
     lines.push({
       ...line,
+      tarifChoisi: tarif === "GROS",
       quantiteSaisie: item.quantiteSaisie,
       prixUnitaire: item.prixUnitaire,
     });

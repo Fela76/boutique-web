@@ -119,7 +119,7 @@ export function receiptText(
     "",
     ...sale.lignes.map(
       (l) =>
-        `${l.nom} (${l.libelle}) ${formatQuantity(l.quantiteSaisie)} × ${formatGNF(l.prixUnitaire)} = ${formatGNF(l.totalLigne)}`,
+        `${l.nom} (${l.libelle}${l.tarif === "GROS" ? ", gros" : ""}) ${formatQuantity(l.quantiteSaisie)} × ${formatGNF(l.prixUnitaire)} = ${formatGNF(l.totalLigne)}`,
     ),
     "",
     ...(sale.remise > 0 ? [`Remise : ${formatGNF(sale.remise)}`] : []),

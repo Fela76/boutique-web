@@ -67,7 +67,9 @@ export function PriceSheet({ line, isAdmin, onSave, onClose }: PriceSheetProps) 
         <dl className="flex flex-col gap-1.5 text-sm">
           {line.prixMin !== null ? (
             <div className="flex justify-between gap-3">
-              <dt className="text-muted-foreground">{t("minimum")}</dt>
+              <dt className="text-muted-foreground">
+                {line.tarif === "GROS" ? t("minimumGros") : t("minimum")}
+              </dt>
               <dd className="font-semibold tabular-nums">{formatGNF(line.prixMin)}</dd>
             </div>
           ) : null}

@@ -132,6 +132,9 @@ const line = (productId: string, quantite: number): CartLine => ({
   quantiteSaisie: quantite,
   prixUnitaire: PRICE,
   prixMin: null,
+  tarif: "DETAIL",
+  minimums: { DETAIL: null, GROS: null },
+  tarifChoisi: false,
   cout: null,
 });
 

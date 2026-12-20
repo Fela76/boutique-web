@@ -92,6 +92,8 @@ export interface LocalSale {
     quantite: number;
     prixUnitaire: number;
     totalLigne: number;
+    /** Détail ou gros. Absent : vente d'avant les tarifs (ou du serveur sans tarif). */
+    tarif?: "DETAIL" | "GROS" | null;
   }[];
   paiements: { moyen: "ESPECES" | "ORANGE_MONEY" | "MTN_MOMO"; montant: number }[];
   sousTotal: number;

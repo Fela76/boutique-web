@@ -117,6 +117,7 @@ export function SaleDetailView({
                 <span className="block text-[13px] tabular-nums text-muted-foreground">
                   {formatQuantity(line.quantiteSaisie)} × {formatGNF(line.prixUnitaire)}
                   {line.libelle !== "" ? ` · ${line.libelle}` : ""}
+                  {line.tarif === "GROS" ? ` · ${tr("gros")}` : ""}
                 </span>
               </span>
               <span className="shrink-0 font-semibold tabular-nums">

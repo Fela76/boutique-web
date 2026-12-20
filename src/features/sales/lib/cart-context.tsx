@@ -9,12 +9,16 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
+import type { Tarif } from "@/lib/domain/sale-price";
 import type { LocalSale } from "@/lib/offline/db";
 import type { CartLine } from "./cart";
 
 interface CartContextValue {
   lines: CartLine[];
   setLines: Dispatch<SetStateAction<CartLine[]>>;
+  /** Le tarif des articles qu'on ajoute : détail ou gros. */
+  tarif: Tarif;
+  setTarif: (tarif: Tarif) => void;
   /** Dernière vente enregistrée, affichée sur Vendre jusqu'à « Nouvelle vente ». */
   done: LocalSale | null;
   setDone: (sale: LocalSale | null) => void;
@@ -31,18 +35,21 @@ const CartContext = createContext<CartContextValue | null>(null);
  */
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
+  const [tarif, setTarif] = useState<Tarif>("DETAIL");
   const [done, setDone] = useState<LocalSale | null>(null);
   const [version, setVersion] = useState(0);
   const value = useMemo<CartContextValue>(
     () => ({
       lines,
       setLines,
+      tarif,
+      setTarif,
       done,
       setDone,
       version,
       bumpVersion: () => setVersion((v) => v + 1),
     }),
-    [lines, done, version],
+    [lines, tarif, done, version],
   );
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

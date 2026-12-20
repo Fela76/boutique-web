@@ -94,6 +94,11 @@ export function Receipt({
           <li key={index} className="flex justify-between gap-3">
             <span className="min-w-0 font-semibold">
               {line.nom} ({line.libelle})
+              {line.tarif === "GROS" ? (
+                <span className="ml-1 text-xs font-normal text-muted-foreground">
+                  · {t("gros")}
+                </span>
+              ) : null}
               <span className="block text-xs font-normal tabular-nums text-muted-foreground">
                 {formatQuantity(line.quantiteSaisie)} × {formatGNF(line.prixUnitaire)}
               </span>

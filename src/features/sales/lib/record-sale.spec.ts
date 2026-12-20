@@ -15,6 +15,9 @@ const savon: CartLine = {
   quantiteSaisie: 3,
   prixUnitaire: 2_500,
   prixMin: null,
+  tarif: "DETAIL",
+  minimums: { DETAIL: null, GROS: null },
+  tarifChoisi: false,
   cout: null,
 };
 const carton: CartLine = {
@@ -28,6 +31,9 @@ const carton: CartLine = {
   quantiteSaisie: 2,
   prixUnitaire: 58_000,
   prixMin: null,
+  tarif: "DETAIL",
+  minimums: { DETAIL: null, GROS: null },
+  tarifChoisi: false,
   cout: null,
 };
 const base: Omit<SaleDraft, "lignes" | "paiements"> = {
@@ -81,8 +87,14 @@ describe("recordSale", () => {
     expect(payload).toEqual({
       id: sale.id,
       lignes: [
-        { productId: "p1", quantiteSaisie: 3, prixUnitaire: 2_500 },
-        { productId: "p1", packagingId: "c1", quantiteSaisie: 2, prixUnitaire: 58_000 },
+        { productId: "p1", quantiteSaisie: 3, prixUnitaire: 2_500, tarif: "DETAIL" },
+        {
+          productId: "p1",
+          packagingId: "c1",
+          quantiteSaisie: 2,
+          prixUnitaire: 58_000,
+          tarif: "DETAIL",
+        },
       ],
       paiements: [{ moyen: "ESPECES", montant: 123_500 }],
       especesDonnees: 125_000,

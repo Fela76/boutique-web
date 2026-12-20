@@ -82,6 +82,7 @@ export async function recordSale(
       quantite: baseQuantityOf(l),
       prixUnitaire: l.prixUnitaire ?? 0,
       totalLigne: lineAmount(l),
+      tarif: l.tarif,
     })),
     paiements,
     sousTotal: totals.sousTotal,
@@ -122,6 +123,7 @@ export async function recordSale(
           ...(l.packagingId !== null ? { packagingId: l.packagingId } : {}),
           quantiteSaisie: l.quantiteSaisie,
           prixUnitaire: l.prixUnitaire,
+          tarif: l.tarif ?? "DETAIL",
         })),
         paiements: sale.paiements,
         ...(draft.especesDonnees !== undefined && draft.especesDonnees > especes

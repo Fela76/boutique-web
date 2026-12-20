@@ -4,6 +4,7 @@ import { Minus, Pencil, Plus, ScanLine, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { CategoryTile } from "@/components/shared/CategoryTile";
+import type { Tarif } from "@/lib/domain/sale-price";
 import { parseQuantityInput, sanitizeQuantityInput } from "@/lib/domain/quantity-input";
 import { formatGNF, formatQuantity } from "@/lib/format";
 import type { LocalPackaging } from "@/lib/offline/db";
@@ -16,6 +17,8 @@ interface CartListProps {
   onRemove: (key: string) => void;
   /** Ouvre la négociation du prix d'une ligne. */
   onEditPrice: (key: string) => void;
+  /** Change le tarif (détail ↔ gros) de cette ligne seulement. */
+  onToggleTarif: (key: string, tarif: Tarif) => void;
   /** Catégorie du produit d'une ligne, pour la couleur de sa pastille. */
   categoryOf: (productId: string) => {
     id: string | null;
@@ -91,6 +94,7 @@ function CartRow({
   packagingsOf,
   onAddPackaging,
   onEditPrice,
+  onToggleTarif,
 }: CartListProps & { line: CartLine }) {
   const t = useTranslations("vente");
   const category = categoryOf(line.productId);
@@ -109,46 +113,65 @@ function CartRow({
       />
       <div className="min-w-0 flex-1">
         <p className="truncate text-base font-semibold leading-tight">{line.nom}</p>
-        <button
-          type="button"
-          onClick={() => onEditPrice(line.key)}
-          aria-label={t("prix.modifier", { nom: line.nom })}
-          className={cn(
-            "press relative mt-0.5 flex min-h-8 max-w-full items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold",
-            "before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-['']",
-            line.prixUnitaire === null
-              ? "bg-destructive/10 text-destructive"
-              : "bg-muted text-foreground",
-          )}
-        >
-          <span className="truncate">
-            {line.prixUnitaire === null
-              ? t("prix.mettre")
-              : `${formatGNF(line.prixUnitaire)} / ${line.libelle}`}
-          </span>
-          <Pencil className="size-3.5 shrink-0" aria-hidden />
-        </button>
-        {others.length > 0 ? (
-          <div className="mt-1 flex flex-wrap gap-1">
-            {others.map((packaging) => (
-              <button
-                key={packaging.id}
-                type="button"
-                aria-label={t("ajouterConditionnement", {
-                  nom: line.nom,
-                  conditionnement: `${packaging.nom} de ${packaging.quantiteBase}`,
-                })}
-                onClick={() => onAddPackaging(line.productId, packaging)}
-                className={cn(
-                  "press relative min-h-7 rounded-full border border-border-strong px-2.5 text-xs font-semibold",
-                  "before:absolute before:-inset-x-1 before:-inset-y-2 before:content-['']",
-                )}
-              >
-                {packaging.nom} ×{packaging.quantiteBase}
-              </button>
-            ))}
-          </div>
-        ) : null}
+        <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onEditPrice(line.key)}
+            aria-label={t("prix.modifier", { nom: line.nom })}
+            className={cn(
+              "press relative flex min-h-8 max-w-full items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold",
+              "before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-['']",
+              line.prixUnitaire === null
+                ? "bg-destructive/10 text-destructive"
+                : "bg-muted text-foreground",
+            )}
+          >
+            <span className="truncate">
+              {line.prixUnitaire === null
+                ? t("prix.mettre")
+                : `${formatGNF(line.prixUnitaire)} / ${line.libelle}`}
+            </span>
+            <Pencil className="size-3.5 shrink-0" aria-hidden />
+          </button>
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() =>
+              onToggleTarif(line.key, line.tarif === "GROS" ? "DETAIL" : "GROS")
+            }
+            aria-label={t("tarif.changerLigne", {
+              nom: line.nom,
+              tarif: t(`tarif.${line.tarif}`),
+            })}
+            className={cn(
+              "press relative min-h-8 rounded-full border px-2.5 text-xs font-bold",
+              "before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-['']",
+              line.tarif === "GROS"
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-border-strong text-muted-foreground",
+            )}
+          >
+            {t(`tarif.${line.tarif}`)}
+          </button>
+          {others.map((packaging) => (
+            <button
+              key={packaging.id}
+              type="button"
+              aria-label={t("ajouterConditionnement", {
+                nom: line.nom,
+                conditionnement: `${packaging.nom} de ${packaging.quantiteBase}`,
+              })}
+              onClick={() => onAddPackaging(line.productId, packaging)}
+              className={cn(
+                "press relative min-h-8 rounded-full border border-border-strong px-2.5 text-xs font-semibold",
+                "before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-['']",
+              )}
+            >
+              {packaging.nom} ×{packaging.quantiteBase}
+            </button>
+          ))}
+        </div>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <p className="whitespace-nowrap text-base font-extrabold tabular-nums">
             {formatGNF(safeAmount(line))}

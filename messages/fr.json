@@ -525,6 +525,12 @@
       "creditLigne": "Crédit",
       "parMoyen": "Par moyen de paiement",
       "parVendeur": "Par vendeur",
+      "parTarif": "Détail et gros",
+      "tarifs": {
+        "DETAIL": "Détail",
+        "GROS": "Gros",
+        "NON_CLASSE": "Non classé"
+      },
       "parJour": "Par jour",
       "meilleures": "Meilleures ventes",
       "classerPar": "Classer par",
@@ -567,6 +573,7 @@
     },
     "prix": {
       "titre": "Prix pratiqués",
+      "fourchette": "de {bas} à {haut}",
       "aucun": "Aucune vente sur cette période.",
       "voirPlus": "Voir plus"
     }
@@ -1629,6 +1636,12 @@
     }
   },
   "vente": {
+    "tarif": {
+      "titre": "Tarif de la vente",
+      "DETAIL": "Détail",
+      "GROS": "Gros",
+      "changerLigne": "{nom} : tarif {tarif}, toucher pour changer"
+    },
     "titre": "Vendre",
     "sousTitre": "Scannez ou cherchez les articles",
     "rechercher": "Nom ou code-barres",
@@ -1713,6 +1726,7 @@
       "nouvelle": "Nouvelle vente"
     },
     "recu": {
+      "gros": "gros",
       "titre": "Reçu {numero}",
       "titreProvisoire": "Reçu provisoire {ref}",
       "titreCourt": "Reçu",
@@ -1745,6 +1759,7 @@
       "titre": "Prix de « {nom} »",
       "champ": "Prix de vente ({unite})",
       "minimum": "Prix minimum",
+      "minimumGros": "Prix minimum de gros",
       "valider": "Appliquer ce prix",
       "quandMeme": "Vendre quand même",
       "tropBas": "Prix trop bas. Le minimum est {montant}.",

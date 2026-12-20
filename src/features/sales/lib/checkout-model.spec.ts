@@ -13,6 +13,9 @@ const savon = (quantiteSaisie: number): CartLine => ({
   quantiteSaisie,
   prixUnitaire: 2_500,
   prixMin: null,
+  tarif: "DETAIL",
+  minimums: { DETAIL: null, GROS: null },
+  tarifChoisi: false,
   cout: null,
 });
 const cash = (texte: string | null) => ({ moyen: "ESPECES" as const, texte });

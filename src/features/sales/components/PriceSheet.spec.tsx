@@ -16,6 +16,9 @@ const line: CartLine = {
   quantiteSaisie: 1,
   prixUnitaire: 350_000,
   prixMin: 320_000,
+  tarif: "DETAIL",
+  minimums: { DETAIL: 320_000, GROS: 320_000 },
+  tarifChoisi: false,
   cout: 300_000,
 };
 

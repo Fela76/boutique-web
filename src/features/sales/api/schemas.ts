@@ -47,6 +47,8 @@ export const saleSchema = z.object({
       quantite: z.number(),
       prixUnitaire: z.number(),
       totalLigne: z.number(),
+      /** Absent ou `null` : vente d'avant les tarifs. */
+      tarif: z.enum(["DETAIL", "GROS"]).nullish(),
     }),
   ),
   paiements: z.array(z.object({ moyen: methodSchema, montant: z.number() })),

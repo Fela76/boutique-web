@@ -5,6 +5,7 @@ import {
   minimumPrice,
   type PricedPackaging,
   type PricedProduct,
+  type Tarif,
 } from "@/lib/domain/sale-price";
 import { lineTotal } from "@/lib/domain/sale-totals";
 import type { LocalPackaging, LocalProduct } from "@/lib/offline/db";
@@ -25,13 +26,24 @@ export interface CartLine {
   quantiteSaisie: number;
   /** Le prix négocié d'une unité saisie ; `null` : pas encore de prix, à saisir. */
   prixUnitaire: number | null;
+  /** Le minimum du tarif de la ligne (celui de `minimums[tarif]`). */
   prixMin: number | null;
+  /** Détail ou gros : le minimum que le vendeur ne descend pas, et ce que disent le reçu et les rapports. */
+  tarif: Tarif;
+  /** Le minimum de chaque tarif, calculé une fois : changer de tarif ne relit pas le catalogue. */
+  minimums: Record<Tarif, number | null>;
+  /** Le tarif a été choisi sur cette ligne : le choix global ne le change plus. */
+  tarifChoisi: boolean;
   /** Coût d'une unité saisie ; `null` sur l'appareil d'un vendeur, ou coût inconnu. */
   cout: number | null;
 }
 
 function priced(product: LocalProduct): PricedProduct {
-  return { prixVente: product.prixVente, prixMin: product.prixMin ?? null };
+  return {
+    prixVente: product.prixVente,
+    prixMin: product.prixMin ?? null,
+    prixMinGros: product.prixMinGros ?? null,
+  };
 }
 
 function costOf(product: LocalProduct, quantiteBase: number): number | null {
@@ -43,14 +55,26 @@ export function cartKey(productId: string, packagingId: string | null): string {
   return packagingId === null ? productId : `${productId}|${packagingId}`;
 }
 
-/** La ligne à ajouter pour un produit (et son conditionnement), au prix du catalogue. */
+function minimumsOf(
+  product: LocalProduct,
+  packaging: PricedPackaging | null,
+): Record<Tarif, number | null> {
+  return {
+    DETAIL: minimumPrice(priced(product), packaging, "DETAIL"),
+    GROS: minimumPrice(priced(product), packaging, "GROS"),
+  };
+}
+
+/** La ligne à ajouter pour un produit (et son conditionnement), au tarif en cours du panier. */
 export function newCartLine(
   product: LocalProduct,
   unit: { nom: string; decimale: boolean } | null,
   packaging: LocalPackaging | null,
+  tarif: Tarif = "DETAIL",
 ): CartLine {
   const unitName = unit?.nom ?? "";
   if (packaging === null) {
+    const minimums = minimumsOf(product, null);
     return {
       key: cartKey(product.id, null),
       productId: product.id,
@@ -61,7 +85,10 @@ export function newCartLine(
       decimal: unit?.decimale ?? false,
       quantiteSaisie: 1,
       prixUnitaire: null,
-      prixMin: minimumPrice(priced(product), null),
+      prixMin: minimums[tarif],
+      tarif,
+      minimums,
+      tarifChoisi: false,
       cout: costOf(product, 1),
     };
   }
@@ -69,7 +96,9 @@ export function newCartLine(
     quantiteBase: packaging.quantiteBase,
     prixVente: packaging.prixVente,
     prixMin: packaging.prixMin ?? null,
+    prixMinGros: packaging.prixMinGros ?? null,
   };
+  const minimums = minimumsOf(product, pack);
   return {
     key: cartKey(product.id, packaging.id),
     productId: product.id,
@@ -80,7 +109,10 @@ export function newCartLine(
     decimal: false,
     quantiteSaisie: 1,
     prixUnitaire: null,
-    prixMin: minimumPrice(priced(product), pack),
+    prixMin: minimums[tarif],
+    tarif,
+    minimums,
+    tarifChoisi: false,
     cout: costOf(product, packaging.quantiteBase),
   };
 }
@@ -108,6 +140,24 @@ export function setQuantity(
     return lines.filter((l) => l.key !== key);
   }
   return lines.map((l) => (l.key === key ? { ...l, quantiteSaisie: quantity } : l));
+}
+
+/** Le tarif d'une seule ligne : c'est un choix du vendeur, le choix global ne le change plus. */
+export function setLineTarif(
+  lines: readonly CartLine[],
+  key: string,
+  tarif: Tarif,
+): CartLine[] {
+  return lines.map((l) =>
+    l.key === key ? { ...l, tarif, prixMin: l.minimums[tarif], tarifChoisi: true } : l,
+  );
+}
+
+/** Le tarif de tout le panier, sauf les lignes dont le tarif a été choisi une à une. */
+export function setCartTarif(lines: readonly CartLine[], tarif: Tarif): CartLine[] {
+  return lines.map((l) =>
+    l.tarifChoisi ? l : { ...l, tarif, prixMin: l.minimums[tarif] },
+  );
 }
 
 /** Le prix négocié d'une ligne. */

@@ -20,11 +20,14 @@ import {
   removeLine,
   cartBlock,
   setPrice,
+  setCartTarif,
+  setLineTarif,
   setQuantity,
 } from "../lib/cart";
 import { useCart } from "../lib/cart-context";
 import { CartList } from "./CartList";
 import { PriceSheet } from "./PriceSheet";
+import { TarifToggle } from "./TarifToggle";
 import { ProductPicker } from "./ProductPicker";
 import { QuickAdd } from "./QuickAdd";
 import { ReceiptView } from "./ReceiptView";
@@ -38,7 +41,8 @@ export function SellScreen() {
   const user = useCurrentUser().data;
   const router = useRouter();
   const wide = useMediaQuery("(min-width: 768px)");
-  const { lines, setLines, done, setDone, version, bumpVersion } = useCart();
+  const { lines, setLines, tarif, setTarif, done, setDone, version, bumpVersion } =
+    useCart();
   const [editing, setEditing] = useState<string | null>(null);
   const closePrice = useCallback(() => setEditing(null), []);
   const isAdmin = user?.role === "ADMIN";
@@ -62,7 +66,7 @@ export function SellScreen() {
   function choose(entry: CatalogEntry, packaging: LocalPackaging | null) {
     const unit = index?.unit(entry.product.unitId) ?? null;
     setLines((current) =>
-      addToCart(current, newCartLine(entry.product, unit, packaging)),
+      addToCart(current, newCartLine(entry.product, unit, packaging, tarif)),
     );
     setSearch("");
   }
@@ -117,6 +121,7 @@ export function SellScreen() {
       onQuantity={(key, quantity) => setLines((c) => setQuantity(c, key, quantity))}
       onRemove={(key) => setLines((c) => removeLine(c, key))}
       onEditPrice={setEditing}
+      onToggleTarif={(key, next) => setLines((c) => setLineTarif(c, key, next))}
       categoryOf={categoryOf}
       packagingsOf={(productId) => index?.findById(productId)?.packagings ?? []}
       onAddPackaging={(productId, packaging) => {
@@ -126,10 +131,17 @@ export function SellScreen() {
     />
   );
   const cartTitle = (
-    <div className="flex items-baseline justify-between gap-3">
+    <div className="flex items-center justify-between gap-3">
       <h2 id="panier-titre" className="text-base font-bold">
         {t("panier")}
       </h2>
+      <TarifToggle
+        value={tarif}
+        onChange={(next) => {
+          setTarif(next);
+          setLines((c) => setCartTarif(c, next));
+        }}
+      />
       {count > 0 ? (
         <button
           type="button"
