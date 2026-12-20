@@ -10579,6 +10579,33 @@
           "total"
         ]
       },
+      "TarifTotalDto": {
+        "type": "object",
+        "properties": {
+          "tarif": {
+            "type": "string",
+            "enum": [
+              "DETAIL",
+              "GROS"
+            ],
+            "nullable": true,
+            "description": "Tarif des lignes. `null` : ventes d’avant les tarifs (« non classé »)."
+          },
+          "ventes": {
+            "type": "number",
+            "description": "Ventes qui ont au moins une ligne à ce tarif."
+          },
+          "montant": {
+            "type": "number",
+            "description": "Montant des lignes à ce tarif, GNF, avant remise."
+          }
+        },
+        "required": [
+          "tarif",
+          "ventes",
+          "montant"
+        ]
+      },
       "DayTotalDto": {
         "type": "object",
         "properties": {
@@ -10644,6 +10671,13 @@
               "$ref": "#/components/schemas/SellerTotalDto"
             }
           },
+          "parTarif": {
+            "description": "Détail, gros, puis non classé (ventes d’avant les tarifs).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TarifTotalDto"
+            }
+          },
           "parJour": {
             "description": "Du plus ancien au plus récent.",
             "type": "array",
@@ -10663,6 +10697,7 @@
           "marge",
           "parMoyen",
           "parVendeur",
+          "parTarif",
           "parJour"
         ]
       },
@@ -10736,6 +10771,15 @@
           "vendeur": {
             "type": "string"
           },
+          "tarif": {
+            "type": "string",
+            "enum": [
+              "DETAIL",
+              "GROS"
+            ],
+            "nullable": true,
+            "description": "Tarif des ventes de cette ligne. `null` : non classé."
+          },
           "quantite": {
             "type": "number",
             "description": "Quantité vendue, dans l’unité du libellé."
@@ -10743,6 +10787,14 @@
           "prixMoyen": {
             "type": "number",
             "description": "Prix moyen d’une unité, GNF, avant remise."
+          },
+          "prixBas": {
+            "type": "number",
+            "description": "Le prix le plus bas pratiqué, GNF par unité."
+          },
+          "prixHaut": {
+            "type": "number",
+            "description": "Le prix le plus haut pratiqué, GNF par unité."
           },
           "ecartMoyen": {
             "type": "number",
@@ -10756,8 +10808,11 @@
           "libelle",
           "vendeurId",
           "vendeur",
+          "tarif",
           "quantite",
           "prixMoyen",
+          "prixBas",
+          "prixHaut",
           "ecartMoyen"
         ]
       },

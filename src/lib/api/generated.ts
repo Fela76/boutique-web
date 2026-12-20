@@ -3019,6 +3019,17 @@ export interface components {
             nombre: number;
             total: number;
         };
+        TarifTotalDto: {
+            /**
+             * @description Tarif des lignes. `null` : ventes d’avant les tarifs (« non classé »).
+             * @enum {string|null}
+             */
+            tarif: "DETAIL" | "GROS" | null;
+            /** @description Ventes qui ont au moins une ligne à ce tarif. */
+            ventes: number;
+            /** @description Montant des lignes à ce tarif, GNF, avant remise. */
+            montant: number;
+        };
         DayTotalDto: {
             /** @example 2026-12-02 */
             date: string;
@@ -3042,6 +3053,8 @@ export interface components {
             /** @description Ce qui a été payé par moyen de paiement. */
             parMoyen: components["schemas"]["MethodTotalDto"][];
             parVendeur: components["schemas"]["SellerTotalDto"][];
+            /** @description Détail, gros, puis non classé (ventes d’avant les tarifs). */
+            parTarif: components["schemas"]["TarifTotalDto"][];
             /** @description Du plus ancien au plus récent. */
             parJour: components["schemas"]["DayTotalDto"][];
         };
@@ -3071,10 +3084,19 @@ export interface components {
             /** Format: uuid */
             vendeurId: string;
             vendeur: string;
+            /**
+             * @description Tarif des ventes de cette ligne. `null` : non classé.
+             * @enum {string|null}
+             */
+            tarif: "DETAIL" | "GROS" | null;
             /** @description Quantité vendue, dans l’unité du libellé. */
             quantite: number;
             /** @description Prix moyen d’une unité, GNF, avant remise. */
             prixMoyen: number;
+            /** @description Le prix le plus bas pratiqué, GNF par unité. */
+            prixBas: number;
+            /** @description Le prix le plus haut pratiqué, GNF par unité. */
+            prixHaut: number;
             /** @description Écart moyen au prix affiché, GNF par unité (négatif : vendu moins cher). `null` : aucune de ces ventes n’avait de prix affiché. */
             ecartMoyen: number | null;
         };
