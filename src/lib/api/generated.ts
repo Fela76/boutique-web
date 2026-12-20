@@ -1609,6 +1609,10 @@ export interface components {
             prixVente: number | null;
             /** @description Prix minimum, GNF. */
             prixMin: number | null;
+            /** @description Prix indicatif GROS, en GNF. */
+            prixGros: number | null;
+            /** @description Prix minimum GROS, en GNF. */
+            prixMinGros: number | null;
             /** @description GNF. Absent sans la permission `products.read-cost`. */
             prixAchat?: number;
             /** @description GNF. Absent sans la permission `products.read-cost`. */
@@ -1637,6 +1641,10 @@ export interface components {
             /** @description Prix de gros, en GNF. */
             prixVente: number | null;
             prixMin: number | null;
+            /** @description Prix indicatif GROS, en GNF. */
+            prixGros: number | null;
+            /** @description Prix minimum GROS, en GNF. */
+            prixMinGros: number | null;
             codeBarres: string | null;
         };
         CatalogItemDto: {
@@ -1652,6 +1660,10 @@ export interface components {
             /** @description GNF, par unité de base. */
             prixVente: Record<string, never>;
             prixMin: number | null;
+            /** @description Prix indicatif GROS, en GNF. */
+            prixGros: number | null;
+            /** @description Prix minimum GROS, en GNF. */
+            prixMinGros: number | null;
             /** @description GNF. Absent sans la permission `products.read-cost` (SYN-04). */
             prixAchat?: number;
             /** @description GNF. Absent sans la permission `products.read-cost` (SYN-04). */
@@ -1683,6 +1695,10 @@ export interface components {
             prixVente: number | null;
             /** @description Prix minimum, GNF. */
             prixMin: number | null;
+            /** @description Prix indicatif GROS, en GNF. */
+            prixGros: number | null;
+            /** @description Prix minimum GROS, en GNF. */
+            prixMinGros: number | null;
         };
         ScanResultDto: {
             produit: components["schemas"]["ProductResponseDto"];
@@ -1712,6 +1728,10 @@ export interface components {
              * @example 2200
              */
             prixMin?: number | null;
+            /** @description Prix indicatif GROS, en GNF. Absent ou `null` : le prix détail s’applique. */
+            prixGros?: number | null;
+            /** @description Prix minimum GROS, en GNF. `null` : pas de minimum gros. */
+            prixMinGros?: number | null;
             /**
              * @description Prix d’achat de référence, en GNF.
              * @default 0
@@ -1760,6 +1780,10 @@ export interface components {
             prixVente?: Record<string, never>;
             /** @description `null` enlève le prix minimum. */
             prixMin?: number | null;
+            /** @description Prix indicatif GROS, en GNF. Absent ou `null` : le prix détail s’applique. */
+            prixGros?: number | null;
+            /** @description Prix minimum GROS, en GNF. `null` : pas de minimum gros. */
+            prixMinGros?: number | null;
             /** @description Un changement de prix est ajouté à l’historique. */
             prixAchat?: number;
             seuilAlerte?: number;
@@ -1786,6 +1810,10 @@ export interface components {
             prixVente: number | null;
             /** @description Prix minimum, en GNF. */
             prixMin: number | null;
+            /** @description Prix indicatif GROS, en GNF. */
+            prixGros: number | null;
+            /** @description Prix minimum GROS, en GNF. */
+            prixMinGros: number | null;
             /**
              * @description Prix par unité de base qui en découle (« soit 24 167 / pièce »), arrondi au franc.
              * @example 24167
@@ -1821,6 +1849,10 @@ export interface components {
             prixVente?: Record<string, never> | null;
             /** @description Prix minimum du conditionnement, en GNF. Absent : le minimum de l’unité de base × la quantité. */
             prixMin?: number | null;
+            /** @description Prix indicatif GROS, en GNF. Absent ou `null` : le prix détail s’applique. */
+            prixGros?: number | null;
+            /** @description Prix minimum GROS, en GNF. `null` : pas de minimum gros. */
+            prixMinGros?: number | null;
             /** @example 6009999999990 */
             codeBarres?: Record<string, never> | null;
         };
@@ -2551,6 +2583,12 @@ export interface components {
              * @example 330000
              */
             prixUnitaire?: number;
+            /**
+             * @description Tarif de la ligne : sert au prix proposé et au prix minimum contrôlé. Absent : DETAIL (anciens appareils).
+             * @default DETAIL
+             * @enum {string}
+             */
+            tarif: "DETAIL" | "GROS";
         };
         SalePaymentInputDto: {
             /** @enum {string} */
@@ -2621,6 +2659,11 @@ export interface components {
             prixUnitaire: number;
             /** @description Prix proposé par la fiche au moment de la vente ; `null` : aucun. */
             prixIndicatif: number | null;
+            /**
+             * @description Tarif de la ligne ; `null` : vente antérieure aux tarifs.
+             * @enum {string|null}
+             */
+            tarif: "DETAIL" | "GROS" | null;
             /** @example 116000 */
             totalLigne: number;
         };
@@ -3140,6 +3183,8 @@ export interface components {
             /** @description Prix de l’unité de base, GNF. */
             prixVente: Record<string, never>;
             prixMin: number | null;
+            prixGros: number | null;
+            prixMinGros: number | null;
             /** @description Seulement avec `products.read-cost` (SYN-04). */
             prixAchat?: number;
             /** @description Seulement avec `products.read-cost` (SYN-04). */
@@ -3164,6 +3209,8 @@ export interface components {
             quantiteBase: number;
             prixVente: number | null;
             prixMin: number | null;
+            prixGros: number | null;
+            prixMinGros: number | null;
             codeBarres: string | null;
             actif: boolean;
         };

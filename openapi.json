@@ -6976,6 +6976,16 @@
             "nullable": true,
             "description": "Prix minimum, GNF."
           },
+          "prixGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix indicatif GROS, en GNF."
+          },
+          "prixMinGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix minimum GROS, en GNF."
+          },
           "prixAchat": {
             "type": "number",
             "description": "GNF. Absent sans la permission `products.read-cost`."
@@ -7032,6 +7042,8 @@
           "fournisseurId",
           "prixVente",
           "prixMin",
+          "prixGros",
+          "prixMinGros",
           "seuilAlerte",
           "datePeremption",
           "codeBarres",
@@ -7067,6 +7079,16 @@
             "type": "number",
             "nullable": true
           },
+          "prixGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix indicatif GROS, en GNF."
+          },
+          "prixMinGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix minimum GROS, en GNF."
+          },
           "codeBarres": {
             "type": "string",
             "nullable": true
@@ -7078,6 +7100,8 @@
           "quantiteBase",
           "prixVente",
           "prixMin",
+          "prixGros",
+          "prixMinGros",
           "codeBarres"
         ]
       },
@@ -7112,6 +7136,16 @@
           "prixMin": {
             "type": "number",
             "nullable": true
+          },
+          "prixGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix indicatif GROS, en GNF."
+          },
+          "prixMinGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix minimum GROS, en GNF."
           },
           "prixAchat": {
             "type": "number",
@@ -7157,6 +7191,8 @@
           "supplierId",
           "prixVente",
           "prixMin",
+          "prixGros",
+          "prixMinGros",
           "seuilAlerte",
           "codeBarres",
           "imageUrl",
@@ -7190,6 +7226,16 @@
             "type": "number",
             "nullable": true,
             "description": "Prix minimum, GNF."
+          },
+          "prixGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix indicatif GROS, en GNF."
+          },
+          "prixMinGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix minimum GROS, en GNF."
           }
         },
         "required": [
@@ -7197,7 +7243,9 @@
           "nom",
           "quantiteBase",
           "prixVente",
-          "prixMin"
+          "prixMin",
+          "prixGros",
+          "prixMinGros"
         ]
       },
       "ScanResultDto": {
@@ -7250,6 +7298,16 @@
             "example": 2200,
             "nullable": true,
             "description": "Prix sous lequel un vendeur ne peut pas vendre, en GNF. Absent : pas de minimum."
+          },
+          "prixGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix indicatif GROS, en GNF. Absent ou `null` : le prix détail s’applique."
+          },
+          "prixMinGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix minimum GROS, en GNF. `null` : pas de minimum gros."
           },
           "prixAchat": {
             "type": "number",
@@ -7325,6 +7383,16 @@
             "nullable": true,
             "description": "`null` enlève le prix minimum."
           },
+          "prixGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix indicatif GROS, en GNF. Absent ou `null` : le prix détail s’applique."
+          },
+          "prixMinGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix minimum GROS, en GNF. `null` : pas de minimum gros."
+          },
           "prixAchat": {
             "type": "number",
             "description": "Un changement de prix est ajouté à l’historique."
@@ -7379,6 +7447,16 @@
             "nullable": true,
             "description": "Prix minimum, en GNF."
           },
+          "prixGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix indicatif GROS, en GNF."
+          },
+          "prixMinGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix minimum GROS, en GNF."
+          },
           "prixParUnite": {
             "type": "number",
             "nullable": true,
@@ -7396,6 +7474,8 @@
           "quantiteBase",
           "prixVente",
           "prixMin",
+          "prixGros",
+          "prixMinGros",
           "prixParUnite",
           "codeBarres"
         ]
@@ -7433,6 +7513,16 @@
             "type": "number",
             "nullable": true,
             "description": "Prix minimum du conditionnement, en GNF. Absent : le minimum de l’unité de base × la quantité."
+          },
+          "prixGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix indicatif GROS, en GNF. Absent ou `null` : le prix détail s’applique."
+          },
+          "prixMinGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix minimum GROS, en GNF. `null` : pas de minimum gros."
           },
           "codeBarres": {
             "type": "object",
@@ -9316,6 +9406,15 @@
             "type": "number",
             "example": 330000,
             "description": "Prix négocié d’une unité saisie (pièce ou carton), GNF. Absent : le prix indicatif. Un vendeur ne descend pas sous le prix minimum (RG-26)."
+          },
+          "tarif": {
+            "type": "string",
+            "enum": [
+              "DETAIL",
+              "GROS"
+            ],
+            "default": "DETAIL",
+            "description": "Tarif de la ligne : sert au prix proposé et au prix minimum contrôlé. Absent : DETAIL (anciens appareils)."
           }
         },
         "required": [
@@ -9453,6 +9552,15 @@
             "nullable": true,
             "description": "Prix proposé par la fiche au moment de la vente ; `null` : aucun."
           },
+          "tarif": {
+            "type": "string",
+            "enum": [
+              "DETAIL",
+              "GROS"
+            ],
+            "nullable": true,
+            "description": "Tarif de la ligne ; `null` : vente antérieure aux tarifs."
+          },
           "totalLigne": {
             "type": "number",
             "example": 116000
@@ -9467,6 +9575,7 @@
           "quantite",
           "prixUnitaire",
           "prixIndicatif",
+          "tarif",
           "totalLigne"
         ]
       },
@@ -11000,6 +11109,14 @@
             "type": "number",
             "nullable": true
           },
+          "prixGros": {
+            "type": "number",
+            "nullable": true
+          },
+          "prixMinGros": {
+            "type": "number",
+            "nullable": true
+          },
           "prixAchat": {
             "type": "number",
             "description": "Seulement avec `products.read-cost` (SYN-04)."
@@ -11037,6 +11154,8 @@
           "supplierId",
           "prixVente",
           "prixMin",
+          "prixGros",
+          "prixMinGros",
           "seuilAlerte",
           "codeBarres",
           "imageUrl",
@@ -11069,6 +11188,14 @@
             "type": "number",
             "nullable": true
           },
+          "prixGros": {
+            "type": "number",
+            "nullable": true
+          },
+          "prixMinGros": {
+            "type": "number",
+            "nullable": true
+          },
           "codeBarres": {
             "type": "string",
             "nullable": true
@@ -11084,6 +11211,8 @@
           "quantiteBase",
           "prixVente",
           "prixMin",
+          "prixGros",
+          "prixMinGros",
           "codeBarres",
           "actif"
         ]
