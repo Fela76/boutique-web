@@ -38,6 +38,8 @@ const product = (id: string, extra: object = {}) => ({
   supplierId: null,
   prixVente: 2_500,
   prixMin: null,
+  prixGros: null,
+  prixMinGros: null,
   seuilAlerte: 5,
   codeBarres: null,
   actif: true,
@@ -316,6 +318,8 @@ describe("moteur de synchronisation", () => {
         quantiteBase: 12,
         prixVente: null,
         prixMin: null,
+        prixGros: null,
+        prixMinGros: null,
         codeBarres: null,
         actif: true,
       });

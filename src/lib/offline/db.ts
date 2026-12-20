@@ -20,6 +20,9 @@ export interface LocalProduct {
   prixVente: number | null;
   /** Prix sous lequel un vendeur ne vend pas ; absent sur les anciennes copies. */
   prixMin?: number | null;
+  /** Tarif gros ; absent sur les anciennes copies (le prix détail s'applique). */
+  prixGros?: number | null;
+  prixMinGros?: number | null;
   /** Absent pour un vendeur : les coûts ne sont jamais copiés (SYN-04). */
   prixAchat?: number;
   coutRevient?: number;
@@ -50,6 +53,9 @@ export interface LocalPackaging {
   prixVente: number | null;
   /** Prix minimum ; null = quantiteBase × minimum de l'unité. Absent sur les anciennes copies. */
   prixMin?: number | null;
+  /** Tarif gros ; absent sur les anciennes copies (le prix détail s'applique). */
+  prixGros?: number | null;
+  prixMinGros?: number | null;
   codeBarres: string | null;
   actif: boolean;
 }

@@ -49,6 +49,8 @@ export const pullSchema = z.object({
       supplierId: z.string().nullable(),
       prixVente: z.number().nullable(),
       prixMin: z.number().nullable().default(null),
+      prixGros: z.number().nullable().default(null),
+      prixMinGros: z.number().nullable().default(null),
       // Absents pour un vendeur : on ne copie jamais ce que l'API ne lui a pas donné (SYN-04).
       prixAchat: z.number().optional(),
       coutRevient: z.number().optional(),
@@ -67,6 +69,8 @@ export const pullSchema = z.object({
       quantiteBase: z.number(),
       prixVente: z.number().nullable(),
       prixMin: z.number().nullable().default(null),
+      prixGros: z.number().nullable().default(null),
+      prixMinGros: z.number().nullable().default(null),
       codeBarres: z.string().nullable(),
       actif: z.boolean(),
     }),
