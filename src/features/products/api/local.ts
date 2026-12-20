@@ -31,7 +31,6 @@ function toProduct(entry: CatalogEntry, index: CatalogIndex): Product {
     fournisseurId: product.supplierId,
     prixVente: product.prixVente,
     prixMin: product.prixMin ?? null,
-    prixGros: product.prixGros ?? null,
     prixMinGros: product.prixMinGros ?? null,
     // Les coûts ne sont copiés que pour qui y a droit : absents sinon, jamais à zéro.
     ...(product.prixAchat !== undefined ? { prixAchat: product.prixAchat } : {}),
@@ -100,7 +99,6 @@ export async function localPackagings(id: string): Promise<Packaging[] | null> {
     quantiteBase: packaging.quantiteBase,
     prixVente: packaging.prixVente,
     prixMin: packaging.prixMin ?? null,
-    prixGros: packaging.prixGros ?? null,
     prixMinGros: packaging.prixMinGros ?? null,
     prixParUnite:
       packaging.prixVente === null

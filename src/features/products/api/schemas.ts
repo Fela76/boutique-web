@@ -12,7 +12,6 @@ export const productSchema = z.object({
   fournisseurId: z.string().nullable(),
   prixVente: z.number().nullable(),
   prixMin: z.number().nullable().default(null),
-  prixGros: z.number().nullable().default(null),
   prixMinGros: z.number().nullable().default(null),
   // Absents sans la permission `products.read-cost` : jamais à zéro.
   prixAchat: z.number().optional(),
@@ -37,7 +36,6 @@ export const packagingSchema = z.object({
   quantiteBase: z.number(),
   prixVente: z.number().nullable(),
   prixMin: z.number().nullable().default(null),
-  prixGros: z.number().nullable().default(null),
   prixMinGros: z.number().nullable().default(null),
   prixParUnite: z.number().nullable(),
   codeBarres: z.string().nullable(),
@@ -74,7 +72,6 @@ export interface ProductPayload {
   prixVente?: number | null;
   prixMin?: number | null;
   /** Tarif gros ; absent sur les anciennes copies (le prix détail s'applique). */
-  prixGros?: number | null;
   prixMinGros?: number | null;
   prixAchat?: number;
   seuilAlerte?: number;
@@ -91,7 +88,6 @@ export interface PackagingPayload {
   quantiteBase: number;
   prixVente: number | null;
   prixMin: number | null;
-  prixGros?: number | null;
   prixMinGros?: number | null;
   codeBarres: string | null;
 }

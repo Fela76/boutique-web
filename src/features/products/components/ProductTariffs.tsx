@@ -4,17 +4,12 @@ import { formatGNF } from "@/lib/format";
 interface TariffPrices {
   prixMin: number | null;
   prixMinGros?: number | null;
-  prixVente: number | null;
-  prixGros?: number | null;
 }
 
-/** Les prix de la pièce en tableau : Détail et Gros, minimum et prix conseillé. */
+/** Les prix de la pièce en tableau : Détail et Gros, minimum. */
 export function ProductTariffs({ prices, unit }: { prices: TariffPrices; unit: string }) {
   const t = useTranslations("produits.fiche.tarifs");
-  const gros = {
-    min: prices.prixMinGros ?? null,
-    listed: prices.prixGros ?? null,
-  };
+  const grosMin = prices.prixMinGros ?? null;
   const cell = (value: number | null, sameAsDetail = false) =>
     value === null ? (
       <span className="text-muted-foreground">
@@ -23,7 +18,6 @@ export function ProductTariffs({ prices, unit }: { prices: TariffPrices; unit: s
     ) : (
       <span className="font-bold tabular-nums">{formatGNF(value)}</span>
     );
-  const grosEmpty = gros.min === null && gros.listed === null;
   return (
     <div className="flex flex-col gap-2 border-t border-border pt-4">
       <h3 className="text-sm font-semibold text-muted-foreground">
@@ -52,17 +46,7 @@ export function ProductTariffs({ prices, unit }: { prices: TariffPrices; unit: s
               {t("minimum")}
             </th>
             <td className="py-2">{cell(prices.prixMin)}</td>
-            <td className="py-2">{cell(gros.min, grosEmpty)}</td>
-          </tr>
-          <tr className="border-t border-border">
-            <th
-              scope="row"
-              className="py-2 pr-2 text-left font-normal text-muted-foreground"
-            >
-              {t("conseille")}
-            </th>
-            <td className="py-2">{cell(prices.prixVente)}</td>
-            <td className="py-2">{cell(gros.listed, grosEmpty)}</td>
+            <td className="py-2">{cell(grosMin, true)}</td>
           </tr>
         </tbody>
       </table>

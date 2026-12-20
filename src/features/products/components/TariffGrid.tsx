@@ -3,7 +3,6 @@
 import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/shared/FormError";
-import { MoreOptions } from "@/components/shared/MoreOptions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -24,9 +23,9 @@ interface TariffGridProps {
 }
 
 /**
- * Les prix d'une unité vendable en deux colonnes, Détail et Gros. Le minimum (ce qu'un vendeur ne
- * peut pas descendre) est toujours visible ; le prix conseillé, proposé au panier, est replié.
- * Tout est facultatif : un gros vide prend le prix détail.
+ * Le plancher d'une unité vendable en deux colonnes, Détail et Gros : ce qu'un vendeur ne peut pas
+ * descendre. Le prix de chaque vente se négocie. Tout est facultatif : un gros vide prend le minimum
+ * détail.
  */
 export function TariffGrid({
   idPrefix,
@@ -61,9 +60,6 @@ export function TariffGrid({
     );
   };
 
-  const hasListed = values.prixVente.trim() !== "" || values.prixGros.trim() !== "";
-  const listedError = errors.prixVente !== undefined || errors.prixGros !== undefined;
-
   return (
     <div
       className="flex flex-col gap-3"
@@ -78,18 +74,6 @@ export function TariffGrid({
         {field("prixMin", t("minDetail", { unite: unitLabel }))}
         {field("prixMinGros", t("minGros", { unite: unitLabel }))}
       </div>
-      <MoreOptions
-        label={t("conseilles")}
-        hint={t("conseillesAide")}
-        defaultOpen={hasListed}
-        forceOpen={listedError}
-      >
-        <div className="grid grid-cols-2 gap-3">
-          {field("prixVente", t("conseilleDetail", { unite: unitLabel }))}
-          {field("prixGros", t("conseilleGros", { unite: unitLabel }))}
-        </div>
-        <p className="text-sm text-muted-foreground">{t("conseilleAide")}</p>
-      </MoreOptions>
       {grosAboveDetail(values) ? (
         <p
           role="status"

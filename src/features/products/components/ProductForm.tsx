@@ -105,13 +105,11 @@ export function ProductForm({
   const supplierId = useWatch({ control: form.control, name: "supplierId" });
   const tariffs = useWatch({
     control: form.control,
-    name: ["prixMin", "prixMinGros", "prixVente", "prixGros"],
+    name: ["prixMin", "prixMinGros"],
   });
   const tariffValues = {
     prixMin: tariffs[0],
     prixMinGros: tariffs[1],
-    prixVente: tariffs[2],
-    prixGros: tariffs[3],
   };
   const prixAchat = useWatch({ control: form.control, name: "prixAchat" });
   const codeBarres = useWatch({ control: form.control, name: "codeBarres" });
@@ -142,7 +140,7 @@ export function ProductForm({
   const tariffErrors: TariffErrors = {};
   for (const key of TARIFF_KEYS) {
     const code = form.formState.errors[key]?.message;
-    if (code === "montant" || code === "minimumTropHaut") tariffErrors[key] = code;
+    if (code === "montant") tariffErrors[key] = code;
   }
 
   function fieldMessage(name: keyof ProductFormValues): string | null {
@@ -318,12 +316,7 @@ export function ProductForm({
           values={tariffValues}
           onChange={(patch) => {
             for (const [name, value] of Object.entries(patch)) {
-              if (
-                name === "prixMin" ||
-                name === "prixMinGros" ||
-                name === "prixVente" ||
-                name === "prixGros"
-              ) {
+              if (name === "prixMin" || name === "prixMinGros") {
                 form.setValue(name, value, { shouldDirty: true });
                 form.clearErrors(name);
               }

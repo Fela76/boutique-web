@@ -7,71 +7,44 @@ import {
   type TariffValues,
 } from "./tariffs";
 
-const values = (patch: Partial<TariffValues>): TariffValues => ({
+const values = (patch: Partial<TariffValues> = {}): TariffValues => ({
   ...EMPTY_TARIFFS,
   ...patch,
 });
 
 describe("validateTariffs", () => {
-  it("tout est facultatif : rien de saisi, rien à dire", () => {
-    expect(validateTariffs(EMPTY_TARIFFS)).toEqual({});
-  });
-
-  it("accepte des montants entiers, espaces tolérés", () => {
-    expect(
-      validateTariffs(
-        values({
-          prixMin: "1 800",
-          prixMinGros: "1700",
-          prixVente: "2 000",
-          prixGros: "1900",
-        }),
-      ),
-    ).toEqual({});
-  });
-
-  it("refuse un montant décimal ou négatif, sur le bon champ", () => {
-    expect(validateTariffs(values({ prixMinGros: "12,5", prixGros: "-3" }))).toEqual({
-      prixMinGros: "montant",
-      prixGros: "montant",
-    });
-  });
-
-  it("un minimum ne dépasse jamais le prix conseillé du MÊME tarif", () => {
-    expect(validateTariffs(values({ prixMin: "2500", prixVente: "2000" }))).toEqual({
-      prixMin: "minimumTropHaut",
-    });
-    expect(validateTariffs(values({ prixMinGros: "1900", prixGros: "1800" }))).toEqual({
-      prixMinGros: "minimumTropHaut",
-    });
-    // Un minimum gros au-dessus du conseillé détail n'est pas une erreur : ce sont deux tarifs.
-    expect(validateTariffs(values({ prixMinGros: "1900", prixVente: "1800" }))).toEqual(
+  it("accepte des minimums vides ou entiers", () => {
+    expect(validateTariffs(values())).toEqual({});
+    expect(validateTariffs(values({ prixMin: "1 800", prixMinGros: "1700" }))).toEqual(
       {},
     );
-    expect(validateTariffs(values({ prixMin: "2000", prixVente: "2000" }))).toEqual({});
+  });
+
+  it("refuse un montant décimal ou négatif", () => {
+    expect(validateTariffs(values({ prixMin: "12,5", prixMinGros: "-3" }))).toEqual({
+      prixMin: "montant",
+      prixMinGros: "montant",
+    });
   });
 });
 
 describe("grosAboveDetail", () => {
-  it("signale un gros plus cher que le détail", () => {
-    expect(grosAboveDetail(values({ prixVente: "2000", prixGros: "2500" }))).toBe(true);
-    expect(grosAboveDetail(values({ prixMin: "1800", prixMinGros: "1900" }))).toBe(true);
+  it("signale un minimum gros plus haut que le minimum détail", () => {
+    expect(grosAboveDetail(values({ prixMin: "2000", prixMinGros: "2500" }))).toBe(true);
   });
 
-  it("rien à dire si le gros est moins cher, égal, ou s'il manque un prix", () => {
-    expect(grosAboveDetail(values({ prixVente: "2000", prixGros: "1900" }))).toBe(false);
-    expect(grosAboveDetail(values({ prixVente: "2000", prixGros: "2000" }))).toBe(false);
-    expect(grosAboveDetail(values({ prixGros: "2500" }))).toBe(false);
+  it("ne dit rien si le gros est plus bas, égal, ou si un des deux est vide", () => {
+    expect(grosAboveDetail(values({ prixMin: "2000", prixMinGros: "1900" }))).toBe(false);
+    expect(grosAboveDetail(values({ prixMin: "2000", prixMinGros: "2000" }))).toBe(false);
+    expect(grosAboveDetail(values({ prixMinGros: "2500" }))).toBe(false);
   });
 });
 
 describe("tariffPayload", () => {
-  it("convertit en nombres et laisse vide ce qui est vide", () => {
-    expect(tariffPayload(values({ prixMin: "1 800", prixGros: "1900" }))).toEqual({
+  it("convertit le texte en montants, `null` quand c'est vide", () => {
+    expect(tariffPayload(values({ prixMin: "1 800" }))).toEqual({
       prixMin: 1800,
       prixMinGros: null,
-      prixVente: null,
-      prixGros: 1900,
     });
   });
 });

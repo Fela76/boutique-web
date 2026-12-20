@@ -42,7 +42,6 @@ const created = {
   fournisseurId: null,
   prixVente: null,
   prixMin: 2500,
-  prixGros: null,
   prixMinGros: null,
   seuilAlerte: 0,
   datePeremption: null,
@@ -70,7 +69,6 @@ const carton: Packaging = {
   quantiteBase: 24,
   prixVente: null,
   prixMin: 58000,
-  prixGros: null,
   prixMinGros: null,
   prixParUnite: null,
   codeBarres: null,
@@ -143,8 +141,6 @@ describe("ProductForm — création", () => {
           categoryId: null,
           supplierId: null,
           prixMin: null,
-          prixVente: null,
-          prixGros: null,
           prixMinGros: null,
           prixAchat: 1800,
           seuilAlerte: 5,
@@ -184,7 +180,6 @@ describe("ProductForm — création", () => {
           quantiteBase: 24,
           prixVente: null,
           prixMin: 58000,
-          prixGros: null,
           prixMinGros: null,
           codeBarres: null,
         },
@@ -232,42 +227,27 @@ describe("ProductForm — création", () => {
     expect(writes(calls)).toHaveLength(0);
   });
 
-  it("tarifs : enregistre le minimum et le prix conseillé, au détail comme en gros", async () => {
+  it("tarifs : enregistre le minimum détail et le minimum gros", async () => {
     const { calls } = baseApi();
     renderWithProviders(<ProductForm />);
     await fillRequired();
     await userEvent.type(screen.getByLabelText("Minimum détail d'1 pièce"), "1800");
     await userEvent.type(screen.getByLabelText("Minimum gros d'1 pièce"), "1 700");
-    await userEvent.click(screen.getByRole("button", { name: "Prix conseillés" }));
-    await userEvent.type(
-      screen.getByLabelText("Prix conseillé détail d'1 pièce"),
-      "2000",
-    );
-    await userEvent.type(screen.getByLabelText("Prix conseillé gros d'1 pièce"), "1900");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/fiche?id=p-new"));
-    expect(writes(calls)[0]?.body).toMatchObject({
-      prixMin: 1800,
-      prixMinGros: 1700,
-      prixVente: 2000,
-      prixGros: 1900,
-    });
+    expect(writes(calls)[0]?.body).toMatchObject({ prixMin: 1800, prixMinGros: 1700 });
   });
 
-  it("tarifs : un minimum au-dessus du prix conseillé du même tarif est refusé", async () => {
-    const { calls } = baseApi();
+  it("tarifs : plus de prix conseillé à saisir, la vente se négocie", async () => {
+    baseApi();
     renderWithProviders(<ProductForm />);
     await fillRequired();
-    await userEvent.type(screen.getByLabelText("Minimum gros d'1 pièce"), "2500");
-    await userEvent.click(screen.getByRole("button", { name: "Prix conseillés" }));
-    await userEvent.type(screen.getByLabelText("Prix conseillé gros d'1 pièce"), "2000");
-    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
+    expect(screen.queryByLabelText(/Prix conseillé/)).not.toBeInTheDocument();
     expect(
-      await screen.findByText("Le minimum ne peut pas dépasser le prix conseillé."),
-    ).toBeInTheDocument();
-    expect(writes(calls)).toHaveLength(0);
+      screen.queryByRole("button", { name: "Prix conseillés" }),
+    ).not.toBeInTheDocument();
   });
 
   it("tarifs : prévient, sans bloquer, quand le gros est plus cher que le détail", async () => {
@@ -282,7 +262,7 @@ describe("ProductForm — création", () => {
     ).toBeInTheDocument();
   });
 
-  it("tarifs : un carton a ses propres prix détail et gros", async () => {
+  it("tarifs : un carton a ses propres minimums détail et gros", async () => {
     const { calls } = baseApi({ "PUT /api/products/p-new/packagings": [carton] });
     renderWithProviders(<ProductForm />);
     await fillRequired();
@@ -297,9 +277,7 @@ describe("ProductForm — création", () => {
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/fiche?id=p-new"));
     expect(calls.at(-1)?.body).toMatchObject({
-      conditionnements: [
-        { nom: "Carton", prixMin: 58000, prixMinGros: 52000, prixGros: null },
-      ],
+      conditionnements: [{ nom: "Carton", prixMin: 58000, prixMinGros: 52000 }],
     });
   });
 
@@ -603,7 +581,6 @@ describe("ProductForm — modification", () => {
     expect(patch).toMatchObject({ method: "PATCH", url: "/api/products/p1" });
     expect(patch?.body).toMatchObject({
       prixMin: 2700,
-      prixGros: null,
       prixMinGros: null,
       prixAchat: 1800,
     });
@@ -619,7 +596,6 @@ describe("ProductForm — modification", () => {
             quantiteBase: 24,
             prixVente: null,
             prixMin: 58000,
-            prixGros: null,
             prixMinGros: null,
             codeBarres: null,
           },

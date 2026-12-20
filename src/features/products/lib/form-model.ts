@@ -20,11 +20,9 @@ export interface ProductFormValues {
   unitId: string;
   categoryId: string | null;
   supplierId: string | null;
-  /** Détail : minimum et prix conseillé. Gros : idem (facultatifs, gros vide = prix détail). */
+  /** Minimum détail et minimum gros (facultatifs, gros vide = minimum détail). */
   prixMin: string;
   prixMinGros: string;
-  prixVente: string;
-  prixGros: string;
   prixAchat: string;
   seuilAlerte: string;
   datePeremption: string;
@@ -54,8 +52,6 @@ export function valuesFromProduct(product: Product): ProductFormValues {
     supplierId: product.fournisseurId,
     prixMin: amountText(product.prixMin),
     prixMinGros: amountText(product.prixMinGros ?? null),
-    prixVente: amountText(product.prixVente),
-    prixGros: amountText(product.prixGros ?? null),
     prixAchat: product.prixAchat === undefined ? "" : String(product.prixAchat),
     seuilAlerte:
       product.seuilAlerte === 0 ? "" : String(product.seuilAlerte).replace(".", ","),
@@ -70,13 +66,7 @@ const amountText = (value: number | null): string =>
 
 /** Le code de l'erreur est aussi la clé du texte : `produits.formulaire.erreurs.<code>`. */
 export type ProductFieldError =
-  | "nom"
-  | "unite"
-  | "montant"
-  | "minimumTropHaut"
-  | "seuil"
-  | "seuilEntier"
-  | "peremption";
+  "nom" | "unite" | "montant" | "seuil" | "seuilEntier" | "peremption";
 
 export type ProductErrors = Partial<Record<keyof ProductFormValues, ProductFieldError>>;
 
@@ -191,8 +181,6 @@ export interface PackagingDraft {
   quantiteBase: string;
   prixMin: string;
   prixMinGros: string;
-  prixVente: string;
-  prixGros: string;
   codeBarres: string;
 }
 
@@ -217,8 +205,6 @@ export function draftsFromPackagings(packagings: readonly Packaging[]): Packagin
       quantiteBase: String(packaging.quantiteBase),
       prixMin: amountText(packaging.prixMin),
       prixMinGros: amountText(packaging.prixMinGros ?? null),
-      prixVente: amountText(packaging.prixVente),
-      prixGros: amountText(packaging.prixGros ?? null),
       codeBarres: packaging.codeBarres ?? "",
     }),
   );
@@ -271,6 +257,7 @@ export function toPackagingPayloads(
     nom: draft.nom.trim(),
     quantiteBase: parseQuantity(draft.quantiteBase) ?? 0,
     ...tariffPayload(draft),
+    prixVente: null,
     codeBarres: orNull(draft.codeBarres),
   }));
 }

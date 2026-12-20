@@ -36,7 +36,6 @@ const savon: Product = {
   fournisseurId: null,
   prixVente: null,
   prixMin: 2500,
-  prixGros: null,
   prixMinGros: null,
   prixAchat: 1800,
   coutRevient: 2000,
@@ -56,7 +55,6 @@ const carton: Packaging = {
   quantiteBase: 24,
   prixVente: null,
   prixMin: 58000,
-  prixGros: null,
   prixMinGros: null,
   prixParUnite: null,
   codeBarres: null,
@@ -97,18 +95,14 @@ describe("ProductDetailScreen", () => {
   });
 
   it("montre les deux tarifs, détail et gros, pour la pièce et pour chaque conditionnement", async () => {
-    setup(
-      { ...savon, prixMin: 2500, prixVente: 2700, prixMinGros: 2200, prixGros: 2400 },
-      [{ ...carton, prixMin: 58000, prixMinGros: 52000 }],
-    );
+    setup({ ...savon, prixMin: 2500, prixMinGros: 2200 }, [
+      { ...carton, prixMin: 58000, prixMinGros: 52000 },
+    ]);
 
     await screen.findByRole("heading", { name: "Savon Lux 125 g" });
     const minimum = screen.getByRole("row", { name: /Minimum/ });
     expect(minimum).toHaveTextContent("2 500 GNF");
     expect(minimum).toHaveTextContent("2 200 GNF");
-    const conseille = screen.getByRole("row", { name: /Conseillé/ });
-    expect(conseille).toHaveTextContent("2 700 GNF");
-    expect(conseille).toHaveTextContent("2 400 GNF");
     expect(
       await screen.findByText("Détail min. 58 000 GNF · Gros min. 52 000 GNF"),
     ).toBeInTheDocument();
@@ -198,7 +192,7 @@ describe("ProductDetailScreen", () => {
 
     await screen.findByRole("heading", { name: "Savon Lux 125 g" });
     expect(screen.getByRole("row", { name: /Minimum/ })).toHaveTextContent("—");
-    expect(screen.getAllByText("Comme le détail")).toHaveLength(2);
+    expect(screen.getAllByText("Comme le détail")).toHaveLength(1);
   });
 
   it("le vendeur ne voit ni coûts ni marge, ni le bouton Modifier", async () => {
