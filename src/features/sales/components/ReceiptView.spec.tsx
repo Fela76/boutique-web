@@ -35,7 +35,7 @@ const sale: LocalSale = {
 };
 const plain = (text: string | null) => (text ?? "").replace(/\s/g, " ");
 
-function setup() {
+function setup(shown: LocalSale = sale) {
   stubApi({
     "GET /api/boutique": {
       nom: "Chez Fodé",
@@ -59,11 +59,27 @@ function setup() {
       recuAfficheQr: true,
     },
   });
-  renderWithProviders(<ReceiptView sale={sale} seller="Aminata" />);
+  renderWithProviders(<ReceiptView sale={shown} seller="Aminata" />);
 }
 
 describe("ReceiptView", () => {
   afterEach(() => vi.unstubAllGlobals());
+
+  it("affiche les billets donnés : la part en espèces plus la monnaie, sans l'Orange Money", async () => {
+    setup({
+      ...sale,
+      paiements: [
+        { moyen: "ESPECES", montant: 6_000 },
+        { moyen: "ORANGE_MONEY", montant: 1_500 },
+      ],
+      montantRegle: 7_500,
+      monnaieRendue: 4_000,
+      resteDu: 0,
+    });
+
+    const donne = (await screen.findByText("Donné")).parentElement as HTMLElement;
+    expect(plain(donne.textContent)).toContain("10 000 GNF");
+  });
 
   it("montre la boutique, la vente provisoire, les lignes, le total, le reste dû et le QR", async () => {
     setup();

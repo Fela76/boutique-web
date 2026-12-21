@@ -22,6 +22,7 @@
     "explication": "Première connexion : remplacez le mot de passe provisoire.",
     "regleLongueur": "6 caractères minimum",
     "regleIdentiques": "Les deux sont identiques",
+    "identique": "Choisissez un mot de passe différent de l'actuel.",
     "actuel": "Mot de passe actuel",
     "nouveau": "Nouveau mot de passe",
     "confirmation": "Confirmer",
