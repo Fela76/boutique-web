@@ -165,6 +165,7 @@ export function CheckoutScreen() {
       const sale = await recordSale(getDb(), {
         userId: user.id,
         deviceId: user.deviceId,
+        deviceCode: user.deviceCode ?? null,
         customer: customer === null ? null : { id: customer.id, nom: customer.nom },
         lignes: cart.lines,
         remise: view.remise,

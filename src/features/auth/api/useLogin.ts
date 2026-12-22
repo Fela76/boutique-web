@@ -14,6 +14,7 @@ import {
   verifyOfflineLogin,
 } from "@/lib/auth/offline-session";
 import type { SessionUser } from "@/lib/auth/session-user";
+import { getInstallationId } from "@/lib/device/installation";
 import { getDb } from "@/lib/offline/db";
 import { sessionResponseSchema, type LoginForm } from "./schemas";
 
@@ -26,7 +27,13 @@ export function useLogin(): UseMutationResult<SessionUser, Error, LoginForm> {
   return useMutation({
     mutationFn: async (form: LoginForm) => {
       try {
-        const { user } = await api.post("/login", form, sessionResponseSchema);
+        // L'identifiant d'installation relie ce navigateur à sa fiche appareil (A1, A2…).
+        const installationId = await getInstallationId().catch(() => undefined);
+        const { user } = await api.post(
+          "/login",
+          installationId === undefined ? form : { ...form, installationId },
+          sessionResponseSchema,
+        );
         // Retient de quoi se reconnecter sans réseau pendant 7 jours (SYN-05).
         await saveOfflineSession(getDb(), form, user).catch(() => undefined);
         return user;

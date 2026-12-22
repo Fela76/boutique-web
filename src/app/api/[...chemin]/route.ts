@@ -16,7 +16,12 @@ import {
  */
 
 /** Routes servies par leur propre handler, qui range les jetons en cookie. */
-const BLOCKED = new Set(["auth/login", "auth/refresh", "auth/change-password"]);
+const BLOCKED = new Set([
+  "auth/login",
+  "auth/refresh",
+  "auth/change-password",
+  "auth/attach-device",
+]);
 
 /** En-têtes propres à la connexion, à ne pas relayer. */
 const DROPPED_HEADERS = new Set([
