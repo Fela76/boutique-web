@@ -148,7 +148,7 @@ function ProductCard({
             categoryId={product.categoryId}
             categoryName={categoryName}
             imageUrl={product.imageUrl ?? null}
-            className="h-24 w-full rounded-field bg-muted text-foreground"
+            className="aspect-square w-full rounded-field bg-muted text-foreground"
             iconClassName="size-7"
           />
           <span
