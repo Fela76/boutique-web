@@ -1,0 +1,69 @@
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import { stubApi } from "@/test/fake-api";
+import { renderWithProviders } from "@/test/render";
+import { DevicesList } from "./DevicesList";
+
+const devices = [
+  { id: "d1", code: "A1", nom: "Téléphone de Mariam", actif: true, dernierSyncAt: null },
+  { id: "d2", code: "A2", nom: "Caisse du fond", actif: true, dernierSyncAt: null },
+  { id: "d3", code: "A3", nom: "Vieux téléphone", actif: false, dernierSyncAt: null },
+];
+
+describe("DevicesList", () => {
+  it("renomme un appareil", async () => {
+    const user = userEvent.setup();
+    const { calls } = stubApi({
+      "GET /api/devices": devices,
+      "PATCH /api/devices/d1": { ...devices[0], nom: "Caisse 1" },
+    });
+    renderWithProviders(<DevicesList currentDeviceId="d1" />);
+
+    await user.click(
+      await screen.findByRole("button", { name: "Renommer Téléphone de Mariam" }),
+    );
+    const field = await screen.findByLabelText("Nom");
+    await user.clear(field);
+    await user.type(field, "Caisse 1");
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === "PATCH")?.body).toEqual({ nom: "Caisse 1" }),
+    );
+  });
+
+  it("demande confirmation avant de retirer un appareil", async () => {
+    const user = userEvent.setup();
+    const { calls } = stubApi({
+      "GET /api/devices": devices,
+      "PATCH /api/devices/d2": { ...devices[1], actif: false },
+    });
+    renderWithProviders(<DevicesList currentDeviceId="d1" />);
+
+    await user.click(await screen.findByRole("button", { name: "Retirer" }));
+    expect(calls.some((c) => c.method === "PATCH")).toBe(false);
+    expect(screen.getByText(/sera déconnecté tout de suite/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Retirer l'appareil" }));
+
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === "PATCH")?.body).toEqual({ actif: false }),
+    );
+  });
+
+  it("l'appareil en cours ne se retire pas, un appareil retiré se réactive", async () => {
+    const user = userEvent.setup();
+    const { calls } = stubApi({
+      "GET /api/devices": devices,
+      "PATCH /api/devices/d3": { ...devices[2], actif: true },
+    });
+    renderWithProviders(<DevicesList currentDeviceId="d1" />);
+
+    expect(await screen.findByText("Cet appareil")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Retirer" })).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Réactiver" }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === "PATCH")?.body).toEqual({ actif: true }),
+    );
+  });
+});

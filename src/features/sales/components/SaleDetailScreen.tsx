@@ -321,6 +321,7 @@ function LocalDetail({ sale }: { sale: LocalSale }) {
         <SaleDetailView
           sale={sale}
           seller={null}
+          numero={sale.numero ?? null}
           status={sale.annulee === undefined ? "enAttente" : "annulee"}
         />
         {sale.annulee === undefined && can(user, "sales.cancel") ? (
@@ -335,7 +336,7 @@ function LocalDetail({ sale }: { sale: LocalSale }) {
       </div>
       <CancelSheet
         id={sale.id}
-        numero={sale.id.slice(0, 8).toUpperCase()}
+        numero={sale.numero ?? sale.id.slice(0, 8).toUpperCase()}
         open={cancelling}
         onClose={() => setCancelling(false)}
         local

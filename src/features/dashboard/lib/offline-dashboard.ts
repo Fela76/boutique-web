@@ -84,7 +84,7 @@ export async function loadOfflineDashboard(
     extra.reduce((total, sale) => total + pick(sale), 0);
   const local = extra.map((sale) => ({
     id: sale.id,
-    numero: "",
+    numero: sale.numero ?? "",
     statut: "VALIDEE" as const,
     total: sale.total,
     occurredAt: sale.occurredAt,

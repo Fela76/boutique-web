@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { ToastProvider } from "@/components/shared/Toast";
 import { AccountDisabledBanner } from "@/components/layout/AccountDisabledBanner";
+import { DeviceBinder } from "@/components/layout/DeviceBinder";
 import { isApiError } from "@/lib/api/errors";
 import { currentDeadline, noteAccountDisabled } from "@/lib/auth/account-disabled";
 import { onFreshRead } from "@/lib/api/fresh-reads";
@@ -29,6 +30,9 @@ export function handleGlobalError(error: unknown): void {
   if (error.code === "ACCOUNT_DISABLED") {
     // Compte désactivé pendant la session : un message, puis la déconnexion 60 s plus tard.
     noteAccountDisabled();
+  } else if (error.code === "DEVICE_REVOKED" && error.status === 401) {
+    // Appareil retiré par l'administrateur : déconnecté tout de suite, avec le motif.
+    redirectTo(`${LOGIN_PATH}?appareil=1`, { reload: true });
   } else if (error.status === 401 && currentDeadline() === null) {
     // (Pendant le compte à rebours d'un compte désactivé, les 401 qui suivent ne coupent rien.)
     // Rechargement complet voulu : il vide le cache de la session morte.
@@ -73,6 +77,7 @@ export function Providers({ children }: { children: ReactNode }) {
         <ToastProvider>
           {children}
           <AccountDisabledBanner />
+          <DeviceBinder />
         </ToastProvider>
       </NuqsAdapter>
     </QueryClientProvider>

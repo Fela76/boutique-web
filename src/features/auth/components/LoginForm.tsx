@@ -20,9 +20,11 @@ import { loginFormSchema, type LoginForm as LoginValues } from "../api/schemas";
 export function LoginForm({
   expired,
   disabled,
+  deviceRevoked = false,
 }: {
   expired: boolean;
   disabled: boolean;
+  deviceRevoked?: boolean;
 }) {
   const t = useTranslations();
   const router = useRouter();
@@ -36,6 +38,7 @@ export function LoginForm({
     const error = login.error;
     if (error === null) {
       if (disabled) return t("connexion.desactive");
+      if (deviceRevoked) return t("connexion.appareilRetire");
       return expired ? t("connexion.expiree") : null;
     }
     if (!isApiError(error)) return t("erreurs.generique");
@@ -43,6 +46,7 @@ export function LoginForm({
     // Message de l'API : il contient le temps d'attente exact.
     if (error.code === "LOGIN_TEMPORARILY_LOCKED") return error.message;
     if (error.code === "ACCOUNT_DISABLED") return t("connexion.desactive");
+    if (error.code === "DEVICE_REVOKED") return t("connexion.appareilRetire");
     if (error.status === 401) return t("connexion.erreurIdentifiants");
     return t("erreurs.generique");
   }

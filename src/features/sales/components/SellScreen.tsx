@@ -282,7 +282,7 @@ function SaleDone({
           {t("enAttente")}
         </p>
       </div>
-      <ReceiptView sale={sale} seller={seller} />
+      <ReceiptView sale={sale} seller={seller} numero={sale.numero ?? null} />
       <Button size="lg" onClick={onNew}>
         {t("nouvelle")}
       </Button>
