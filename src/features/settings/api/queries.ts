@@ -50,6 +50,19 @@ export function useSetDeviceActive(): UseMutationResult<
   });
 }
 
+/** `PATCH /devices/:id` : renommer un appareil (« Téléphone de Mariam » → « Caisse du fond »). */
+export function useRenameDevice(): UseMutationResult<
+  Device,
+  Error,
+  { id: string; nom: string }
+> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, nom }) => api.patch(`/devices/${id}`, { nom }, deviceSchema),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.devices.all }),
+  });
+}
+
 /** Mes appareils connectés : le mien est marqué « cet appareil ». */
 export function useMySessions(): UseQueryResult<MySession[]> {
   return useQuery({

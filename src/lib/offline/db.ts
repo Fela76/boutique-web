@@ -79,6 +79,8 @@ export interface LocalCustomer {
 export interface LocalSale {
   /** Créé sur l'appareil : l'API s'en sert pour ne jamais enregistrer deux fois la même vente. */
   id: string;
+  /** Numéro de reçu (« A1-000042 ») donné ici par le compteur de l'appareil, sans réseau. Absent : session sans appareil (reçu provisoire). */
+  numero?: string;
   userId: string;
   occurredAt: string;
   customerId: string | null;

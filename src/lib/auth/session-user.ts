@@ -12,6 +12,8 @@ export const sessionUserSchema = z.object({
   role: z.enum(["ADMIN", "VENDEUR"]),
   boutiqueId: z.string(),
   deviceId: z.string().nullable(),
+  // Code de l'appareil (A1, A2…) : préfixe des numéros de reçu. Absent des sessions gardées avant.
+  deviceCode: z.string().nullable().optional(),
   mustChangePassword: z.boolean(),
   // Une permission inconnue (API plus récente que le web) est ignorée plutôt
   // que de faire échouer toute la session.

@@ -16,7 +16,10 @@ type Notice = { kind: "offline"; heure: string | null } | { kind: "online" };
 
 /**
  * Message qui descend du haut de l'écran quand la connexion coupe, puis quand elle revient.
- * Il disparaît seul (ou au toucher) ; ensuite, l'icône de connexion suffit.
+ * Il disparaît seul ; ensuite, l'icône de connexion suffit. Il ne reçoit jamais le toucher :
+ * le haut de l'écran porte des boutons (Encaisser, retour…) et un message ne doit pas les avaler
+ * pendant les secondes où il passe par-dessus (recette, 22/12 : « Encaisser » semblait mettre
+ * 3 à 5 s à s'ouvrir hors ligne).
  */
 export function ConnectionToast() {
   const t = useTranslations("connexionReseau.message");
@@ -57,11 +60,9 @@ export function ConnectionToast() {
       className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+12px)] z-[60] flex justify-center px-4"
     >
       {notice !== null ? (
-        <button
-          type="button"
+        <div
           key={notice.kind}
-          onClick={() => setNotice(null)}
-          className="animate-modal pointer-events-auto flex min-h-14 w-full max-w-sm items-center gap-3 rounded-2xl border border-border bg-card p-2.5 pr-4 text-left text-card-foreground shadow-modal"
+          className="animate-modal pointer-events-none flex min-h-14 w-full max-w-sm items-center gap-3 rounded-2xl border border-border bg-card p-2.5 pr-4 text-left text-card-foreground shadow-modal"
         >
           <span
             className={cn(
@@ -85,7 +86,7 @@ export function ConnectionToast() {
               {notice.kind === "online" ? t("enLigneDetail") : t("horsLigneDetail")}
             </span>
           </span>
-        </button>
+        </div>
       ) : null}
     </div>
   );

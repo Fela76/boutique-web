@@ -103,6 +103,72 @@ describe("recordSale", () => {
     expect(sale.monnaieRendue).toBe(1_500);
   });
 
+  describe("numéro de reçu de l'appareil", () => {
+    const cash = [{ moyen: "ESPECES" as const, montant: 7_500 }];
+
+    it("numérote chaque vente avec le code de l'appareil, sans réseau : A1-000001, A1-000002", async () => {
+      const first = await recordSale(db, {
+        ...base,
+        deviceCode: "A1",
+        lignes: [savon],
+        paiements: cash,
+      });
+      const second = await recordSale(db, {
+        ...base,
+        deviceCode: "A1",
+        lignes: [savon],
+        paiements: cash,
+      });
+      expect(first.numero).toBe("A1-000001");
+      expect(second.numero).toBe("A1-000002");
+      expect((await db.sales.get(first.id))?.numero).toBe("A1-000001");
+    });
+
+    it("le numéro part avec l'opération : le serveur peut le vérifier", async () => {
+      const sale = await recordSale(db, {
+        ...base,
+        deviceCode: "A2",
+        lignes: [savon],
+        paiements: cash,
+      });
+      const payload = (await db.outbox.toArray())[0]?.payload;
+      expect(payload).toMatchObject({ id: sale.id, numero: "A2-000001" });
+    });
+
+    it("repart du dernier numéro connu du serveur quand le compteur local est en retard", async () => {
+      await db.meta.put({ key: "receipt-server:A1", value: "41" });
+      const sale = await recordSale(db, {
+        ...base,
+        deviceCode: "A1",
+        lignes: [savon],
+        paiements: cash,
+      });
+      expect(sale.numero).toBe("A1-000042");
+    });
+
+    it("sans code d'appareil : pas de numéro local (reçu provisoire), la vente est faite", async () => {
+      const sale = await recordSale(db, { ...base, lignes: [savon], paiements: cash });
+      expect(sale.numero).toBeUndefined();
+      expect((await db.outbox.toArray())[0]?.payload).not.toHaveProperty("numero");
+    });
+
+    it("une vente refusée ne consomme aucun numéro", async () => {
+      await recordSale(db, {
+        ...base,
+        deviceCode: "A1",
+        lignes: [],
+        paiements: cash,
+      }).catch(() => undefined);
+      const sale = await recordSale(db, {
+        ...base,
+        deviceCode: "A1",
+        lignes: [savon],
+        paiements: cash,
+      });
+      expect(sale.numero).toBe("A1-000001");
+    });
+  });
+
   it("2 cartons de 24 font sortir 48 pièces", async () => {
     await recordSale(db, {
       ...base,

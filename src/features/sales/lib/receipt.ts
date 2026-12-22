@@ -115,7 +115,7 @@ export function receiptText(
     ...(header.address !== null ? [header.address] : []),
     ...header.phones,
     ...header.legal,
-    `${title} ${provisionalRef(sale.id)} · ${formatDateTime(sale.occurredAt)}`,
+    `${title} ${sale.numero ?? provisionalRef(sale.id)} · ${formatDateTime(sale.occurredAt)}`,
     "",
     ...sale.lignes.map(
       (l) =>

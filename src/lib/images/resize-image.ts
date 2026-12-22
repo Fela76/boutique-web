@@ -1,5 +1,5 @@
 /** Taille maximale (en pixels) du grand côté d'une photo de produit enregistrée. */
-export const IMAGE_MAX_SIDE = 320;
+export const IMAGE_MAX_SIDE = 512;
 /** Au-delà, l'API refuse l'image (même valeur que `MAX_IMAGE_LENGTH` de l'API). */
 export const IMAGE_MAX_LENGTH = 60_000;
 
@@ -16,20 +16,21 @@ export function fitSize(
   };
 }
 
-/**
- * Réduit une photo (prise ou choisie) en petit JPEG « data:image/jpeg;base64,… »
- * qui voyage avec le produit, hors ligne comme en ligne. Renvoie `null` si le
- * fichier n'est pas une image lisible ou reste trop lourd.
- */
-export async function imageFileToDataUrl(file: File): Promise<string | null> {
-  if (!file.type.startsWith("image/")) return null;
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file);
-  } catch {
-    return null;
-  }
-  const { width, height } = fitSize(bitmap.width, bitmap.height);
+/** Qualités essayées, de la meilleure à la plus légère : on garde la première qui tient dans la limite. */
+const QUALITIES = [0.82, 0.7, 0.58, 0.46, 0.34, 0.24];
+/** Si même la plus légère est trop lourde, on réduit encore la taille. */
+const SHRINK_STEPS = [1, 0.8, 0.64];
+
+/** Le navigateur sait-il écrire du webp ? (Safari ancien : non, il répond en png.) */
+function canWriteWebp(canvas: HTMLCanvasElement): boolean {
+  return canvas.toDataURL("image/webp", 0.5).startsWith("data:image/webp");
+}
+
+function draw(
+  bitmap: ImageBitmap,
+  width: number,
+  height: number,
+): HTMLCanvasElement | null {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -39,10 +40,39 @@ export async function imageFileToDataUrl(file: File): Promise<string | null> {
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, width, height);
   context.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
-  for (const quality of [0.8, 0.65, 0.5, 0.35]) {
-    const url = canvas.toDataURL("image/jpeg", quality);
-    if (url.length <= IMAGE_MAX_LENGTH) return url;
+  return canvas;
+}
+
+/**
+ * Réduit une photo (prise ou choisie) à 512 px au plus et 60 Ko au plus, en webp quand le
+ * navigateur le sait (sinon jpeg). Le résultat « data:image/… » voyage avec le produit, hors
+ * ligne comme en ligne. Renvoie `null` si le fichier n'est pas une image lisible ou reste trop lourd.
+ */
+export async function imageFileToDataUrl(file: File): Promise<string | null> {
+  if (!file.type.startsWith("image/")) return null;
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    return null;
   }
-  return null;
+  try {
+    const base = fitSize(bitmap.width, bitmap.height);
+    for (const shrink of SHRINK_STEPS) {
+      const canvas = draw(
+        bitmap,
+        Math.max(1, Math.round(base.width * shrink)),
+        Math.max(1, Math.round(base.height * shrink)),
+      );
+      if (canvas === null) return null;
+      const type = canWriteWebp(canvas) ? "image/webp" : "image/jpeg";
+      for (const quality of QUALITIES) {
+        const url = canvas.toDataURL(type, quality);
+        if (url.length <= IMAGE_MAX_LENGTH) return url;
+      }
+    }
+    return null;
+  } finally {
+    bitmap.close();
+  }
 }

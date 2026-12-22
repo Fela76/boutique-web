@@ -31,6 +31,18 @@ export function setSessionCookies(response: NextResponse, tokens: Tokens): void 
   );
 }
 
+/** Seul le jeton d'accès change (rattachement à un appareil) : la session et le renouvellement restent. */
+export function setAccessCookie(
+  response: NextResponse,
+  tokens: Pick<AuthTokens, "accessToken" | "accessTokenExpiresIn">,
+): void {
+  response.cookies.set(
+    ACCESS_COOKIE,
+    tokens.accessToken,
+    cookieOptions(tokens.accessTokenExpiresIn),
+  );
+}
+
 export function clearSessionCookies(response: NextResponse): void {
   response.cookies.set(ACCESS_COOKIE, "", cookieOptions(0));
   response.cookies.set(REFRESH_COOKIE, "", cookieOptions(0));

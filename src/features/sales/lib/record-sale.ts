@@ -6,11 +6,14 @@ import {
 import type { BoutiqueDb, LocalSale } from "@/lib/offline/db";
 import { resetCatalogIndex } from "@/lib/offline/local-catalog";
 import { enqueue } from "@/lib/offline/outbox";
+import { reserveReceiptNumber } from "@/lib/offline/receipt-counter";
 import { baseQuantityOf, lineAmount, type CartLine } from "./cart";
 
 export interface SaleDraft {
   userId: string;
   deviceId: string | null;
+  /** Code de l'appareil (A1…) : préfixe du numéro de reçu. Absent : pas de numéro local (reçu provisoire). */
+  deviceCode?: string | null;
   customer: { id: string; nom: string } | null;
   lignes: readonly CartLine[];
   /** Remise en GNF (0 si aucune). */
@@ -97,7 +100,11 @@ export async function recordSale(
     .filter((p) => p.moyen === "ESPECES")
     .reduce((sum, p) => sum + p.montant, 0);
 
-  await db.transaction("rw", [db.sales, db.stock, db.outbox], async () => {
+  await db.transaction("rw", [db.sales, db.stock, db.outbox, db.meta], async () => {
+    // Le numéro est réservé dans la même transaction que la vente : jamais de trou, jamais de doublon.
+    if (draft.deviceCode !== undefined && draft.deviceCode !== null) {
+      sale.numero = await reserveReceiptNumber(db, draft.deviceCode);
+    }
     await db.sales.add(sale);
     for (const line of sale.lignes) {
       const row = await db.stock.get(line.productId);
@@ -116,6 +123,7 @@ export async function recordSale(
       // serveur, la vente garde ce prix et passe « à vérifier » (SYN-07).
       payload: {
         id: sale.id,
+        ...(sale.numero !== undefined ? { numero: sale.numero } : {}),
         ...(sale.customerId !== null ? { customerId: sale.customerId } : {}),
         ...(sale.remise > 0 ? { remise: sale.remise } : {}),
         lignes: sale.lignes.map((l) => ({

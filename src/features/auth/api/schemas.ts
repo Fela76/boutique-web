@@ -16,6 +16,11 @@ export const changePasswordFormSchema = z
   .refine((v) => v.nouveauMotDePasse === v.confirmation, {
     path: ["confirmation"],
     message: "differents",
+  })
+  // Un mot de passe provisoire « changé » en lui-même resterait connu de l'administrateur.
+  .refine((v) => v.nouveauMotDePasse !== v.motDePasseActuel, {
+    path: ["nouveauMotDePasse"],
+    message: "identique",
   });
 export type ChangePasswordForm = z.infer<typeof changePasswordFormSchema>;
 

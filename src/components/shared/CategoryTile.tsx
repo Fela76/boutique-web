@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Droplet,
   GlassWater,
@@ -7,6 +9,7 @@ import {
   Sparkles,
   SprayCan,
 } from "lucide-react";
+import { useState } from "react";
 import { normalizeText } from "@/lib/text/normalize-name";
 import { cn } from "@/lib/utils";
 
@@ -52,8 +55,9 @@ function CategoryIcon({ name, className }: { name: string | null; className: str
 }
 
 /**
- * Pastille carrée aux couleurs de la catégorie du produit. Sans catégorie, elle
- * est neutre.
+ * Pastille aux couleurs de la catégorie du produit. Sans catégorie, elle est neutre.
+ * Avec une photo, la photo remplit la case : entière (rien n'est rogné, on reconnaît
+ * l'emballage), posée sur son propre flou pour que la case n'ait ni bandes ni vide.
  */
 export function CategoryTile({
   categoryId,
@@ -69,20 +73,39 @@ export function CategoryTile({
   className?: string;
   iconClassName?: string;
 }) {
+  // Une adresse qui ne s'ouvre pas (réseau, fichier disparu) : retour à l'icône, sans case cassée.
+  const [failed, setFailed] = useState<string | null>(null);
+  const photo = imageUrl !== null && imageUrl !== "" && failed !== imageUrl;
   return (
     <span
       aria-hidden
       className={cn(
-        "flex shrink-0 items-center justify-center overflow-hidden",
+        "relative flex shrink-0 items-center justify-center overflow-hidden",
         categoryId === null
           ? "bg-muted text-foreground"
           : toneOf(categoryId, categoryName),
         className,
       )}
     >
-      {imageUrl !== null ? (
-        // eslint-disable-next-line @next/next/no-img-element -- petite image du catalogue, fichier statique ou adresse libre
-        <img src={imageUrl} alt="" loading="lazy" className="size-full object-contain" />
+      {photo ? (
+        <>
+          {/* eslint-disable @next/next/no-img-element -- petite image du catalogue, fichier statique ou adresse libre */}
+          <img
+            src={imageUrl}
+            alt=""
+            decoding="async"
+            className="absolute inset-0 size-full scale-125 object-cover opacity-70 blur-lg"
+          />
+          <img
+            src={imageUrl}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailed(imageUrl)}
+            className="relative size-full object-contain p-[3%]"
+          />
+          {/* eslint-enable @next/next/no-img-element */}
+        </>
       ) : (
         <CategoryIcon name={categoryName} className={iconClassName} />
       )}

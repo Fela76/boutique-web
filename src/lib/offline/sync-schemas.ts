@@ -8,6 +8,8 @@ export const pushResponseSchema = z.object({
       statut: z.enum(["APPLIQUEE", "A_VERIFIER", "REJETEE", "EN_ATTENTE"]),
       erreur: z.string().nullable(),
       code: z.string().nullable(),
+      // Pour une vente : son numéro de reçu définitif (peut différer de celui de l'appareil s'il était pris).
+      numero: z.string().nullable().optional(),
     }),
   ),
 });
@@ -17,6 +19,16 @@ export type PushResponse = z.infer<typeof pushResponseSchema>;
 export const pullSchema = z.object({
   cursor: z.string(),
   hasMore: z.boolean(),
+  // L'appareil de la session : code des reçus et dernier numéro connu du serveur (compteur local).
+  appareil: z
+    .object({
+      id: z.string(),
+      code: z.string(),
+      nom: z.string(),
+      dernierNumero: z.number(),
+    })
+    .nullable()
+    .optional(),
   boutique: z.object({
     nom: z.string(),
     adresse: z.string().nullable(),
