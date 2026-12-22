@@ -5,7 +5,9 @@
  *   gardée au préchauffage. Les réponses partielles (qui dépendent de la page de départ) ne sont
  *   jamais gardées.
  * - Une réponse redirigée n'est jamais gardée (/accueil sans session renvoie /connexion).
- * - /api/ : jamais gardé (données et jetons ne passent pas par ce cache).
+ * - /api/ : jamais gardé (données et jetons ne passent pas par ce cache), sauf les photos des
+ *   produits (/api/products/<id>/image?v=…) : l'adresse change avec la photo, donc on les garde
+ *   pour toujours, cache d'abord, et elles s'affichent hors ligne.
  * - L'application envoie `WARM` après la connexion, avec la liste des pages faite au build.
  * - Une nouvelle version attend le feu vert de l'application (message SKIP_WAITING),
  *   sauf pour remplacer la v1, qui ne savait pas travailler hors ligne. */
@@ -13,7 +15,9 @@ const VERSION = "v2";
 const STATIC_CACHE = `boutik-static-${VERSION}`;
 const PAGES_CACHE = `boutik-pages-${VERSION}`;
 const RSC_CACHE = `boutik-rsc-${VERSION}`;
-const CACHES = [STATIC_CACHE, PAGES_CACHE, RSC_CACHE];
+const IMAGES_CACHE = `boutik-images-${VERSION}`;
+const CACHES = [STATIC_CACHE, PAGES_CACHE, RSC_CACHE, IMAGES_CACHE];
+const PRODUCT_IMAGE = /^\/api\/products\/[0-9a-f-]{36}\/image$/;
 const OFFLINE_PAGE = "/hors-ligne.html";
 const WARMED_KEY = "/__boutik-prechauffe";
 /** Pages d'un élément précis : hors ligne, elles passent par leur page statique « ?id= ». */
@@ -42,6 +46,10 @@ function isStaticAsset(url) {
     url.pathname.startsWith("/icons/") ||
     url.pathname.startsWith("/vendor/")
   );
+}
+
+function isProductImage(url) {
+  return PRODUCT_IMAGE.test(url.pathname);
 }
 
 function isStorable(response) {
@@ -175,6 +183,22 @@ async function cacheFirst(request) {
   return response;
 }
 
+/** Photo de produit : la copie gardée d'abord ; une nouvelle version de la photo remplace l'ancienne. */
+async function imageResponse(request) {
+  const cache = await caches.open(IMAGES_CACHE);
+  const hit = await cache.match(request);
+  if (hit) return hit;
+  const response = await fetch(request);
+  if (isStorable(response)) {
+    const path = new URL(request.url).pathname;
+    for (const old of await cache.keys()) {
+      if (new URL(old.url).pathname === path) await cache.delete(old);
+    }
+    await cache.put(request, response.clone());
+  }
+  return response;
+}
+
 /** Réseau là mais muet : au bout de ce délai, la copie gardée répond à sa place. */
 const SLOW_AFTER_MS = 6000;
 
@@ -246,7 +270,12 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+  if (url.origin !== self.location.origin) return;
+  if (isProductImage(url)) {
+    event.respondWith(imageResponse(request));
+    return;
+  }
+  if (url.pathname.startsWith("/api/")) return;
   if (isStaticAsset(url)) {
     event.respondWith(cacheFirst(request));
   } else if (request.mode === "navigate") {

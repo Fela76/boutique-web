@@ -2009,6 +2009,37 @@
         ]
       }
     },
+    "/api/v1/products/{id}/image": {
+      "get": {
+        "operationId": "ProductsController_image_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La photo du produit (octets). Adresse versionnée (`?v=`) : le navigateur et le service worker la gardent pour toujours. Une photo hébergée ailleurs (Cloudinary) est renvoyée par une redirection."
+          },
+          "404": {
+            "description": "Produit ou photo introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "products"
+        ]
+      }
+    },
     "/api/v1/products/{id}/internal-code": {
       "post": {
         "operationId": "ProductsController_generateInternalCode_v1",

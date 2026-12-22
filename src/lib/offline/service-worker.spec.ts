@@ -25,6 +25,9 @@ function loadWorker(existing: string[] = ["boutik-static-v0", "autre"]) {
         void entries.set(keyOf(request), response),
       match: async (request: string | { url: string }) =>
         entries.get(keyOf(request))?.clone(),
+      keys: async () =>
+        [...entries.keys()].map((url) => ({ url: `https://app.test${url}` })),
+      delete: async (request: string | { url: string }) => entries.delete(keyOf(request)),
     };
   };
   const caches = {
@@ -97,6 +100,25 @@ describe("service worker", () => {
     listeners["fetch"]?.(post.event);
     expect(api.respondWith).not.toHaveBeenCalled();
     expect(post.respondWith).not.toHaveBeenCalled();
+  });
+
+  it("garde les photos des produits pour toujours, cache d'abord, même sans réseau", async () => {
+    const { get, fetchMock } = loadWorker();
+    const photo = "/api/products/11111111-1111-4111-8111-111111111111/image?v=abc";
+    fetchMock.mockResolvedValueOnce(page("octets"));
+    await get(photo);
+    fetchMock.mockRejectedValueOnce(new Error("hors ligne"));
+    expect(await (await get(photo)).text()).toBe("octets");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("ne garde pas une réponse en erreur pour une photo", async () => {
+    const { get, fetchMock } = loadWorker();
+    const photo = "/api/products/11111111-1111-4111-8111-111111111111/image?v=abc";
+    fetchMock.mockResolvedValueOnce(new Response("non", { status: 404 }));
+    await get(photo);
+    fetchMock.mockResolvedValueOnce(page("octets"));
+    expect(await (await get(photo)).text()).toBe("octets");
   });
 
   it("garde les fichiers fixes et les rend sans réseau", async () => {

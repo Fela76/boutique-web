@@ -1,3 +1,4 @@
+import { prefetchProductImages } from "./image-prefetch";
 import * as z from "zod";
 import { api } from "@/lib/api/client";
 import { isOfflineError } from "@/lib/api/errors";
@@ -293,6 +294,7 @@ export async function pullChanges(
   for (let page = 0; page < MAX_PAGES; page += 1) {
     const result = await server.pull(cursor);
     await applyPull(db, result, now());
+    prefetchProductImages(result.produits.map((p) => p.imageUrl));
     summary.pages += 1;
     summary.rows +=
       result.produits.length +
