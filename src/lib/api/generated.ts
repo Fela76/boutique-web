@@ -502,6 +502,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/products/{id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductsController_image_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products/{id}/internal-code": {
         parameters: {
             query?: never;
@@ -4796,6 +4812,33 @@ export interface operations {
                 };
             };
             /** @description Aucun produit actif avec ce code. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_image_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La photo du produit (octets). Adresse versionnée (`?v=`) : le navigateur et le service worker la gardent pour toujours. Une photo hébergée ailleurs (Cloudinary) est renvoyée par une redirection. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Produit ou photo introuvable. */
             404: {
                 headers: {
                     [name: string]: unknown;

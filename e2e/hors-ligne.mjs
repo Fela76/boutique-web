@@ -21,6 +21,12 @@ const API_PORT = 3987;
 const WEB_PORT = 3988;
 const BASE = `http://localhost:${WEB_PORT}`;
 const PRODUIT = "Savon de test";
+/** Photo servie à part (jamais dans le pull) : un vrai PNG de 1 pixel. */
+const PHOTO_URL = "/api/products/00000000-0000-4000-8000-000000000001/image?v=t1";
+const PHOTO_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
 
 const user = {
   id: "u-test",
@@ -65,7 +71,7 @@ const produit = {
   prixMin: 5000,
   seuilAlerte: 2,
   codeBarres: null,
-  imageUrl: null,
+  imageUrl: PHOTO_URL,
   createdAt: "2026-01-01T00:00:00.000Z",
   actif: true,
 };
@@ -285,6 +291,15 @@ let muette = false;
 const api = createServer((req, res) => {
   if (muette) return;
   const { pathname: path, searchParams } = new URL(req.url, "http://x");
+  if (/^\/api\/v1\/products\/[^/]+\/image$/.test(path)) {
+    res
+      .writeHead(200, {
+        "Content-Type": "image/png",
+        "Cache-Control": "private, max-age=31536000, immutable",
+      })
+      .end(PHOTO_PNG);
+    return;
+  }
   const [status, body] = routes[`${req.method} ${path}`]?.(searchParams) ?? [
     404,
     { success: false, error: { statusCode: 404, message: "non simulé" } },
@@ -449,6 +464,19 @@ try {
     await open("/produits");
     await see(p.getByText(PRODUIT));
   });
+  await check(
+    "la photo du produit s'affiche, sans réseau (gardée par l'appareil)",
+    async () => {
+      await p.waitForFunction(
+        () =>
+          [...document.images].some(
+            (img) => img.src.includes("/api/products/") && img.naturalWidth > 0,
+          ),
+        null,
+        { timeout: 5_000 },
+      );
+    },
+  );
   await check("la fiche produit s'ouvre", async () => {
     await p
       .getByRole("link", { name: new RegExp(PRODUIT) })
