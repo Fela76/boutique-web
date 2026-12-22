@@ -39,5 +39,8 @@ export async function signOutDisabled(): Promise<void> {
   await api.postNoContent("/logout").catch(() => undefined);
   await clearReads().catch(() => undefined);
   await clearOfflineSession(getDb()).catch(() => undefined);
+  // Chargement complet voulu (pas `router.push`) : la mémoire de l'application (jetons, caches de requêtes)
+  // doit être vidée, et cette fonction est appelée hors de tout composant.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- rechargement complet volontaire
   window.location.assign("/connexion?desactive=1");
 }
