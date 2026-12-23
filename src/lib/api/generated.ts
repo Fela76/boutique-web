@@ -158,7 +158,7 @@ export interface paths {
         get: operations["ProfileController_sessions_v1"];
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["ProfileController_signOutOthers_v1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3721,6 +3721,24 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MySessionDto"][];
                 };
+            };
+        };
+    };
+    ProfileController_signOutOthers_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ferme toutes mes autres connexions (téléphones, navigateurs) ; celle-ci reste ouverte. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -56,7 +56,11 @@ export function useDeleteDevice(): UseMutationResult<void, Error, string> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id) => deleteRecord("device", id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.devices.all }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: keys.devices.all }),
+        queryClient.invalidateQueries({ queryKey: keys.auth.sessions() }),
+      ]),
   });
 }
 
@@ -78,6 +82,15 @@ export function useMySessions(): UseQueryResult<MySession[]> {
   return useQuery({
     queryKey: keys.auth.sessions(),
     queryFn: () => api.get("/auth/me/appareils", z.array(mySessionSchema)),
+  });
+}
+
+/** `DELETE /auth/me/appareils` : fermer toutes mes autres connexions, garder celle-ci. */
+export function useSignOutOthers(): UseMutationResult<void, Error, void> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.delete("/auth/me/appareils"),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.auth.sessions() }),
   });
 }
 
