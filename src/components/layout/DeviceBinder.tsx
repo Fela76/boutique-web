@@ -1,7 +1,7 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import * as z from "zod";
 import { api } from "@/lib/api/client";
 import { keys } from "@/lib/api/query-keys";
@@ -19,14 +19,15 @@ const attachedSchema = z.object({ user: sessionUserSchema });
  * d'attente. Une seule tentative par chargement ; si elle échoue, la prochaine connexion s'en charge.
  */
 export function DeviceBinder(): null {
-  // Lit seulement l'utilisateur déjà chargé par l'écran : aucune requête de plus (et aucune sur la page de connexion).
-  const user = useQuery<SessionUser | null>({
-    queryKey: keys.auth.me(),
-    queryFn: () => null,
-    enabled: false,
-  }).data;
-  const online = useOnlineStatus();
   const queryClient = useQueryClient();
+  // Lit l'utilisateur déjà chargé par l'écran, sans créer d'observateur : un second observateur de la même
+  // requête avec une autre fonction de chargement pouvait remplacer la vraie et renvoyer « null ».
+  const user = useSyncExternalStore(
+    (notify) => queryClient.getQueryCache().subscribe(notify),
+    () => queryClient.getQueryData<SessionUser | null>(keys.auth.me()),
+    () => undefined,
+  );
+  const online = useOnlineStatus();
   const tried = useRef(false);
   const needed = user !== undefined && user !== null && user.deviceId === null;
 

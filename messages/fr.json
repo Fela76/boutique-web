@@ -105,6 +105,7 @@
       "cetAppareil": "Cet appareil",
       "revoquer": "Révoquer",
       "retirer": "Retirer",
+      "aucun": "Aucun appareil enregistré pour l'instant. Chaque téléphone ou ordinateur apparaît ici après sa prochaine connexion.",
       "retire": "Retiré : connexion refusée",
       "reactiver": "Réactiver",
       "renommerPour": "Renommer {nom}",

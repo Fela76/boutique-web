@@ -67,3 +67,11 @@ describe("DevicesList", () => {
     );
   });
 });
+
+describe("DevicesList sans appareil", () => {
+  it("dit pourquoi la liste est vide au lieu de disparaître", async () => {
+    stubApi({ "GET /api/devices": [] });
+    renderWithProviders(<DevicesList currentDeviceId={null} />);
+    expect(await screen.findByText(/Aucun appareil enregistré/)).toBeInTheDocument();
+  });
+});

@@ -40,14 +40,19 @@ export function DevicesList({ currentDeviceId }: { currentDeviceId: string | nul
   const [revoking, setRevoking] = useState<Device | null>(null);
   const setActive = useSetDeviceActive();
 
-  if (devices.data === undefined || devices.data.length === 0) return null;
+  if (devices.data === undefined) return null;
   return (
     <section aria-labelledby="appareils-titre">
       <h2 id="appareils-titre" className="mb-1 px-1 text-base font-bold">
         {t("titre")}
       </h2>
       <p className="mb-2 px-1 text-sm text-muted-foreground">{t("aide")}</p>
-      <ul className="divide-y divide-border rounded-card border border-border bg-card px-3.5 shadow-card">
+      {devices.data.length === 0 ? (
+        <p className="rounded-card border border-border bg-card px-3.5 py-4 text-sm text-muted-foreground shadow-card">
+          {t("aucun")}
+        </p>
+      ) : null}
+      <ul className="divide-y divide-border rounded-card border border-border bg-card px-3.5 shadow-card empty:hidden">
         {devices.data.map((device) => (
           <DeviceRow
             key={device.id}
