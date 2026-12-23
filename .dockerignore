@@ -1,0 +1,16 @@
+# Ne jamais envoyer à Docker ce qui est refait dans l'image ou ce qui est privé.
+node_modules
+.next
+.git
+.github
+.husky
+coverage
+playwright-report
+test-results
+e2e
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+npm-debug.log*
+.DS_Store
