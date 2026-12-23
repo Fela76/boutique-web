@@ -63,3 +63,29 @@ describe("PriceSheet", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Vente à perte");
   });
 });
+
+describe("PriceSheet : saisie immédiate", () => {
+  it("met le curseur dans le champ du prix dès l'ouverture, sans toucher à rien", () => {
+    renderWithProviders(
+      <PriceSheet
+        line={{ ...line, prixUnitaire: null }}
+        isAdmin={false}
+        onSave={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByLabelText("Prix de vente (sac)")).toHaveFocus();
+  });
+
+  it("sélectionne un prix déjà écrit, pour que la première touche le remplace", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    renderWithProviders(
+      <PriceSheet line={line} isAdmin={false} onSave={onSave} onClose={vi.fn()} />,
+    );
+    const field = screen.getByLabelText("Prix de vente (sac)");
+    expect(field).toHaveFocus();
+    await user.keyboard("400000");
+    expect(field).toHaveValue("400000");
+  });
+});

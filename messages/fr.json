@@ -253,6 +253,14 @@
       "version": "Version",
       "synchro": "État de la synchronisation",
       "synchroAide": "Voir ce qui attend d’être envoyé",
+      "installer": {
+        "titre": "Installer l'application",
+        "aide": "Ajoutez Boutik à l'écran d'accueil : elle s'ouvre comme une application, plein écran, et marche sans Internet.",
+        "bouton": "Installer l'application",
+        "dejaInstallee": "L'application est déjà installée sur cet appareil.",
+        "ios": "Sur iPhone et iPad : touchez le bouton Partager (le carré avec une flèche, en bas de Safari), puis « Sur l'écran d'accueil ».",
+        "autre": "Ouvrez le menu de votre navigateur (⋮ ou …) et choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil ». Sur ordinateur, utilisez Chrome ou Edge : l'icône d'installation est à droite de la barre d'adresse."
+      },
       "miseAJour": "Mise à jour",
       "disponible": "Une nouvelle version est prête.",
       "attendre": "Envoyez d’abord les ventes en attente ({nombre}), puis rechargez.",

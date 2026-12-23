@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { usePendingOperations } from "@/lib/offline/use-pending-operations";
+import { startInstallCapture } from "@/lib/pwa/install-app";
 import { publishUpdate } from "@/lib/pwa/update-available";
 
 /**
@@ -18,6 +19,11 @@ export function RegisterServiceWorker() {
   const pathname = usePathname();
   const registered = useRef(false);
   const updateAsked = useRef(false);
+
+  // Le navigateur n'annonce « installable » qu'une fois : on l'écoute dès le premier écran.
+  useEffect(() => {
+    startInstallCapture();
+  }, []);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) {

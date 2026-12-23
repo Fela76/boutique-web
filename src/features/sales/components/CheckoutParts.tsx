@@ -93,12 +93,15 @@ export function AmountField({
   onChange,
   big = false,
   placeholder,
+  autoFocus = false,
 }: {
   label: string;
   placeholder?: string;
   value: string;
   onChange: (value: string) => void;
   big?: boolean;
+  /** Le curseur est dans le champ dès l'ouverture (et le clavier chiffré s'affiche sur téléphone). */
+  autoFocus?: boolean;
 }) {
   const id = useId();
   if (big) {
@@ -109,6 +112,10 @@ export function AmountField({
           <input
             id={id}
             inputMode="numeric"
+            autoFocus={autoFocus}
+            // Un prix déjà écrit est sélectionné : la première touche le remplace.
+            onFocus={(event) => event.currentTarget.select()}
+            enterKeyHint="done"
             value={value}
             placeholder={placeholder ?? "0"}
             onChange={(event) => onChange(event.target.value)}

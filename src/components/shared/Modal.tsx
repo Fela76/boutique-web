@@ -17,6 +17,11 @@ interface ModalProps {
    * fenêtre n'affiche que la croix.
    */
   actions?: ReactNode;
+  /**
+   * Par défaut, le focus va sur la croix. Une fenêtre dont le premier geste est de saisir (un prix, une
+   * quantité) met `focusCross={false}` et donne `autoFocus` à son champ : le clavier s'ouvre aussitôt.
+   */
+  focusCross?: boolean;
 }
 
 /**
@@ -24,7 +29,14 @@ interface ModalProps {
  * de 560 px au maximum dès la tablette. Croix ronde en haut à droite, clic sur
  * le voile ou touche Échap pour fermer, « Fermer » à côté de l'action.
  */
-export function Modal({ open, title, onClose, children, actions }: ModalProps) {
+export function Modal({
+  open,
+  title,
+  onClose,
+  children,
+  actions,
+  focusCross = true,
+}: ModalProps) {
   const t = useTranslations("navigation");
   const titleId = useId();
 
@@ -64,7 +76,7 @@ export function Modal({ open, title, onClose, children, actions }: ModalProps) {
           <button
             type="button"
             onClick={onClose}
-            autoFocus
+            autoFocus={focusCross}
             className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-muted"
           >
             <X className="size-5" aria-hidden />
