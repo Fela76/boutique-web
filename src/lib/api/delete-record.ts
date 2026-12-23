@@ -11,7 +11,8 @@ export type DeletableKind =
   | "expense"
   | "expenseCategory"
   | "purchase"
-  | "user";
+  | "user"
+  | "device";
 
 const PATHS: Record<DeletableKind, string> = {
   category: "categories",
@@ -22,6 +23,7 @@ const PATHS: Record<DeletableKind, string> = {
   expenseCategory: "expense-categories",
   purchase: "purchases",
   user: "users",
+  device: "devices",
 };
 
 /** Retire aussi la fiche de la copie de l'appareil, sans attendre la prochaine synchronisation. */

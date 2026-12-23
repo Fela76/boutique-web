@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-query";
 import * as z from "zod";
 import { api } from "@/lib/api/client";
+import { deleteRecord } from "@/lib/api/delete-record";
 import { keys } from "@/lib/api/query-keys";
 import { sessionUserSchema, type SessionUser } from "@/lib/auth/session-user";
 import {
@@ -46,6 +47,15 @@ export function useSetDeviceActive(): UseMutationResult<
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, actif }) => api.patch(`/devices/${id}`, { actif }, deviceSchema),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.devices.all }),
+  });
+}
+
+/** `DELETE /devices/:id` : supprimer un appareil sans historique (administrateur). */
+export function useDeleteDevice(): UseMutationResult<void, Error, string> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => deleteRecord("device", id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.devices.all }),
   });
 }
