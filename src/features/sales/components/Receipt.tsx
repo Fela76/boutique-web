@@ -18,6 +18,13 @@ import { repaymentView } from "../lib/repayments";
 
 export type ReceiptFormat = "ticket" | "a4";
 
+/** Billets donnés : la part payée en espèces, plus la monnaie rendue (RG-07). */
+function cashGiven(sale: Pick<LocalSale, "paiements" | "monnaieRendue">): number {
+  return sale.paiements
+    .filter((p) => p.moyen === "ESPECES")
+    .reduce((sum, p) => sum + p.montant, sale.monnaieRendue);
+}
+
 /**
  * Le reçu : en-tête de la boutique, lignes, total, paiements, QR code de la vente.
  * Tant que le serveur n'a pas donné de numéro, c'est un reçu provisoire (valable hors ligne).
@@ -120,10 +127,7 @@ export function Receipt({
         ))}
         {sale.monnaieRendue > 0 ? (
           <>
-            <Row
-              label={t("donne")}
-              value={formatGNF(sale.paiements.reduce((sum, p) => sum + p.montant, 0))}
-            />
+            <Row label={t("donne")} value={formatGNF(cashGiven(sale))} />
             <Row label={t("rendu")} value={formatGNF(sale.monnaieRendue)} />
           </>
         ) : null}

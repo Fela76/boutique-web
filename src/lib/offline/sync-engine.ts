@@ -1,3 +1,5 @@
+import { prefetchProductImages } from "./image-prefetch";
+import { noteServerReceiptCounter } from "./receipt-counter";
 import * as z from "zod";
 import { api } from "@/lib/api/client";
 import { isOfflineError } from "@/lib/api/errors";
@@ -141,6 +143,10 @@ export async function pushPending(
         summary.rejected += 1;
       } else {
         accepted.push(op.opId);
+        if (op.type === "sale.create" && result.numero) {
+          // Le numéro du serveur fait foi : il remplace celui de l'appareil s'il était déjà pris.
+          await db.sales.update(op.entityId, { numero: result.numero });
+        }
         if (result.statut === "A_VERIFIER") summary.toCheck += 1;
         else summary.done += 1;
       }
@@ -260,6 +266,13 @@ async function applyPull(db: BoutiqueDb, page: Pull, now: Date): Promise<void> {
           quantite: round3(s.quantite - (pending.get(s.productId) ?? 0)),
         })),
       );
+      if (page.appareil !== null && page.appareil !== undefined) {
+        await noteServerReceiptCounter(
+          db,
+          page.appareil.code,
+          page.appareil.dernierNumero,
+        );
+      }
       await removeDeleted(db, page.supprimes);
       // Ce qui a été créé ou modifié ici et attend encore reste visible par-dessus.
       const waiting = await db.outbox
@@ -293,6 +306,7 @@ export async function pullChanges(
   for (let page = 0; page < MAX_PAGES; page += 1) {
     const result = await server.pull(cursor);
     await applyPull(db, result, now());
+    prefetchProductImages(result.produits.map((p) => p.imageUrl));
     summary.pages += 1;
     summary.rows +=
       result.produits.length +

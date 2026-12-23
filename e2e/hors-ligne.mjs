@@ -21,6 +21,12 @@ const API_PORT = 3987;
 const WEB_PORT = 3988;
 const BASE = `http://localhost:${WEB_PORT}`;
 const PRODUIT = "Savon de test";
+/** Photo servie à part (jamais dans le pull) : un vrai PNG de 1 pixel. */
+const PHOTO_URL = "/api/products/00000000-0000-4000-8000-000000000001/image?v=t1";
+const PHOTO_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
 
 const user = {
   id: "u-test",
@@ -65,7 +71,7 @@ const produit = {
   prixMin: 5000,
   seuilAlerte: 2,
   codeBarres: null,
-  imageUrl: null,
+  imageUrl: PHOTO_URL,
   createdAt: "2026-01-01T00:00:00.000Z",
   actif: true,
 };
@@ -285,6 +291,15 @@ let muette = false;
 const api = createServer((req, res) => {
   if (muette) return;
   const { pathname: path, searchParams } = new URL(req.url, "http://x");
+  if (/^\/api\/v1\/products\/[^/]+\/image$/.test(path)) {
+    res
+      .writeHead(200, {
+        "Content-Type": "image/png",
+        "Cache-Control": "private, max-age=31536000, immutable",
+      })
+      .end(PHOTO_PNG);
+    return;
+  }
   const [status, body] = routes[`${req.method} ${path}`]?.(searchParams) ?? [
     404,
     { success: false, error: { statusCode: 404, message: "non simulé" } },
@@ -422,10 +437,20 @@ try {
     await feuille.getByRole("button", { name: "Appliquer ce prix" }).click();
     await feuille.waitFor({ state: "detached", timeout: 5_000 });
   });
-  await check("« Encaisser » ouvre l'écran d'encaissement", async () => {
-    await p.getByRole("button", { name: "Encaisser" }).click();
-    await see(p.getByTestId("checkout-total"));
-  });
+  await check(
+    "« Encaisser » s'ouvre en moins de 500 ms, même sous le message « Hors ligne »",
+    async () => {
+      // Le message est ré-annoncé : il passe par-dessus la barre du haut, et ne doit rien bloquer.
+      await context.setOffline(false);
+      await context.setOffline(true);
+      await see(p.getByRole("status").getByText(/Hors ligne/));
+      const debut = Date.now();
+      await p.getByRole("button", { name: "Encaisser" }).click({ timeout: 500 });
+      await see(p.getByTestId("checkout-total"));
+      const duree = Date.now() - debut;
+      if (duree > 500) throw new Error(`${duree} ms (limite : 500 ms)`);
+    },
+  );
   await check("une vente se valide", async () => {
     await p.getByRole("button", { name: "Exact" }).click({ timeout: 5_000 });
     await p.getByRole("button", { name: "Valider la vente" }).click({ timeout: 5_000 });
@@ -439,6 +464,19 @@ try {
     await open("/produits");
     await see(p.getByText(PRODUIT));
   });
+  await check(
+    "la photo du produit s'affiche, sans réseau (gardée par l'appareil)",
+    async () => {
+      await p.waitForFunction(
+        () =>
+          [...document.images].some(
+            (img) => img.src.includes("/api/products/") && img.naturalWidth > 0,
+          ),
+        null,
+        { timeout: 5_000 },
+      );
+    },
+  );
   await check("la fiche produit s'ouvre", async () => {
     await p
       .getByRole("link", { name: new RegExp(PRODUIT) })
@@ -619,7 +657,7 @@ try {
   await check("un nouveau produit s'enregistre et sa fiche s'ouvre", async () => {
     await open("/produits/nouveau");
     await p.locator("#nom").fill("Riz parfumé");
-    await p.locator("#prixMin").fill("12000");
+    await p.locator("#piece-prixMin").fill("12000");
     await enregistrer();
     await p.waitForURL(/\/produits\/fiche\?id=/, { timeout: 15_000 });
     await see(p.getByRole("heading", { name: "Riz parfumé" }));
@@ -628,7 +666,7 @@ try {
   await check("changer son prix : 13 500", async () => {
     await modifier();
     await p.waitForURL(/\/produits\/fiche\/modifier\?id=/, { timeout: 15_000 });
-    await p.locator("#prixMin").fill("13500");
+    await p.locator("#piece-prixMin").fill("13500");
     await enregistrer();
     await p.waitForURL(/\/produits\/fiche\?id=/, { timeout: 15_000 });
     await see(p.getByText(/13\s500/));
@@ -647,7 +685,7 @@ try {
   });
   await check("un produit existant change de prix sans réseau", async () => {
     await open("/produits/fiche/modifier?id=p-test");
-    await p.locator("#prixMin").fill("6000");
+    await p.locator("#piece-prixMin").fill("6000");
     await enregistrer();
     await p.waitForURL(/\/produits\/fiche\?id=p-test/, { timeout: 15_000 });
     await see(p.getByText(/6\s000/));

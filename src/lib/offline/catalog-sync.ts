@@ -1,3 +1,4 @@
+import { prefetchProductImages } from "./image-prefetch";
 import * as z from "zod";
 import { api } from "@/lib/api/client";
 import {
@@ -162,5 +163,6 @@ export async function syncCatalog(
     },
   );
   resetCatalogIndex();
+  prefetchProductImages(rows.products.map((p) => p.imageUrl));
   return { products: rows.products.length };
 }

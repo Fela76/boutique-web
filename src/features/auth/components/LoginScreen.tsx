@@ -59,10 +59,12 @@ function Emblem({
 export function LoginScreen({
   expired = false,
   disabled = false,
+  deviceRevoked = false,
 }: {
   expired?: boolean;
   /** Déconnecté parce que l'administrateur a désactivé le compte. */
   disabled?: boolean;
+  deviceRevoked?: boolean;
 }) {
   const t = useTranslations();
   const online = useOnlineStatus();
@@ -124,7 +126,11 @@ export function LoginScreen({
             {t("connexion.accroche")}
           </p>
           <div className="mt-4 md:mt-0">
-            <LoginForm expired={expired} disabled={disabled} />
+            <LoginForm
+              expired={expired}
+              disabled={disabled}
+              deviceRevoked={deviceRevoked}
+            />
           </div>
           <p className="mt-4 text-center text-sm text-muted-foreground md:mt-6 md:text-sidebar-foreground">
             {t("connexion.noteHorsLigne")}

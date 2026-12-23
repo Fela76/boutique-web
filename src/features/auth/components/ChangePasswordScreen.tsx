@@ -45,9 +45,11 @@ export function ChangePasswordScreen() {
   const fieldError =
     confirmationError === "differents"
       ? t("differents")
-      : form.formState.errors.nouveauMotDePasse !== undefined
-        ? t("tropCourt")
-        : null;
+      : form.formState.errors.nouveauMotDePasse?.message === "identique"
+        ? t("identique")
+        : form.formState.errors.nouveauMotDePasse !== undefined
+          ? t("tropCourt")
+          : null;
   const apiError =
     change.error === null
       ? null

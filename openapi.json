@@ -153,6 +153,42 @@
         ]
       }
     },
+    "/api/v1/auth/attach-device": {
+      "post": {
+        "operationId": "AuthController_attachDevice_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachDeviceResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/v1/auth/me": {
       "get": {
         "operationId": "AuthController_me_v1",
@@ -275,6 +311,114 @@
         ],
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/devices": {
+      "get": {
+        "operationId": "DevicesController_list_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "devices"
+        ]
+      },
+      "post": {
+        "operationId": "DevicesController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "devices"
+        ]
+      }
+    },
+    "/api/v1/devices/{id}": {
+      "patch": {
+        "operationId": "DevicesController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "devices"
         ]
       }
     },
@@ -510,114 +654,6 @@
         ],
         "tags": [
           "users"
-        ]
-      }
-    },
-    "/api/v1/devices": {
-      "get": {
-        "operationId": "DevicesController_list_v1",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/DeviceResponseDto"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "devices"
-        ]
-      },
-      "post": {
-        "operationId": "DevicesController_create_v1",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateDeviceDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeviceResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "devices"
-        ]
-      }
-    },
-    "/api/v1/devices/{id}": {
-      "patch": {
-        "operationId": "DevicesController_update_v1",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateDeviceDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeviceResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "devices"
         ]
       }
     },
@@ -1997,6 +2033,37 @@
           },
           "404": {
             "description": "Aucun produit actif avec ce code."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/v1/products/{id}/image": {
+      "get": {
+        "operationId": "ProductsController_image_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La photo du produit (octets). Adresse versionnée (`?v=`) : le navigateur et le service worker la gardent pour toujours. Une photo hébergée ailleurs (Cloudinary) est renvoyée par une redirection."
+          },
+          "404": {
+            "description": "Produit ou photo introuvable."
           }
         },
         "security": [
@@ -6098,6 +6165,12 @@
             "type": "string",
             "format": "uuid",
             "description": "Appareil enregistré ; obligatoire pour vendre hors ligne."
+          },
+          "installationId": {
+            "type": "string",
+            "description": "Identifiant tiré au hasard par l'installation de l'application. L'API retrouve l'appareil qui lui correspond, ou l'enregistre (A1, A2…). Un appareil retiré par l'administrateur est refusé (DEVICE_REVOKED).",
+            "minLength": 16,
+            "maxLength": 64
           }
         },
         "required": [
@@ -6142,6 +6215,12 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
+          },
+          "deviceCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "A1",
+            "description": "Code de l'appareil : préfixe des numéros de reçu (A1-000042). Vide tant que l'appareil n'est pas relié."
           },
           "mustChangePassword": {
             "type": "boolean",
@@ -6196,6 +6275,7 @@
           "role",
           "boutiqueId",
           "deviceId",
+          "deviceCode",
           "mustChangePassword",
           "permissions"
         ]
@@ -6256,6 +6336,40 @@
         "required": [
           "motDePasseActuel",
           "nouveauMotDePasse"
+        ]
+      },
+      "AttachDeviceDto": {
+        "type": "object",
+        "properties": {
+          "installationId": {
+            "type": "string",
+            "description": "Identifiant d'installation de l'application (le même qu'à la connexion).",
+            "minLength": 16,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "installationId"
+        ]
+      },
+      "AttachDeviceResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "accessTokenExpiresIn": {
+            "type": "number",
+            "example": 900
+          },
+          "user": {
+            "$ref": "#/components/schemas/SessionUserDto"
+          }
+        },
+        "required": [
+          "accessToken",
+          "accessTokenExpiresIn",
+          "user"
         ]
       },
       "UpdateProfileDto": {
@@ -6322,6 +6436,61 @@
           "creeeLe",
           "courant"
         ]
+      },
+      "DeviceResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "A1",
+            "description": "Préfixe des numéros de reçu."
+          },
+          "nom": {
+            "type": "string"
+          },
+          "actif": {
+            "type": "boolean"
+          },
+          "dernierSyncAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "nom",
+          "actif",
+          "dernierSyncAt"
+        ]
+      },
+      "CreateDeviceDto": {
+        "type": "object",
+        "properties": {
+          "nom": {
+            "type": "string",
+            "example": "Tablette du comptoir"
+          }
+        },
+        "required": [
+          "nom"
+        ]
+      },
+      "UpdateDeviceDto": {
+        "type": "object",
+        "properties": {
+          "nom": {
+            "type": "string"
+          },
+          "actif": {
+            "type": "boolean",
+            "description": "Un appareil désactivé ne vend plus hors ligne."
+          }
+        }
       },
       "Object": {
         "type": "object",
@@ -6429,61 +6598,6 @@
         "required": [
           "motDePasseProvisoire"
         ]
-      },
-      "DeviceResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "code": {
-            "type": "string",
-            "example": "A1",
-            "description": "Préfixe des numéros de reçu."
-          },
-          "nom": {
-            "type": "string"
-          },
-          "actif": {
-            "type": "boolean"
-          },
-          "dernierSyncAt": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "code",
-          "nom",
-          "actif",
-          "dernierSyncAt"
-        ]
-      },
-      "CreateDeviceDto": {
-        "type": "object",
-        "properties": {
-          "nom": {
-            "type": "string",
-            "example": "Tablette du comptoir"
-          }
-        },
-        "required": [
-          "nom"
-        ]
-      },
-      "UpdateDeviceDto": {
-        "type": "object",
-        "properties": {
-          "nom": {
-            "type": "string"
-          },
-          "actif": {
-            "type": "boolean",
-            "description": "Un appareil désactivé ne vend plus hors ligne."
-          }
-        }
       },
       "BoutiqueResponseDto": {
         "type": "object",
@@ -11090,6 +11204,35 @@
           "numeroMarchand"
         ]
       },
+      "PullDeviceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "A1",
+            "description": "Préfixe des numéros de reçu."
+          },
+          "nom": {
+            "type": "string",
+            "example": "Téléphone de Mariam"
+          },
+          "dernierNumero": {
+            "type": "number",
+            "example": 41,
+            "description": "Plus grand numéro de reçu déjà enregistré pour cet appareil. L'appareil repart de là si son compteur local est en retard (réinstallation, vente faite ailleurs)."
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "nom",
+          "dernierNumero"
+        ]
+      },
       "PullProductDto": {
         "type": "object",
         "properties": {
@@ -11345,6 +11488,16 @@
               }
             ]
           },
+          "appareil": {
+            "nullable": true,
+            "description": "L'appareil de la session (code des reçus, dernier numéro) ; `null` si la session n'est pas reliée à un appareil.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PullDeviceDto"
+              }
+            ]
+          },
           "produits": {
             "type": "array",
             "items": {
@@ -11393,6 +11546,7 @@
           "cursor",
           "hasMore",
           "boutique",
+          "appareil",
           "produits",
           "conditionnements",
           "categories",
@@ -11514,6 +11668,12 @@
             "type": "string",
             "nullable": true,
             "description": "Code d’erreur métier, s’il y en a un."
+          },
+          "numero": {
+            "type": "string",
+            "nullable": true,
+            "example": "A1-000042",
+            "description": "Pour une vente enregistrée : son numéro de reçu définitif. Il peut différer de celui de l'appareil si ce numéro était déjà pris : l'appareil met alors son reçu à jour."
           }
         },
         "required": [

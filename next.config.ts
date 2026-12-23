@@ -2,6 +2,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { securityHeaders } from "./security-headers";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -19,6 +20,7 @@ function staticRoutes(dir: string, base = ""): string[] {
 
 const config: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   // Image Docker légère. Le serveur Node reste indispensable : le proxy
   // `app/api/[...chemin]` garde les jetons hors du navigateur (ADR-0001).
   output: "standalone",
@@ -37,6 +39,10 @@ const config: NextConfig = {
   images: { remotePatterns: [] },
   async headers() {
     return [
+      {
+        source: "/:path*",
+        headers: securityHeaders(process.env.NODE_ENV !== "production"),
+      },
       {
         // Le navigateur doit toujours revoir sw.js : c’est lui qui annonce les mises à jour.
         source: "/sw.js",

@@ -16,7 +16,12 @@ import {
  */
 
 /** Routes servies par leur propre handler, qui range les jetons en cookie. */
-const BLOCKED = new Set(["auth/login", "auth/refresh", "auth/change-password"]);
+const BLOCKED = new Set([
+  "auth/login",
+  "auth/refresh",
+  "auth/change-password",
+  "auth/attach-device",
+]);
 
 /** En-têtes propres à la connexion, à ne pas relayer. */
 const DROPPED_HEADERS = new Set([
@@ -59,11 +64,16 @@ async function toBrowser(response: Response): Promise<NextResponse> {
   if (response.status === 204) {
     return new NextResponse(null, { status: 204 });
   }
+  const type = response.headers.get("Content-Type") ?? "application/json";
+  const headers: Record<string, string> = { "Content-Type": type };
+  // Une photo de produit porte une adresse versionnée : le navigateur la garde longtemps.
+  const cache = response.headers.get("Cache-Control");
+  if (response.ok && type.startsWith("image/") && cache !== null) {
+    headers["Cache-Control"] = cache;
+  }
   return new NextResponse(await response.arrayBuffer(), {
     status: response.status,
-    headers: {
-      "Content-Type": response.headers.get("Content-Type") ?? "application/json",
-    },
+    headers,
   });
 }
 

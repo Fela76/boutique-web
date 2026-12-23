@@ -23,7 +23,8 @@ const API_DIR = resolve(process.env.API_DIR ?? join(WEB_DIR, "..", "boutique-api
 const API_ENTRY = process.env.API_ENTRY ?? join(API_DIR, ".e2e-dist", "main.js");
 const DB =
   process.env.TEST_DB ?? "postgresql://boutique:boutique@localhost:5433/boutique_test";
-if (!DB.includes("boutique_test")) throw new Error("Seule la base de TEST peut être vidée.");
+if (!DB.includes("boutique_test"))
+  throw new Error("Seule la base de TEST peut être vidée.");
 const API_PORT = 3967;
 const WEB_PORT = 3968;
 const BASE = `http://localhost:${WEB_PORT}`;
@@ -83,7 +84,13 @@ async function stopAll() {
 }
 async function waitFor(url, label) {
   for (let i = 0; i < 80; i += 1) {
-    if (await fetch(url).then((r) => r.status < 500, () => false)) return;
+    if (
+      await fetch(url).then(
+        (r) => r.status < 500,
+        () => false,
+      )
+    )
+      return;
     await new Promise((r) => setTimeout(r, 500));
   }
   throw new Error(`${label} ne démarre pas`);
@@ -98,28 +105,23 @@ async function step(label, action) {
   } catch (error) {
     failures += 1;
     if (lastPage !== null) {
-      const text = await lastPage.evaluate(() => document.body.innerText.slice(0, 300)).catch(() => "");
+      const text = await lastPage
+        .evaluate(() => document.body.innerText.slice(0, 300))
+        .catch(() => "");
       console.log(`      [page] ${lastPage.url()} :: ${text.replace(/\s+/g, " ")}`);
     }
-    console.log(`  ✗ ${label}\n      ${String(error.message ?? error).split("\n").slice(0, 5).join("\n      ")}`);
+    console.log(
+      `  ✗ ${label}\n      ${String(error.message ?? error)
+        .split("\n")
+        .slice(0, 5)
+        .join("\n      ")}`,
+    );
     throw error;
   }
 }
 const check = (condition, message) => {
   if (!condition) throw new Error(message);
 };
-
-/** L'API limite la connexion à 5 par minute et par adresse : on espace les essais. */
-const loginTimes = [];
-async function waitForLoginSlot() {
-  const now = Date.now();
-  while (loginTimes.length > 0 && now - loginTimes[0] > 61_000) loginTimes.shift();
-  if (loginTimes.length >= 5) {
-    await new Promise((done) => setTimeout(done, 61_000 - (now - loginTimes[0])));
-    loginTimes.shift();
-  }
-  loginTimes.push(Date.now());
-}
 
 async function login(page, identifiant, motDePasse) {
   await page.goto(`${BASE}/connexion`);
@@ -154,12 +156,15 @@ async function run(browser) {
   const admin = await adminCtx.newPage();
   await login(admin, "622000111", ADMIN_PWD);
   await admin.waitForURL(`${BASE}/accueil`, { timeout: 30_000, waitUntil: "commit" });
-  const target = await prisma.user.findUniqueOrThrow({ where: { identifiant: "622000333" } });
+  const target = await prisma.user.findUniqueOrThrow({
+    where: { identifiant: "622000333" },
+  });
   await step("l'admin désactive le compte (écran Utilisateurs)", async () => {
     await admin.goto(`${BASE}/reglages/utilisateurs`);
     await admin.getByRole("button", { name: /Mamadou/ }).click();
     const done = admin.waitForResponse(
-      (r) => r.url().includes(`/api/users/${target.id}`) && r.request().method() === "PATCH",
+      (r) =>
+        r.url().includes(`/api/users/${target.id}`) && r.request().method() === "PATCH",
     );
     await admin.getByRole("button", { name: "Suspendre le compte" }).click();
     check((await done).status() === 200, "la désactivation a échoué");
@@ -175,12 +180,24 @@ async function run(browser) {
   });
   const seen = (Date.now() - t0) / 1000;
   console.log(`    (message vu après ${seen.toFixed(0)} s)`);
-  await step("puis il est déconnecté vers la connexion avec le motif (60 s)", async () => {
-    await vendeur.waitForURL(/\/connexion\?desactive=1/, { timeout: 80_000, waitUntil: "commit" });
-    const waited = (Date.now() - t0) / 1000 - seen;
-    check(waited >= 50, `déconnecté trop tôt : ${waited.toFixed(0)} s après le message`);
-    await vendeur.getByText("Votre compte est désactivé").first().waitFor({ timeout: 10_000 });
-  });
+  await step(
+    "puis il est déconnecté vers la connexion avec le motif (60 s)",
+    async () => {
+      await vendeur.waitForURL(/\/connexion\?desactive=1/, {
+        timeout: 80_000,
+        waitUntil: "commit",
+      });
+      const waited = (Date.now() - t0) / 1000 - seen;
+      check(
+        waited >= 50,
+        `déconnecté trop tôt : ${waited.toFixed(0)} s après le message`,
+      );
+      await vendeur
+        .getByText("Votre compte est désactivé")
+        .first()
+        .waitFor({ timeout: 10_000 });
+    },
+  );
   await step("se reconnecter avec ce compte dit qu'il est désactivé", async () => {
     await login(vendeur, "622000333", NOUVEAU);
     await vendeur
@@ -210,11 +227,19 @@ try {
     },
     stdio: ["ignore", "ignore", "inherit"],
   });
-  start(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(WEB_PORT)], {
-    cwd: WEB_DIR,
-    env: { ...process.env, NODE_ENV: "production", BACKEND_URL: `http://127.0.0.1:${API_PORT}` },
-    stdio: "ignore",
-  });
+  start(
+    process.execPath,
+    ["node_modules/next/dist/bin/next", "start", "-p", String(WEB_PORT)],
+    {
+      cwd: WEB_DIR,
+      env: {
+        ...process.env,
+        NODE_ENV: "production",
+        BACKEND_URL: `http://127.0.0.1:${API_PORT}`,
+      },
+      stdio: "ignore",
+    },
+  );
   await waitFor(`http://127.0.0.1:${API_PORT}/api/health`, "l'API");
   await waitFor(`${BASE}/connexion`, "le web");
   const browser = await chromium.launch();

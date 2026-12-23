@@ -100,6 +100,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/attach-device": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AuthController_attachDevice_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/me": {
         parameters: {
             query?: never;
@@ -148,6 +164,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DevicesController_list_v1"];
+        put?: never;
+        post: operations["DevicesController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["DevicesController_update_v1"];
+        trace?: never;
+    };
     "/api/v1/users": {
         parameters: {
             query?: never;
@@ -194,38 +242,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
-        trace?: never;
-    };
-    "/api/v1/devices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["DevicesController_list_v1"];
-        put?: never;
-        post: operations["DevicesController_create_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/devices/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["DevicesController_update_v1"];
         trace?: never;
     };
     "/api/v1/boutique": {
@@ -494,6 +510,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["ProductsController_findByBarcode_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProductsController_image_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1310,6 +1342,8 @@ export interface components {
              * @description Appareil enregistré ; obligatoire pour vendre hors ligne.
              */
             deviceId?: string;
+            /** @description Identifiant tiré au hasard par l'installation de l'application. L'API retrouve l'appareil qui lui correspond, ou l'enregistre (A1, A2…). Un appareil retiré par l'administrateur est refusé (DEVICE_REVOKED). */
+            installationId?: string;
         };
         SessionUserDto: {
             /** Format: uuid */
@@ -1325,6 +1359,11 @@ export interface components {
             boutiqueId: string;
             /** Format: uuid */
             deviceId: string | null;
+            /**
+             * @description Code de l'appareil : préfixe des numéros de reçu (A1-000042). Vide tant que l'appareil n'est pas relié.
+             * @example A1
+             */
+            deviceCode: string | null;
             /** @description Mot de passe provisoire à changer. */
             mustChangePassword: boolean;
             permissions: ("boutique.read" | "boutique.write" | "users.manage" | "devices.manage" | "units.read" | "units.write" | "categories.read" | "categories.write" | "products.read" | "products.read-cost" | "products.write" | "stock.read" | "stock.adjust" | "stock.reverse" | "inventories.manage" | "sales.create" | "sales.read-own" | "sales.read-all" | "sales.cancel" | "sales.export" | "customers.create" | "customers.read" | "customers.payments" | "suppliers.manage" | "purchases.manage" | "expenses.manage" | "reports.read" | "reports.read-own" | "sync.push" | "anomalies.manage" | "records.delete")[];
@@ -1345,6 +1384,16 @@ export interface components {
         ChangePasswordDto: {
             motDePasseActuel: string;
             nouveauMotDePasse: string;
+        };
+        AttachDeviceDto: {
+            /** @description Identifiant d'installation de l'application (le même qu'à la connexion). */
+            installationId: string;
+        };
+        AttachDeviceResponseDto: {
+            accessToken: string;
+            /** @example 900 */
+            accessTokenExpiresIn: number;
+            user: components["schemas"]["SessionUserDto"];
         };
         UpdateProfileDto: {
             nom?: string;
@@ -1368,6 +1417,27 @@ export interface components {
             creeeLe: string;
             /** @description Vrai pour l’appareil qui fait cette demande. */
             courant: boolean;
+        };
+        DeviceResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Préfixe des numéros de reçu.
+             * @example A1
+             */
+            code: string;
+            nom: string;
+            actif: boolean;
+            dernierSyncAt: string | null;
+        };
+        CreateDeviceDto: {
+            /** @example Tablette du comptoir */
+            nom: string;
+        };
+        UpdateDeviceDto: {
+            nom?: string;
+            /** @description Un appareil désactivé ne vend plus hors ligne. */
+            actif?: boolean;
         };
         Object: Record<string, never>;
         UserResponseDto: {
@@ -1403,27 +1473,6 @@ export interface components {
         };
         ResetPasswordDto: {
             motDePasseProvisoire: string;
-        };
-        DeviceResponseDto: {
-            /** Format: uuid */
-            id: string;
-            /**
-             * @description Préfixe des numéros de reçu.
-             * @example A1
-             */
-            code: string;
-            nom: string;
-            actif: boolean;
-            dernierSyncAt: string | null;
-        };
-        CreateDeviceDto: {
-            /** @example Tablette du comptoir */
-            nom: string;
-        };
-        UpdateDeviceDto: {
-            nom?: string;
-            /** @description Un appareil désactivé ne vend plus hors ligne. */
-            actif?: boolean;
         };
         BoutiqueResponseDto: {
             /** Format: uuid */
@@ -3179,6 +3228,22 @@ export interface components {
             moyensPaiement: ("ESPECES" | "ORANGE_MONEY" | "MTN_MOMO")[];
             numeroMarchand: string | null;
         };
+        PullDeviceDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Préfixe des numéros de reçu.
+             * @example A1
+             */
+            code: string;
+            /** @example Téléphone de Mariam */
+            nom: string;
+            /**
+             * @description Plus grand numéro de reçu déjà enregistré pour cet appareil. L'appareil repart de là si son compteur local est en retard (réinstallation, vente faite ailleurs).
+             * @example 41
+             */
+            dernierNumero: number;
+        };
         PullProductDto: {
             /** Format: uuid */
             id: string;
@@ -3261,6 +3326,8 @@ export interface components {
             hasMore: boolean;
             /** @description Réglages de la boutique (SYN-03), toujours envoyés. */
             boutique: components["schemas"]["PullBoutiqueDto"];
+            /** @description L'appareil de la session (code des reçus, dernier numéro) ; `null` si la session n'est pas reliée à un appareil. */
+            appareil: components["schemas"]["PullDeviceDto"] | null;
             produits: components["schemas"]["PullProductDto"][];
             conditionnements: components["schemas"]["PullPackagingDto"][];
             categories: components["schemas"]["PullNamedDto"][];
@@ -3312,6 +3379,11 @@ export interface components {
             erreur: string | null;
             /** @description Code d’erreur métier, s’il y en a un. */
             code: string | null;
+            /**
+             * @description Pour une vente enregistrée : son numéro de reçu définitif. Il peut différer de celui de l'appareil si ce numéro était déjà pris : l'appareil met alors son reçu à jour.
+             * @example A1-000042
+             */
+            numero?: string | null;
         };
         PushResponseDto: {
             /** @description Dans l’ordre de l’envoi. */
@@ -3543,6 +3615,29 @@ export interface operations {
             };
         };
     };
+    AuthController_attachDevice_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachDeviceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttachDeviceResponseDto"];
+                };
+            };
+        };
+    };
     AuthController_me_v1: {
         parameters: {
             query?: never;
@@ -3625,6 +3720,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MySessionDto"][];
+                };
+            };
+        };
+    };
+    DevicesController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceResponseDto"][];
+                };
+            };
+        };
+    };
+    DevicesController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDeviceDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceResponseDto"];
+                };
+            };
+        };
+    };
+    DevicesController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDeviceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceResponseDto"];
                 };
             };
         };
@@ -3750,73 +3912,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    DevicesController_list_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeviceResponseDto"][];
-                };
-            };
-        };
-    };
-    DevicesController_create_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateDeviceDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeviceResponseDto"];
-                };
-            };
-        };
-    };
-    DevicesController_update_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateDeviceDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeviceResponseDto"];
-                };
             };
         };
     };
@@ -4796,6 +4891,33 @@ export interface operations {
                 };
             };
             /** @description Aucun produit actif avec ce code. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_image_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La photo du produit (octets). Adresse versionnée (`?v=`) : le navigateur et le service worker la gardent pour toujours. Une photo hébergée ailleurs (Cloudinary) est renvoyée par une redirection. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Produit ou photo introuvable. */
             404: {
                 headers: {
                     [name: string]: unknown;

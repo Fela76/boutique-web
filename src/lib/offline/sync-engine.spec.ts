@@ -110,6 +110,42 @@ describe("moteur de synchronisation", () => {
       expect(await db.outbox.count()).toBe(0);
     });
 
+    it("le numéro de reçu donné par le serveur remplace celui de l'appareil quand il était déjà pris", async () => {
+      await db.sales.put({
+        id: "s1",
+        numero: "A1-000007",
+        userId: "u1",
+        occurredAt: "2026-12-22T10:00:00.000Z",
+        customerId: null,
+        customerNom: null,
+        lignes: [],
+        paiements: [],
+        sousTotal: 0,
+        remise: 0,
+        total: 0,
+        montantRegle: 0,
+        monnaieRendue: 0,
+        resteDu: 0,
+      });
+      await enqueue(db, { ...base, type: "sale.create", entityId: "s1", payload: {} });
+      const api = server({
+        push: (ops) =>
+          Promise.resolve({
+            resultats: (ops as { opId: string }[]).map((op) => ({
+              opId: op.opId,
+              statut: "APPLIQUEE" as const,
+              erreur: null,
+              code: null,
+              numero: "A1-000009",
+            })),
+          }),
+      });
+
+      await pushPending(db, api);
+
+      expect((await db.sales.get("s1"))?.numero).toBe("A1-000009");
+    });
+
     it("une file vide n'appelle pas le serveur", async () => {
       const api = server();
 
@@ -239,6 +275,21 @@ describe("moteur de synchronisation", () => {
   });
 
   describe("réception", () => {
+    it("retient le dernier numéro de reçu connu du serveur pour cet appareil (compteur local)", async () => {
+      const api = server({
+        pull: () =>
+          Promise.resolve(
+            emptyPull({
+              appareil: { id: "d1", code: "A1", nom: "Téléphone", dernierNumero: 41 },
+            }),
+          ),
+      });
+
+      await pullChanges(db, api);
+
+      expect((await db.meta.get("receipt-server:A1"))?.value).toBe("41");
+    });
+
     it("copie le catalogue, retient le curseur, les réglages et la date", async () => {
       const api = server({
         pull: () =>
