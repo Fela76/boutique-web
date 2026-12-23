@@ -74,6 +74,7 @@
     "principale": "Menu principal",
     "scanner": "Scanner un produit",
     "scannerCourt": "Scanner",
+    "scannerDeplacer": "Glissez pour déplacer ce bouton (ou flèches du clavier)",
     "retour": "Retour",
     "fermer": "Fermer",
     "fermerFenetre": "Fermer la fenêtre",
@@ -173,7 +174,12 @@
         "courant": "Cet appareil",
         "navigateur": "Navigateur",
         "vu": "Dernière activité {quand}",
-        "aucun": "Aucun appareil connecté."
+        "aucun": "Aucun appareil connecté.",
+        "deconnecterAutres": "{count, plural, one {Déconnecter l'autre appareil} other {Déconnecter les # autres appareils}}",
+        "deconnecterTitre": "Déconnecter les autres appareils ?",
+        "deconnecterTexte": "Tous vos autres téléphones et navigateurs seront déconnectés tout de suite. Celui-ci reste connecté. Ils pourront se reconnecter avec votre mot de passe.",
+        "deconnecterConfirmer": "Déconnecter",
+        "deconnecterErreur": "La déconnexion a échoué. Réessayez."
       }
     },
     "boutique": {

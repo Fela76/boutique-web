@@ -312,6 +312,23 @@
         "tags": [
           "auth"
         ]
+      },
+      "delete": {
+        "operationId": "ProfileController_signOutOthers_v1",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Ferme toutes mes autres connexions (téléphones, navigateurs) ; celle-ci reste ouverte."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/v1/devices": {
