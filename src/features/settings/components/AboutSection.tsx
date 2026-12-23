@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, RefreshCw } from "lucide-react";
+import { ChevronRight, Download, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { FormSection } from "@/components/shared/FormSection";
@@ -8,6 +8,7 @@ import { LogoutButton } from "@/components/shared/LogoutButton";
 import { Button } from "@/components/ui/button";
 import { APP_NAME, APP_VERSION } from "@/lib/app-info";
 import { usePendingOperations } from "@/lib/offline/use-pending-operations";
+import { useInstallApp } from "@/lib/pwa/install-app";
 import { useUpdateAvailable } from "@/lib/pwa/update-available";
 import { SectionFrame } from "./SectionFrame";
 
@@ -16,6 +17,7 @@ export function AboutSection() {
   const t = useTranslations("reglages.apropos");
   const ts = useTranslations("reglages");
   const update = useUpdateAvailable();
+  const app = useInstallApp();
   const pending = usePendingOperations();
   const blocked = pending > 0;
   return (
@@ -39,6 +41,27 @@ export function AboutSection() {
           </span>
           <ChevronRight className="size-5 shrink-0 text-subtle" aria-hidden />
         </Link>
+      </FormSection>
+      <FormSection title={t("installer.titre")}>
+        {app.state === "installed" ? (
+          <p className="text-muted-foreground">{t("installer.dejaInstallee")}</p>
+        ) : (
+          <>
+            <p className="text-muted-foreground">
+              {app.state === "prompt"
+                ? t("installer.aide")
+                : app.state === "ios"
+                  ? t("installer.ios")
+                  : t("installer.autre")}
+            </p>
+            {app.state === "prompt" ? (
+              <Button type="button" size="lg" onClick={() => void app.install()}>
+                <Download className="size-5" aria-hidden />
+                {t("installer.bouton")}
+              </Button>
+            ) : null}
+          </>
+        )}
       </FormSection>
       <FormSection title={t("miseAJour")}>
         {update.available ? (
