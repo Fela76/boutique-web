@@ -295,6 +295,38 @@ async function adminParcours(browser, width, scheme) {
     await page.getByRole("radio", { name: "Comme le téléphone" }).click();
   });
 
+  if (width >= 768) {
+    await step("le bouton Scanner se déplace à la souris, reste dans la fenêtre et garde sa place", async () => {
+      await page.goto(`${BASE}/accueil`);
+      const bouton = page.getByRole("button", { name: "Scanner un produit" }).filter({ visible: true }).first();
+      await bouton.waitFor({ timeout: 15_000 });
+      const avant = await bouton.boundingBox();
+      check(avant !== null, "bouton introuvable");
+      await page.mouse.move(avant.x + avant.width / 2, avant.y + avant.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(avant.x + avant.width / 2 - 300, avant.y + avant.height / 2 - 200, { steps: 8 });
+      await page.mouse.up();
+      const apres = await bouton.boundingBox();
+      check(Math.abs(apres.x - (avant.x - 300)) < 3 && Math.abs(apres.y - (avant.y - 200)) < 3, `déplacé de ${apres.x - avant.x}, ${apres.y - avant.y} au lieu de -300, -200`);
+      check((await page.getByRole("dialog").count()) === 0, "le scanner s'est ouvert après le glisser");
+      // Trop loin : il reste entièrement visible.
+      await page.mouse.move(apres.x + 10, apres.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(-500, -500, { steps: 6 });
+      await page.mouse.up();
+      const coin = await bouton.boundingBox();
+      check(coin.x >= 0 && coin.y >= 0, "le bouton est sorti de la fenêtre");
+      await page.reload();
+      const garde = await page.getByRole("button", { name: "Scanner un produit" }).filter({ visible: true }).first().boundingBox();
+      check(Math.abs(garde.x - coin.x) < 3 && Math.abs(garde.y - coin.y) < 3, "place non gardée après rechargement");
+      // Un simple appui ouvre toujours le scanner.
+      await page.getByRole("button", { name: "Scanner un produit" }).filter({ visible: true }).first().click();
+      await page.getByRole("dialog").waitFor({ timeout: 5_000 });
+      await page.keyboard.press("Escape");
+      await page.evaluate(() => window.localStorage.removeItem("boutik.bouton-scanner"));
+    });
+  }
+
   await step("À propos : version, synchronisation, déconnexion", async () => {
     await openSection(page, width, "À propos");
     await page.getByText("Application", { exact: true }).first().waitFor();

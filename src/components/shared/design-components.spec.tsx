@@ -1,6 +1,6 @@
-import { act, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { renderWithProviders } from "@/test/render";
@@ -113,5 +113,102 @@ describe("FloatingScanButton", () => {
     renderWithProviders(<FloatingScanButton onClick={onClick} />);
     await user.click(screen.getByRole("button", { name: "Scanner un produit" }));
     expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  describe("déplaçable", () => {
+    const BOX = { left: 800, top: 600, width: 120, height: 60 };
+    function boxed(button: HTMLElement) {
+      // jsdom ne mesure rien : on donne au bouton sa place d'origine (le décalage s'y ajoute).
+      button.getBoundingClientRect = () => {
+        const [x, y] = /translate\((-?\d+)px, (-?\d+)px\)/
+          .exec(button.style.transform)
+          ?.slice(1)
+          .map(Number) ?? [0, 0];
+        const left = BOX.left + (x ?? 0);
+        const top = BOX.top + (y ?? 0);
+        return {
+          ...BOX,
+          left,
+          top,
+          right: left + BOX.width,
+          bottom: top + BOX.height,
+          x: left,
+          y: top,
+          toJSON: () => ({}),
+        };
+      };
+    }
+    function drag(button: HTMLElement, dx: number, dy: number) {
+      fireEvent.pointerDown(button, { clientX: 950, clientY: 730, pointerId: 1 });
+      fireEvent.pointerMove(button, {
+        clientX: 950 + dx,
+        clientY: 730 + dy,
+        pointerId: 1,
+      });
+      fireEvent.pointerUp(button, { clientX: 950 + dx, clientY: 730 + dy, pointerId: 1 });
+      fireEvent.click(button);
+    }
+
+    beforeEach(() => window.localStorage.clear());
+
+    it("glisse sans ouvrir le scanner, et garde sa place", () => {
+      const onClick = vi.fn();
+      const view = renderWithProviders(<FloatingScanButton onClick={onClick} />);
+      const button = screen.getByRole("button", { name: "Scanner un produit" });
+      boxed(button);
+
+      drag(button, -200, -150);
+
+      expect(onClick).not.toHaveBeenCalled();
+      expect(button.style.transform).toBe("translate(-200px, -150px)");
+      expect(window.localStorage.getItem("boutik.bouton-scanner")).toBe(
+        JSON.stringify({ x: -200, y: -150 }),
+      );
+
+      // Au rechargement, il revient là où on l'a laissé ; l'appui suivant ouvre bien le scanner.
+      view.unmount();
+      renderWithProviders(<FloatingScanButton onClick={onClick} />);
+      const again = screen.getByRole("button", { name: "Scanner un produit" });
+      boxed(again);
+      fireEvent.click(again);
+      expect(onClick).toHaveBeenCalledOnce();
+    });
+
+    it("ne sort jamais de la fenêtre", () => {
+      renderWithProviders(<FloatingScanButton onClick={vi.fn()} />);
+      const button = screen.getByRole("button", { name: "Scanner un produit" });
+      boxed(button);
+
+      drag(button, 5000, 5000);
+
+      const [x, y] = [...button.style.transform.matchAll(/-?\d+/g)].map((m) =>
+        Number(m[0]),
+      );
+      expect(BOX.left + (x ?? 0) + BOX.width).toBeLessThanOrEqual(window.innerWidth - 8);
+      expect(BOX.top + (y ?? 0) + BOX.height).toBeLessThanOrEqual(window.innerHeight - 8);
+    });
+
+    it("un simple appui ouvre le scanner et ne déplace rien", () => {
+      const onClick = vi.fn();
+      renderWithProviders(<FloatingScanButton onClick={onClick} />);
+      const button = screen.getByRole("button", { name: "Scanner un produit" });
+      boxed(button);
+
+      drag(button, 2, 1);
+
+      expect(onClick).toHaveBeenCalledOnce();
+      expect(button.style.transform).toBe("");
+    });
+
+    it("se déplace aussi avec les flèches du clavier", () => {
+      renderWithProviders(<FloatingScanButton onClick={vi.fn()} />);
+      const button = screen.getByRole("button", { name: "Scanner un produit" });
+      boxed(button);
+
+      fireEvent.keyDown(button, { key: "ArrowUp" });
+      fireEvent.keyDown(button, { key: "ArrowLeft" });
+
+      expect(button.style.transform).toBe("translate(-24px, -24px)");
+    });
   });
 });
