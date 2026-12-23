@@ -1,9 +1,14 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { stubApi } from "@/test/fake-api";
 import { renderWithProviders } from "@/test/render";
 import { DevicesList } from "./DevicesList";
+
+vi.mock("@/lib/auth/use-current-user", async () => {
+  const { adminFixture } = await import("../lib/fixtures");
+  return { useCurrentUser: () => ({ data: adminFixture }) };
+});
 
 const devices = [
   { id: "d1", code: "A1", nom: "Téléphone de Mariam", actif: true, dernierSyncAt: null },
@@ -73,5 +78,26 @@ describe("DevicesList sans appareil", () => {
     stubApi({ "GET /api/devices": [] });
     renderWithProviders(<DevicesList currentDeviceId={null} />);
     expect(await screen.findByText(/Aucun appareil enregistré/)).toBeInTheDocument();
+  });
+});
+
+describe("DevicesList : suppression", () => {
+  it("supprime un appareil après confirmation, jamais celui qu'on utilise", async () => {
+    const user = userEvent.setup();
+    const { calls } = stubApi({
+      "GET /api/devices": devices,
+      "DELETE /api/devices/d2": new Response(null, { status: 204 }),
+    });
+    renderWithProviders(<DevicesList currentDeviceId="d1" />);
+
+    await screen.findByText("Cet appareil");
+    expect(
+      screen.queryByRole("button", { name: "Supprimer Téléphone de Mariam" }),
+    ).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Supprimer Caisse du fond" }));
+    expect(calls.some((c) => c.method === "DELETE")).toBe(false);
+    await user.click(screen.getByRole("button", { name: "Supprimer l'appareil" }));
+
+    await waitFor(() => expect(calls.some((c) => c.method === "DELETE")).toBe(true));
   });
 });

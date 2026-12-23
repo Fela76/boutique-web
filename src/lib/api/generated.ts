@@ -190,7 +190,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["DeletionController_device_v1"];
         options?: never;
         head?: never;
         patch: operations["DevicesController_update_v1"];
@@ -3763,6 +3763,33 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DeviceResponseDto"];
                 };
+            };
+        };
+    };
+    DeletionController_device_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Appareil supprimé. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CANNOT_DELETE_HAS_HISTORY : la fiche a un historique (ventes, achats, stock…) ; la désactiver à la place. `details.blockers` liste ce qui l’en empêche. Un appareil qui a déjà vendu ou envoyé des opérations se retire à la place ; on ne supprime pas l'appareil en cours d'utilisation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
