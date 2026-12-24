@@ -141,6 +141,9 @@ export function AccueilScreen({ stock }: { stock?: ReactNode }) {
               ventes={formatGNF(data.ventes.total)}
               encaisse={formatGNF(data.encaisse)}
               benefice={formatGNF(data.beneficeEstime)}
+              {...(data.beneficeSurPct !== undefined && data.beneficeSurPct < 100
+                ? { beneficeNote: t("beneficeSurPct", { pct: data.beneficeSurPct }) }
+                : {})}
             />
           )}
 

@@ -32,6 +32,7 @@ export const keys = {
   },
   quickAdd: {
     all: ["quick-add"] as const,
+    settings: () => [...keys.quickAdd.all, "settings"] as const,
     toComplete: (filters: Filters) =>
       [...keys.quickAdd.all, "to-complete", filters] as const,
   },

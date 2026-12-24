@@ -108,7 +108,11 @@ export function AccueilDesktop({
             <Figure
               label={t("benefice")}
               value={formatGNF(data.beneficeEstime)}
-              hint={t("beneficeAide")}
+              hint={
+                data.beneficeSurPct !== undefined && data.beneficeSurPct < 100
+                  ? t("beneficeSurPct", { pct: data.beneficeSurPct })
+                  : t("beneficeAide")
+              }
               icon={TrendingUp}
               tone="bg-cat-6 text-cat-6-fg"
             />

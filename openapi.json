@@ -3830,6 +3830,66 @@
         ]
       }
     },
+    "/api/v1/quick-add/settings": {
+      "get": {
+        "operationId": "QuickAddController_settings_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuickAddSettingsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quick-add"
+        ]
+      },
+      "patch": {
+        "operationId": "QuickAddController_updateSettings_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuickAddSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuickAddSettingsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quick-add"
+        ]
+      }
+    },
     "/api/v1/quick-add/to-complete": {
       "get": {
         "operationId": "QuickAddController_toComplete_v1",
@@ -9807,6 +9867,19 @@
         "required": [
           "productId",
           "quantite"
+        ]
+      },
+      "QuickAddSettingsDto": {
+        "type": "object",
+        "properties": {
+          "seuilParDefaut": {
+            "type": "number",
+            "description": "Seuil d’alerte proposé aux produits ajoutés sans seuil (0 : aucun). Dans l’unité de base du produit.",
+            "example": 5
+          }
+        },
+        "required": [
+          "seuilParDefaut"
         ]
       },
       "ToCompleteItemDto": {

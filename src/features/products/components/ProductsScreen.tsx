@@ -1,7 +1,14 @@
 "use client";
 
 import { AddButton } from "@/components/shared/AddButton";
-import { FileUp, PackagePlus, ScanBarcode, Tag, Truck } from "lucide-react";
+import {
+  FileUp,
+  PackagePlus,
+  PackageSearch,
+  ScanBarcode,
+  Tag,
+  Truck,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -150,6 +157,15 @@ export function ProductsScreen() {
           />
           <ShortcutTile href="/produits/categories" icon={Tag} label={t("categories")} />
         </div>
+      ) : null}
+      {can(user, "products.write") ? (
+        <Link
+          href="/produits/a-completer"
+          className="press mb-1 flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"
+        >
+          <PackageSearch className="size-4" aria-hidden />
+          {tAjouter("aCompleterLien")}
+        </Link>
       ) : null}
       {can(user, "products.write") ? (
         <Link

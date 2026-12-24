@@ -1,10 +1,13 @@
 "use client";
 
-import { ClipboardCheck, Package, TriangleAlert } from "lucide-react";
+import { ClipboardCheck, Package, PackageSearch, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { can } from "@/lib/auth/permissions";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { useToCompleteCount } from "@/lib/quick-add/queries";
 import { formatGNF, formatTime } from "@/lib/format";
 import type { Dashboard } from "../api/schemas";
 import { SaleMark, WatchRow } from "./AccueilParts";
@@ -23,6 +26,9 @@ export function DayLists({ data, stock }: { data: Dashboard; stock?: ReactNode }
   const t = useTranslations("accueil");
   const tp = useTranslations("paiement");
   const toCheck = data.aSurveiller.ventesAVerifier;
+  const user = useCurrentUser().data;
+  // Seul le patron peut compléter une fiche : la ligne n'existe que pour lui.
+  const toComplete = useToCompleteCount(can(user, "products.write")).data;
   return (
     <div className="grid grid-cols-1 gap-6 md:gap-5 xl:grid-cols-2 xl:gap-4">
       <div className="flex flex-col gap-4">
@@ -55,6 +61,15 @@ export function DayLists({ data, stock }: { data: Dashboard; stock?: ReactNode }
                   tone="danger"
                 />
               </>
+            ) : null}
+            {toComplete !== undefined && toComplete > 0 ? (
+              <WatchRow
+                href="/produits/a-completer"
+                icon={<PackageSearch className="size-6" />}
+                label={t("aCompleter")}
+                note={t("aCompleterNote", { count: toComplete })}
+                highlighted
+              />
             ) : null}
             <WatchRow
               href="/ventes/a-verifier"

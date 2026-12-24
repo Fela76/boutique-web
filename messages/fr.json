@@ -495,6 +495,8 @@
     "bientotPerimes": "Bientôt périmés",
     "bientotPerimesNote": "{count, plural, =0 {Aucun produit proche de la péremption} one {# produit proche de la péremption} other {# produits proches de la péremption}}",
     "ventesAVerifier": "Ventes à vérifier",
+    "aCompleter": "Produits à compléter",
+    "aCompleterNote": "{count, plural, one {# produit à finir (prix ou seuil)} other {# produits à finir (prix ou seuil)}}",
     "ventesAVerifierNote": "{count, plural, =0 {Rien à vérifier} other {# après synchronisation}}",
     "dernieresVentes": "Dernières ventes",
     "toutVoir": "Tout voir",
@@ -504,6 +506,7 @@
     "statDepenses": "Dépenses",
     "dontCredit": "dont {montant} à crédit",
     "beneficeAide": "D'après le coût de revient",
+    "beneficeSurPct": "Calculé sur {pct} % des ventes",
     "depensesAide": "Saisies aujourd'hui"
   },
   "rapports": {
@@ -778,10 +781,46 @@
       "erreurEntier": "Ce produit se compte en nombre entier.",
       "erreurMontant": "Écrivez un montant en chiffres."
     },
+    "aCompleter": {
+      "titre": "À compléter",
+      "aide": "Produits ajoutés vite : il reste un prix ou un seuil à renseigner.",
+      "filtre": "Ce qu'il reste à faire",
+      "tous": "Tous",
+      "chargement": "Chargement…",
+      "erreur": "Impossible de charger la liste.",
+      "rien": "Rien à compléter : tous vos produits sont à jour.",
+      "stock": "{quantite} {unite} en stock",
+      "ajoutePar": "ajouté par {nom}",
+      "raisons": {
+        "SANS_PRIX_ACHAT": "Prix d'achat à renseigner",
+        "SANS_SEUIL": "Seuil à renseigner",
+        "AJOUT_PAR_VENDEUR": "Ajouté par un vendeur",
+        "ARRIVAGE_A_VERIFIER": "Arrivage à vérifier"
+      },
+      "completer": "Compléter",
+      "cestBon": "C'est bon",
+      "fiche": "Ouvrir la fiche",
+      "prixAchat": "Prix d'achat (GNF)",
+      "montantPlaceholder": "GNF",
+      "avertir": "M'avertir quand il reste",
+      "enregistrer": "Enregistrer",
+      "annuler": "Annuler",
+      "erreurChiffres": "Écrivez des chiffres.",
+      "echec": "Impossible d'enregistrer. Réessayez.",
+      "seuil": {
+        "titre": "Seuil proposé par défaut",
+        "aide": "Appliqué aux produits ajoutés sans seuil. 0 : aucun seuil.",
+        "label": "M'avertir quand il reste",
+        "enregistrer": "Enregistrer",
+        "erreur": "Écrivez un nombre.",
+        "echec": "Impossible d'enregistrer. Réessayez."
+      }
+    },
     "ajoutProduit": {
       "titre": "Ajouter un produit",
       "bouton": "Ajouter un produit",
       "boutonAide": "Photo, nom, combien vous en avez : c'est tout.",
+      "aCompleterLien": "Produits à compléter (prix, seuil)",
       "nom": "Nom du produit *",
       "nomExemple": "ex. Lait Bonnet Rouge 400 g",
       "combien": "Combien j'en ai *",

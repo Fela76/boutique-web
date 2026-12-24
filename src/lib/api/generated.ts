@@ -918,6 +918,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/quick-add/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["QuickAddController_settings_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["QuickAddController_updateSettings_v1"];
+        trace?: never;
+    };
     "/api/v1/quick-add/to-complete": {
         parameters: {
             query?: never;
@@ -2744,6 +2760,13 @@ export interface components {
              * @description Fournisseur, facultatif. Patron seulement.
              */
             supplierId?: string;
+        };
+        QuickAddSettingsDto: {
+            /**
+             * @description Seuil d’alerte proposé aux produits ajoutés sans seuil (0 : aucun). Dans l’unité de base du produit.
+             * @example 5
+             */
+            seuilParDefaut: number;
         };
         ToCompleteItemDto: {
             /** Format: uuid */
@@ -6191,6 +6214,48 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    QuickAddController_settings_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickAddSettingsDto"];
+                };
+            };
+        };
+    };
+    QuickAddController_updateSettings_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuickAddSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickAddSettingsDto"];
+                };
             };
         };
     };
