@@ -128,6 +128,7 @@ async function replacePackagings(db: BoutiqueDb, op: Effect): Promise<void> {
 export async function applyCatalogEffect(db: BoutiqueDb, op: Effect): Promise<void> {
   switch (op.type) {
     case "product.create":
+    case "product.quick-create":
       return createProduct(db, op);
     case "product.update": {
       const changes = { ...productFields.parse(op.payload) };

@@ -4,6 +4,7 @@ export const MOVEMENT_TYPES = [
   "VENTE",
   "ANNULATION_VENTE",
   "RECEPTION",
+  "ENTREE",
   "SORTIE",
   "CORRECTION",
   "INVENTAIRE",
@@ -19,6 +20,8 @@ export const STOCK_REASONS = [
   "RETOUR_FOURNISSEUR",
   "ERREUR_SAISIE",
   "COMPTAGE",
+  "STOCK_DE_DEPART",
+  "ARRIVAGE",
   "AUTRE",
 ] as const;
 export type StockReason = (typeof STOCK_REASONS)[number];

@@ -886,6 +886,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/quick-add/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuickAddController_createProduct_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quick-add/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuickAddController_addStock_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quick-add/to-complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["QuickAddController_toComplete_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quick-add/to-complete/{id}/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuickAddController_seen_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sales": {
         parameters: {
             query?: never;
@@ -1366,7 +1430,7 @@ export interface components {
             deviceCode: string | null;
             /** @description Mot de passe provisoire à changer. */
             mustChangePassword: boolean;
-            permissions: ("boutique.read" | "boutique.write" | "users.manage" | "devices.manage" | "units.read" | "units.write" | "categories.read" | "categories.write" | "products.read" | "products.read-cost" | "products.write" | "stock.read" | "stock.adjust" | "stock.reverse" | "inventories.manage" | "sales.create" | "sales.read-own" | "sales.read-all" | "sales.cancel" | "sales.export" | "customers.create" | "customers.read" | "customers.payments" | "suppliers.manage" | "purchases.manage" | "expenses.manage" | "reports.read" | "reports.read-own" | "sync.push" | "anomalies.manage" | "records.delete")[];
+            permissions: ("boutique.read" | "boutique.write" | "users.manage" | "devices.manage" | "units.read" | "units.write" | "categories.read" | "categories.write" | "products.read" | "products.read-cost" | "products.write" | "products.quick-create" | "stock.read" | "stock.adjust" | "stock.quick-add" | "stock.reverse" | "inventories.manage" | "sales.create" | "sales.read-own" | "sales.read-all" | "sales.cancel" | "sales.export" | "customers.create" | "customers.read" | "customers.payments" | "suppliers.manage" | "purchases.manage" | "expenses.manage" | "reports.read" | "reports.read-own" | "sync.push" | "anomalies.manage" | "records.delete")[];
         };
         AuthResponseDto: {
             accessToken: string;
@@ -1995,7 +2059,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            type: "VENTE" | "ANNULATION_VENTE" | "RECEPTION" | "SORTIE" | "CORRECTION" | "INVENTAIRE" | "ANNULATION_MOUVEMENT";
+            type: "VENTE" | "ANNULATION_VENTE" | "RECEPTION" | "ENTREE" | "SORTIE" | "CORRECTION" | "INVENTAIRE" | "ANNULATION_MOUVEMENT";
             /**
              * @description Signée, en unité de base : négative pour une sortie.
              * @example -3
@@ -2008,7 +2072,7 @@ export interface components {
             /** @description Quantité × coût de revient, GNF (signée comme la quantité). */
             valeur: number;
             /** @enum {string|null} */
-            motif: "PRODUIT_ENDOMMAGE" | "DATE_DEPASSEE" | "PRODUIT_MANQUANT" | "CONSOMMATION_BOUTIQUE" | "RETOUR_FOURNISSEUR" | "ERREUR_SAISIE" | "COMPTAGE" | "AUTRE" | null;
+            motif: "PRODUIT_ENDOMMAGE" | "DATE_DEPASSEE" | "PRODUIT_MANQUANT" | "CONSOMMATION_BOUTIQUE" | "RETOUR_FOURNISSEUR" | "ERREUR_SAISIE" | "COMPTAGE" | "AUTRE" | "STOCK_DE_DEPART" | "ARRIVAGE" | null;
             precision: string | null;
             /**
              * @description Type de l’opération liée (vente, achat, inventaire…).
@@ -2305,6 +2369,8 @@ export interface components {
             date: string;
             fournisseur: components["schemas"]["PurchaseSupplierDto"] | null;
             fournisseurLibre: string | null;
+            /** @description « AJOUT_RAPIDE » : achat créé tout seul par « Ajouter du stock ». Vide : achat saisi dans Achats. */
+            origine: string | null;
             /** @description Valeur de la marchandise commandée, GNF (sans frais de réception). */
             totalMarchandise: number;
             /** @description Déjà payé, GNF. */
@@ -2473,6 +2539,8 @@ export interface components {
             date: string;
             fournisseur: components["schemas"]["PurchaseSupplierDto"] | null;
             fournisseurLibre: string | null;
+            /** @description « AJOUT_RAPIDE » : achat créé tout seul par « Ajouter du stock ». Vide : achat saisi dans Achats. */
+            origine: string | null;
             /** @description Valeur de la marchandise commandée, GNF (sans frais de réception). */
             totalMarchandise: number;
             /** @description Déjà payé, GNF. */
@@ -2563,6 +2631,134 @@ export interface components {
             fournisseur: components["schemas"]["SupplierDto"];
             /** @description Comment le paiement a été réparti : d’abord les achats les plus anciens. */
             repartition: components["schemas"]["PaymentShareDto"][];
+        };
+        QuickCreateProductDto: {
+            /**
+             * Format: uuid
+             * @description Identifiant créé sur l’appareil. Renvoyer la même création ne crée rien de plus.
+             */
+            id?: string;
+            /** @example Savon Lux 125 g */
+            nom: string;
+            /**
+             * Format: uuid
+             * @description Unité de vente. Ne change plus après la création : le stock est tenu dans cette unité.
+             */
+            unitId: string;
+            /**
+             * @description Prix de vente indicatif de l’unité de base, en GNF. Absent : le prix se fixe à la vente.
+             * @example 2500
+             */
+            prixVente: number | null;
+            /**
+             * @description Prix sous lequel un vendeur ne peut pas vendre, en GNF. Absent : pas de minimum.
+             * @example 2200
+             */
+            prixMin?: number | null;
+            /** @description Prix minimum GROS, en GNF. `null` : pas de minimum gros. */
+            prixMinGros?: number | null;
+            /**
+             * @description Prix d’achat de référence, en GNF.
+             * @default 0
+             * @example 1800
+             */
+            prixAchat: number;
+            /** Format: uuid */
+            categoryId?: Record<string, never> | null;
+            /**
+             * Format: uuid
+             * @description Fournisseur principal (facultatif).
+             */
+            supplierId?: Record<string, never> | null;
+            /**
+             * @description Seuil d’alerte, en unité de base. Décimal seulement pour une unité décimale (RG-17).
+             * @default 0
+             * @example 5
+             */
+            seuilAlerte: number;
+            /** @example 2027-03-31 */
+            datePeremption?: Record<string, never> | null;
+            /**
+             * @description Code du fabricant ou code interne.
+             * @example 6001234567890
+             */
+            codeBarres?: Record<string, never> | null;
+            /**
+             * @description Image du produit : un chemin du web ou une adresse. `null` l’efface.
+             * @example /demo/produits/riz.svg
+             */
+            imageUrl?: Record<string, never> | null;
+            /**
+             * @description Combien il y en a en boutique, dans l’unité de base. 0 permis : aucun mouvement n’est alors écrit.
+             * @example 30
+             */
+            quantite: number;
+            /** @description Créer même si un produit actif porte déjà ce nom (sinon l’API répond PRODUCT_NAME_EXISTS). */
+            ignorerDoublon?: boolean;
+        };
+        QuickAddResultDto: {
+            /** Format: uuid */
+            productId: string;
+            nom: string;
+            /** @description Unité de base du produit (« pièce », « litre »…). */
+            unite: string;
+            /** @description Stock après l’ajout, en unité de base. */
+            stock: number;
+            /**
+             * Format: uuid
+             * @description Le mouvement d’entrée écrit ; vide si rien n’est entré (quantité 0, ou achat).
+             */
+            mouvementId: string | null;
+            /**
+             * Format: uuid
+             * @description L’achat « arrivé et payé » créé tout seul (patron avec prix).
+             */
+            achatId: string | null;
+            /** @description Faux : le prix d’achat n’est pas connu. */
+            coutConnu: boolean;
+            /** @description Vrai : le produit est dans la liste « À compléter ». */
+            aCompleter: boolean;
+        };
+        QuickAddStockDto: {
+            /**
+             * Format: uuid
+             * @description Créé sur l’appareil : un envoi répété ne compte qu’une fois (idempotence).
+             */
+            id?: string;
+            /** Format: uuid */
+            productId: string;
+            /**
+             * @description Combien entrent, dans l’unité ou dans le conditionnement choisi (5 cartons, ou 60 litres).
+             * @example 5
+             */
+            quantite: number;
+            /**
+             * Format: uuid
+             * @description Un conditionnement existant du produit ; vide : l’unité de base.
+             */
+            packagingId?: Record<string, never> | null;
+            /** @description Prix payé pour 1 unité (ou 1 conditionnement), GNF. Patron seulement : refusé pour un vendeur, même envoyé à la main. Sans prix, le stock entre en « Arrivage » et le produit va dans « À compléter ». */
+            prixUnitaire?: number;
+            /**
+             * Format: uuid
+             * @description Fournisseur, facultatif. Patron seulement.
+             */
+            supplierId?: string;
+        };
+        ToCompleteItemDto: {
+            /** Format: uuid */
+            id: string;
+            nom: string;
+            imageUrl: string | null;
+            unite: string;
+            stock: number;
+            /** @description Seuil d’alerte actuel ; 0 : aucun. */
+            seuilAlerte: number;
+            raisons: ("SANS_PRIX_ACHAT" | "SANS_SEUIL" | "AJOUT_PAR_VENDEUR" | "ARRIVAGE_A_VERIFIER")[];
+            /** @description Qui a ajouté le produit ou le stock, quand c’est un vendeur. */
+            ajoutePar: string | null;
+            /** @description Date du dernier ajout de stock. */
+            ajouteLe: string | null;
         };
         SaleListItemDto: {
             /** Format: uuid */
@@ -3049,6 +3245,8 @@ export interface components {
             remboursements: number;
             /** @description Bénéfice estimé du jour au coût de revient (RG-05, RG-06) : lignes vendues − coût − remises, GNF. Les dépenses ne sont pas déduites. */
             beneficeEstime: number;
+            /** @description Part des ventes du jour (0 à 100) dont le coût est connu : le bénéfice n’est calculé que sur elles. 100 quand tous les prix d’achat sont connus. */
+            beneficeSurPct: number;
             /** @description Dépenses actives du jour, GNF. */
             depenses: number;
             aSurveiller: components["schemas"]["DashboardWatchDto"];
@@ -3099,6 +3297,8 @@ export interface components {
             remises: number;
             /** @description Marge estimée au coût de revient, GNF. */
             marge: number;
+            /** @description Part des ventes de la période (0 à 100) dont le coût est connu : la marge n’est calculée que sur elles. */
+            margeSurPct: number;
             /** @description Ce qui a été payé par moyen de paiement. */
             parMoyen: components["schemas"]["MethodTotalDto"][];
             parVendeur: components["schemas"]["SellerTotalDto"][];
@@ -3344,7 +3544,7 @@ export interface components {
              */
             opId: string;
             /** @enum {string} */
-            type: "sale.create" | "sale.cancel" | "customer.create" | "customer.payment" | "product.create" | "product.update" | "product.packagings" | "customer.update" | "supplier.create" | "supplier.update" | "category.create" | "category.update" | "unit.create" | "expense.update" | "expense.cancel" | "stock.reverse" | "inventory.record" | "inventory.count" | "inventory.uncount" | "inventory.validate" | "inventory.abandon" | "anomaly.resolve" | "boutique.update" | "stock.correction" | "stock.exit" | "expense.create" | "purchase.create" | "purchase.receive" | "purchase.payment" | "supplier.payment";
+            type: "sale.create" | "sale.cancel" | "customer.create" | "customer.payment" | "product.create" | "product.quick-create" | "product.update" | "product.packagings" | "customer.update" | "supplier.create" | "supplier.update" | "category.create" | "category.update" | "unit.create" | "expense.update" | "expense.cancel" | "stock.reverse" | "inventory.record" | "inventory.count" | "inventory.uncount" | "inventory.validate" | "inventory.abandon" | "anomaly.resolve" | "boutique.update" | "stock.correction" | "stock.exit" | "stock.quick-add" | "expense.create" | "purchase.create" | "purchase.receive" | "purchase.payment" | "supplier.payment";
             /**
              * Format: uuid
              * @description L’objet concerné : la vente, le client, le produit…
@@ -5186,7 +5386,7 @@ export interface operations {
                 sortBy?: string;
                 sortOrder?: "asc" | "desc";
                 productId?: string;
-                type?: "VENTE" | "ANNULATION_VENTE" | "RECEPTION" | "SORTIE" | "CORRECTION" | "INVENTAIRE" | "ANNULATION_MOUVEMENT";
+                type?: "VENTE" | "ANNULATION_VENTE" | "RECEPTION" | "ENTREE" | "SORTIE" | "CORRECTION" | "INVENTAIRE" | "ANNULATION_MOUVEMENT";
                 userId?: string;
                 /** @description Début de période (ISO 8601), inclus. */
                 from?: string;
@@ -5904,6 +6104,142 @@ export interface operations {
             };
             /** @description PAYMENT_EXCEEDS_DEBT : le paiement dépasse le reste dû (`details.resteDu`). */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuickAddController_createProduct_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuickCreateProductDto"];
+            };
+        };
+        responses: {
+            /** @description Le produit est créé avec son stock de départ (mouvement ENTREE « Stock de départ »), dans la même transaction. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickAddResultDto"];
+                };
+            };
+            /** @description Un vendeur ne peut envoyer ni prix d’achat, ni prix de vente, ni fournisseur. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description PRODUCT_NAME_EXISTS : un produit actif porte déjà ce nom (`details.productId`). BARCODE_ALREADY_USED : code déjà pris. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description DECIMAL_NOT_ALLOWED : l’unité se compte en entiers. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuickAddController_addStock_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuickAddStockDto"];
+            };
+        };
+        responses: {
+            /** @description Patron avec prix : un achat « arrivé et payé » (origine AJOUT_RAPIDE). Sinon : un mouvement ENTREE « Arrivage », produit signalé dans « À compléter ». */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickAddResultDto"];
+                };
+            };
+            /** @description Un vendeur ne peut envoyer ni prix ni fournisseur. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Produit introuvable ou désactivé. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuickAddController_toComplete_v1: {
+        parameters: {
+            query?: {
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+                sortBy?: string;
+                sortOrder?: "asc" | "desc";
+                raison?: "SANS_PRIX_ACHAT" | "SANS_SEUIL" | "AJOUT_PAR_VENDEUR" | "ARRIVAGE_A_VERIFIER";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Produits à regarder : sans prix d’achat, sans seuil, ajoutés par un vendeur, arrivages. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToCompleteItemDto"][];
+                };
+            };
+        };
+    };
+    QuickAddController_seen_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Le produit sort de la liste « À compléter ». */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Produit introuvable. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

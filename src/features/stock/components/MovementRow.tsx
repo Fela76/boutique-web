@@ -2,6 +2,7 @@ import { movementHref } from "@/lib/routes";
 import {
   ArrowDownToLine,
   ClipboardList,
+  PackagePlus,
   Pencil,
   ShoppingBag,
   Truck,
@@ -27,6 +28,7 @@ const TYPE_ICONS: Record<Movement["type"], LucideIcon> = {
   VENTE: ShoppingBag,
   ANNULATION_VENTE: Undo2,
   RECEPTION: Truck,
+  ENTREE: PackagePlus,
   SORTIE: ArrowDownToLine,
   CORRECTION: Pencil,
   INVENTAIRE: ClipboardList,

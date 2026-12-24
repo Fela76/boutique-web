@@ -2567,6 +2567,7 @@
                 "VENTE",
                 "ANNULATION_VENTE",
                 "RECEPTION",
+                "ENTREE",
                 "SORTIE",
                 "CORRECTION",
                 "INVENTAIRE",
@@ -3739,6 +3740,218 @@
         ],
         "tags": [
           "purchases"
+        ]
+      }
+    },
+    "/api/v1/quick-add/products": {
+      "post": {
+        "operationId": "QuickAddController_createProduct_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuickCreateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Le produit est créé avec son stock de départ (mouvement ENTREE « Stock de départ »), dans la même transaction.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuickAddResultDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Un vendeur ne peut envoyer ni prix d’achat, ni prix de vente, ni fournisseur."
+          },
+          "409": {
+            "description": "PRODUCT_NAME_EXISTS : un produit actif porte déjà ce nom (`details.productId`). BARCODE_ALREADY_USED : code déjà pris."
+          },
+          "422": {
+            "description": "DECIMAL_NOT_ALLOWED : l’unité se compte en entiers."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quick-add"
+        ]
+      }
+    },
+    "/api/v1/quick-add/stock": {
+      "post": {
+        "operationId": "QuickAddController_addStock_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuickAddStockDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Patron avec prix : un achat « arrivé et payé » (origine AJOUT_RAPIDE). Sinon : un mouvement ENTREE « Arrivage », produit signalé dans « À compléter ».",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuickAddResultDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Un vendeur ne peut envoyer ni prix ni fournisseur."
+          },
+          "404": {
+            "description": "Produit introuvable ou désactivé."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quick-add"
+        ]
+      }
+    },
+    "/api/v1/quick-add/to-complete": {
+      "get": {
+        "operationId": "QuickAddController_toComplete_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "raison",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SANS_PRIX_ACHAT",
+                "SANS_SEUIL",
+                "AJOUT_PAR_VENDEUR",
+                "ARRIVAGE_A_VERIFIER"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produits à regarder : sans prix d’achat, sans seuil, ajoutés par un vendeur, arrivages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ToCompleteItemDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quick-add"
+        ]
+      }
+    },
+    "/api/v1/quick-add/to-complete/{id}/seen": {
+      "post": {
+        "operationId": "QuickAddController_seen_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Le produit sort de la liste « À compléter »."
+          },
+          "404": {
+            "description": "Produit introuvable."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quick-add"
         ]
       }
     },
@@ -6288,8 +6501,10 @@
                 "products.read",
                 "products.read-cost",
                 "products.write",
+                "products.quick-create",
                 "stock.read",
                 "stock.adjust",
+                "stock.quick-add",
                 "stock.reverse",
                 "inventories.manage",
                 "sales.create",
@@ -7955,6 +8170,7 @@
               "VENTE",
               "ANNULATION_VENTE",
               "RECEPTION",
+              "ENTREE",
               "SORTIE",
               "CORRECTION",
               "INVENTAIRE",
@@ -7990,7 +8206,9 @@
               "RETOUR_FOURNISSEUR",
               "ERREUR_SAISIE",
               "COMPTAGE",
-              "AUTRE"
+              "AUTRE",
+              "STOCK_DE_DEPART",
+              "ARRIVAGE"
             ],
             "nullable": true
           },
@@ -8802,6 +9020,11 @@
             "type": "string",
             "nullable": true
           },
+          "origine": {
+            "type": "string",
+            "nullable": true,
+            "description": "« AJOUT_RAPIDE » : achat créé tout seul par « Ajouter du stock ». Vide : achat saisi dans Achats."
+          },
           "totalMarchandise": {
             "type": "number",
             "description": "Valeur de la marchandise commandée, GNF (sans frais de réception)."
@@ -8845,6 +9068,7 @@
           "date",
           "fournisseur",
           "fournisseurLibre",
+          "origine",
           "totalMarchandise",
           "paye",
           "resteDu",
@@ -9167,6 +9391,11 @@
             "type": "string",
             "nullable": true
           },
+          "origine": {
+            "type": "string",
+            "nullable": true,
+            "description": "« AJOUT_RAPIDE » : achat créé tout seul par « Ajouter du stock ». Vide : achat saisi dans Achats."
+          },
           "totalMarchandise": {
             "type": "number",
             "description": "Valeur de la marchandise commandée, GNF (sans frais de réception)."
@@ -9236,6 +9465,7 @@
           "date",
           "fournisseur",
           "fournisseurLibre",
+          "origine",
           "totalMarchandise",
           "paye",
           "resteDu",
@@ -9398,6 +9628,244 @@
         "required": [
           "fournisseur",
           "repartition"
+        ]
+      },
+      "QuickCreateProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifiant créé sur l’appareil. Renvoyer la même création ne crée rien de plus."
+          },
+          "nom": {
+            "type": "string",
+            "example": "Savon Lux 125 g"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unité de vente. Ne change plus après la création : le stock est tenu dans cette unité."
+          },
+          "prixVente": {
+            "type": "number",
+            "example": 2500,
+            "nullable": true,
+            "description": "Prix de vente indicatif de l’unité de base, en GNF. Absent : le prix se fixe à la vente."
+          },
+          "prixMin": {
+            "type": "number",
+            "example": 2200,
+            "nullable": true,
+            "description": "Prix sous lequel un vendeur ne peut pas vendre, en GNF. Absent : pas de minimum."
+          },
+          "prixMinGros": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix minimum GROS, en GNF. `null` : pas de minimum gros."
+          },
+          "prixAchat": {
+            "type": "number",
+            "example": 1800,
+            "default": 0,
+            "description": "Prix d’achat de référence, en GNF."
+          },
+          "categoryId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "supplierId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Fournisseur principal (facultatif)."
+          },
+          "seuilAlerte": {
+            "type": "number",
+            "example": 5,
+            "default": 0,
+            "description": "Seuil d’alerte, en unité de base. Décimal seulement pour une unité décimale (RG-17)."
+          },
+          "datePeremption": {
+            "type": "object",
+            "example": "2027-03-31",
+            "nullable": true
+          },
+          "codeBarres": {
+            "type": "object",
+            "example": "6001234567890",
+            "nullable": true,
+            "description": "Code du fabricant ou code interne."
+          },
+          "imageUrl": {
+            "type": "object",
+            "example": "/demo/produits/riz.svg",
+            "nullable": true,
+            "description": "Image du produit : un chemin du web ou une adresse. `null` l’efface."
+          },
+          "quantite": {
+            "type": "number",
+            "description": "Combien il y en a en boutique, dans l’unité de base. 0 permis : aucun mouvement n’est alors écrit.",
+            "example": 30
+          },
+          "ignorerDoublon": {
+            "type": "boolean",
+            "description": "Créer même si un produit actif porte déjà ce nom (sinon l’API répond PRODUCT_NAME_EXISTS)."
+          }
+        },
+        "required": [
+          "nom",
+          "unitId",
+          "prixVente",
+          "quantite"
+        ]
+      },
+      "QuickAddResultDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "unite": {
+            "type": "string",
+            "description": "Unité de base du produit (« pièce », « litre »…)."
+          },
+          "stock": {
+            "type": "number",
+            "description": "Stock après l’ajout, en unité de base."
+          },
+          "mouvementId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Le mouvement d’entrée écrit ; vide si rien n’est entré (quantité 0, ou achat)."
+          },
+          "achatId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "L’achat « arrivé et payé » créé tout seul (patron avec prix)."
+          },
+          "coutConnu": {
+            "type": "boolean",
+            "description": "Faux : le prix d’achat n’est pas connu."
+          },
+          "aCompleter": {
+            "type": "boolean",
+            "description": "Vrai : le produit est dans la liste « À compléter »."
+          }
+        },
+        "required": [
+          "productId",
+          "nom",
+          "unite",
+          "stock",
+          "mouvementId",
+          "achatId",
+          "coutConnu",
+          "aCompleter"
+        ]
+      },
+      "QuickAddStockDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Créé sur l’appareil : un envoi répété ne compte qu’une fois (idempotence)."
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantite": {
+            "type": "number",
+            "description": "Combien entrent, dans l’unité ou dans le conditionnement choisi (5 cartons, ou 60 litres).",
+            "example": 5
+          },
+          "packagingId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Un conditionnement existant du produit ; vide : l’unité de base."
+          },
+          "prixUnitaire": {
+            "type": "number",
+            "description": "Prix payé pour 1 unité (ou 1 conditionnement), GNF. Patron seulement : refusé pour un vendeur, même envoyé à la main. Sans prix, le stock entre en « Arrivage » et le produit va dans « À compléter »."
+          },
+          "supplierId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Fournisseur, facultatif. Patron seulement."
+          }
+        },
+        "required": [
+          "productId",
+          "quantite"
+        ]
+      },
+      "ToCompleteItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "unite": {
+            "type": "string"
+          },
+          "stock": {
+            "type": "number"
+          },
+          "seuilAlerte": {
+            "type": "number",
+            "description": "Seuil d’alerte actuel ; 0 : aucun."
+          },
+          "raisons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SANS_PRIX_ACHAT",
+                "SANS_SEUIL",
+                "AJOUT_PAR_VENDEUR",
+                "ARRIVAGE_A_VERIFIER"
+              ]
+            }
+          },
+          "ajoutePar": {
+            "type": "string",
+            "nullable": true,
+            "description": "Qui a ajouté le produit ou le stock, quand c’est un vendeur."
+          },
+          "ajouteLe": {
+            "type": "string",
+            "nullable": true,
+            "description": "Date du dernier ajout de stock."
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "imageUrl",
+          "unite",
+          "stock",
+          "seuilAlerte",
+          "raisons",
+          "ajoutePar",
+          "ajouteLe"
         ]
       },
       "SaleListItemDto": {
@@ -10668,6 +11136,10 @@
             "type": "number",
             "description": "Bénéfice estimé du jour au coût de revient (RG-05, RG-06) : lignes vendues − coût − remises, GNF. Les dépenses ne sont pas déduites."
           },
+          "beneficeSurPct": {
+            "type": "number",
+            "description": "Part des ventes du jour (0 à 100) dont le coût est connu : le bénéfice n’est calculé que sur elles. 100 quand tous les prix d’achat sont connus."
+          },
           "depenses": {
             "type": "number",
             "description": "Dépenses actives du jour, GNF."
@@ -10689,6 +11161,7 @@
           "encaisse",
           "remboursements",
           "beneficeEstime",
+          "beneficeSurPct",
           "depenses",
           "aSurveiller",
           "dernieresVentes"
@@ -10818,6 +11291,10 @@
             "type": "number",
             "description": "Marge estimée au coût de revient, GNF."
           },
+          "margeSurPct": {
+            "type": "number",
+            "description": "Part des ventes de la période (0 à 100) dont le coût est connu : la marge n’est calculée que sur elles."
+          },
           "parMoyen": {
             "description": "Ce qui a été payé par moyen de paiement.",
             "type": "array",
@@ -10855,6 +11332,7 @@
           "credit",
           "remises",
           "marge",
+          "margeSurPct",
           "parMoyen",
           "parVendeur",
           "parTarif",
@@ -11618,6 +12096,7 @@
               "customer.create",
               "customer.payment",
               "product.create",
+              "product.quick-create",
               "product.update",
               "product.packagings",
               "customer.update",
@@ -11638,6 +12117,7 @@
               "boutique.update",
               "stock.correction",
               "stock.exit",
+              "stock.quick-add",
               "expense.create",
               "purchase.create",
               "purchase.receive",
