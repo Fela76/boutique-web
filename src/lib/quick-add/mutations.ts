@@ -8,7 +8,9 @@ import {
 import { api } from "@/lib/api/client";
 import { keys } from "@/lib/api/query-keys";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { applyCatalogEffect } from "@/lib/offline/catalog-effects";
 import { getDb } from "@/lib/offline/db";
+import { resetCatalogIndex } from "@/lib/offline/local-catalog";
 import { assertBarcodeFree, saveOrQueue } from "@/lib/offline/save-or-queue";
 import {
   quickAddResultSchema,
@@ -31,6 +33,25 @@ function useRefresh(): () => Promise<unknown> {
 }
 
 /**
+ * Le produit créé en ligne entre aussi dans la copie de l'appareil : on peut le vendre tout de suite,
+ * sans attendre la prochaine mise à jour du catalogue (qui le remplacera par la version du serveur).
+ */
+async function rememberOnDevice(
+  id: string,
+  payload: QuickCreatePayload,
+  stock: number,
+): Promise<void> {
+  try {
+    const db = getDb();
+    await applyCatalogEffect(db, { type: "product.quick-create", entityId: id, payload });
+    await db.stock.put({ productId: id, quantite: stock });
+    resetCatalogIndex();
+  } catch {
+    // Pas de stockage sur cet appareil : le produit viendra avec la prochaine mise à jour.
+  }
+}
+
+/**
  * « Ajouter un produit » : la fiche et son stock de départ en un seul geste. Sans Internet, le tout
  * attend sur l'appareil : le produit se vend tout de suite, il part avec le prochain envoi.
  */
@@ -46,13 +67,16 @@ export function useQuickCreateProduct(): UseMutationResult<
       const id = crypto.randomUUID();
       return saveOrQueue({
         author: user,
-        direct: () =>
-          api.post(
+        direct: async () => {
+          const result = await api.post(
             "/quick-add/products",
             { ...payload, id },
             quickAddResultSchema,
             TIMEOUT,
-          ),
+          );
+          await rememberOnDevice(id, payload, result.stock);
+          return result;
+        },
         check: () => assertBarcodeFree(payload.codeBarres),
         operation: () => ({
           type: "product.quick-create",
