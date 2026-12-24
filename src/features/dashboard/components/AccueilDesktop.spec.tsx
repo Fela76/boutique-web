@@ -1,8 +1,23 @@
 import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { PERMISSION_KEYS } from "@/lib/auth/permissions";
 import { renderWithProviders } from "@/test/render";
 import type { Dashboard } from "../api/schemas";
 import { AccueilDesktop } from "./AccueilDesktop";
+
+vi.mock("@/lib/auth/use-current-user", () => ({
+  useCurrentUser: () => ({
+    data: {
+      id: "u1",
+      nom: "Fatou",
+      role: "ADMIN",
+      boutiqueId: "b1",
+      deviceId: null,
+      mustChangePassword: false,
+      permissions: [...PERMISSION_KEYS],
+    },
+  }),
+}));
 
 const data: Dashboard = {
   date: "2026-12-02",
@@ -24,10 +39,13 @@ describe("AccueilDesktop (tablette et ordinateur)", () => {
     );
 
     expect(screen.getByRole("heading", { name: "Tableau de bord" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Nouvelle vente" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Ajouter un produit" })).toHaveAttribute(
       "href",
-      "/vente",
+      "/produits/ajouter",
     );
+    expect(
+      screen.queryByRole("link", { name: "Nouvelle vente" }),
+    ).not.toBeInTheDocument();
     for (const [label, amount] of [
       ["Ventes", "450 000 GNF"],
       ["Encaissé", "400 000 GNF"],

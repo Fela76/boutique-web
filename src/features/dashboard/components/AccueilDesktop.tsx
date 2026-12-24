@@ -4,7 +4,6 @@ import { BoutiqueLogo } from "@/components/layout/BoutiqueLogo";
 import { useBoutiqueBrand } from "@/lib/brand/boutique-brand";
 import {
   Banknote,
-  History,
   PackagePlus,
   ShoppingBag,
   TrendingUp,
@@ -72,20 +71,6 @@ export function AccueilDesktop({
               {t("ajouterProduit")}
             </Link>
           ) : null}
-          <Link
-            href="/ventes/historique"
-            className={cn(ACTION, "border border-border-strong bg-card")}
-          >
-            <History className="size-5" aria-hidden />
-            {t("historique")}
-          </Link>
-          <Link
-            href="/vente"
-            className={cn(ACTION, "bg-primary text-primary-foreground")}
-          >
-            <ShoppingBag className="size-5" aria-hidden />
-            {t("nouvelleVente")}
-          </Link>
         </div>
       </header>
 
