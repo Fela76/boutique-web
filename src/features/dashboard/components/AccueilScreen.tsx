@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, History, Menu, ShoppingBag } from "lucide-react";
+import { Bell, History, Menu, PackagePlus, ShoppingBag } from "lucide-react";
 import { BoutiqueLogo } from "@/components/layout/BoutiqueLogo";
 import { useBoutiqueBrand } from "@/lib/brand/boutique-brand";
 import Link from "next/link";
@@ -163,6 +163,27 @@ export function AccueilScreen({ stock }: { stock?: ReactNode }) {
                 title={t("historique")}
                 note={t("historiqueNote")}
               />
+              {can(user, "products.quick-create") ? (
+                <Link
+                  href="/produits/ajouter"
+                  className="press col-span-2 flex min-h-14 items-center gap-3 rounded-card border border-white/20 px-4 text-white"
+                >
+                  <span
+                    aria-hidden
+                    className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-accent"
+                  >
+                    <PackagePlus className="size-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[17px] font-extrabold">
+                      {t("ajouterProduit")}
+                    </span>
+                    <span className="block text-xs text-sidebar-foreground">
+                      {t("ajouterProduitNote")}
+                    </span>
+                  </span>
+                </Link>
+              ) : null}
             </div>
           </div>
         </div>

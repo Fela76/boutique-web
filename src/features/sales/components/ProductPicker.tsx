@@ -14,6 +14,11 @@ export type Choose = (entry: CatalogEntry, packaging: LocalPackaging | null) => 
 
 const RESULTS = 12;
 
+/** Un code-barres : uniquement des chiffres, au moins 6 (un nom de produit n'en a pas). */
+function looksLikeBarcode(value: string): boolean {
+  return /^\d{6,}$/.test(value);
+}
+
 function categoryNameOf(index: CatalogIndex, entry: CatalogEntry): string | null {
   return entry.product.categoryId === null
     ? null
@@ -61,6 +66,10 @@ export function ProductPicker({
     if (pickByCode(code)) {
       setSearch("");
       setUnknownCode(null);
+    } else if (looksLikeBarcode(code)) {
+      // Code inconnu tapé par un scanner USB : même chemin que la caméra.
+      setSearch("");
+      setUnknownCode(code);
     }
   }
 
@@ -132,8 +141,18 @@ export function ProductPicker({
             <p className="text-base text-muted-foreground">{t("aucunProduit")}</p>
             {onCreate === undefined ? null : (
               <CreateButton
-                label={t("creer.boutonNom", { nom: search.trim() })}
-                onClick={() => onCreate({ nom: search.trim(), codeBarres: "" })}
+                label={
+                  looksLikeBarcode(search.trim())
+                    ? t("creer.bouton")
+                    : t("creer.boutonNom", { nom: search.trim() })
+                }
+                onClick={() =>
+                  onCreate(
+                    looksLikeBarcode(search.trim())
+                      ? { nom: "", codeBarres: search.trim() }
+                      : { nom: search.trim(), codeBarres: "" },
+                  )
+                }
               />
             )}
           </div>

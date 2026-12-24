@@ -484,6 +484,8 @@
     "vendreNote": "Nouvelle vente",
     "historique": "Historique",
     "historiqueNote": "Toutes les ventes",
+    "ajouterProduit": "Ajouter un produit",
+    "ajouterProduitNote": "Photo, nom, quantité : c'est tout.",
     "notifications": "Ventes à vérifier : {count}",
     "monCompte": "Réglages",
     "aSurveiller": "À surveiller",
