@@ -8,6 +8,7 @@ import { FormSection } from "@/components/shared/FormSection";
 import { Button } from "@/components/ui/button";
 import { formatQuantity } from "@/lib/format";
 import { productHref } from "@/lib/routes";
+import { pluralize } from "../lib/stock-display";
 
 /** Un produit ajouté pendant cette séance, pour le résumé. */
 export interface AddedProduct {
@@ -61,7 +62,7 @@ export function QuickAddDone({
               <span className="shrink-0 text-sm text-muted-foreground">
                 {t("enStock", {
                   quantite: formatQuantity(item.quantite),
-                  unite: item.unite,
+                  unite: pluralize(item.unite, item.quantite),
                 })}
               </span>
             </li>

@@ -63,6 +63,8 @@ export function useQuickCreateProduct(): UseMutationResult<
   const refresh = useRefresh();
   const user = useCurrentUser().data;
   return useMutation({
+    // Sans réseau, l'ajout attend sur l'appareil : TanStack ne doit pas le mettre en pause.
+    networkMode: "always",
     mutationFn: (payload: QuickCreatePayload) => {
       const id = crypto.randomUUID();
       return saveOrQueue({
@@ -96,7 +98,8 @@ export function useQuickCreateProduct(): UseMutationResult<
         }),
       });
     },
-    onSuccess: refresh,
+    // Sans attendre : hors ligne, la relecture attendrait le retour du réseau.
+    onSuccess: () => void refresh(),
   });
 }
 
@@ -112,6 +115,8 @@ export function useQuickAddStock(): UseMutationResult<
   const refresh = useRefresh();
   const user = useCurrentUser().data;
   return useMutation({
+    // Sans réseau, l'ajout attend sur l'appareil : TanStack ne doit pas le mettre en pause.
+    networkMode: "always",
     mutationFn: ({ payload, quantiteBase }) => {
       const id = crypto.randomUUID();
       return saveOrQueue({
@@ -141,6 +146,7 @@ export function useQuickAddStock(): UseMutationResult<
         return { ...result, stock: row?.quantite ?? 0 };
       });
     },
-    onSuccess: refresh,
+    // Sans attendre : hors ligne, la relecture attendrait le retour du réseau.
+    onSuccess: () => void refresh(),
   });
 }

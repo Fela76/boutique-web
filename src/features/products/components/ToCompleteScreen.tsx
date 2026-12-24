@@ -27,6 +27,7 @@ import type { ToCompleteItem } from "@/lib/quick-add/schemas";
 import { productEditHref } from "@/lib/routes";
 import { useUpdateProduct } from "../api/queries";
 import { parseAmount, parseQuantity } from "../lib/amounts";
+import { pluralize } from "../lib/stock-display";
 
 const ALL = "TOUS";
 const REASONS: readonly ToCompleteReason[] = [
@@ -189,7 +190,10 @@ function ToCompleteRow({ item }: { item: ToCompleteItem }) {
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-semibold">{item.nom}</h3>
           <p className="text-sm text-muted-foreground">
-            {t("stock", { quantite: formatQuantity(item.stock), unite: item.unite })}
+            {t("stock", {
+              quantite: formatQuantity(item.stock),
+              unite: pluralize(item.unite, item.stock),
+            })}
             {item.ajoutePar === null
               ? ""
               : ` · ${t("ajoutePar", { nom: item.ajoutePar })}`}

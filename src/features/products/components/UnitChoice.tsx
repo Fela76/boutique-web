@@ -46,8 +46,8 @@ export function UnitChoice({
         label={t("autreUnite")}
         placeholder={t("autreUnitePlaceholder")}
         options={sorted.map((unit) => ({ id: unit.id, label: unit.nom }))}
-        value={value === "" ? null : value}
-        onChange={(id) => onChange(id ?? "")}
+        value={chosen === undefined || chips.includes(chosen) ? null : value}
+        onChange={(id) => onChange(id ?? value)}
         onCreate={async (nom) => {
           const created = await createUnit.mutateAsync(nom);
           return { id: created.id, label: created.nom };

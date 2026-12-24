@@ -783,7 +783,7 @@
     },
     "aCompleter": {
       "titre": "À compléter",
-      "aide": "Produits ajoutés vite : il reste un prix ou un seuil à renseigner.",
+      "aide": "Il reste un prix ou un seuil à renseigner.",
       "filtre": "Ce qu'il reste à faire",
       "tous": "Tous",
       "chargement": "Chargement…",
@@ -818,7 +818,7 @@
     },
     "ajoutProduit": {
       "titre": "Ajouter un produit",
-      "bouton": "Ajouter un produit",
+      "bouton": "Ajouter un produit vite",
       "boutonAide": "Photo, nom, combien vous en avez : c'est tout.",
       "aCompleterLien": "Produits à compléter (prix, seuil)",
       "nom": "Nom du produit *",

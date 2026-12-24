@@ -273,6 +273,7 @@ const NO_SCAN_PATTERNS: readonly RegExp[] = [
   /\/nouveau$/,
   /\/modifier$/,
   /\/importer$/,
+  /^\/produits\/ajouter$/,
   /\/receptionner$/,
   /\/sortie$/,
   /^\/changer-mot-de-passe$/,
@@ -285,6 +286,7 @@ const FORM_PATTERNS: readonly RegExp[] = [
   /\/sortie$/,
   /\/receptionner$/,
   /^\/produits\/importer$/,
+  /^\/produits\/ajouter$/,
 ];
 
 export function isFormPath(pathname: string): boolean {

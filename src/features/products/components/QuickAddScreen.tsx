@@ -316,7 +316,11 @@ export function QuickAddScreen({
                 {t("terminer", { count: added.length })}
               </Button>
             ) : null}
-            <Button type="submit" className="flex-1" disabled={create.isPending}>
+            <Button
+              type="submit"
+              className="flex-1"
+              disabled={create.isPending || units.isPending}
+            >
               {create.isPending ? t("enCours") : t("ajouter")}
             </Button>
           </div>
