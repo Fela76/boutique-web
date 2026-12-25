@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Smartphone } from "lucide-react";
+import { Pencil, Smartphone, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Modal } from "@/components/shared/Modal";
@@ -8,7 +8,15 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useDevices, useRenameDevice, useSetDeviceActive } from "../api/queries";
+import { isApiError } from "@/lib/api/errors";
+import { can } from "@/lib/auth/permissions";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
+import {
+  useDeleteDevice,
+  useDevices,
+  useRenameDevice,
+  useSetDeviceActive,
+} from "../api/queries";
 import type { Device } from "../api/schemas";
 
 const HOUR_MS = 3_600_000;
@@ -38,16 +46,23 @@ export function DevicesList({ currentDeviceId }: { currentDeviceId: string | nul
   const seen = useSeen();
   const [renaming, setRenaming] = useState<Device | null>(null);
   const [revoking, setRevoking] = useState<Device | null>(null);
+  const [deleting, setDeleting] = useState<Device | null>(null);
+  const canDelete = can(useCurrentUser().data, "records.delete");
   const setActive = useSetDeviceActive();
 
-  if (devices.data === undefined || devices.data.length === 0) return null;
+  if (devices.data === undefined) return null;
   return (
     <section aria-labelledby="appareils-titre">
       <h2 id="appareils-titre" className="mb-1 px-1 text-base font-bold">
         {t("titre")}
       </h2>
       <p className="mb-2 px-1 text-sm text-muted-foreground">{t("aide")}</p>
-      <ul className="divide-y divide-border rounded-card border border-border bg-card px-3.5 shadow-card">
+      {devices.data.length === 0 ? (
+        <p className="rounded-card border border-border bg-card px-3.5 py-4 text-sm text-muted-foreground shadow-card">
+          {t("aucun")}
+        </p>
+      ) : null}
+      <ul className="divide-y divide-border rounded-card border border-border bg-card px-3.5 shadow-card empty:hidden">
         {devices.data.map((device) => (
           <DeviceRow
             key={device.id}
@@ -55,6 +70,8 @@ export function DevicesList({ currentDeviceId }: { currentDeviceId: string | nul
             current={device.id === currentDeviceId}
             seen={seen(device.dernierSyncAt)}
             busy={setActive.isPending}
+            canDelete={canDelete && device.id !== currentDeviceId}
+            onDelete={() => setDeleting(device)}
             onRename={() => setRenaming(device)}
             onRevoke={() => setRevoking(device)}
             onReactivate={() => setActive.mutate({ id: device.id, actif: true })}
@@ -63,6 +80,9 @@ export function DevicesList({ currentDeviceId }: { currentDeviceId: string | nul
       </ul>
       {renaming !== null ? (
         <RenameModal device={renaming} onClose={() => setRenaming(null)} />
+      ) : null}
+      {deleting !== null ? (
+        <DeleteModal device={deleting} onClose={() => setDeleting(null)} />
       ) : null}
       {revoking !== null ? (
         <RevokeModal
@@ -86,6 +106,8 @@ function DeviceRow(props: {
   current: boolean;
   seen: string;
   busy: boolean;
+  canDelete: boolean;
+  onDelete: () => void;
   onRename: () => void;
   onRevoke: () => void;
   onReactivate: () => void;
@@ -118,6 +140,16 @@ function DeviceRow(props: {
       >
         <Pencil aria-hidden className="size-4.5" />
       </button>
+      {props.canDelete ? (
+        <button
+          type="button"
+          onClick={props.onDelete}
+          aria-label={t("supprimerPour", { nom: device.nom })}
+          className="press flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+        >
+          <Trash2 aria-hidden className="size-4.5" />
+        </button>
+      ) : null}
       {props.current ? (
         <StatusBadge tone="success">{t("cetAppareil")}</StatusBadge>
       ) : device.actif ? (
@@ -215,6 +247,42 @@ function RevokeModal(props: {
       }
     >
       <p>{t("retirerTexte", { nom: props.device.nom })}</p>
+    </Modal>
+  );
+}
+
+function DeleteModal({ device, onClose }: { device: Device; onClose: () => void }) {
+  const t = useTranslations("reglages.appareils");
+  const remove = useDeleteDevice();
+  const failure = remove.error;
+  const message =
+    failure === null
+      ? null
+      : isApiError(failure) && failure.status === 409
+        ? `${failure.message} ${t("supprimerPlutotRetirer")}`
+        : t("supprimerErreur");
+  return (
+    <Modal
+      open
+      title={t("supprimerTitre", { code: device.code })}
+      onClose={onClose}
+      actions={
+        <Button
+          size="md"
+          variant="destructive"
+          disabled={remove.isPending}
+          onClick={() => remove.mutate(device.id, { onSuccess: onClose })}
+        >
+          {t("supprimerConfirmer")}
+        </Button>
+      }
+    >
+      <p>{t("supprimerTexte", { nom: device.nom })}</p>
+      {message !== null ? (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {message}
+        </p>
+      ) : null}
     </Modal>
   );
 }

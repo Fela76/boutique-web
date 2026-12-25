@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-query";
 import * as z from "zod";
 import { api } from "@/lib/api/client";
+import { deleteRecord } from "@/lib/api/delete-record";
 import { keys } from "@/lib/api/query-keys";
 import { sessionUserSchema, type SessionUser } from "@/lib/auth/session-user";
 import {
@@ -50,6 +51,19 @@ export function useSetDeviceActive(): UseMutationResult<
   });
 }
 
+/** `DELETE /devices/:id` : supprimer un appareil sans historique (administrateur). */
+export function useDeleteDevice(): UseMutationResult<void, Error, string> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => deleteRecord("device", id),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: keys.devices.all }),
+        queryClient.invalidateQueries({ queryKey: keys.auth.sessions() }),
+      ]),
+  });
+}
+
 /** `PATCH /devices/:id` : renommer un appareil (« Téléphone de Mariam » → « Caisse du fond »). */
 export function useRenameDevice(): UseMutationResult<
   Device,
@@ -68,6 +82,15 @@ export function useMySessions(): UseQueryResult<MySession[]> {
   return useQuery({
     queryKey: keys.auth.sessions(),
     queryFn: () => api.get("/auth/me/appareils", z.array(mySessionSchema)),
+  });
+}
+
+/** `DELETE /auth/me/appareils` : fermer toutes mes autres connexions, garder celle-ci. */
+export function useSignOutOthers(): UseMutationResult<void, Error, void> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.delete("/auth/me/appareils"),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.auth.sessions() }),
   });
 }
 

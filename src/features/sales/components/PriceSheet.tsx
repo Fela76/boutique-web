@@ -42,6 +42,7 @@ export function PriceSheet({ line, isAdmin, onSave, onClose }: PriceSheetProps) 
       open
       title={t("titre", { nom: line.nom })}
       onClose={onClose}
+      focusCross={false}
       actions={
         <Button
           type="button"
@@ -60,6 +61,7 @@ export function PriceSheet({ line, isAdmin, onSave, onClose }: PriceSheetProps) 
       <div className="flex flex-col gap-4 pb-2">
         <AmountField
           big
+          autoFocus
           label={t("champ", { unite: line.libelle })}
           value={text}
           onChange={setText}
