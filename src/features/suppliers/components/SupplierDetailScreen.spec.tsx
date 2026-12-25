@@ -111,13 +111,13 @@ describe("SupplierDetailScreen", () => {
     expect(screen.queryByRole("button", { name: "Payer" })).not.toBeInTheDocument();
   });
 
-  it("le bouton crayon mène à la modification", async () => {
+  it("le bouton crayon ouvre la modification dans une fenêtre", async () => {
     setup();
 
-    expect(await screen.findByRole("link", { name: "Modifier" })).toHaveAttribute(
-      "href",
-      "/fournisseurs/fiche/modifier?id=s1",
-    );
+    await userEvent.click(await screen.findByRole("button", { name: "Modifier" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Modifier le fournisseur" });
+    expect(within(dialog).getByDisplayValue("Grossiste Diallo")).toBeInTheDocument();
   });
 
   it("désactive la fiche sans la supprimer", async () => {
@@ -128,6 +128,7 @@ describe("SupplierDetailScreen", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Désactiver ce fournisseur" }),
     );
+    await userEvent.click(await screen.findByRole("button", { name: "Oui, désactiver" }));
 
     await waitFor(() =>
       expect(calls.find((c) => c.method === "PATCH")?.body).toEqual({ actif: false }),
@@ -158,6 +159,7 @@ describe("SupplierDetailScreen", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Désactiver ce fournisseur" }),
     );
+    await userEvent.click(await screen.findByRole("button", { name: "Oui, désactiver" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Impossible de changer le statut.",

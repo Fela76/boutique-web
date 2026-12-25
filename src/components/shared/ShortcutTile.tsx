@@ -13,6 +13,10 @@ interface ShortcutTileProps {
   count?: number;
   /** Ce que veut dire le nombre, pour les lecteurs d'écran. */
   countLabel?: string;
+  /** Petite précision sous le nom (« Prix, seuil »). */
+  hint?: string;
+  /** Mise en avant : liseré de la couleur d'accent, pour ce que l'on doit faire en priorité. */
+  highlight?: boolean;
 }
 
 /**
@@ -26,10 +30,17 @@ export function ShortcutTile({
   tone = "bg-muted text-primary",
   count,
   countLabel,
+  hint,
+  highlight = false,
 }: ShortcutTileProps) {
   return (
     <Link href={href} className="press block min-w-0">
-      <Card className="flex h-full flex-col items-center justify-center gap-2 rounded-card px-2 py-3 text-center">
+      <Card
+        className={cn(
+          "flex h-full flex-col items-center justify-center gap-2 rounded-card px-2 py-3 text-center",
+          highlight && "border-2 border-accent",
+        )}
+      >
         <span
           className={cn(
             "relative flex size-11 shrink-0 items-center justify-center rounded-field",
@@ -47,6 +58,11 @@ export function ShortcutTile({
           ) : null}
         </span>
         <span className="max-w-full text-sm font-bold leading-tight">{label}</span>
+        {hint === undefined ? null : (
+          <span className="-mt-1 max-w-full text-xs leading-tight text-muted-foreground">
+            {hint}
+          </span>
+        )}
         {countLabel !== undefined ? <span className="sr-only">{countLabel}</span> : null}
       </Card>
     </Link>

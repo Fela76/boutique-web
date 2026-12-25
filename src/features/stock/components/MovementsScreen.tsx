@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
 import { FilterableList } from "@/components/shared/list/FilterableList";
 import type { FilterGroup, FilterValues } from "@/components/shared/list/types";
+import { useMediaQuery } from "@/lib/hooks/use-media-query";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
@@ -34,6 +35,7 @@ const FILTER_PARAMS = {
  * et produit quand on arrive depuis une fiche (`?produit=`).
  */
 export function MovementsScreen() {
+  const wide = useMediaQuery("(min-width: 768px)");
   const t = useTranslations("stock.mouvements");
   const { data: user } = useCurrentUser();
   const [state, setState] = useQueryStates(FILTER_PARAMS);
@@ -77,8 +79,24 @@ export function MovementsScreen() {
 
   return (
     <>
-      <ScreenHeader title={t("titre")} backHref="/stock" subtitle={t("sousTitre")} />
-      {can(user, "stock.adjust") ? (
+      <ScreenHeader
+        title={t("titre")}
+        backHref="/stock"
+        subtitle={t("sousTitre")}
+        {...(wide && can(user, "stock.adjust")
+          ? {
+              action: (
+                <Link
+                  href="/stock/sortie"
+                  className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-border-strong bg-card px-4 text-sm font-bold"
+                >
+                  {t("nouvelleSortie")}
+                </Link>
+              ),
+            }
+          : {})}
+      />
+      {!wide && can(user, "stock.adjust") ? (
         <Link
           href="/stock/sortie"
           className="press mb-4 flex min-h-12 items-center justify-center rounded-full border border-border-strong bg-card px-4 text-base font-bold shadow-card"

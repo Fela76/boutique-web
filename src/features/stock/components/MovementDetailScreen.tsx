@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
+import { ActionRow } from "@/components/shared/ActionRow";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -76,14 +77,16 @@ export function MovementDetailScreen({ id }: { id: string }) {
         <Links movement={data} />
         <p className="text-center text-xs text-muted-foreground">{t("jamaisSupprime")}</p>
         {canReverse ? (
-          <Button
-            type="button"
-            variant="destructive"
-            size="lg"
-            onClick={() => setReverseOpen(true)}
-          >
-            {t("annuler")}
-          </Button>
+          <ActionRow>
+            <Button
+              type="button"
+              variant="destructive"
+              size="lg"
+              onClick={() => setReverseOpen(true)}
+            >
+              {t("annuler")}
+            </Button>
+          </ActionRow>
         ) : null}
       </div>
       <ReverseSheet

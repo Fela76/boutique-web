@@ -75,10 +75,10 @@ describe("BottomBar (téléphone)", () => {
     expect(onScan).toHaveBeenCalledOnce();
   });
 
-  it("vendeur : Vendre, Mes ventes, scan, Produits, Réglages (pas de trou à droite)", () => {
+  it("vendeur : Vendre, Mes ventes, scan, Produits, Paramètres (pas de trou à droite)", () => {
     renderWithProviders(<BottomBar user={vendeur} onScan={onScan} />);
     const nav = screen.getByRole("navigation", { name: "Menu principal" });
-    expect(linkNames(nav)).toEqual(["Vendre", "Mes ventes", "Produits", "Réglages"]);
+    expect(linkNames(nav)).toEqual(["Vendre", "Mes ventes", "Produits", "Paramètres"]);
     expect(
       within(nav).getByRole("button", { name: "Scanner un produit" }),
     ).toBeInTheDocument();
@@ -107,10 +107,10 @@ describe("BottomBar (téléphone)", () => {
 });
 
 describe("SideRail (tablette)", () => {
-  it("vendeur : Vendre, Mes ventes, Produits, Réglages", () => {
+  it("vendeur : Vendre, Mes ventes, Produits, Paramètres", () => {
     renderWithProviders(<SideRail user={vendeur} onExpand={noop} />);
     const nav = screen.getByRole("navigation", { name: "Menu principal" });
-    expect(linkNames(nav)).toEqual(["Vendre", "Mes ventes", "Produits", "Réglages"]);
+    expect(linkNames(nav)).toEqual(["Vendre", "Mes ventes", "Produits", "Paramètres"]);
   });
 
   it("le pied du rail agrandit le menu", async () => {
@@ -163,7 +163,7 @@ describe("Sidebar (ordinateur)", () => {
   it("vendeur : 4 entrées seulement", () => {
     renderWithProviders(<Sidebar user={vendeur} onCollapse={noop} />);
     const nav = screen.getByRole("navigation", { name: "Menu principal" });
-    expect(linkNames(nav)).toEqual(["Vendre", "Mes ventes", "Produits", "Réglages"]);
+    expect(linkNames(nav)).toEqual(["Vendre", "Mes ventes", "Produits", "Paramètres"]);
   });
 });
 
@@ -212,7 +212,7 @@ describe("TopBar (tablette et ordinateur)", () => {
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Mon compte" }));
     expect(screen.getByText("Vendeur")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Mes réglages" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Mes paramètres" })).toHaveAttribute(
       "href",
       "/reglages",
     );

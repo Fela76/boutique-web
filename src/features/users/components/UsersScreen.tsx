@@ -40,7 +40,11 @@ export function UsersScreen() {
         title={t("titre")}
         backHref="/reglages"
         action={
-          <AddButton href="/reglages/utilisateurs/nouveau" label={t("ajouterTitre")} />
+          <AddButton
+            href="/reglages/utilisateurs/nouveau"
+            label={t("ajouterTitre")}
+            tabletLabel={t("ajouterCourt")}
+          />
         }
       />
       <FilterableList

@@ -133,160 +133,164 @@ function Detail({ purchase }: { purchase: PurchaseDetail }) {
           ) : undefined
         }
       />
-      <div className="flex flex-col gap-4">
-        {purchase.enAttente === true ? <PendingMark /> : null}
-        <section className="hero-surface rounded-card p-4 shadow-card">
-          <div className="relative flex flex-col gap-2.5">
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-sm">{tt("totalAchat")}</p>
-              <StatusBadge tone={RECEPTION_TONES[purchase.statutReception]}>
-                {t(`reception.${purchase.statutReception}`)}
-              </StatusBadge>
+      {/* Tablette et ordinateur : le résumé et les actions à gauche, le détail à droite. */}
+      <div className="flex flex-col gap-4 md:grid md:grid-cols-[minmax(300px,380px)_1fr] md:items-start md:gap-6">
+        <div className="flex flex-col gap-4">
+          {purchase.enAttente === true ? <PendingMark /> : null}
+          <section className="hero-surface rounded-card p-4 shadow-card">
+            <div className="relative flex flex-col gap-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-sm">{tt("totalAchat")}</p>
+                <StatusBadge tone={RECEPTION_TONES[purchase.statutReception]}>
+                  {t(`reception.${purchase.statutReception}`)}
+                </StatusBadge>
+              </div>
+              <p className="text-[32px] font-extrabold leading-none tabular-nums text-white">
+                {formatGNF(purchase.totalMarchandise)}
+              </p>
+              <div className="grid grid-cols-2 gap-3 border-t border-white/20 pt-2.5">
+                <div className="min-w-0">
+                  <p className="text-xs">{tt("paye")}</p>
+                  <p className="truncate text-base font-bold tabular-nums text-white">
+                    {formatGNF(purchase.paye)}
+                  </p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs">{tt("resteDu")}</p>
+                  <p className="truncate text-base font-bold tabular-nums text-white">
+                    {formatGNF(purchase.resteDu)}
+                  </p>
+                </div>
+              </div>
             </div>
-            <p className="text-[32px] font-extrabold leading-none tabular-nums text-white">
-              {formatGNF(purchase.totalMarchandise)}
+          </section>
+          {purchase.fournisseur === null && purchase.resteDu > 0 ? (
+            <p className="rounded-field bg-warning-muted p-3 text-sm text-warning">
+              {tt("nonSuivi")}
             </p>
-            <div className="grid grid-cols-2 gap-3 border-t border-white/20 pt-2.5">
-              <div className="min-w-0">
-                <p className="text-xs">{tt("paye")}</p>
-                <p className="truncate text-base font-bold tabular-nums text-white">
-                  {formatGNF(purchase.paye)}
-                </p>
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs">{tt("resteDu")}</p>
-                <p className="truncate text-base font-bold tabular-nums text-white">
-                  {formatGNF(purchase.resteDu)}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-        {purchase.fournisseur === null && purchase.resteDu > 0 ? (
-          <p className="rounded-field bg-warning-muted p-3 text-sm text-warning">
-            {tt("nonSuivi")}
-          </p>
-        ) : null}
+          ) : null}
 
-        <div className="flex gap-2.5">
-          {purchase.statutReception !== "RECU" ? (
+          <div className="flex gap-2.5">
+            {purchase.statutReception !== "RECU" ? (
+              <Link
+                href={receptionHref(purchase.id)}
+                className="press flex min-h-12 flex-1 items-center justify-center rounded-full bg-primary px-4 text-base font-bold text-primary-foreground"
+              >
+                {tt("receptionner")}
+              </Link>
+            ) : null}
+            {purchase.resteDu > 0 ? (
+              <button
+                type="button"
+                onClick={() => setPayOpen(true)}
+                className="press flex min-h-12 flex-1 items-center justify-center rounded-full border border-border-strong bg-card px-4 text-base font-bold"
+              >
+                {tPay("payer")}
+              </button>
+            ) : null}
+          </div>
+        </div>
+        <div className="flex flex-col gap-4">
+          <section aria-label={tt("lignes")} className="flex flex-col gap-2.5">
+            <h2 className="px-1 text-base font-bold">{tt("lignes")}</h2>
+            <ul className="flex flex-col gap-2.5">
+              {purchase.lignes.map((line) => (
+                <Line key={line.id} line={line} />
+              ))}
+            </ul>
+          </section>
+
+          {purchase.receptions.length > 0 ? (
+            <section aria-label={tt("receptions")}>
+              <h2 className="mb-2 px-1 text-base font-bold">{tt("receptions")}</h2>
+              <ul className="flex flex-col gap-3">
+                {purchase.receptions.map((reception) => (
+                  <li
+                    key={reception.id}
+                    className="rounded-card border border-border bg-card p-3 shadow-card"
+                  >
+                    <p className="flex items-baseline justify-between gap-3 font-semibold">
+                      <span>{formatDate(reception.date)}</span>
+                      {reception.frais > 0 ? (
+                        <span className="text-sm text-muted-foreground tabular-nums">
+                          {tt("frais", { montant: formatGNF(reception.frais) })}
+                        </span>
+                      ) : null}
+                    </p>
+                    <ul className="mt-1 divide-y divide-border text-sm">
+                      {reception.lignes.map((line) => (
+                        <li
+                          key={`${reception.id}-${line.productId}`}
+                          className="flex items-baseline justify-between gap-3 py-1.5"
+                        >
+                          <span className="min-w-0 truncate">
+                            {line.nom} · {formatQuantity(line.quantite)}
+                          </span>
+                          <span className="shrink-0 text-muted-foreground tabular-nums">
+                            {tt("coutRevient", {
+                              montant: formatGNF(line.coutRevientUnitaire),
+                            })}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {purchase.paiements.length > 0 ? (
+            <section aria-label={tt("paiements")} className="flex flex-col gap-2">
+              <h2 className="px-1 text-base font-bold">{tt("paiements")}</h2>
+              <ul className="divide-y divide-border rounded-card border border-border bg-card px-3.5 shadow-card">
+                {purchase.paiements.map((payment) => (
+                  <li key={payment.id} className="flex items-center gap-3 py-3">
+                    <span
+                      aria-hidden
+                      className="flex size-10 shrink-0 items-center justify-center rounded-tile bg-success-muted text-success"
+                    >
+                      <Wallet className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold tabular-nums">
+                        {formatGNF(payment.montant)}
+                      </span>
+                      <span className="block text-sm text-muted-foreground">
+                        {formatDate(payment.occurredAt)} · {tt(`moyen.${payment.moyen}`)}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {purchase.fournisseur !== null ? (
             <Link
-              href={receptionHref(purchase.id)}
-              className="press flex min-h-12 flex-1 items-center justify-center rounded-full bg-primary px-4 text-base font-bold text-primary-foreground"
+              href={supplierHref(purchase.fournisseur.id)}
+              className="press flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card text-base font-semibold shadow-card"
             >
-              {tt("receptionner")}
+              <Truck className="size-[18px]" aria-hidden />
+              {tt("voirFournisseur")}
             </Link>
           ) : null}
-          {purchase.resteDu > 0 ? (
-            <button
-              type="button"
-              onClick={() => setPayOpen(true)}
-              className="press flex min-h-12 flex-1 items-center justify-center rounded-full border border-border-strong bg-card px-4 text-base font-bold"
-            >
-              {tPay("payer")}
-            </button>
+
+          {purchase.notes !== null ? (
+            <p className="text-sm text-muted-foreground">{purchase.notes}</p>
           ) : null}
+          {purchase.receptions.length === 0 && purchase.paiements.length === 0 ? (
+            <DeleteRecord
+              kind="purchase"
+              id={purchase.id}
+              name={purchase.numero}
+              backHref="/achats"
+            />
+          ) : null}
+          <p className="text-center text-xs text-muted-foreground">
+            {tt("creePar", { nom: purchase.creePar })}
+          </p>
         </div>
-
-        <section aria-label={tt("lignes")} className="flex flex-col gap-2.5">
-          <h2 className="px-1 text-base font-bold">{tt("lignes")}</h2>
-          <ul className="flex flex-col gap-2.5">
-            {purchase.lignes.map((line) => (
-              <Line key={line.id} line={line} />
-            ))}
-          </ul>
-        </section>
-
-        {purchase.receptions.length > 0 ? (
-          <section aria-label={tt("receptions")}>
-            <h2 className="mb-2 px-1 text-base font-bold">{tt("receptions")}</h2>
-            <ul className="flex flex-col gap-3">
-              {purchase.receptions.map((reception) => (
-                <li
-                  key={reception.id}
-                  className="rounded-card border border-border bg-card p-3 shadow-card"
-                >
-                  <p className="flex items-baseline justify-between gap-3 font-semibold">
-                    <span>{formatDate(reception.date)}</span>
-                    {reception.frais > 0 ? (
-                      <span className="text-sm text-muted-foreground tabular-nums">
-                        {tt("frais", { montant: formatGNF(reception.frais) })}
-                      </span>
-                    ) : null}
-                  </p>
-                  <ul className="mt-1 divide-y divide-border text-sm">
-                    {reception.lignes.map((line) => (
-                      <li
-                        key={`${reception.id}-${line.productId}`}
-                        className="flex items-baseline justify-between gap-3 py-1.5"
-                      >
-                        <span className="min-w-0 truncate">
-                          {line.nom} · {formatQuantity(line.quantite)}
-                        </span>
-                        <span className="shrink-0 text-muted-foreground tabular-nums">
-                          {tt("coutRevient", {
-                            montant: formatGNF(line.coutRevientUnitaire),
-                          })}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {purchase.paiements.length > 0 ? (
-          <section aria-label={tt("paiements")} className="flex flex-col gap-2">
-            <h2 className="px-1 text-base font-bold">{tt("paiements")}</h2>
-            <ul className="divide-y divide-border rounded-card border border-border bg-card px-3.5 shadow-card">
-              {purchase.paiements.map((payment) => (
-                <li key={payment.id} className="flex items-center gap-3 py-3">
-                  <span
-                    aria-hidden
-                    className="flex size-10 shrink-0 items-center justify-center rounded-tile bg-success-muted text-success"
-                  >
-                    <Wallet className="size-5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-bold tabular-nums">
-                      {formatGNF(payment.montant)}
-                    </span>
-                    <span className="block text-sm text-muted-foreground">
-                      {formatDate(payment.occurredAt)} · {tt(`moyen.${payment.moyen}`)}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {purchase.fournisseur !== null ? (
-          <Link
-            href={supplierHref(purchase.fournisseur.id)}
-            className="press flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card text-base font-semibold shadow-card"
-          >
-            <Truck className="size-[18px]" aria-hidden />
-            {tt("voirFournisseur")}
-          </Link>
-        ) : null}
-
-        {purchase.notes !== null ? (
-          <p className="text-sm text-muted-foreground">{purchase.notes}</p>
-        ) : null}
-        {purchase.receptions.length === 0 && purchase.paiements.length === 0 ? (
-          <DeleteRecord
-            kind="purchase"
-            id={purchase.id}
-            name={purchase.numero}
-            backHref="/achats"
-          />
-        ) : null}
-        <p className="text-center text-xs text-muted-foreground">
-          {tt("creePar", { nom: purchase.creePar })}
-        </p>
       </div>
       <PaymentSheet
         open={payOpen}

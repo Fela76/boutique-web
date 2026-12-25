@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormError } from "@/components/shared/FormError";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
+import { ActionRow } from "@/components/shared/ActionRow";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { isApiError } from "@/lib/api/errors";
@@ -177,7 +178,7 @@ function Session({ inventory }: { inventory: InventoryDetail }) {
         )}
 
         {open ? (
-          <div className="flex flex-col gap-2">
+          <ActionRow>
             <Button
               type="button"
               disabled={empty}
@@ -198,7 +199,7 @@ function Session({ inventory }: { inventory: InventoryDetail }) {
             >
               {t("abandonner")}
             </Button>
-          </div>
+          </ActionRow>
         ) : inventory.statut === "VALIDE" ? (
           <p
             role="status"

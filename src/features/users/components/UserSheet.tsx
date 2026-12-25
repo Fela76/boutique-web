@@ -1,7 +1,9 @@
 "use client";
 
+import { ActionRow } from "@/components/shared/ActionRow";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { ConfirmStatusModal } from "@/components/shared/ConfirmStatusModal";
 import { DeleteRecord } from "@/components/shared/DeleteRecord";
 import { FormError } from "@/components/shared/FormError";
 import { Modal } from "@/components/shared/Modal";
@@ -27,6 +29,7 @@ export function UserSheet({ user, onClose }: { user: User; onClose: () => void }
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const isMe = me?.id === user.id;
+  const [confirmSuspend, setConfirmSuspend] = useState(false);
 
   function fail(failure: unknown): void {
     setMessage(null);
@@ -64,13 +67,15 @@ export function UserSheet({ user, onClose }: { user: User; onClose: () => void }
             <option value="ADMIN">{t("roles.ADMIN")}</option>
           </select>
         </div>
-        <Button
-          type="button"
-          disabled={update.isPending || nom.trim().length < 2}
-          onClick={() => save({ nom: nom.trim(), role }, t("enregistre"))}
-        >
-          {t("enregistrer")}
-        </Button>
+        <ActionRow>
+          <Button
+            type="button"
+            disabled={update.isPending || nom.trim().length < 2}
+            onClick={() => save({ nom: nom.trim(), role }, t("enregistre"))}
+          >
+            {t("enregistrer")}
+          </Button>
+        </ActionRow>
 
         <div className="flex flex-col gap-1.5 border-t border-border pt-4">
           <Label htmlFor="user-mdp">{t("nouveauMotDePasse")}</Label>
@@ -81,23 +86,25 @@ export function UserSheet({ user, onClose }: { user: User; onClose: () => void }
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <Button
-            type="button"
-            variant="outline"
-            disabled={reset.isPending || password.length < MIN_PASSWORD}
-            onClick={() => {
-              setError(null);
-              reset.mutate(password, {
-                onSuccess: () => {
-                  setPassword("");
-                  setMessage(t("motDePasseChange"));
-                },
-                onError: fail,
-              });
-            }}
-          >
-            {t("changerMotDePasse")}
-          </Button>
+          <ActionRow className="mt-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={reset.isPending || password.length < MIN_PASSWORD}
+              onClick={() => {
+                setError(null);
+                reset.mutate(password, {
+                  onSuccess: () => {
+                    setPassword("");
+                    setMessage(t("motDePasseChange"));
+                  },
+                  onError: fail,
+                });
+              }}
+            >
+              {t("changerMotDePasse")}
+            </Button>
+          </ActionRow>
         </div>
 
         <FormError message={error} />
@@ -111,28 +118,44 @@ export function UserSheet({ user, onClose }: { user: User; onClose: () => void }
           <p className="text-sm text-muted-foreground">{t("cestVous")}</p>
         ) : (
           <div className="flex flex-col gap-2 border-t border-border pt-4">
-            <Button
-              type="button"
-              variant={user.actif ? "destructive" : "outline"}
-              disabled={update.isPending}
-              onClick={() =>
-                save({ actif: !user.actif }, user.actif ? t("suspendu") : t("reactive"))
-              }
-            >
-              {user.actif ? t("suspendre") : t("reactiver")}
-            </Button>
-            <DeleteRecord
-              kind="user"
-              id={user.id}
-              name={user.nom}
-              backHref="/reglages/utilisateurs"
-            />
+            <ActionRow layout="split">
+              <Button
+                type="button"
+                variant={user.actif ? "destructive" : "outline"}
+                disabled={update.isPending}
+                onClick={() =>
+                  user.actif
+                    ? setConfirmSuspend(true)
+                    : save({ actif: true }, t("reactive"))
+                }
+              >
+                {user.actif ? t("suspendre") : t("reactiver")}
+              </Button>
+              <DeleteRecord
+                kind="user"
+                id={user.id}
+                name={user.nom}
+                backHref="/reglages/utilisateurs"
+              />
+            </ActionRow>
             <p className="text-center text-xs text-muted-foreground">
               {t("noteSuppression")}
             </p>
           </div>
         )}
       </div>
+      <ConfirmStatusModal
+        open={confirmSuspend}
+        title={t("suspendreTitre", { nom: user.nom })}
+        message={t("suspendreMessage")}
+        confirmLabel={t("suspendreOui")}
+        pending={update.isPending}
+        onClose={() => setConfirmSuspend(false)}
+        onConfirm={() => {
+          setConfirmSuspend(false);
+          save({ actif: false }, t("suspendu"));
+        }}
+      />
     </Modal>
   );
 }

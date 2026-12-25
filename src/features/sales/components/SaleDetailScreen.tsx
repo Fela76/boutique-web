@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionRow } from "@/components/shared/ActionRow";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -148,22 +149,22 @@ function Detail({ sale }: { sale: Sale }) {
         />
         <LinkedMovements />
         {!cancelled && can(user, "sales.cancel") ? (
-          <button
-            type="button"
-            className="press flex min-h-12 w-full items-center justify-center rounded-full border border-border-strong bg-card text-base font-bold"
-            onClick={() => setCorrecting(true)}
-          >
-            {t("corriger")}
-          </button>
-        ) : null}
-        {!cancelled && can(user, "sales.cancel") ? (
-          <button
-            type="button"
-            className={CANCEL_CLASS}
-            onClick={() => setCancelling(true)}
-          >
-            {t("annuler")}
-          </button>
+          <ActionRow layout="split">
+            <button
+              type="button"
+              className="press flex min-h-12 w-full items-center justify-center rounded-full border border-border-strong bg-card text-base font-bold"
+              onClick={() => setCorrecting(true)}
+            >
+              {t("corriger")}
+            </button>
+            <button
+              type="button"
+              className={CANCEL_CLASS}
+              onClick={() => setCancelling(true)}
+            >
+              {t("annuler")}
+            </button>
+          </ActionRow>
         ) : null}
       </div>
       <CancelSheet
@@ -325,13 +326,15 @@ function LocalDetail({ sale }: { sale: LocalSale }) {
           status={sale.annulee === undefined ? "enAttente" : "annulee"}
         />
         {sale.annulee === undefined && can(user, "sales.cancel") ? (
-          <button
-            type="button"
-            className={CANCEL_CLASS}
-            onClick={() => setCancelling(true)}
-          >
-            {t("annuler")}
-          </button>
+          <ActionRow>
+            <button
+              type="button"
+              className={CANCEL_CLASS}
+              onClick={() => setCancelling(true)}
+            >
+              {t("annuler")}
+            </button>
+          </ActionRow>
         ) : null}
       </div>
       <CancelSheet

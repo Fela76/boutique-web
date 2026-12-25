@@ -23,10 +23,10 @@ vi.mock("@/components/shared/ConnectionIndicator", () => ({
 }));
 
 describe("MoreScreen (« Plus »)", () => {
-  it("le stock d'abord, « Mes réglages » juste dessous, sans bloc de profil", () => {
+  it("le stock d'abord, « Mes paramètres » juste dessous, sans bloc de profil", () => {
     renderWithProviders(<MoreScreen stock={<p>Carte stock</p>} />);
 
-    const settings = screen.getByRole("link", { name: /Mes réglages/ });
+    const settings = screen.getByRole("link", { name: /Mes paramètres/ });
     expect(settings).toHaveAttribute("href", "/reglages");
     expect(
       screen.getByText("Carte stock").compareDocumentPosition(settings) &
@@ -35,7 +35,7 @@ describe("MoreScreen (« Plus »)", () => {
     expect(screen.queryByText("Fatou")).not.toBeInTheDocument();
   });
 
-  it("rien en double : ni les réglages ni les écrans de la carte stock", () => {
+  it("rien en double : ni les paramètres ni les écrans de la carte stock", () => {
     renderWithProviders(<MoreScreen stock={<p>Carte stock</p>} />);
 
     const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));

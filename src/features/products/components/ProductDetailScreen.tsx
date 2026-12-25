@@ -95,59 +95,66 @@ export function ProductDetailScreen({
           ) : undefined
         }
       />
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 md:grid md:grid-cols-2 md:items-start md:gap-6">
         <PriceCard product={data} packagings={list} />
-        {corrected !== null ? (
-          <p
-            role="status"
-            className="rounded-card bg-success-muted p-3 text-sm font-semibold text-success"
-          >
-            {corrected}
-          </p>
-        ) : null}
-        <StockCard
-          product={data}
-          packagings={list}
-          showMovements={can(user, "stock.read")}
-        />
-        <div className="grid grid-cols-2 gap-2.5">
-          {can(user, "stock.quick-add") ? (
-            <Button
-              type="button"
-              className="col-span-2"
-              onClick={() => setStockOpen(true)}
+        <div className="flex flex-col gap-4">
+          {corrected !== null ? (
+            <p
+              role="status"
+              className="rounded-card bg-success-muted p-3 text-sm font-semibold text-success"
             >
-              {t("ajouterStock")}
-            </Button>
+              {corrected}
+            </p>
           ) : null}
-          {can(user, "stock.adjust") ? (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setCorrectionOpen(true)}
-            >
-              {t("corriger")}
-            </Button>
-          ) : null}
-          {can(user, "stock.adjust") ? (
+          <StockCard
+            product={data}
+            packagings={list}
+            showMovements={can(user, "stock.read")}
+          />
+          <div className="grid grid-cols-2 gap-2.5">
+            {can(user, "stock.quick-add") ? (
+              <Button
+                type="button"
+                className="col-span-2"
+                onClick={() => setStockOpen(true)}
+              >
+                {t("ajouterStock")}
+              </Button>
+            ) : null}
+            {can(user, "stock.adjust") ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setCorrectionOpen(true)}
+              >
+                {t("corriger")}
+              </Button>
+            ) : null}
+            {can(user, "stock.adjust") ? (
+              <Link
+                href="/stock/sortie"
+                className={cn(ACTION, "border border-border-strong bg-card")}
+              >
+                {t("sortie")}
+              </Link>
+            ) : null}
+            {can(user, "products.write") ? (
+              <ProductCodeActions product={data} packagings={list} />
+            ) : null}
             <Link
-              href="/stock/sortie"
-              className={cn(ACTION, "border border-border-strong bg-card")}
+              href={`/vente?ajouter=${data.id}`}
+              className={cn(ACTION, "col-span-2 bg-primary text-primary-foreground")}
             >
-              {t("sortie")}
+              {t("auPanier")}
             </Link>
-          ) : null}
-          {can(user, "products.write") ? (
-            <ProductCodeActions product={data} packagings={list} />
-          ) : null}
-          <Link
-            href={`/vente?ajouter=${data.id}`}
-            className={cn(ACTION, "bg-primary text-primary-foreground")}
-          >
-            {t("auPanier")}
-          </Link>
+          </div>
+          <DeleteRecord
+            kind="product"
+            id={data.id}
+            name={data.nom}
+            backHref="/produits"
+          />
         </div>
-        <DeleteRecord kind="product" id={data.id} name={data.nom} backHref="/produits" />
       </div>
       <AddStockSheet
         product={data}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMediaQuery } from "@/lib/hooks/use-media-query";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -48,6 +49,7 @@ function errorKey(error: unknown): string {
  * hors ligne, puis on revient sur Vendre.
  */
 export function CheckoutScreen() {
+  const wide = useMediaQuery("(min-width: 768px)");
   const t = useTranslations("vente");
   const tm = useTranslations("paiement");
   const router = useRouter();
@@ -199,12 +201,53 @@ export function CheckoutScreen() {
   const card =
     "flex flex-col gap-3 rounded-card border border-border bg-card p-4 shadow-card";
 
+  const monnaieNode = (
+    <>
+      {view.totals === null ? (
+        <FormError message={t("paiement.depasse")} />
+      ) : view.totals.monnaieRendue > 0 ? (
+        <p
+          role="status"
+          className="flex items-center justify-between gap-3 rounded-card bg-success-muted p-4 text-success"
+        >
+          <span className="font-semibold">{t("paiement.monnaieTitre")}</span>
+          <span className="text-2xl font-extrabold tabular-nums">
+            {formatGNF(view.totals.monnaieRendue)}
+          </span>
+        </p>
+      ) : null}
+    </>
+  );
+  const errorNode = <>{error !== null ? <FormError message={t(error)} /> : null}</>;
+  const buttonsNode = (
+    <>
+      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-3 bg-gradient-to-t from-background from-70% to-transparent px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6 md:static md:flex-col-reverse md:bg-none md:p-0">
+        <Button
+          type="button"
+          variant="outline"
+          className="max-md:hidden md:w-full"
+          onClick={() => router.push("/vente")}
+        >
+          {t("paiement.annuler")}
+        </Button>
+        <Button
+          type="submit"
+          size="lg"
+          className="max-md:w-full md:w-full disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+          disabled={pending || view.totals === null || missingAmount}
+        >
+          {label}
+        </Button>
+      </div>
+    </>
+  );
+
   return (
     <form
       onSubmit={(e) => void submit(e)}
-      className="animate-screen mx-auto flex max-w-[640px] flex-col gap-4 pb-32 md:pb-8"
+      className="animate-screen mx-auto flex max-w-[640px] flex-col gap-4 pb-32 md:grid md:max-w-[980px] md:grid-cols-[minmax(230px,330px)_minmax(0,1fr)] md:items-start md:gap-x-6 md:pb-8"
     >
-      <header className="flex items-center gap-3">
+      <header className="flex items-center gap-3 md:col-span-2">
         <button
           type="button"
           onClick={() => router.push("/vente")}
@@ -219,134 +262,115 @@ export function CheckoutScreen() {
         <ConnectionIndicator />
       </header>
 
-      <section className="hero-surface rounded-card p-5 shadow-card">
-        <div className="relative flex flex-col gap-1">
-          <p className="text-sm font-semibold">{t("paiement.total")}</p>
-          <p
-            data-testid="checkout-total"
-            className="text-[40px] font-extrabold leading-tight tabular-nums tracking-[-0.02em] text-white"
-          >
-            {formatGNF(view.total).replace(/\sGNF$/, "")}{" "}
-            <span className="text-lg font-bold text-sidebar-foreground">GNF</span>
-          </p>
-          <p className="mt-1 border-t border-white/20 pt-2 text-sm">
-            {t("paiement.sousTotal", { montant: formatGNF(subtotal) })}
-            {view.remise > 0 ? (
-              <>
-                {" · "}
-                {t("paiement.remiseLigne", { montant: formatGNF(view.remise) })}
-              </>
-            ) : null}
-          </p>
-        </div>
-      </section>
-
-      {discountPct > 0 ? (
-        <section className={card}>
-          <AmountField
-            label={
-              user.role === "ADMIN"
-                ? t("paiement.remise")
-                : t("paiement.remiseMax", { pct: discountPct })
-            }
-            value={state.remiseText}
-            onChange={(remiseText) => setState({ ...state, remiseText })}
-          />
-          {discountWarning !== null ? (
-            <p role="alert" className="text-sm font-semibold text-destructive">
-              {discountWarning}
+      {/* Tablette et ordinateur : le total, la remise et le bouton à gauche ; le moyen de paiement et les montants à droite. */}
+      <div className="flex flex-col gap-4 max-md:contents md:sticky md:top-4">
+        <section className="hero-surface rounded-card p-5 shadow-card">
+          <div className="relative flex flex-col gap-1">
+            <p className="text-sm font-semibold">{t("paiement.total")}</p>
+            <p
+              data-testid="checkout-total"
+              className="text-[40px] font-extrabold leading-tight tabular-nums tracking-[-0.02em] text-white"
+            >
+              {formatGNF(view.total).replace(/\sGNF$/, "")}{" "}
+              <span className="text-lg font-bold text-sidebar-foreground">GNF</span>
             </p>
-          ) : null}
+            <p className="mt-1 border-t border-white/20 pt-2 text-sm">
+              {t("paiement.sousTotal", { montant: formatGNF(subtotal) })}
+              {view.remise > 0 ? (
+                <>
+                  {" · "}
+                  {t("paiement.remiseLigne", { montant: formatGNF(view.remise) })}
+                </>
+              ) : null}
+            </p>
+          </div>
         </section>
-      ) : null}
 
-      <section className="flex flex-col gap-3" aria-labelledby="moyen-titre">
-        <h2 id="moyen-titre" className="text-base font-bold">
-          {t("paiement.moyenTitre")}
-        </h2>
-        <MethodCards value={first} methods={accepted} onChange={setMethod} />
-      </section>
+        {discountPct > 0 ? (
+          <section className={card}>
+            <AmountField
+              label={
+                user.role === "ADMIN"
+                  ? t("paiement.remise")
+                  : t("paiement.remiseMax", { pct: discountPct })
+              }
+              value={state.remiseText}
+              onChange={(remiseText) => setState({ ...state, remiseText })}
+            />
+            {discountWarning !== null ? (
+              <p role="alert" className="text-sm font-semibold text-destructive">
+                {discountWarning}
+              </p>
+            ) : null}
+          </section>
+        ) : null}
 
-      {!hasCash && state.rows.length === 1 ? (
-        <section className={card}>
-          <AmountField
-            label={t("paiement.recuSur", { moyen: tm(`moyens.${first}`) })}
-            value={state.rows[0]?.texte ?? ""}
-            placeholder={String(view.total)}
-            onChange={(texte) =>
-              setState({
-                ...state,
-                rows: [{ moyen: first, texte: texte === "" ? null : texte }],
-              })
-            }
-          />
-        </section>
-      ) : null}
-
-      {hasCash ? (
-        <section className={card}>
-          <AmountField
-            big
-            label={t("paiement.especesDonnees")}
-            value={state.especesText}
-            onChange={setCash}
-          />
-          <QuickCash exact={view.total} onPick={(amount) => setCash(String(amount))} />
-        </section>
-      ) : null}
-
-      <SplitRows
-        state={state}
-        methods={accepted}
-        montants={view.montants}
-        onChange={setState}
-      />
-
-      {view.totals === null ? (
-        <FormError message={t("paiement.depasse")} />
-      ) : view.totals.monnaieRendue > 0 ? (
-        <p
-          role="status"
-          className="flex items-center justify-between gap-3 rounded-card bg-success-muted p-4 text-success"
-        >
-          <span className="font-semibold">{t("paiement.monnaieTitre")}</span>
-          <span className="text-2xl font-extrabold tabular-nums">
-            {formatGNF(view.totals.monnaieRendue)}
-          </span>
-        </p>
-      ) : null}
-
-      <CreditSection
-        credit={credit && view.totals !== null}
-        resteDu={view.totals?.resteDu ?? 0}
-        regle={view.totals?.montantRegle ?? 0}
-        customers={customers}
-        customerId={customerId}
-        needsCustomer={needsCustomer}
-        user={user}
-        onCustomer={setCustomerId}
-      />
-
-      {error !== null ? <FormError message={t(error)} /> : null}
-
-      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-3 bg-gradient-to-t from-background from-70% to-transparent px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6 md:static md:justify-end md:bg-none md:p-0">
-        <Button
-          type="button"
-          variant="outline"
-          className="max-md:hidden"
-          onClick={() => router.push("/vente")}
-        >
-          {t("paiement.annuler")}
-        </Button>
-        <Button
-          type="submit"
-          size="lg"
-          className="max-md:w-full md:min-w-[260px] disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
-          disabled={pending || view.totals === null || missingAmount}
-        >
-          {label}
-        </Button>
+        {wide ? (
+          <>
+            {monnaieNode}
+            {errorNode}
+            {buttonsNode}
+          </>
+        ) : null}
       </div>
+      <div className="flex flex-col gap-4 max-md:contents md:min-w-0">
+        <section className="flex flex-col gap-3" aria-labelledby="moyen-titre">
+          <h2 id="moyen-titre" className="text-base font-bold">
+            {t("paiement.moyenTitre")}
+          </h2>
+          <MethodCards value={first} methods={accepted} onChange={setMethod} />
+        </section>
+
+        {!hasCash && state.rows.length === 1 ? (
+          <section className={card}>
+            <AmountField
+              label={t("paiement.recuSur", { moyen: tm(`moyens.${first}`) })}
+              value={state.rows[0]?.texte ?? ""}
+              placeholder={String(view.total)}
+              onChange={(texte) =>
+                setState({
+                  ...state,
+                  rows: [{ moyen: first, texte: texte === "" ? null : texte }],
+                })
+              }
+            />
+          </section>
+        ) : null}
+
+        {hasCash ? (
+          <section className={card}>
+            <AmountField
+              big
+              label={t("paiement.especesDonnees")}
+              value={state.especesText}
+              onChange={setCash}
+            />
+            <QuickCash exact={view.total} onPick={(amount) => setCash(String(amount))} />
+          </section>
+        ) : null}
+
+        <SplitRows
+          state={state}
+          methods={accepted}
+          montants={view.montants}
+          onChange={setState}
+        />
+
+        {wide ? null : monnaieNode}
+        <CreditSection
+          credit={credit && view.totals !== null}
+          resteDu={view.totals?.resteDu ?? 0}
+          regle={view.totals?.montantRegle ?? 0}
+          customers={customers}
+          customerId={customerId}
+          needsCustomer={needsCustomer}
+          user={user}
+          onCustomer={setCustomerId}
+        />
+
+        {wide ? null : errorNode}
+      </div>
+      {wide ? null : buttonsNode}
     </form>
   );
 }

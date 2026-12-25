@@ -11,6 +11,7 @@ import { CameraScanner } from "@/components/shared/CameraScanner";
 import { isOfflineError } from "@/lib/api/errors";
 import { FilterableList } from "@/components/shared/list/FilterableList";
 import type { FilterGroup, FilterValues } from "@/components/shared/list/types";
+import { useMediaQuery } from "@/lib/hooks/use-media-query";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { StatCard } from "@/components/shared/StatCard";
@@ -37,6 +38,7 @@ const PARAMS = {
  * Les ventes faites sur cet appareil et pas encore envoyées apparaissent en tête.
  */
 export function SalesTodayScreen() {
+  const wide = useMediaQuery("(min-width: 768px)");
   const t = useTranslations("ventesJour");
   const router = useRouter();
   const user = useCurrentUser().data;
@@ -99,6 +101,19 @@ export function SalesTodayScreen() {
         title={isAdmin ? t("titreAdmin") : t("titreVendeur")}
         subtitle={formatWeekdayDate(range.from)}
         backHref="/accueil"
+        {...(wide && isAdmin
+          ? {
+              action: (
+                <Link
+                  href="/ventes/historique"
+                  className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-border-strong bg-card px-4 text-sm font-bold"
+                >
+                  <History className="size-4" aria-hidden />
+                  {t("historique")}
+                </Link>
+              ),
+            }
+          : {})}
       />
       {summary.data !== undefined ? (
         <div className="mb-4 grid grid-cols-[1.4fr_1fr_1fr] gap-2">
@@ -112,7 +127,7 @@ export function SalesTodayScreen() {
           <StatCard label={t("enAttenteCourt")} value={pending.length} />
         </div>
       ) : null}
-      {isAdmin ? (
+      {!wide && isAdmin ? (
         <Link
           href="/ventes/historique"
           className="press mb-4 flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-base font-bold shadow-card"
