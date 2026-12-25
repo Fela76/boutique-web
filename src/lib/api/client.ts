@@ -94,6 +94,10 @@ async function send(
   return withPending(key, answer.payload);
 }
 
+/** En-tête qui dit au serveur : « c'est mon second essai », une session encore refusée est morte. */
+export const SESSION_RETRY_HEADER = "x-session-retry";
+const SESSION_RETRY_DELAY_MS = 700;
+
 async function request(
   method: Method,
   path: string,
@@ -101,19 +105,31 @@ async function request(
   query?: Query,
   options?: Options,
 ) {
-  let response: Response;
-  try {
-    // Un fichier part en multipart : le navigateur pose lui-même l'en-tête et sa « boundary ».
-    const isForm = body instanceof FormData;
-    response = await fetch(buildUrl(path, query), {
+  // Un fichier part en multipart : le navigateur pose lui-même l'en-tête et sa « boundary ».
+  const isForm = body instanceof FormData;
+  const send = (retry: boolean): Promise<Response> =>
+    fetch(buildUrl(path, query), {
       method,
-      headers: body === undefined || isForm ? {} : { "Content-Type": "application/json" },
+      headers: {
+        ...(body === undefined || isForm ? {} : { "Content-Type": "application/json" }),
+        ...(retry ? { [SESSION_RETRY_HEADER]: "1" } : {}),
+      },
       ...(body === undefined ? {} : { body: isForm ? body : JSON.stringify(body) }),
       credentials: "same-origin",
       ...(options?.timeoutMs === undefined
         ? {}
         : { signal: AbortSignal.timeout(options.timeoutMs) }),
     });
+  let response: Response;
+  try {
+    response = await send(false);
+    if (response.status === 401) {
+      // Plusieurs requêtes en même temps peuvent renouveler la session en parallèle : l'une
+      // gagne, les autres reçoivent un 401 alors que les nouveaux cookies viennent d'arriver.
+      // On réessaie donc une fois, un instant plus tard, avant de parler de session morte.
+      await new Promise((resolve) => setTimeout(resolve, SESSION_RETRY_DELAY_MS));
+      response = await send(true);
+    }
   } catch {
     throw new ApiError({ status: 0, code: "NETWORK", message: "Pas de connexion." });
   }

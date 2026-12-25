@@ -31,6 +31,7 @@ const DROPPED_HEADERS = new Set([
   "transfer-encoding",
   "cookie",
   "authorization",
+  "x-session-retry",
 ]);
 
 async function callBackend(
@@ -112,7 +113,10 @@ async function relay(
 
   const forwarded = await toBrowser(response);
   if (response.status === 401) {
-    clearSessionCookies(forwarded);
+    // Premier 401 : peut-être le perdant d'un renouvellement en parallèle, dont le gagnant
+    // vient de poser de nouveaux cookies ; les effacer ici les détruirait. Le navigateur
+    // réessaie une fois (en-tête « second essai ») : si c'est encore refusé, la session est morte.
+    if (request.headers.get("x-session-retry") === "1") clearSessionCookies(forwarded);
   } else if (renewed !== null) {
     setSessionCookies(forwarded, renewed.tokens);
   }

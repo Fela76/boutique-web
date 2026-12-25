@@ -109,4 +109,45 @@ describe("api client", () => {
     expect(page.meta.total).toBe(1);
     expect(page.items).toHaveLength(1);
   });
+
+  describe("session : un 401 est réessayé une fois", () => {
+    const unauthorized = () =>
+      new Response(
+        JSON.stringify({
+          success: false,
+          error: { statusCode: 401, message: "Session expirée." },
+        }),
+        { status: 401, headers: { "Content-Type": "application/json" } },
+      );
+    const ok = () =>
+      new Response(JSON.stringify({ success: true, data: { id: "a" }, meta: {} }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+
+    it("perdant d'un renouvellement en parallèle : le second essai passe, sans déconnexion", async () => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(unauthorized())
+        .mockResolvedValueOnce(ok());
+      vi.stubGlobal("fetch", fetchMock);
+
+      const result = await api.get("/x", z.object({ id: z.string() }));
+
+      expect(result).toEqual({ id: "a" });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      const second = fetchMock.mock.calls[1]?.[1] as RequestInit;
+      expect((second.headers as Record<string, string>)["x-session-retry"]).toBe("1");
+    });
+
+    it("session vraiment morte : deux essais, puis l'erreur 401 remonte", async () => {
+      const fetchMock = vi.fn(() => Promise.resolve(unauthorized()));
+      vi.stubGlobal("fetch", fetchMock);
+
+      const error = (await api.get("/x", z.unknown()).catch((e) => e)) as ApiError;
+
+      expect(error.status).toBe(401);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+  });
 });
