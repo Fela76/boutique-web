@@ -43,4 +43,4 @@ Commandes Claude Code du projet : `/tache <id>` (réaliser une tâche), `/verifi
 - Chaque écran marche en clair **et** en sombre : uniquement des jetons, jamais `bg-white` ou `text-black`.
 - Versions des dépendances épinglées sans `^` ; uniquement `pnpm`.
 - 400 lignes maximum par fichier.
-- Jamais `git commit --no-verify`. Jamais de push sur `develop` ou `main`.
+- Jamais `git commit --no-verify`, jamais de push forcé. Flux des branches : on part de `develop` mis à jour depuis GitHub (`git fetch`, puis `git merge --ff-only origin/develop`), on travaille sur une branche `feature/*` locale, rien n'est poussé avant le feu vert de l'utilisateur après ses tests ; alors la branche est fusionnée dans `develop`, et `develop` est poussé. `develop` est la branche de test principale. `main` ne reçoit que `develop`, avec l'accord explicite de l'utilisateur ; Vercel publie depuis `main`. Jamais de push direct d'un travail sur `main`.
