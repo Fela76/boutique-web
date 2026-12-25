@@ -5,5 +5,11 @@ import { ProductDetailScreen } from "./ProductDetailScreen";
 
 /** La fiche du produit dont l'identifiant est dans l'adresse (`?id=`). */
 export function ProductDetailFromQuery() {
-  return <ProductDetailScreen id={useSearchParams().get("id") ?? ""} />;
+  const params = useSearchParams();
+  return (
+    <ProductDetailScreen
+      id={params.get("id") ?? ""}
+      openStock={params.get("ajouterStock") === "1"}
+    />
+  );
 }

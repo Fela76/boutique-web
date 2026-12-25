@@ -123,6 +123,8 @@ export type OperationType =
   | "customer.create"
   | "customer.payment"
   | "product.create"
+  | "product.quick-create"
+  | "stock.quick-add"
   | "product.update"
   | "product.packagings"
   | "customer.update"

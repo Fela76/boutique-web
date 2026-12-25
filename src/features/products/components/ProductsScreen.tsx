@@ -1,7 +1,14 @@
 "use client";
 
 import { AddButton } from "@/components/shared/AddButton";
-import { FileUp, ScanBarcode, Tag, Truck } from "lucide-react";
+import {
+  FileUp,
+  PackagePlus,
+  PackageSearch,
+  ScanBarcode,
+  Tag,
+  Truck,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -41,6 +48,7 @@ const FILTER_PARAMS = {
 export function ProductsScreen() {
   const t = useTranslations("produits");
   const tScan = useTranslations("scan");
+  const tAjouter = useTranslations("produits.ajoutProduit");
   const router = useRouter();
   const online = useOnlineStatus();
   const { lookup } = useProductScan();
@@ -127,6 +135,18 @@ export function ProductsScreen() {
         </p>
       ) : null}
       <ScanSheet open={scanOpen} onClose={() => setScanOpen(false)} />
+      {can(user, "products.quick-create") ? (
+        <Link
+          href="/produits/ajouter"
+          className="press mb-3 flex min-h-14 items-center gap-3 rounded-card bg-accent px-4 text-accent-foreground"
+        >
+          <PackagePlus className="size-6 shrink-0" aria-hidden />
+          <span className="flex min-w-0 flex-col">
+            <span className="font-bold">{tAjouter("bouton")}</span>
+            <span className="text-xs opacity-80">{tAjouter("boutonAide")}</span>
+          </span>
+        </Link>
+      ) : null}
       {can(user, "products.write") ? (
         <div className="mb-3 grid grid-cols-2 gap-3">
           <ShortcutTile
@@ -137,6 +157,15 @@ export function ProductsScreen() {
           />
           <ShortcutTile href="/produits/categories" icon={Tag} label={t("categories")} />
         </div>
+      ) : null}
+      {can(user, "products.write") ? (
+        <Link
+          href="/produits/a-completer"
+          className="press mb-1 flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"
+        >
+          <PackageSearch className="size-4" aria-hidden />
+          {tAjouter("aCompleterLien")}
+        </Link>
       ) : null}
       {can(user, "products.write") ? (
         <Link

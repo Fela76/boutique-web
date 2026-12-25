@@ -20,6 +20,7 @@ import { isApiError } from "@/lib/api/errors";
 import type { Packaging, Product, StockState } from "../api/schemas";
 import { usePackagings, useProduct } from "../api/queries";
 import { describeStockInPackagings, pluralize } from "../lib/stock-display";
+import { AddStockSheet } from "./AddStockSheet";
 import { CorrectionSheet } from "./CorrectionSheet";
 import { ProductCodeActions } from "./ProductCodeActions";
 import { STOCK_TONES } from "./ProductRow";
@@ -36,7 +37,14 @@ const BAR_TONES: Record<StockState, string> = {
 };
 
 /** Fiche produit : prix, conditionnements, coûts (admin), stock, péremption, code-barres. */
-export function ProductDetailScreen({ id }: { id: string }) {
+export function ProductDetailScreen({
+  id,
+  openStock = false,
+}: {
+  id: string;
+  /** Arrive depuis « Ajouter un produit » : la fenêtre « Ajouter du stock » s'ouvre tout de suite. */
+  openStock?: boolean;
+}) {
   const t = useTranslations("produits.fiche");
   const tCorrection = useTranslations("produits.correction");
   const { data: user } = useCurrentUser();
@@ -44,6 +52,8 @@ export function ProductDetailScreen({ id }: { id: string }) {
   const packagings = usePackagings(id);
   const [correctionOpen, setCorrectionOpen] = useState(false);
   const [corrected, setCorrected] = useState<string | null>(null);
+  const [stockOpen, setStockOpen] = useState(openStock);
+  const tAjout = useTranslations("produits.ajouterStock");
 
   if (product.isPending) {
     return (
@@ -101,6 +111,15 @@ export function ProductDetailScreen({ id }: { id: string }) {
           showMovements={can(user, "stock.read")}
         />
         <div className="grid grid-cols-2 gap-2.5">
+          {can(user, "stock.quick-add") ? (
+            <Button
+              type="button"
+              className="col-span-2"
+              onClick={() => setStockOpen(true)}
+            >
+              {t("ajouterStock")}
+            </Button>
+          ) : null}
           {can(user, "stock.adjust") ? (
             <Button
               type="button"
@@ -130,6 +149,18 @@ export function ProductDetailScreen({ id }: { id: string }) {
         </div>
         <DeleteRecord kind="product" id={data.id} name={data.nom} backHref="/produits" />
       </div>
+      <AddStockSheet
+        product={data}
+        packagings={list}
+        open={stockOpen}
+        onClose={() => setStockOpen(false)}
+        onAdded={(result) => {
+          setStockOpen(false);
+          setCorrected(
+            result.enAttente === true ? tAjout("enAttente") : tAjout("ajoute"),
+          );
+        }}
+      />
       <CorrectionSheet
         product={data}
         open={correctionOpen}

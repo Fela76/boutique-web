@@ -86,19 +86,17 @@ describe("AccueilScreen", () => {
     expect(await figure("Bénéfice estimé")).toContain("120 000 GNF");
   });
 
-  it("actions rapides : Vendre et Historique", async () => {
+  it("un seul raccourci : Ajouter un produit (Vendre et Historique sont dans le menu)", async () => {
     currentUser = base;
     stubApi({ "GET /api/reports/dashboard": dashboard });
     renderWithProviders(<AccueilScreen />);
 
-    expect(screen.getByRole("link", { name: /Vendre/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Ajouter un produit/ })).toHaveAttribute(
       "href",
-      "/vente",
+      "/produits/ajouter",
     );
-    expect(screen.getByRole("link", { name: /Historique/ })).toHaveAttribute(
-      "href",
-      "/ventes/historique",
-    );
+    expect(screen.queryByRole("link", { name: /Vendre/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Historique/ })).not.toBeInTheDocument();
   });
 
   it("la cloche annonce les ventes à vérifier et mène à leur écran", async () => {

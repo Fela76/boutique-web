@@ -75,11 +75,14 @@ export function DayFigures({
   ventes,
   encaisse,
   benefice,
+  beneficeNote,
 }: {
   labels: { ventes: string; encaisse: string; benefice: string };
   ventes: string;
   encaisse: string;
   benefice: string;
+  /** « Calculé sur 80 % des ventes » : seulement quand le coût de certaines ventes est inconnu. */
+  beneficeNote?: string;
 }) {
   return (
     <div className="grid grid-cols-2 overflow-hidden rounded-card border border-white/15 bg-white/10 text-white md:grid-cols-3">
@@ -100,6 +103,9 @@ export function DayFigures({
         <p className="mt-0.5 text-[17px] font-extrabold text-accent tabular-nums md:text-xl">
           {benefice}
         </p>
+        {beneficeNote === undefined ? null : (
+          <p className="mt-0.5 text-[11px] text-sidebar-foreground">{beneficeNote}</p>
+        )}
       </div>
     </div>
   );

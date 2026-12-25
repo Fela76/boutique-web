@@ -164,7 +164,7 @@ export async function discardRejected(
       if (op.type === "customer.create") await db.customers.delete(op.entityId);
       if (op.type === "category.create") await db.categories.delete(op.entityId);
       if (op.type === "unit.create") await db.units.delete(op.entityId);
-      if (op.type === "product.create") {
+      if (op.type === "product.create" || op.type === "product.quick-create") {
         await db.products.delete(op.entityId);
         await db.stock.delete(op.entityId);
         await db.packagings.where("productId").equals(op.entityId).delete();

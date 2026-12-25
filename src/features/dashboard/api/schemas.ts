@@ -7,6 +7,8 @@ export const dashboardSchema = z.object({
   encaisse: z.number(),
   remboursements: z.number(),
   beneficeEstime: z.number(),
+  /** Part des ventes dont le coût est connu ; absent : toutes. */
+  beneficeSurPct: z.number().optional(),
   depenses: z.number(),
   aSurveiller: z.object({
     stockFaible: z.number(),

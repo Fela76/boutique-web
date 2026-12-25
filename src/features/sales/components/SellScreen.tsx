@@ -11,8 +11,16 @@ import { useMediaQuery } from "@/lib/hooks/use-media-query";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { formatGNF } from "@/lib/format";
 import type { CatalogEntry } from "@/lib/offline/catalog-index";
-import type { LocalPackaging, LocalSale } from "@/lib/offline/db";
+import {
+  getDb,
+  type LocalPackaging,
+  type LocalSale,
+  type LocalUnit,
+} from "@/lib/offline/db";
+import { loadCatalogIndex } from "@/lib/offline/local-catalog";
+import { can } from "@/lib/auth/permissions";
 import { useCatalog } from "../api/useCatalog";
+import { CreateProductSheet, type ProductSeed } from "./CreateProductSheet";
 import {
   addToCart,
   cartSubtotal,
@@ -47,6 +55,8 @@ export function SellScreen() {
   const closePrice = useCallback(() => setEditing(null), []);
   const isAdmin = user?.role === "ADMIN";
   const [search, setSearch] = useState("");
+  const [creating, setCreating] = useState<ProductSeed | null>(null);
+  const [units, setUnits] = useState<LocalUnit[]>([]);
   const index = useCatalog(version);
 
   // Dès qu'il y a un article, « Encaisser » est préparé : l'écran s'ouvre sans attendre.
@@ -69,6 +79,27 @@ export function SellScreen() {
       addToCart(current, newCartLine(entry.product, unit, packaging, tarif)),
     );
     setSearch("");
+  }
+
+  /** Les unités viennent de la copie de l'appareil : la création marche sans réseau. */
+  async function openCreate(seed: ProductSeed): Promise<void> {
+    setUnits(await getDb().units.toArray());
+    setCreating(seed);
+  }
+
+  /** Le produit vient d'être créé : il entre dans la copie de l'appareil, puis au panier. */
+  async function addCreated(productId: string): Promise<void> {
+    setCreating(null);
+    const fresh = await loadCatalogIndex();
+    const entry = fresh?.findById(productId) ?? null;
+    bumpVersion();
+    if (entry !== null) {
+      const unit = fresh?.unit(entry.product.unitId) ?? null;
+      setLines((current) =>
+        addToCart(current, newCartLine(entry.product, unit, null, tarif)),
+      );
+      setSearch("");
+    }
   }
 
   // « Au panier » depuis la fiche produit : /vente?ajouter=<id> ajoute le produit, puis nettoie l'adresse.
@@ -176,6 +207,14 @@ export function SellScreen() {
 
   return (
     <div className={CART_WIDTH}>
+      {creating === null ? null : (
+        <CreateProductSheet
+          seed={creating}
+          units={units}
+          onClose={() => setCreating(null)}
+          onCreated={(productId) => void addCreated(productId)}
+        />
+      )}
       {(() => {
         const line = lines.find((l) => l.key === editing);
         return line === undefined ? null : (
@@ -222,6 +261,9 @@ export function SellScreen() {
           search={search}
           onSearchChange={setSearch}
           onChoose={choose}
+          {...(can(user, "products.quick-create")
+            ? { onCreate: (seed: ProductSeed) => void openCreate(seed) }
+            : {})}
         />
         {!wide ? (
           <section aria-labelledby="panier-titre" className="flex flex-col gap-2.5">

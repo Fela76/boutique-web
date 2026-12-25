@@ -18,6 +18,8 @@ export const PERMISSION_KEYS = [
   "products.read-cost",
   "products.write",
   "stock.read",
+  "stock.quick-add",
+  "products.quick-create",
   "stock.adjust",
   "stock.reverse",
   "inventories.manage",

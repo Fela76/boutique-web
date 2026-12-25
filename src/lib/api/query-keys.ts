@@ -30,6 +30,12 @@ export const keys = {
     detail: (id: string) => [...keys.products.all, "detail", id] as const,
     packagings: (id: string) => [...keys.products.all, "packagings", id] as const,
   },
+  quickAdd: {
+    all: ["quick-add"] as const,
+    settings: () => [...keys.quickAdd.all, "settings"] as const,
+    toComplete: (filters: Filters) =>
+      [...keys.quickAdd.all, "to-complete", filters] as const,
+  },
   stock: {
     all: ["stock"] as const,
     movements: (filters: Filters) => [...keys.stock.all, "movements", filters] as const,

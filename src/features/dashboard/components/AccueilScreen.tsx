@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, History, Menu, ShoppingBag } from "lucide-react";
+import { Bell, Menu, PackagePlus } from "lucide-react";
 import { BoutiqueLogo } from "@/components/layout/BoutiqueLogo";
 import { useBoutiqueBrand } from "@/lib/brand/boutique-brand";
 import Link from "next/link";
@@ -11,7 +11,6 @@ import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { formatGNF, hourInConakry } from "@/lib/format";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";
-import { cn } from "@/lib/utils";
 import { useDashboard } from "../api/useDashboard";
 import { AccueilDesktop } from "./AccueilDesktop";
 import { DayFigures } from "./AccueilParts";
@@ -141,27 +140,33 @@ export function AccueilScreen({ stock }: { stock?: ReactNode }) {
               ventes={formatGNF(data.ventes.total)}
               encaisse={formatGNF(data.encaisse)}
               benefice={formatGNF(data.beneficeEstime)}
+              {...(data.beneficeSurPct !== undefined && data.beneficeSurPct < 100
+                ? { beneficeNote: t("beneficeSurPct", { pct: data.beneficeSurPct }) }
+                : {})}
             />
           )}
 
-          <div>
-            <h2 className="mb-2.5 text-base font-bold">{t("actionsRapides")}</h2>
-            <div className="grid grid-cols-2 gap-3">
-              <QuickAction
-                href="/vente"
-                icon={<ShoppingBag className="size-5" aria-hidden />}
-                title={t("vendre")}
-                note={t("vendreNote")}
-                primary
-              />
-              <QuickAction
-                href="/ventes/historique"
-                icon={<History className="size-5" aria-hidden />}
-                title={t("historique")}
-                note={t("historiqueNote")}
-              />
-            </div>
-          </div>
+          {can(user, "products.quick-create") ? (
+            <Link
+              href="/produits/ajouter"
+              className="press flex min-h-[72px] items-center gap-3 rounded-card bg-accent px-4 text-accent-foreground"
+            >
+              <span
+                aria-hidden
+                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-black/10"
+              >
+                <PackagePlus className="size-6" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[17px] font-extrabold">
+                  {t("ajouterProduit")}
+                </span>
+                <span className="block text-xs text-accent-foreground/70">
+                  {t("ajouterProduitNote")}
+                </span>
+              </span>
+            </Link>
+          ) : null}
         </div>
       </section>
 
@@ -175,52 +180,5 @@ export function AccueilScreen({ stock }: { stock?: ReactNode }) {
         </div>
       ) : null}
     </div>
-  );
-}
-
-function QuickAction({
-  href,
-  icon,
-  title,
-  note,
-  primary = false,
-}: {
-  href: string;
-  icon: React.ReactNode;
-  title: string;
-  note: string;
-  primary?: boolean;
-}) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "press flex min-h-[120px] flex-col justify-between rounded-card p-4",
-        primary
-          ? "bg-accent text-accent-foreground"
-          : "border border-white/20 text-white",
-      )}
-    >
-      <span
-        aria-hidden
-        className={cn(
-          "flex size-10 items-center justify-center rounded-full",
-          primary ? "bg-black/10" : "bg-white/10 text-accent",
-        )}
-      >
-        {icon}
-      </span>
-      <span>
-        <span className="block text-[17px] font-extrabold">{title}</span>
-        <span
-          className={cn(
-            "block text-xs",
-            primary ? "text-accent-foreground/70" : "text-sidebar-foreground",
-          )}
-        >
-          {note}
-        </span>
-      </span>
-    </Link>
   );
 }

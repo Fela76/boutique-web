@@ -4,7 +4,7 @@ import { BoutiqueLogo } from "@/components/layout/BoutiqueLogo";
 import { useBoutiqueBrand } from "@/lib/brand/boutique-brand";
 import {
   Banknote,
-  History,
+  PackagePlus,
   ShoppingBag,
   TrendingUp,
   Wallet,
@@ -13,6 +13,8 @@ import {
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { can } from "@/lib/auth/permissions";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { formatGNF } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { DayDashboard } from "../lib/offline-dashboard";
@@ -39,6 +41,7 @@ export function AccueilDesktop({
 }) {
   const t = useTranslations("accueil");
   const brand = useBoutiqueBrand();
+  const user = useCurrentUser().data;
   return (
     <div className="animate-screen mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-6 py-6 pb-24 xl:px-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -58,21 +61,16 @@ export function AccueilDesktop({
             </p>
           </div>
         </div>
-        <div className="flex gap-3">
-          <Link
-            href="/ventes/historique"
-            className={cn(ACTION, "border border-border-strong bg-card")}
-          >
-            <History className="size-5" aria-hidden />
-            {t("historique")}
-          </Link>
-          <Link
-            href="/vente"
-            className={cn(ACTION, "bg-primary text-primary-foreground")}
-          >
-            <ShoppingBag className="size-5" aria-hidden />
-            {t("nouvelleVente")}
-          </Link>
+        <div className="flex flex-wrap gap-3">
+          {can(user, "products.quick-create") ? (
+            <Link
+              href="/produits/ajouter"
+              className={cn(ACTION, "bg-accent text-accent-foreground")}
+            >
+              <PackagePlus className="size-5" aria-hidden />
+              {t("ajouterProduit")}
+            </Link>
+          ) : null}
         </div>
       </header>
 
@@ -108,7 +106,11 @@ export function AccueilDesktop({
             <Figure
               label={t("benefice")}
               value={formatGNF(data.beneficeEstime)}
-              hint={t("beneficeAide")}
+              hint={
+                data.beneficeSurPct !== undefined && data.beneficeSurPct < 100
+                  ? t("beneficeSurPct", { pct: data.beneficeSurPct })
+                  : t("beneficeAide")
+              }
               icon={TrendingUp}
               tone="bg-cat-6 text-cat-6-fg"
             />

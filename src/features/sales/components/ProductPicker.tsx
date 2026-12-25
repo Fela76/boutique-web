@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, ScanLine, Search, X } from "lucide-react";
+import { PackagePlus, Plus, ScanLine, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { CameraScanner } from "@/components/shared/CameraScanner";
@@ -13,6 +13,11 @@ import { cn } from "@/lib/utils";
 export type Choose = (entry: CatalogEntry, packaging: LocalPackaging | null) => void;
 
 const RESULTS = 12;
+
+/** Un code-barres : uniquement des chiffres, au moins 6 (un nom de produit n'en a pas). */
+function looksLikeBarcode(value: string): boolean {
+  return /^\d{6,}$/.test(value);
+}
 
 function categoryNameOf(index: CatalogIndex, entry: CatalogEntry): string | null {
   return entry.product.categoryId === null
@@ -30,11 +35,14 @@ export function ProductPicker({
   search,
   onSearchChange,
   onChoose,
+  onCreate,
 }: {
   index: CatalogIndex | null | undefined;
   search: string;
   onSearchChange: (value: string) => void;
   onChoose: Choose;
+  /** Donné à qui peut créer un produit : « Créer ce produit » apparaît quand rien n'est trouvé. */
+  onCreate?: (seed: { nom: string; codeBarres: string }) => void;
 }) {
   const t = useTranslations("vente");
   const setSearch = onSearchChange;
@@ -58,6 +66,10 @@ export function ProductPicker({
     if (pickByCode(code)) {
       setSearch("");
       setUnknownCode(null);
+    } else if (looksLikeBarcode(code)) {
+      // Code inconnu tapé par un scanner USB : même chemin que la caméra.
+      setSearch("");
+      setUnknownCode(code);
     }
   }
 
@@ -110,16 +122,40 @@ export function ProductPicker({
 
       {camera ? <CameraScanner onDetect={detected} /> : null}
       {unknownCode !== null ? (
-        <p role="alert" className="text-sm font-medium text-destructive">
-          {t("codeInconnu", { code: unknownCode })}
-        </p>
+        <div className="flex flex-col items-start gap-1">
+          <p role="alert" className="text-sm font-medium text-destructive">
+            {t("codeInconnu", { code: unknownCode })}
+          </p>
+          {onCreate === undefined ? null : (
+            <CreateButton
+              label={t("creer.bouton")}
+              onClick={() => onCreate({ nom: "", codeBarres: unknownCode })}
+            />
+          )}
+        </div>
       ) : null}
 
       {searching && index !== undefined ? (
         results.length === 0 ? (
-          <p className="rounded-card border border-border bg-card p-4 text-base text-muted-foreground shadow-card">
-            {t("aucunProduit")}
-          </p>
+          <div className="flex flex-col items-start gap-2 rounded-card border border-border bg-card p-4 shadow-card">
+            <p className="text-base text-muted-foreground">{t("aucunProduit")}</p>
+            {onCreate === undefined ? null : (
+              <CreateButton
+                label={
+                  looksLikeBarcode(search.trim())
+                    ? t("creer.bouton")
+                    : t("creer.boutonNom", { nom: search.trim() })
+                }
+                onClick={() =>
+                  onCreate(
+                    looksLikeBarcode(search.trim())
+                      ? { nom: "", codeBarres: search.trim() }
+                      : { nom: search.trim(), codeBarres: "" },
+                  )
+                }
+              />
+            )}
+          </div>
         ) : (
           <ul className="rounded-card border border-border bg-card px-4 py-1 shadow-card">
             {results.map((entry) => (
@@ -134,6 +170,19 @@ export function ProductPicker({
         )
       ) : null}
     </section>
+  );
+}
+
+function CreateButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="press flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 text-sm font-bold text-accent-foreground"
+    >
+      <PackagePlus className="size-4" aria-hidden />
+      {label}
+    </button>
   );
 }
 
