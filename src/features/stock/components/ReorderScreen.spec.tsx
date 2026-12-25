@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiError, stubApi } from "@/test/fake-api";
@@ -166,5 +167,31 @@ describe("ReorderScreen", () => {
       "Impossible de charger la liste.",
     );
     expect(screen.getByRole("button", { name: "Réessayer" })).toBeInTheDocument();
+  });
+
+  it("imprimer : toute la liste, ou un seul fournisseur ; sans fournisseur, pas de ligne « Fournisseur »", async () => {
+    const print = vi.fn();
+    vi.stubGlobal("print", print);
+    setup();
+    await screen.findByText("Grossiste Diallo");
+
+    await userEvent.click(screen.getByRole("button", { name: "Imprimer la liste" }));
+    expect(print).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Fournisseur : Grossiste Diallo")).toBeInTheDocument();
+    expect(screen.getAllByText("Sucre").length).toBeGreaterThan(1);
+    window.dispatchEvent(new Event("afterprint"));
+    await waitFor(() =>
+      expect(
+        screen.queryByText("Fournisseur : Grossiste Diallo"),
+      ).not.toBeInTheDocument(),
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /Imprimer cette liste — Sans fournisseur/ }),
+    );
+    expect(print).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText(/^Fournisseur :/)).not.toBeInTheDocument();
+    expect(screen.getAllByText("Sucre").length).toBeGreaterThan(1);
+    expect(screen.getAllByText("Savon Lux")).toHaveLength(1);
   });
 });

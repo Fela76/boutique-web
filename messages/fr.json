@@ -1614,6 +1614,21 @@
     },
     "cree": "{nom} ajouté aux clients"
   },
+  "feuilleAchat": {
+    "titre": "Liste d'achats",
+    "fournisseur": "Fournisseur : {nom}",
+    "coche": "Pris",
+    "produit": "Produit",
+    "stock": "En stock",
+    "aAcheter": "À acheter",
+    "coutEstime": "Coût estimé",
+    "prixPaye": "Prix payé",
+    "totalEstime": "Total estimé : {montant}",
+    "totalGeneral": "Total général estimé : {montant}",
+    "totalSansInconnus": "Ce total ne compte pas les produits marqués « — » (prix inconnu).",
+    "imprimer": "Imprimer la liste",
+    "imprimerFournisseur": "Imprimer cette liste"
+  },
   "achats": {
     "modifier": {
       "titre": "Modifier l'achat",

@@ -1,11 +1,16 @@
 "use client";
 
-import { Search, SlidersHorizontal, Truck } from "lucide-react";
+import { Printer, Search, SlidersHorizontal, Truck } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useState } from "react";
 import { CategoryTile } from "@/components/shared/CategoryTile";
+import {
+  PurchaseSheet,
+  usePrintSheet,
+  type SheetGroup,
+} from "@/components/shared/PurchaseSheet";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { FilterSheet } from "@/components/shared/list/FilterSheet";
 import { Button } from "@/components/ui/button";
@@ -13,7 +18,7 @@ import { Card } from "@/components/ui/card";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { formatGNF, formatQuantity } from "@/lib/format";
 import { useReorder } from "../api/queries";
-import type { ReorderLine } from "../api/schemas";
+import type { Reorder, ReorderLine } from "../api/schemas";
 import { purchaseHref } from "../lib/purchase-link";
 import { pluralizeUnit } from "../lib/movement-display";
 
@@ -31,6 +36,23 @@ function proposalLabel(line: ReorderLine): { main: string; detail: string | null
 }
 
 const NO_SUPPLIER = "_none";
+
+/** Ce qui sort sur le papier : les mêmes quantités que l'écran, sans photo. */
+function sheetGroup(group: Reorder["groupes"][number]): SheetGroup {
+  return {
+    key: group.fournisseurId ?? NO_SUPPLIER,
+    fournisseur: group.fournisseur,
+    lignes: group.lignes.map((line) => ({
+      key: line.productId,
+      nom: line.nom,
+      stock: `${formatQuantity(line.stock)} ${pluralizeUnit(line.unite.nom, line.stock)}`,
+      quantite: [proposalLabel(line).main, proposalLabel(line).detail]
+        .filter((part): part is string => part !== null)
+        .join(" · "),
+      cout: line.cout,
+    })),
+  };
+}
 
 function Line({ line }: { line: ReorderLine }) {
   const t = useTranslations("stock.aCommander");
@@ -71,11 +93,13 @@ function Line({ line }: { line: ReorderLine }) {
  */
 export function ReorderScreen() {
   const t = useTranslations("stock.aCommander");
+  const tFeuille = useTranslations("feuilleAchat");
   const [state, setState] = useQueryStates({
     q: parseAsString.withDefault(""),
     fournisseur: parseAsString,
   });
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const printing = usePrintSheet();
   const search = useDebouncedValue(state.q, 300);
   const reorder = useReorder(search);
   const everything = useReorder("");
@@ -98,6 +122,25 @@ export function ReorderScreen() {
         {...(reorder.isSuccess
           ? { subtitle: t("sousTitre", { count: reorder.data.produits }) }
           : {})}
+        {...(groups.length > 0
+          ? {
+              action: (
+                <button
+                  type="button"
+                  onClick={() => printing.print()}
+                  className="press flex min-h-11 items-center gap-2 rounded-full border border-border-strong bg-card px-4 text-sm font-semibold"
+                >
+                  <Printer className="size-4" aria-hidden />
+                  <span className="max-sm:sr-only">{tFeuille("imprimer")}</span>
+                </button>
+              ),
+            }
+          : {})}
+      />
+      <PurchaseSheet
+        groups={groups.map(sheetGroup)}
+        only={printing.only}
+        active={printing.active}
       />
       <div className="flex flex-col gap-4">
         <div className="flex gap-2">
@@ -180,7 +223,7 @@ export function ReorderScreen() {
               <span className="flex size-10 shrink-0 items-center justify-center rounded-field bg-muted text-primary">
                 <Truck className="size-5" aria-hidden />
               </span>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <h2 className="truncate font-bold">
                   {group.fournisseur ?? t("sansFournisseur")}
                 </h2>
@@ -188,6 +231,14 @@ export function ReorderScreen() {
                   {t("produits", { count: group.produits })} · {formatGNF(group.total)}
                 </p>
               </div>
+              <button
+                type="button"
+                onClick={() => printing.print(group.fournisseurId ?? NO_SUPPLIER)}
+                aria-label={`${tFeuille("imprimerFournisseur")} — ${group.fournisseur ?? t("sansFournisseur")}`}
+                className="press flex size-11 shrink-0 items-center justify-center rounded-full border border-border-strong"
+              >
+                <Printer className="size-5" aria-hidden />
+              </button>
             </header>
             <ul className="divide-y divide-border">
               {group.lignes.map((line) => (
