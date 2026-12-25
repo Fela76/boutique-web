@@ -47,7 +47,7 @@ describe("menu tablette et ordinateur", () => {
     ]);
   });
 
-  it("vendeur : Vendre, Mes ventes, Produits, Réglages", () => {
+  it("vendeur : Vendre, Mes ventes, Produits, Paramètres", () => {
     expect(labels(visibleItems(vendeur, MAIN_NAV))).toEqual([
       "vendre",
       "mesVentes",
@@ -64,7 +64,7 @@ describe("barre du bas du téléphone", () => {
     expect(labels(right)).toEqual(["ventesDuJour", "plus"]);
   });
 
-  it("vendeur : Vendre, Mes ventes | Produits, Réglages (deux de chaque côté du scan)", () => {
+  it("vendeur : Vendre, Mes ventes | Produits, Paramètres (deux de chaque côté du scan)", () => {
     const { left, right } = phoneTabs(vendeur);
     expect(labels(left)).toEqual(["vendre", "mesVentes"]);
     expect(labels(right)).toEqual(["produits", "reglages"]);

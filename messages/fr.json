@@ -10,7 +10,7 @@
     "enCours": "Connexion…",
     "expiree": "Votre session a expiré. Reconnectez-vous.",
     "erreurIdentifiants": "Identifiant ou mot de passe incorrect.",
-    "appareilRetire": "Cet appareil a été retiré par l'administrateur de la boutique. Demandez-lui de le réactiver dans Réglages > Appareils.",
+    "appareilRetire": "Cet appareil a été retiré par l'administrateur de la boutique. Demandez-lui de le réactiver dans Paramètres > Appareils.",
     "desactive": "Votre compte est désactivé. Contactez l'administrateur de la boutique pour le réactiver.",
     "horsLigne": "Pas de connexion Internet. La connexion hors ligne arrivera avec la synchronisation."
   },
@@ -43,7 +43,7 @@
     "depenses": "Dépenses",
     "rapports": "Rapports",
     "synchro": "Synchro",
-    "reglages": "Réglages",
+    "reglages": "Paramètres",
     "plus": "Plus",
     "historique": "Historique des ventes",
     "aVerifier": "Ventes à vérifier",
@@ -68,7 +68,7 @@
     "depenses": "Dépenses",
     "rapports": "Rapports",
     "synchro": "Synchro",
-    "reglages": "Réglages"
+    "reglages": "Paramètres"
   },
   "navigation": {
     "principale": "Menu principal",
@@ -88,7 +88,7 @@
     "passerClair": "Passer en mode clair"
   },
   "reglages": {
-    "titre": "Réglages",
+    "titre": "Paramètres",
     "logo": "Logo",
     "theme": {
       "titre": "Mode sombre",
@@ -146,7 +146,7 @@
       "apparence": "{theme} · texte {taille}",
       "apropos": "Version {version}"
     },
-    "liste": "Sections des réglages",
+    "liste": "Sections des paramètres",
     "profil": {
       "photo": "Photo de profil",
       "nom": "Nom complet",
@@ -217,7 +217,7 @@
       "mm58": "58 mm",
       "mm80": "80 mm",
       "apercu": "Aperçu en direct",
-      "apercuAide": "Un exemple de vente : il change quand vous modifiez les réglages."
+      "apercuAide": "Un exemple de vente : il change quand vous modifiez les paramètres."
     },
     "paiements": {
       "moyens": "Moyens de paiement acceptés",
@@ -270,7 +270,7 @@
       "assistanceTexte": "Une question ou un problème ? Contactez l’administrateur de votre boutique."
     },
     "nav": {
-      "retour": "Retour aux réglages"
+      "retour": "Retour aux paramètres"
     },
     "reserve": "Cette section est réservée à l’administrateur de la boutique."
   },
@@ -482,7 +482,7 @@
     "ajouterProduit": "Ajouter un produit",
     "ajouterProduitNote": "Photo, nom, quantité : c'est tout.",
     "notifications": "Ventes à vérifier : {count}",
-    "monCompte": "Réglages",
+    "monCompte": "Paramètres",
     "aSurveiller": "À surveiller",
     "voirLeStock": "Voir le stock",
     "stockFaible": "Stock faible",
@@ -638,6 +638,9 @@
     "changerMotDePasse": "Changer le mot de passe",
     "motDePasseChange": "Mot de passe changé : la personne devra le renouveler à sa prochaine connexion.",
     "suspendre": "Suspendre le compte",
+    "suspendreTitre": "Suspendre le compte de « {nom} » ?",
+    "suspendreMessage": "Cette personne ne pourra plus se connecter. Son historique est conservé, vous pourrez réactiver le compte.",
+    "suspendreOui": "Oui, suspendre",
     "reactiver": "Réactiver le compte",
     "suspendu": "Compte suspendu : cette personne ne peut plus se connecter.",
     "reactive": "Compte réactivé.",
@@ -1318,6 +1321,9 @@
       "produits": "{count, plural, one {# produit} other {# produits}}",
       "achats": "{count, plural, =0 {Aucun achat} one {# achat} other {# achats}}",
       "desactiver": "Désactiver ce fournisseur",
+      "desactiverTitre": "Désactiver « {nom} » ?",
+      "desactiverMessage": "Ce fournisseur ne sera plus proposé pour un achat. Sa fiche et son historique sont conservés, vous pourrez le réactiver.",
+      "desactiverOui": "Oui, désactiver",
       "reactiver": "Réactiver ce fournisseur",
       "erreurStatut": "Impossible de changer le statut.",
       "jamaisSupprime": "Une fiche qui a des achats ou une dette ne se supprime pas : désactivez-la."
@@ -1583,6 +1589,9 @@
       "resteSurVente": "Reste {montant}",
       "remboursements": "Remboursements",
       "desactiver": "Désactiver ce client",
+      "desactiverTitre": "Désactiver « {nom} » ?",
+      "desactiverMessage": "Ce client ne sera plus proposé à la vente. Sa fiche et son historique sont conservés, vous pourrez le réactiver.",
+      "desactiverOui": "Oui, désactiver",
       "reactiver": "Réactiver ce client",
       "erreurStatut": "Impossible de changer le statut.",
       "jamaisSupprime": "Une fiche qui a des ventes ou une dette ne se supprime pas : désactivez-la."
@@ -1986,7 +1995,7 @@
     "appliquer": "Mettre à jour"
   },
   "plus": {
-    "mesReglages": "Mes réglages",
+    "mesReglages": "Mes paramètres",
     "groupes": {
       "ventes": "Ventes",
       "stock": "Stock et produits",
@@ -2052,7 +2061,7 @@
     "enCours": "Enregistrement…",
     "enregistre": "Enregistré",
     "erreur": "Impossible d’enregistrer. Vérifiez votre connexion et réessayez.",
-    "horsLigne": "Les réglages se modifient en ligne. Reconnectez-vous puis réessayez.",
+    "horsLigne": "Les paramètres se modifient en ligne. Reconnectez-vous puis réessayez.",
     "quitter": "Vous avez des changements non enregistrés. Quitter sans les enregistrer ?"
   }
 }

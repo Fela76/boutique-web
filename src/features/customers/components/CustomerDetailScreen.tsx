@@ -3,6 +3,7 @@
 import { MapPin, MessageCircle, Pencil, ShoppingBag, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { ConfirmStatusModal } from "@/components/shared/ConfirmStatusModal";
 import { FormError } from "@/components/shared/FormError";
 import { Modal } from "@/components/shared/Modal";
 import { useToast } from "@/components/shared/Toast";
@@ -78,6 +79,7 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
   const pay = usePayCustomer(customer.id);
   const [payOpen, setPayOpen] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [confirmOff, setConfirmOff] = useState(false);
   const tForm = useTranslations("clients.formulaire");
   const toast = useToast();
   const [payError, setPayError] = useState<string | null>(null);
@@ -100,41 +102,43 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
   return (
     <>
       <ScreenHeader title={t("titre")} backHref="/clients" />
-      {/* Tablette et ordinateur : la carte du client à gauche, son historique à droite. */}
-      <div className="flex flex-col gap-4 md:grid md:grid-cols-[minmax(300px,380px)_1fr] md:items-start md:gap-6">
+      {/* Tablette et ordinateur : identité à gauche, solde à droite, puis trois boutons alignés. */}
+      <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-4">
-          <Card className="flex flex-col items-center gap-3.5 p-5 text-center">
-            <span
-              aria-hidden
-              className="flex size-[72px] items-center justify-center rounded-full bg-muted text-2xl font-bold text-primary"
-            >
-              {initials(customer.nom)}
-            </span>
-            <div className="min-w-0">
-              <h2 className="text-[22px] font-bold leading-tight">{customer.nom}</h2>
-              {customer.telephone !== null ? (
-                <a
-                  href={`tel:${customer.telephone.replace(/\s/g, "")}`}
-                  className="text-muted-foreground"
-                >
-                  {customer.telephone}
-                </a>
-              ) : null}
-              {place !== "" ? (
-                <p className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
-                  <MapPin className="size-3.5" aria-hidden />
-                  {place}
-                </p>
-              ) : null}
-              {customer.actif ? null : (
-                <p className="mt-1">
-                  <StatusBadge>{t("desactive")}</StatusBadge>
-                </p>
-              )}
+          <Card className="flex flex-col items-center gap-3.5 p-5 text-center md:grid md:grid-cols-[1fr_minmax(260px,320px)] md:items-center md:gap-x-8 md:gap-y-4 md:text-left">
+            <div className="flex min-w-0 flex-col items-center gap-3.5 md:flex-row md:gap-5">
+              <span
+                aria-hidden
+                className="flex size-[72px] shrink-0 items-center justify-center rounded-full bg-muted text-2xl font-bold text-primary"
+              >
+                {initials(customer.nom)}
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-[22px] font-bold leading-tight">{customer.nom}</h2>
+                {customer.telephone !== null ? (
+                  <a
+                    href={`tel:${customer.telephone.replace(/\s/g, "")}`}
+                    className="text-muted-foreground"
+                  >
+                    {customer.telephone}
+                  </a>
+                ) : null}
+                {place !== "" ? (
+                  <p className="flex items-center justify-center gap-1 text-sm text-muted-foreground md:justify-start">
+                    <MapPin className="size-3.5" aria-hidden />
+                    {place}
+                  </p>
+                ) : null}
+                {customer.actif ? null : (
+                  <p className="mt-1">
+                    <StatusBadge>{t("desactive")}</StatusBadge>
+                  </p>
+                )}
+              </div>
             </div>
             <div
               className={cn(
-                "flex w-full flex-col gap-0.5 rounded-card p-3.5",
+                "flex w-full flex-col gap-0.5 rounded-card p-3.5 md:items-center md:text-center",
                 customer.dette > 0
                   ? "bg-destructive-muted text-destructive"
                   : "bg-success-muted text-success",
@@ -150,7 +154,7 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
             {customer.dette > 0 ? (
               <div
                 className={cn(
-                  "grid w-full gap-2.5",
+                  "grid w-full gap-2.5 md:col-start-2",
                   customer.telephone !== null ? "grid-cols-2" : "grid-cols-1",
                 )}
               >
@@ -184,7 +188,7 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
           </Card>
 
           <FormError message={error} />
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
             <button
               type="button"
               onClick={() => setEditing(true)}
@@ -196,7 +200,7 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
             <button
               type="button"
               disabled={update.isPending}
-              onClick={toggleActive}
+              onClick={() => (customer.actif ? setConfirmOff(true) : toggleActive())}
               className={cn(
                 "press min-h-12 rounded-full border border-border bg-card font-semibold shadow-card disabled:opacity-50",
                 customer.actif && "text-destructive",
@@ -204,7 +208,17 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
             >
               {customer.actif ? t("desactiver") : t("reactiver")}
             </button>
+            <DeleteRecord
+              kind="customer"
+              id={customer.id}
+              name={customer.nom}
+              backHref="/clients"
+              className="press col-span-2 min-h-12 w-full text-destructive md:col-span-1"
+            />
           </div>
+          <p className="-mt-2 text-center text-xs text-muted-foreground">
+            {t("jamaisSupprime")}
+          </p>
 
           {customer.observations !== null ? (
             <section className="rounded-card border border-border bg-card p-3.5 shadow-card">
@@ -219,17 +233,20 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
           ) : null}
 
           <History customer={customer} />
-          <DeleteRecord
-            kind="customer"
-            id={customer.id}
-            name={customer.nom}
-            backHref="/clients"
-          />
-          <p className="text-center text-xs text-muted-foreground">
-            {t("jamaisSupprime")}
-          </p>
         </div>
       </div>
+      <ConfirmStatusModal
+        open={confirmOff}
+        title={t("desactiverTitre", { nom: customer.nom })}
+        message={t("desactiverMessage")}
+        confirmLabel={t("desactiverOui")}
+        pending={update.isPending}
+        onClose={() => setConfirmOff(false)}
+        onConfirm={() => {
+          setConfirmOff(false);
+          toggleActive();
+        }}
+      />
       <Modal
         open={editing}
         title={tForm("titreModifier")}

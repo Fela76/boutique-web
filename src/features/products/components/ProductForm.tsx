@@ -5,11 +5,10 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { FormError } from "@/components/shared/FormError";
-import { FormFooter } from "@/components/shared/FormFooter";
+import { ProductFormFooter } from "./ProductFormFooter";
 import { FormSection } from "@/components/shared/FormSection";
 import { MoreOptions } from "@/components/shared/MoreOptions";
 import { SearchSelect } from "@/components/shared/SearchSelect";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { isApiError } from "@/lib/api/errors";
 import { inSentence, plural } from "@/lib/text/plural";
@@ -418,20 +417,11 @@ export function ProductForm({
         ) : null}
       </MoreOptions>
 
-      <FormFooter>
-        <Button type="submit" size="lg" className="w-full" disabled={saving}>
-          {saving ? t("enregistrement") : t("enregistrer")}
-        </Button>
-      </FormFooter>
-      {isEdit ? (
-        <Button
-          type="button"
-          variant={product.actif ? "destructive" : "outline"}
-          onClick={() => void toggleActive()}
-        >
-          {product.actif ? t("desactiver") : t("reactiver")}
-        </Button>
-      ) : null}
+      <ProductFormFooter
+        saving={saving}
+        edit={isEdit ? { actif: product.actif } : null}
+        onToggleActive={() => void toggleActive()}
+      />
     </form>
   );
 }

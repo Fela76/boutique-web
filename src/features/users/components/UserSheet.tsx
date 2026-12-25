@@ -3,6 +3,7 @@
 import { ActionRow } from "@/components/shared/ActionRow";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { ConfirmStatusModal } from "@/components/shared/ConfirmStatusModal";
 import { DeleteRecord } from "@/components/shared/DeleteRecord";
 import { FormError } from "@/components/shared/FormError";
 import { Modal } from "@/components/shared/Modal";
@@ -28,6 +29,7 @@ export function UserSheet({ user, onClose }: { user: User; onClose: () => void }
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const isMe = me?.id === user.id;
+  const [confirmSuspend, setConfirmSuspend] = useState(false);
 
   function fail(failure: unknown): void {
     setMessage(null);
@@ -122,7 +124,9 @@ export function UserSheet({ user, onClose }: { user: User; onClose: () => void }
                 variant={user.actif ? "destructive" : "outline"}
                 disabled={update.isPending}
                 onClick={() =>
-                  save({ actif: !user.actif }, user.actif ? t("suspendu") : t("reactive"))
+                  user.actif
+                    ? setConfirmSuspend(true)
+                    : save({ actif: true }, t("reactive"))
                 }
               >
                 {user.actif ? t("suspendre") : t("reactiver")}
@@ -140,6 +144,18 @@ export function UserSheet({ user, onClose }: { user: User; onClose: () => void }
           </div>
         )}
       </div>
+      <ConfirmStatusModal
+        open={confirmSuspend}
+        title={t("suspendreTitre", { nom: user.nom })}
+        message={t("suspendreMessage")}
+        confirmLabel={t("suspendreOui")}
+        pending={update.isPending}
+        onClose={() => setConfirmSuspend(false)}
+        onConfirm={() => {
+          setConfirmSuspend(false);
+          save({ actif: false }, t("suspendu"));
+        }}
+      />
     </Modal>
   );
 }

@@ -174,6 +174,7 @@ describe("CustomerDetailScreen", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Désactiver ce client" }),
     );
+    await userEvent.click(await screen.findByRole("button", { name: "Oui, désactiver" }));
 
     await waitFor(() =>
       expect(calls.find((c) => c.method === "PATCH")?.body).toEqual({ actif: false }),

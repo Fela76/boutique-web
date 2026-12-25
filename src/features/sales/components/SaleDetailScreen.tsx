@@ -326,13 +326,15 @@ function LocalDetail({ sale }: { sale: LocalSale }) {
           status={sale.annulee === undefined ? "enAttente" : "annulee"}
         />
         {sale.annulee === undefined && can(user, "sales.cancel") ? (
-          <button
-            type="button"
-            className={CANCEL_CLASS}
-            onClick={() => setCancelling(true)}
-          >
-            {t("annuler")}
-          </button>
+          <ActionRow>
+            <button
+              type="button"
+              className={CANCEL_CLASS}
+              onClick={() => setCancelling(true)}
+            >
+              {t("annuler")}
+            </button>
+          </ActionRow>
         ) : null}
       </div>
       <CancelSheet

@@ -182,21 +182,17 @@ export function PurchaseForm({
             </span>
           ) : null}
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          className="rounded-full border-dashed"
-          onClick={() => setSheetOpen(true)}
-        >
-          <Plus className="size-4" aria-hidden />
-          {t("ajouterProduit")}
-        </Button>
-        {lines.length === 0 ? (
-          <p className="rounded-card bg-muted p-4 text-center text-sm text-muted-foreground">
-            {t("aucunProduit")}
-          </p>
-        ) : (
-          <>
+        <div className="flex flex-col gap-3 md:grid md:grid-cols-2 md:[&>*:only-child]:col-span-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-full border-dashed"
+            onClick={() => setSheetOpen(true)}
+          >
+            <Plus className="size-4" aria-hidden />
+            {t("ajouterProduit")}
+          </Button>
+          {lines.length > 0 ? (
             <Button
               type="button"
               variant="outline"
@@ -206,6 +202,14 @@ export function PurchaseForm({
               <Printer className="size-4" aria-hidden />
               {tFeuille("imprimer")}
             </Button>
+          ) : null}
+        </div>
+        {lines.length === 0 ? (
+          <p className="rounded-card bg-muted p-4 text-center text-sm text-muted-foreground">
+            {t("aucunProduit")}
+          </p>
+        ) : (
+          <>
             <PurchaseSheet
               groups={[sheet]}
               only={printing.only}

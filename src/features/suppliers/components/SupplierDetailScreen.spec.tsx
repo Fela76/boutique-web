@@ -128,6 +128,7 @@ describe("SupplierDetailScreen", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Désactiver ce fournisseur" }),
     );
+    await userEvent.click(await screen.findByRole("button", { name: "Oui, désactiver" }));
 
     await waitFor(() =>
       expect(calls.find((c) => c.method === "PATCH")?.body).toEqual({ actif: false }),
@@ -158,6 +159,7 @@ describe("SupplierDetailScreen", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Désactiver ce fournisseur" }),
     );
+    await userEvent.click(await screen.findByRole("button", { name: "Oui, désactiver" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Impossible de changer le statut.",

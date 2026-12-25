@@ -162,7 +162,7 @@ export function SellScreen() {
     />
   );
   const cartTitle = (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-3 md:max-xl:gap-1.5">
       <h2 id="panier-titre" className="text-base font-bold">
         {t("panier")}
       </h2>
@@ -177,7 +177,7 @@ export function SellScreen() {
         <button
           type="button"
           onClick={() => setLines([])}
-          className="press min-h-11 px-1 text-sm font-semibold text-destructive"
+          className="press min-h-11 shrink-0 px-1 text-sm font-semibold text-destructive"
         >
           {t("vider")}
         </button>

@@ -245,7 +245,7 @@ export function CheckoutScreen() {
   return (
     <form
       onSubmit={(e) => void submit(e)}
-      className="animate-screen mx-auto flex max-w-[640px] flex-col gap-4 pb-32 md:grid md:max-w-[980px] md:grid-cols-[minmax(280px,360px)_1fr] md:items-start md:gap-x-6 md:pb-8"
+      className="animate-screen mx-auto flex max-w-[640px] flex-col gap-4 pb-32 md:grid md:max-w-[980px] md:grid-cols-[minmax(230px,330px)_minmax(0,1fr)] md:items-start md:gap-x-6 md:pb-8"
     >
       <header className="flex items-center gap-3 md:col-span-2">
         <button
@@ -313,7 +313,7 @@ export function CheckoutScreen() {
           </>
         ) : null}
       </div>
-      <div className="flex flex-col gap-4 max-md:contents">
+      <div className="flex flex-col gap-4 max-md:contents md:min-w-0">
         <section className="flex flex-col gap-3" aria-labelledby="moyen-titre">
           <h2 id="moyen-titre" className="text-base font-bold">
             {t("paiement.moyenTitre")}

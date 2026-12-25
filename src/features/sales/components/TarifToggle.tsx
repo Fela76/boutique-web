@@ -32,7 +32,7 @@ export function TarifToggle({
           aria-checked={value === tarif}
           onClick={() => onChange(tarif)}
           className={cn(
-            "press min-h-9 min-w-[4.5rem] rounded-full px-3 text-sm font-bold transition-colors",
+            "press min-h-9 min-w-[4.5rem] rounded-full px-3 text-sm font-bold transition-colors md:max-xl:min-w-14 md:max-xl:px-2.5",
             value === tarif
               ? "bg-primary text-primary-foreground shadow-card"
               : "text-muted-foreground",
