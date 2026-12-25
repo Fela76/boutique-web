@@ -816,7 +816,8 @@
       "titre": "Ajouter un produit",
       "bouton": "Ajouter un produit vite",
       "boutonAide": "Photo, nom, combien vous en avez : c'est tout.",
-      "aCompleterLien": "Produits à compléter (prix, seuil)",
+      "aCompleterTitre": "Produits à compléter",
+      "aCompleterAide": "Prix, seuil",
       "nom": "Nom du produit *",
       "nomExemple": "ex. Lait Bonnet Rouge 400 g",
       "combien": "Combien j'en ai *",
@@ -1807,6 +1808,7 @@
     "fermerScanner": "Fermer le scanner",
     "creer": {
       "bouton": "Créer ce produit",
+      "annuler": "Annuler",
       "boutonNom": "Créer « {nom} »",
       "titre": "Créer ce produit",
       "nom": "Nom du produit *",

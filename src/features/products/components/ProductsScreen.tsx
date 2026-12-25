@@ -24,6 +24,7 @@ import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { useOnlineStatus } from "@/lib/offline/use-online-status";
 import { useKeyboardScanner } from "@/lib/scan/use-keyboard-scanner";
 import { STOCK_STATES } from "../api/schemas";
+import { useToCompleteCount } from "@/lib/quick-add/queries";
 import { useCategories, useProducts } from "../api/queries";
 import { useProductScan } from "../api/useProductScan";
 import { DEFAULT_SORT, toApiQuery } from "../lib/list-query";
@@ -71,6 +72,7 @@ export function ProductsScreen() {
   const search = useDebouncedValue(state.q, 300);
   const products = useProducts(toApiQuery(state, search));
   const categories = useCategories();
+  const toComplete = useToCompleteCount(can(user, "products.write")).data;
 
   const pages = products.data?.pages ?? [];
   const items = pages.flatMap((page) => page.items);
@@ -135,46 +137,54 @@ export function ProductsScreen() {
         </p>
       ) : null}
       <ScanSheet open={scanOpen} onClose={() => setScanOpen(false)} />
-      {can(user, "products.quick-create") ? (
-        <Link
-          href="/produits/ajouter"
-          className="press mb-3 flex min-h-14 items-center gap-3 rounded-card bg-accent px-4 text-accent-foreground"
-        >
-          <PackagePlus className="size-6 shrink-0" aria-hidden />
-          <span className="flex min-w-0 flex-col">
-            <span className="font-bold">{tAjouter("bouton")}</span>
-            <span className="text-xs opacity-80">{tAjouter("boutonAide")}</span>
-          </span>
-        </Link>
-      ) : null}
-      {can(user, "products.write") ? (
-        <div className="mb-3 grid grid-cols-2 gap-3">
-          <ShortcutTile
-            href="/stock/a-commander"
-            icon={Truck}
-            label={t("aCommander")}
-            tone="bg-cat-1 text-cat-1-fg"
-          />
-          <ShortcutTile href="/produits/categories" icon={Tag} label={t("categories")} />
+      {can(user, "products.quick-create") || can(user, "products.write") ? (
+        // Téléphone : bandeau puis 2 × 2 raccourcis. Tablette : bandeau puis 4 raccourcis en ligne.
+        // Ordinateur : tout sur une seule ligne.
+        <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
+          {can(user, "products.quick-create") ? (
+            <Link
+              href="/produits/ajouter"
+              className="press col-span-2 flex min-h-14 items-center gap-3 rounded-card bg-accent px-4 py-2 text-accent-foreground md:col-span-4 xl:col-span-2"
+            >
+              <PackagePlus className="size-6 shrink-0" aria-hidden />
+              <span className="flex min-w-0 flex-col">
+                <span className="font-bold">{tAjouter("bouton")}</span>
+                <span className="text-xs opacity-80">{tAjouter("boutonAide")}</span>
+              </span>
+            </Link>
+          ) : null}
+          {can(user, "products.write") ? (
+            <>
+              <ShortcutTile
+                href="/stock/a-commander"
+                icon={Truck}
+                label={t("aCommander")}
+                tone="bg-cat-1 text-cat-1-fg"
+              />
+              <ShortcutTile
+                href="/produits/categories"
+                icon={Tag}
+                label={t("categories")}
+              />
+              <ShortcutTile
+                href="/produits/a-completer"
+                icon={PackageSearch}
+                label={tAjouter("aCompleterTitre")}
+                hint={tAjouter("aCompleterAide")}
+                tone="bg-accent text-accent-foreground"
+                count={toComplete ?? 0}
+                countLabel={tAjouter("aCompleterTitre")}
+                highlight
+              />
+              <ShortcutTile
+                href="/produits/importer"
+                icon={FileUp}
+                label={t("importer")}
+                hint={t("importerAide")}
+              />
+            </>
+          ) : null}
         </div>
-      ) : null}
-      {can(user, "products.write") ? (
-        <Link
-          href="/produits/a-completer"
-          className="press mb-1 flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"
-        >
-          <PackageSearch className="size-4" aria-hidden />
-          {tAjouter("aCompleterLien")}
-        </Link>
-      ) : null}
-      {can(user, "products.write") ? (
-        <Link
-          href="/produits/importer"
-          className="press mb-3 flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"
-        >
-          <FileUp className="size-4" aria-hidden />
-          {t("importer")} · {t("importerAide")}
-        </Link>
       ) : null}
       <FilterableList
         items={items}

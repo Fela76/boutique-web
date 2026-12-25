@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useState } from "react";
+import { useMediaQuery } from "@/lib/hooks/use-media-query";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { formatWeekdayDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,7 @@ const PARAMS = {
  * (valeur, marge, pertes, produits qui dorment) sur la période choisie.
  */
 export function ReportsScreen() {
+  const wide = useMediaQuery("(min-width: 768px)");
   const t = useTranslations("rapports");
   const [state, setState] = useQueryStates(PARAMS);
   const [now] = useState(() => new Date());
@@ -35,16 +37,33 @@ export function ReportsScreen() {
         title={t("titre")}
         subtitle={formatWeekdayDate(now.toISOString())}
         backHref="/plus"
-        action={<PdfButton period={days} />}
+        action={
+          wide ? (
+            <div className="flex items-center gap-2">
+              <Link
+                href="/ventes/historique"
+                className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-border-strong bg-card px-4 text-sm font-bold"
+              >
+                <History className="size-4" aria-hidden />
+                {t("historique")}
+              </Link>
+              <PdfButton period={days} />
+            </div>
+          ) : (
+            <PdfButton period={days} />
+          )
+        }
       />
       <div className="flex flex-col gap-4">
-        <Link
-          href="/ventes/historique"
-          className="press flex min-h-12 items-center justify-center gap-2 rounded-full border border-border-strong bg-card font-bold"
-        >
-          <History className="size-[18px]" aria-hidden />
-          {t("historique")}
-        </Link>
+        {wide ? null : (
+          <Link
+            href="/ventes/historique"
+            className="press flex min-h-12 items-center justify-center gap-2 rounded-full border border-border-strong bg-card font-bold"
+          >
+            <History className="size-[18px]" aria-hidden />
+            {t("historique")}
+          </Link>
+        )}
         <div
           role="radiogroup"
           aria-label={t("periode.titre")}

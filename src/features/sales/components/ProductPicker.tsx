@@ -2,7 +2,7 @@
 
 import { PackagePlus, Plus, ScanLine, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { CameraScanner } from "@/components/shared/CameraScanner";
 import { CategoryTile } from "@/components/shared/CategoryTile";
 import { formatGNF, formatQuantity } from "@/lib/format";
@@ -127,10 +127,15 @@ export function ProductPicker({
             {t("codeInconnu", { code: unknownCode })}
           </p>
           {onCreate === undefined ? null : (
-            <CreateButton
-              label={t("creer.bouton")}
-              onClick={() => onCreate({ nom: "", codeBarres: unknownCode })}
-            />
+            <CreateActions
+              cancelLabel={t("creer.annuler")}
+              onCancel={() => setUnknownCode(null)}
+            >
+              <CreateButton
+                label={t("creer.bouton")}
+                onClick={() => onCreate({ nom: "", codeBarres: unknownCode })}
+              />
+            </CreateActions>
           )}
         </div>
       ) : null}
@@ -140,20 +145,25 @@ export function ProductPicker({
           <div className="flex flex-col items-start gap-2 rounded-card border border-border bg-card p-4 shadow-card">
             <p className="text-base text-muted-foreground">{t("aucunProduit")}</p>
             {onCreate === undefined ? null : (
-              <CreateButton
-                label={
-                  looksLikeBarcode(search.trim())
-                    ? t("creer.bouton")
-                    : t("creer.boutonNom", { nom: search.trim() })
-                }
-                onClick={() =>
-                  onCreate(
+              <CreateActions
+                cancelLabel={t("creer.annuler")}
+                onCancel={() => setSearch("")}
+              >
+                <CreateButton
+                  label={
                     looksLikeBarcode(search.trim())
-                      ? { nom: "", codeBarres: search.trim() }
-                      : { nom: search.trim(), codeBarres: "" },
-                  )
-                }
-              />
+                      ? t("creer.bouton")
+                      : t("creer.boutonNom", { nom: search.trim() })
+                  }
+                  onClick={() =>
+                    onCreate(
+                      looksLikeBarcode(search.trim())
+                        ? { nom: "", codeBarres: search.trim() }
+                        : { nom: search.trim(), codeBarres: "" },
+                    )
+                  }
+                />
+              </CreateActions>
             )}
           </div>
         ) : (
@@ -170,6 +180,31 @@ export function ProductPicker({
         )
       ) : null}
     </section>
+  );
+}
+
+/** « Créer … » et, à côté, une croix pour renoncer et revenir à la recherche. */
+function CreateActions({
+  children,
+  onCancel,
+  cancelLabel,
+}: {
+  children: ReactNode;
+  onCancel: () => void;
+  cancelLabel: string;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      {children}
+      <button
+        type="button"
+        onClick={onCancel}
+        aria-label={cancelLabel}
+        className="press flex size-11 shrink-0 items-center justify-center rounded-full border border-border-strong bg-card text-muted-foreground"
+      >
+        <X className="size-5" aria-hidden />
+      </button>
+    </div>
   );
 }
 

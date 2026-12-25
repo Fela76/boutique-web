@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ChoiceChips } from "@/components/shared/ChoiceChips";
 import { FilterableList } from "@/components/shared/list/FilterableList";
 import type { FilterGroup, FilterValues } from "@/components/shared/list/types";
+import { useMediaQuery } from "@/lib/hooks/use-media-query";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,6 +49,7 @@ const dayOf = (sale: SaleListItem): string => sale.occurredAt.slice(0, 10);
  * par jour, résumé de la période et export PDF ou Excel de la liste filtrée.
  */
 export function SalesHistoryScreen() {
+  const wide = useMediaQuery("(min-width: 768px)");
   const t = useTranslations("historique");
   const user = useCurrentUser().data;
   const [state, setState] = useQueryStates(PARAMS);
@@ -125,6 +127,9 @@ export function SalesHistoryScreen() {
         title={t("titre")}
         subtitle={t("ventes", { count: total })}
         backHref="/plus"
+        {...(canExport && wide
+          ? { action: <ExportLinks query={query} placement="header" /> }
+          : {})}
       />
       <div className="mb-4 flex flex-col gap-3">
         <ChoiceChips
@@ -170,7 +175,7 @@ export function SalesHistoryScreen() {
         </section>
       ) : null}
 
-      {canExport ? <ExportLinks query={query} /> : null}
+      {canExport && !wide ? <ExportLinks query={query} placement="block" /> : null}
 
       <FilterableList
         items={items}
@@ -224,7 +229,14 @@ export function SalesHistoryScreen() {
  * Export PDF ou Excel de la liste filtrée : un simple lien (le navigateur envoie sa session au
  * proxy, qui ajoute le jeton). Pas de pagination : le serveur coupe à 5 000 lignes.
  */
-function ExportLinks({ query }: { query: Record<string, string | number | undefined> }) {
+function ExportLinks({
+  query,
+  placement,
+}: {
+  query: Record<string, string | number | undefined>;
+  /** « header » : à droite du titre (tablette, ordinateur) ; « block » : sous les filtres (téléphone). */
+  placement: "header" | "block";
+}) {
   const t = useTranslations("historique.export");
   const params = (format: "pdf" | "xlsx"): string => {
     const search = new URLSearchParams({ format });
@@ -233,10 +245,18 @@ function ExportLinks({ query }: { query: Record<string, string | number | undefi
     }
     return `/api/sales/export?${search.toString()}`;
   };
-  const className =
-    "press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-base font-semibold hover:bg-muted";
+  const header = placement === "header";
+  const className = header
+    ? "press inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border-strong bg-card px-4 text-sm font-bold hover:bg-muted"
+    : "press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-base font-semibold hover:bg-muted";
   return (
-    <div className="mb-4 grid grid-cols-2 gap-3">
+    <div
+      className={
+        header
+          ? "hidden items-center gap-2 md:flex"
+          : "mb-4 grid grid-cols-2 gap-3 md:hidden"
+      }
+    >
       <a
         className={className}
         href={params("pdf")}

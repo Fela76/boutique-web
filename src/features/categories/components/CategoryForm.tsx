@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionRow } from "@/components/shared/ActionRow";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
@@ -104,20 +105,22 @@ export function CategoryForm({ category, onDone }: CategoryFormProps) {
               {t("noteProduits", { count: category.produits })}
             </p>
           ) : null}
-          <Button
-            type="button"
-            variant={category.actif ? "destructive" : "outline"}
-            disabled={pending}
-            onClick={() => toggleActive(category)}
-          >
-            {category.actif ? t("desactiver") : t("reactiver")}
-          </Button>
-          <DeleteRecord
-            kind="category"
-            id={category.id}
-            name={category.nom}
-            backHref="/produits/categories"
-          />
+          <ActionRow layout="split">
+            <Button
+              type="button"
+              variant={category.actif ? "destructive" : "outline"}
+              disabled={pending}
+              onClick={() => toggleActive(category)}
+            >
+              {category.actif ? t("desactiver") : t("reactiver")}
+            </Button>
+            <DeleteRecord
+              kind="category"
+              id={category.id}
+              name={category.nom}
+              backHref="/produits/categories"
+            />
+          </ActionRow>
         </div>
       ) : null}
     </div>
