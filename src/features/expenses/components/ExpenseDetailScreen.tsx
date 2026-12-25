@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionRow } from "@/components/shared/ActionRow";
 import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -72,7 +73,7 @@ function Fiche({ expense }: { expense: Expense }) {
           )
         }
       />
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 md:max-w-[560px]">
         {expense.annulation !== null ? (
           <p
             role="status"
@@ -102,24 +103,25 @@ function Fiche({ expense }: { expense: Expense }) {
             ) : null}
           </dl>
         </Card>
-        {cancelled ? (
-          <StatusBadge tone="danger">{t("annulee")}</StatusBadge>
-        ) : (
-          <Button
-            type="button"
-            variant="outline"
-            className="h-12 text-destructive"
-            onClick={() => setCancelling(true)}
-          >
-            {t("annuler")}
-          </Button>
-        )}
-        <DeleteRecord
-          kind="expense"
-          id={expense.id}
-          name={expense.categorie}
-          backHref="/depenses"
-        />
+        {cancelled ? <StatusBadge tone="danger">{t("annulee")}</StatusBadge> : null}
+        <ActionRow layout="split">
+          {cancelled ? null : (
+            <Button
+              type="button"
+              variant="outline"
+              className="h-12 text-destructive"
+              onClick={() => setCancelling(true)}
+            >
+              {t("annuler")}
+            </Button>
+          )}
+          <DeleteRecord
+            kind="expense"
+            id={expense.id}
+            name={expense.categorie}
+            backHref="/depenses"
+          />
+        </ActionRow>
         <p className="text-center text-xs text-muted-foreground">{t("jamaisSupprime")}</p>
       </div>
       <CancelSheet

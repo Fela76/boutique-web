@@ -314,8 +314,9 @@ function SaleDone({
 }) {
   const t = useTranslations("vente.fait");
   return (
-    <div className="animate-screen mx-auto flex max-w-[480px] flex-col gap-4 pb-8">
-      <div className="flex flex-col items-center gap-2.5 pt-2 text-center">
+    // Tablette et ordinateur : le reçu à gauche, la confirmation et « Nouvelle vente » à droite.
+    <div className="animate-screen mx-auto flex max-w-[480px] flex-col gap-4 pb-8 md:grid md:max-w-[900px] md:grid-cols-[minmax(320px,420px)_1fr] md:grid-rows-[auto_auto_1fr] md:items-start md:gap-x-10 md:pt-4">
+      <div className="flex flex-col items-center gap-2.5 pt-2 text-center md:col-start-2 md:row-start-1 md:pt-0">
         <span className="flex size-[72px] items-center justify-center rounded-full bg-primary text-primary-foreground shadow-card">
           <Check className="size-9" aria-hidden />
         </span>
@@ -324,8 +325,10 @@ function SaleDone({
           {t("enAttente")}
         </p>
       </div>
-      <ReceiptView sale={sale} seller={seller} numero={sale.numero ?? null} />
-      <Button size="lg" onClick={onNew}>
+      <div className="md:col-start-1 md:row-span-3 md:row-start-1">
+        <ReceiptView sale={sale} seller={seller} numero={sale.numero ?? null} />
+      </div>
+      <Button size="lg" className="md:col-start-2 md:row-start-2" onClick={onNew}>
         {t("nouvelle")}
       </Button>
     </div>

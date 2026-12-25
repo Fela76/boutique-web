@@ -620,6 +620,7 @@
   "utilisateurs": {
     "titre": "Utilisateurs",
     "ajouterTitre": "Ajouter un utilisateur",
+    "ajouterCourt": "Ajouter",
     "rechercher": "Nom ou identifiant",
     "ajouter": "Ajouter un vendeur",
     "nom": "Nom",

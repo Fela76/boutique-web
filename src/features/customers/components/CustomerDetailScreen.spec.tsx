@@ -153,6 +153,19 @@ describe("CustomerDetailScreen", () => {
     expect(screen.getAllByText("À jour").length).toBeGreaterThan(0);
   });
 
+  it("« Modifier » ouvre la fiche dans une fenêtre, comme l'ajout", async () => {
+    setup();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Modifier" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Modifier le client" });
+    expect(within(dialog).getByDisplayValue("Mariam Camara")).toBeInTheDocument();
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Fermer la fenêtre" }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
   it("désactiver un client envoie actif: false", async () => {
     const { calls } = setup(detail, {
       "PATCH /api/customers/c1": { ...detail, actif: false },

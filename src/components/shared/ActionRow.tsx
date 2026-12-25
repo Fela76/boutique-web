@@ -22,7 +22,7 @@ export function ActionRow({
         "flex flex-col gap-2.5",
         layout === "end"
           ? "md:flex-row-reverse md:items-center md:justify-start md:[&>*]:w-auto md:[&>*]:min-w-44"
-          : "md:grid md:grid-cols-2 md:[&>*]:w-full",
+          : "md:grid md:grid-cols-2 md:[&>*]:w-full md:[&>*:only-child]:col-span-2",
         className,
       )}
     >

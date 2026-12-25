@@ -1,11 +1,11 @@
 "use client";
 
-import { supplierEditHref } from "@/lib/routes";
 import { Mail, MapPin, Pencil, Phone } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { FormError } from "@/components/shared/FormError";
+import { Modal } from "@/components/shared/Modal";
 import { DeleteRecord } from "@/components/shared/DeleteRecord";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { PendingMark } from "@/components/shared/PendingMark";
@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { usePaySupplier, useSupplier, useUpdateSupplier } from "../api/queries";
 import type { Supplier } from "../api/schemas";
 import { initials } from "./SupplierRow";
+import { SupplierForm } from "./SupplierForm";
 import { SupplierPurchases } from "./SupplierPurchases";
 
 function Info({ icon: Icon, children }: { icon: typeof Phone; children: ReactNode }) {
@@ -78,6 +79,8 @@ function Fiche({ supplier }: { supplier: Supplier }) {
   const tPay = useTranslations("paiement");
   const pay = usePaySupplier(supplier.id);
   const [payOpen, setPayOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const tForm = useTranslations("fournisseurs.formulaire");
   const [payError, setPayError] = useState<string | null>(null);
   const [paid, setPaid] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -99,16 +102,18 @@ function Fiche({ supplier }: { supplier: Supplier }) {
         title={t("titre")}
         backHref="/fournisseurs"
         action={
-          <Link
-            href={supplierEditHref(supplier.id)}
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
             className="press flex size-11 shrink-0 items-center justify-center rounded-full border border-border-strong bg-card"
           >
             <Pencil className="size-[18px]" aria-hidden />
             <span className="sr-only">{t("modifier")}</span>
-          </Link>
+          </button>
         }
       />
-      <div className="flex flex-col gap-4">
+      {/* Tablette et ordinateur : la carte du fournisseur à gauche, ses achats à droite. */}
+      <div className="flex flex-col gap-4 md:grid md:grid-cols-[minmax(300px,380px)_1fr] md:items-start md:gap-6">
         <Card className="flex flex-col gap-3.5 p-4">
           <div className="flex items-center gap-3.5">
             <span
@@ -184,25 +189,36 @@ function Fiche({ supplier }: { supplier: Supplier }) {
           </div>
         </Card>
 
-        <SupplierPurchases supplierId={supplier.id} />
+        <div className="flex flex-col gap-4">
+          <SupplierPurchases supplierId={supplier.id} />
 
-        <FormError message={error} />
-        <button
-          type="button"
-          disabled={update.isPending}
-          onClick={toggleActive}
-          className="press min-h-11 text-base font-semibold text-destructive disabled:opacity-50"
-        >
-          {supplier.actif ? t("desactiver") : t("reactiver")}
-        </button>
-        <DeleteRecord
-          kind="supplier"
-          id={supplier.id}
-          name={supplier.nom}
-          backHref="/fournisseurs"
-        />
-        <p className="text-center text-xs text-muted-foreground">{t("jamaisSupprime")}</p>
+          <FormError message={error} />
+          <button
+            type="button"
+            disabled={update.isPending}
+            onClick={toggleActive}
+            className="press min-h-11 text-base font-semibold text-destructive disabled:opacity-50"
+          >
+            {supplier.actif ? t("desactiver") : t("reactiver")}
+          </button>
+          <DeleteRecord
+            kind="supplier"
+            id={supplier.id}
+            name={supplier.nom}
+            backHref="/fournisseurs"
+          />
+          <p className="text-center text-xs text-muted-foreground">
+            {t("jamaisSupprime")}
+          </p>
+        </div>
       </div>
+      <Modal
+        open={editing}
+        title={tForm("titreModifier")}
+        onClose={() => setEditing(false)}
+      >
+        <SupplierForm supplier={supplier} onDone={() => setEditing(false)} />
+      </Modal>
       <PaymentSheet
         open={payOpen}
         title={tPay("titreFournisseur", { nom: supplier.nom })}

@@ -61,7 +61,7 @@ export function AnomaliesScreen() {
           {tab === "aVerifier" ? t("rienAVerifier") : t("rienTraite")}
         </p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start">
           {items.map((anomaly) => (
             <li key={anomaly.id}>
               <AnomalyCard anomaly={anomaly} onChoose={() => setChosen(anomaly)} />
@@ -127,7 +127,7 @@ function AnomalyCard({ anomaly, onChoose }: { anomaly: Anomaly; onChoose: () => 
         </ul>
       ) : null}
       {anomaly.resolu ? null : (
-        <Button className="h-11" onClick={onChoose}>
+        <Button className="h-11 md:self-end md:px-8" onClick={onChoose}>
           {t("traiter")}
         </Button>
       )}
