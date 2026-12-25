@@ -1,25 +1,33 @@
 "use client";
 
 import { purchaseHref } from "@/lib/routes";
-import { Plus } from "lucide-react";
+import { Plus, Printer } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { FormError } from "@/components/shared/FormError";
 import { FormFooter } from "@/components/shared/FormFooter";
 import { FormSection } from "@/components/shared/FormSection";
+import {
+  PurchaseSheet,
+  usePrintSheet,
+  type SheetGroup,
+} from "@/components/shared/PurchaseSheet";
 import { MoreOptions } from "@/components/shared/MoreOptions";
 import { SearchSelect } from "@/components/shared/SearchSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { isApiError } from "@/lib/api/errors";
-import { formatGNF } from "@/lib/format";
+import { formatGNF, formatQuantity } from "@/lib/format";
+import { parseQuantityInput } from "@/lib/domain/quantity-input";
+import { inSentence, plural } from "@/lib/text/plural";
 import { remainingToPay } from "@/lib/domain/purchase-plan";
 import { useCreatePurchase, useSupplierChoices } from "../api/queries";
 import {
   newLine,
   paidAmount,
+  summarizeLine,
   toPayload,
   totalOf,
   untrackableDebt,
@@ -33,6 +41,16 @@ import { ProductSheet } from "./ProductSheet";
 import { PurchaseSettlement } from "./PurchaseSettlement";
 
 const today = (): string => new Date().toISOString().slice(0, 10);
+
+/** « 2 cartons » : la quantité saisie avec son conditionnement, ou l'unité de base. */
+function quantityText(line: LineDraft): string {
+  const count = parseQuantityInput(line.nb);
+  if (count === null || count <= 0) return "";
+  const name = inSentence(
+    line.packagings.find((p) => p.id === line.packagingId)?.nom ?? line.product.unite.nom,
+  );
+  return `${formatQuantity(count)} ${count > 1 ? plural(name) : name}`;
+}
 
 /**
  * Nouvel achat (ACH-01, ACH-02, ACH-03, ACH-05) sur une seule page : à qui, quoi,
@@ -67,11 +85,28 @@ export function PurchaseForm({
   const [errors, setErrors] = useState<Record<string, LineError | null>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const printing = usePrintSheet();
+  const tFeuille = useTranslations("feuilleAchat");
 
   const total = totalOf(lines);
   const paid = paidAmount(values, total);
   const set = <K extends keyof FormValues>(key: K, value: FormValues[K]): void =>
     setValues((current) => ({ ...current, [key]: value }));
+
+  const supplierName =
+    suppliers.data?.find((s) => s.id === values.supplierId)?.nom ??
+    (values.fournisseurLibre.trim() === "" ? null : values.fournisseurLibre.trim());
+  const sheet: SheetGroup = {
+    key: "achat",
+    fournisseur: supplierName,
+    lignes: lines.map((line) => ({
+      key: line.key,
+      nom: line.product.nom,
+      stock: `${formatQuantity(line.product.stock)} ${line.product.unite.nom}`,
+      quantite: quantityText(line),
+      cout: summarizeLine(line)?.coutTotal ?? null,
+    })),
+  };
 
   function messageFor(failure: unknown): string {
     if (isApiError(failure)) {
@@ -160,7 +195,24 @@ export function PurchaseForm({
           <p className="rounded-card bg-muted p-4 text-center text-sm text-muted-foreground">
             {t("aucunProduit")}
           </p>
-        ) : null}
+        ) : (
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              className="rounded-full"
+              onClick={() => printing.print()}
+            >
+              <Printer className="size-4" aria-hidden />
+              {tFeuille("imprimer")}
+            </Button>
+            <PurchaseSheet
+              groups={[sheet]}
+              only={printing.only}
+              active={printing.active}
+            />
+          </>
+        )}
         {lines.map((line) => (
           <LineCard
             key={line.key}

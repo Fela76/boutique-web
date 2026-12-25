@@ -278,6 +278,90 @@ body {
   }
 }
 
+/* Impression de la liste « à acheter » : A4, une page par fournisseur, marges propres à chaque page. */
+@page feuille {
+  margin: 12mm;
+}
+@media print {
+  body:has(#feuille-achat) > *:not(#feuille-achat) {
+    display: none !important;
+  }
+  #feuille-achat,
+  #feuille-achat * {
+    visibility: visible;
+    border-color: #000;
+  }
+  #feuille-achat {
+    page: feuille;
+    background: #fff;
+    color: #000;
+    font-size: 12pt;
+    print-color-adjust: exact;
+  }
+  #feuille-achat .feuille-page {
+    break-before: page;
+  }
+  #feuille-achat h1 {
+    font-size: 18pt;
+    font-weight: 800;
+  }
+  #feuille-achat .feuille-entete {
+    margin-bottom: 6mm;
+  }
+  #feuille-achat .feuille-fournisseur {
+    margin-top: 2mm;
+    font-weight: 700;
+  }
+  #feuille-achat table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  #feuille-achat th,
+  #feuille-achat td {
+    border: 1px solid #000;
+    padding: 3mm 2mm;
+    text-align: left;
+    vertical-align: middle;
+  }
+  #feuille-achat tr {
+    break-inside: avoid;
+  }
+  #feuille-achat .feuille-case {
+    width: 10mm;
+    text-align: center;
+  }
+  #feuille-achat .feuille-carre {
+    display: inline-block;
+    width: 5mm;
+    height: 5mm;
+    border: 1.5px solid #000;
+  }
+  #feuille-achat .feuille-nombre {
+    text-align: right;
+    white-space: nowrap;
+  }
+  #feuille-achat .feuille-paye {
+    width: 32mm;
+  }
+  #feuille-achat .feuille-total {
+    margin-top: 5mm;
+    text-align: right;
+    font-size: 13pt;
+    font-weight: 800;
+  }
+  #feuille-achat .feuille-note {
+    margin-top: 1mm;
+    text-align: right;
+    font-size: 9pt;
+  }
+  #feuille-achat .feuille-general {
+    break-before: avoid;
+    margin-top: 8mm;
+    border-top: 2px solid #000;
+    padding-top: 3mm;
+  }
+}
+
 /* Carte « héros » du design : dégradé navy et cercle décoratif en haut à droite (`hero-flat` : sans cercle). */
 @utility hero-surface {
   position: relative;
