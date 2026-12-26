@@ -88,12 +88,12 @@ export function hourInConakry(date: Date): number {
 
 /**
  * Numéro guinéen → « +224 622 00 00 00 ». Un numéro qui ne ressemble pas à un
- * mobile guinéen (9 chiffres commençant par 6) est rendu tel quel.
+ * mobile guinéen (9 chiffres commençant par 6 ou 3) est rendu tel quel.
  */
 export function formatPhone(raw: string): string {
   const digits = raw.replace(/\D/g, "");
   const local = digits.startsWith("224") ? digits.slice(3) : digits;
-  if (!/^6\d{8}$/.test(local)) {
+  if (!/^[63]\d{8}$/.test(local)) {
     return raw;
   }
   return `+224 ${local.slice(0, 3)} ${local.slice(3, 5)} ${local.slice(5, 7)} ${local.slice(7)}`;

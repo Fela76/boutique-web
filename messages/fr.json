@@ -2063,5 +2063,73 @@
     "erreur": "Impossible d’enregistrer. Vérifiez votre connexion et réessayez.",
     "horsLigne": "Les paramètres se modifient en ligne. Reconnectez-vous puis réessayez.",
     "quitter": "Vous avez des changements non enregistrés. Quitter sans les enregistrer ?"
+  },
+  "saisie": {
+    "generique": "Cette valeur n'est pas valide.",
+    "compteur": "{count}/{max}",
+    "codes": {
+      "text": {
+        "type": "Saisissez un texte.",
+        "required": "Ce champ est obligatoire.",
+        "too-short": "Ce texte est trop court.",
+        "too-long": "Ce texte est trop long.",
+        "tags": "Les signes < et > suivis d'une lettre ne sont pas permis."
+      },
+      "name": {
+        "invalid-char": "Ce nom contient un caractère non permis.",
+        "no-letter": "Le nom doit contenir des lettres.",
+        "formula": "Le nom ne peut pas commencer par = + - ou @."
+      },
+      "phone": {
+        "invalid": "Numéro invalide. Exemple : 622 00 00 01 ou +221 77 123 45 67."
+      },
+      "identifiant": {
+        "invalid": "3 à 32 caractères : lettres minuscules, chiffres, point, tiret ou tiret bas. Un numéro de téléphone convient aussi."
+      },
+      "password": {
+        "too-short": "Au moins 8 caractères.",
+        "too-long": "128 caractères au plus.",
+        "only-spaces": "Le mot de passe ne peut pas être fait d'espaces.",
+        "weak": "Il faut au moins une lettre et un chiffre.",
+        "same-as-login": "Le mot de passe doit être différent de l'identifiant."
+      },
+      "amount": {
+        "invalid": "Saisissez un montant en chiffres.",
+        "min": "Le montant doit être supérieur à zéro.",
+        "max": "Ce montant est trop grand."
+      },
+      "quantity": {
+        "invalid": "Saisissez une quantité en chiffres.",
+        "min": "La quantité doit être supérieure à zéro.",
+        "max": "Cette quantité est trop grande.",
+        "decimals": "3 chiffres après la virgule au plus."
+      },
+      "percent": {
+        "invalid": "Saisissez un pourcentage entre 0 et 100."
+      },
+      "barcode": {
+        "invalid": "Code-barres invalide : 4 à 32 lettres, chiffres ou tirets.",
+        "checksum": "Ce code-barres a une erreur (la clé de contrôle ne correspond pas). Vérifiez les chiffres."
+      },
+      "email": {
+        "invalid": "Adresse e-mail invalide."
+      },
+      "legal-id": {
+        "invalid": "5 à 40 caractères : lettres, chiffres, point, barre oblique, tiret."
+      },
+      "date": {
+        "invalid": "Cette date n'existe pas.",
+        "too-old": "La date est trop ancienne (avant 2020).",
+        "future": "La date ne peut pas être dans le futur.",
+        "range": "Cette date est trop éloignée."
+      },
+      "image": {
+        "invalid": "Image non acceptée : choisissez une photo JPG, PNG ou WebP.",
+        "too-large": "Cette image est trop lourde."
+      },
+      "object": {
+        "too-large": "Ces données sont trop volumineuses."
+      }
+    }
   }
 }
