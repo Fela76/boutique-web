@@ -75,7 +75,9 @@ describe("SupplierForm", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Créer le fournisseur" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Indiquez le nom");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Ce champ est obligatoire",
+    );
     expect(writes(calls)).toEqual([]);
     expect(push).not.toHaveBeenCalled();
   });
@@ -87,7 +89,7 @@ describe("SupplierForm", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Créer le fournisseur" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("adresse e-mail");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Adresse e-mail invalide");
     expect(writes(calls)).toEqual([]);
   });
 

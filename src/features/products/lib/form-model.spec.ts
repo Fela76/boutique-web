@@ -31,7 +31,7 @@ describe("validateProduct", () => {
 
   it("signale les champs obligatoires manquants", () => {
     expect(validateProduct(EMPTY_VALUES, false)).toEqual({
-      nom: "nom",
+      nom: "text.required",
       unitId: "unite",
     });
   });

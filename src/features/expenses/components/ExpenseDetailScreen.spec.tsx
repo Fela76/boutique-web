@@ -96,7 +96,7 @@ describe("ExpenseDetailScreen", () => {
     );
 
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(
-      "Indiquez le motif",
+      "Ce champ est obligatoire",
     );
     expect(calls.filter((c) => c.method === "POST")).toEqual([]);
   });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { validationSummary } from "@/lib/validation";
 import { useState } from "react";
 import { FormError } from "@/components/shared/FormError";
 import { FullScreenSheet } from "@/components/shared/FullScreenSheet";
@@ -47,7 +48,7 @@ function Body({ anomaly, onClose }: { anomaly: Anomaly; onClose: () => void }) {
             ? t("erreurs.deja")
             : isApiError(failure) && failure.code === "SALE_ALREADY_CANCELLED"
               ? t("erreurs.venteAnnulee")
-              : t("erreurs.generale"),
+              : (validationSummary(failure) ?? t("erreurs.generale")),
         ),
     });
   }
@@ -88,7 +89,7 @@ function Body({ anomaly, onClose }: { anomaly: Anomaly; onClose: () => void }) {
                 <div className="flex gap-2">
                   <Input
                     id={`compte-${product.productId}`}
-                    inputMode="decimal"
+                    kind="quantity"
                     className="h-11"
                     value={counts[product.productId] ?? ""}
                     onChange={(event) =>

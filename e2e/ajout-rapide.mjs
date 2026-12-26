@@ -21,7 +21,8 @@ const API_DIR = resolve(process.env.API_DIR ?? join(WEB_DIR, "..", "boutique-api
 const API_ENTRY = process.env.API_ENTRY ?? join(API_DIR, ".e2e-dist", "main.js");
 const DB =
   process.env.TEST_DB ?? "postgresql://boutique:boutique@localhost:5433/boutique_test";
-if (!DB.includes("boutique_test")) throw new Error("Seule la base de TEST peut être vidée.");
+if (!DB.includes("boutique_test"))
+  throw new Error("Seule la base de TEST peut être vidée.");
 const API_PORT = 3977;
 const WEB_PORT = 3978;
 const BASE = `http://localhost:${WEB_PORT}`;
@@ -50,18 +51,48 @@ async function seed() {
   const hash = (pwd) => bcrypt.hash(pwd, 4);
   await prisma.user.createMany({
     data: [
-      { boutiqueId: boutique.id, nom: "Patron", identifiant: "622000111", passwordHash: await hash(ADMIN_PWD), role: "ADMIN" },
-      { boutiqueId: boutique.id, nom: "Mamadou", identifiant: "622000333", passwordHash: await hash(VENDEUR_PWD), role: "VENDEUR" },
+      {
+        boutiqueId: boutique.id,
+        nom: "Patron",
+        identifiant: "622000111",
+        passwordHash: await hash(ADMIN_PWD),
+        role: "ADMIN",
+      },
+      {
+        boutiqueId: boutique.id,
+        nom: "Mamadou",
+        identifiant: "622000333",
+        passwordHash: await hash(VENDEUR_PWD),
+        role: "VENDEUR",
+      },
     ],
   });
   await prisma.unit.createMany({
     data: [
-      { id: "00000000-0000-4000-8000-0000000000a1", boutiqueId: boutique.id, code: "PIECE", nom: "pièce" },
-      { id: "00000000-0000-4000-8000-0000000000a2", boutiqueId: boutique.id, code: "KG", nom: "kilo", decimale: true },
+      {
+        id: "00000000-0000-4000-8000-0000000000a1",
+        boutiqueId: boutique.id,
+        code: "PIECE",
+        nom: "pièce",
+      },
+      {
+        id: "00000000-0000-4000-8000-0000000000a2",
+        boutiqueId: boutique.id,
+        code: "KG",
+        nom: "kilo",
+        decimale: true,
+      },
     ],
   });
   await prisma.product.create({
-    data: { id: "00000000-0000-4000-8000-00000000d001", boutiqueId: boutique.id, unitId: "00000000-0000-4000-8000-0000000000a1", nom: "Eau", prixVente: 1000n, coutRevient: 400n },
+    data: {
+      id: "00000000-0000-4000-8000-00000000d001",
+      boutiqueId: boutique.id,
+      unitId: "00000000-0000-4000-8000-0000000000a1",
+      nom: "Eau",
+      prixVente: 1000n,
+      coutRevient: 400n,
+    },
   });
 }
 
@@ -80,7 +111,13 @@ async function stopAll() {
 }
 async function waitFor(url, label) {
   for (let i = 0; i < 80; i += 1) {
-    if (await fetch(url).then((r) => r.status < 500, () => false)) return;
+    if (
+      await fetch(url).then(
+        (r) => r.status < 500,
+        () => false,
+      )
+    )
+      return;
     await new Promise((r) => setTimeout(r, 500));
   }
   throw new Error(`${label} ne démarre pas`);
@@ -95,10 +132,17 @@ async function step(label, action) {
   } catch (error) {
     failures += 1;
     if (lastPage !== null) {
-      const text = await lastPage.evaluate(() => document.body.innerText.slice(0, 300)).catch(() => "");
+      const text = await lastPage
+        .evaluate(() => document.body.innerText.slice(0, 300))
+        .catch(() => "");
       console.log(`      [page] ${lastPage.url()} :: ${text.replace(/\s+/g, " ")}`);
     }
-    console.log(`  ✗ ${label}\n      ${String(error.message ?? error).split("\n").slice(0, 5).join("\n      ")}`);
+    console.log(
+      `  ✗ ${label}\n      ${String(error.message ?? error)
+        .split("\n")
+        .slice(0, 5)
+        .join("\n      ")}`,
+    );
     throw error;
   }
 }
@@ -125,8 +169,6 @@ async function login(page, identifiant, motDePasse) {
   await page.getByRole("button", { name: /connecter|entrer|connexion/i }).click();
 }
 
-
-
 const noOverflow = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 const shot = async (page, name) => {
@@ -142,7 +184,10 @@ const stockOf = async (nom) => {
 
 async function open(browser, width, scheme, identifiant, motDePasse) {
   const height = width < 768 ? 800 : 900;
-  const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: scheme });
+  const ctx = await browser.newContext({
+    viewport: { width, height },
+    colorScheme: scheme,
+  });
   const page = await ctx.newPage();
   lastPage = page;
   await waitForLoginSlot();
@@ -160,25 +205,34 @@ async function patron(browser) {
     await page.waitForURL(/\/produits\/ajouter/);
     await page.getByLabel(/Nom du produit/).waitFor();
   });
-  await step("patron : photo → en stock en moins de 60 s, avec prix de vente", async () => {
-    const t0 = Date.now();
-    await page.setInputFiles('input[type="file"] >> nth=0', {
-      name: "photo.png",
-      mimeType: "image/png",
-      buffer: makeTinyPng(),
-    }).catch(() => undefined);
-    await page.getByLabel(/Nom du produit/).fill("Jus de mangue");
-    await page.getByLabel(/Combien j'en ai/).fill("12");
-    await page.getByLabel(/Prix de vente/).fill("5000");
-    await shot(page, "ajouter-produit-patron");
-    await page.getByRole("button", { name: "Ajouter", exact: true }).click();
-    await page.getByRole("heading", { name: /« Jus de mangue » est ajouté/ }).waitFor({ timeout: 15_000 });
-    const seconds = (Date.now() - t0) / 1000;
-    console.log(`      ⏱ photo → en stock : ${seconds.toFixed(1)} s (hors prise de vue)`);
-    check(seconds < 60, "trop long");
-    check((await stockOf("Jus de mangue")) === 12, "stock attendu 12");
-    await shot(page, "produit-ajoute");
-  });
+  await step(
+    "patron : photo → en stock en moins de 60 s, avec prix de vente",
+    async () => {
+      const t0 = Date.now();
+      await page
+        .setInputFiles('input[type="file"] >> nth=0', {
+          name: "photo.png",
+          mimeType: "image/png",
+          buffer: makeTinyPng(),
+        })
+        .catch(() => undefined);
+      await page.getByLabel(/Nom du produit/).fill("Jus de mangue");
+      await page.getByLabel(/Combien j'en ai/).fill("12");
+      await page.getByLabel(/Prix de vente/).fill("5000");
+      await shot(page, "ajouter-produit-patron");
+      await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+      await page
+        .getByRole("heading", { name: /« Jus de mangue » est ajouté/ })
+        .waitFor({ timeout: 15_000 });
+      const seconds = (Date.now() - t0) / 1000;
+      console.log(
+        `      ⏱ photo → en stock : ${seconds.toFixed(1)} s (hors prise de vue)`,
+      );
+      check(seconds < 60, "trop long");
+      check((await stockOf("Jus de mangue")) === 12, "stock attendu 12");
+      await shot(page, "produit-ajoute");
+    },
+  );
   await step("patron : « Vendre maintenant » met le produit au panier", async () => {
     await page.getByRole("link", { name: "Vendre maintenant" }).click();
     await page.waitForURL(/\/vente/);
@@ -194,16 +248,19 @@ async function patron(browser) {
     await page.getByRole("button", { name: "Ajouter du stock à ce produit" }).click();
     await page.getByLabel(/Combien en est-il arrivé/).waitFor({ timeout: 15_000 });
   });
-  await step("patron : « Ajouter du stock » avec le prix payé crée un achat arrivé et payé", async () => {
-    await page.getByLabel(/Combien en est-il arrivé/).fill("10");
-    await page.getByLabel(/Prix payé/).fill("3000");
-    await shot(page, "ajouter-stock");
-    await page.getByRole("button", { name: "Ajouter au stock" }).click();
-    await page.getByText("Le stock est ajouté.").waitFor({ timeout: 15_000 });
-    check((await stockOf("Jus de mangue")) === 22, "stock attendu 22");
-    const achats = await prisma.purchase.count({ where: { origine: "AJOUT_RAPIDE" } });
-    check(achats === 1, "un achat « ajout rapide » attendu");
-  });
+  await step(
+    "patron : « Ajouter du stock » avec le prix payé crée un achat arrivé et payé",
+    async () => {
+      await page.getByLabel(/Combien en est-il arrivé/).fill("10");
+      await page.getByLabel(/Prix payé/).fill("3000");
+      await shot(page, "ajouter-stock");
+      await page.getByRole("button", { name: "Ajouter au stock" }).click();
+      await page.getByText("Le stock est ajouté.").waitFor({ timeout: 15_000 });
+      check((await stockOf("Jus de mangue")) === 22, "stock attendu 22");
+      const achats = await prisma.purchase.count({ where: { origine: "AJOUT_RAPIDE" } });
+      check(achats === 1, "un achat « ajout rapide » attendu");
+    },
+  );
   await step("patron : plusieurs produits à la suite, avec résumé", async () => {
     await page.goto(`${BASE}/produits/ajouter`);
     await page.getByRole("radio", { name: "pièce" }).waitFor();
@@ -213,23 +270,28 @@ async function patron(browser) {
       await page.getByLabel(/Combien j'en ai/).fill("5");
       await page.getByRole("button", { name: "Ajouter", exact: true }).click();
       await page.getByLabel(/Nom du produit/).waitFor();
-      await page.waitForFunction(() => document.querySelector("#quick-nom")?.value === "");
+      await page.waitForFunction(
+        () => document.querySelector("#quick-nom")?.value === "",
+      );
     }
     await page.getByRole("button", { name: /Terminer \(2\)/ }).click();
     await page.getByRole("heading", { name: /2 produits ajoutés/ }).waitFor();
   });
-  await step("patron : « À compléter » liste les produits sans prix d'achat, puis les complète", async () => {
-    await page.goto(`${BASE}/produits/a-completer`);
-    await page.getByText("Savon vert").waitFor({ timeout: 15_000 });
-    await shot(page, "a-completer");
-    const row = page.locator("article", { hasText: "Savon vert" });
-    await row.getByRole("button", { name: "Compléter" }).click();
-    await row.getByLabel(/Prix d'achat/).fill("800");
-    await row.getByLabel(/M'avertir quand il reste/).fill("3");
-    await row.getByRole("button", { name: "Enregistrer" }).click();
-    await page.getByText("Savon vert").waitFor({ state: "detached", timeout: 15_000 });
-    await page.getByText("Savon bleu").waitFor();
-  });
+  await step(
+    "patron : « À compléter » liste les produits sans prix d'achat, puis les complète",
+    async () => {
+      await page.goto(`${BASE}/produits/a-completer`);
+      await page.getByText("Savon vert").waitFor({ timeout: 15_000 });
+      await shot(page, "a-completer");
+      const row = page.locator("article", { hasText: "Savon vert" });
+      await row.getByRole("button", { name: "Compléter" }).click();
+      await row.getByLabel(/Prix d'achat/).fill("800");
+      await row.getByLabel(/M'avertir quand il reste/).fill("3");
+      await row.getByRole("button", { name: "Enregistrer" }).click();
+      await page.getByText("Savon vert").waitFor({ state: "detached", timeout: 15_000 });
+      await page.getByText("Savon bleu").waitFor();
+    },
+  );
   await step("patron : l'Accueil montre la ligne « À compléter »", async () => {
     await page.goto(`${BASE}/accueil`);
     await page.getByText("Produits à compléter").first().waitFor({ timeout: 15_000 });
@@ -250,21 +312,36 @@ async function vendeur(browser) {
   await step("vendeur : l'écran n'a aucun champ de prix", async () => {
     await page.goto(`${BASE}/produits/ajouter`);
     await page.getByRole("radio", { name: "pièce" }).waitFor();
-    check((await page.getByLabel(/Prix de vente/).count()) === 0, "prix de vente visible");
+    check(
+      (await page.getByLabel(/Prix de vente/).count()) === 0,
+      "prix de vente visible",
+    );
     await page.getByRole("button", { name: /Plus d'options/ }).click();
     check((await page.getByLabel(/Prix d'achat/).count()) === 0, "prix d'achat visible");
     await shot(page, "ajouter-produit-vendeur");
   });
-  await step("vendeur : ajoute un produit ; il est à compléter, sans prix d'achat", async () => {
-    await page.getByLabel(/Nom du produit/).fill("Biscuit sucré");
-    await page.getByLabel(/Combien j'en ai/).fill("20");
-    await page.getByRole("button", { name: "Ajouter", exact: true }).click();
-    await page.getByRole("heading", { name: /« Biscuit sucré » est ajouté/ }).waitFor({ timeout: 15_000 });
-    const p = await prisma.product.findFirstOrThrow({ where: { nom: "Biscuit sucré" } });
-    check(p.aCompleter === true && p.coutConnu === false && p.prixAchat === 0n, "drapeaux attendus");
-    const entrees = await prisma.stockMovement.count({ where: { productId: p.id, type: "ENTREE", motif: "STOCK_DE_DEPART" } });
-    check(entrees === 1, "un stock de départ attendu");
-  });
+  await step(
+    "vendeur : ajoute un produit ; il est à compléter, sans prix d'achat",
+    async () => {
+      await page.getByLabel(/Nom du produit/).fill("Biscuit sucré");
+      await page.getByLabel(/Combien j'en ai/).fill("20");
+      await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+      await page
+        .getByRole("heading", { name: /« Biscuit sucré » est ajouté/ })
+        .waitFor({ timeout: 15_000 });
+      const p = await prisma.product.findFirstOrThrow({
+        where: { nom: "Biscuit sucré" },
+      });
+      check(
+        p.aCompleter === true && p.coutConnu === false && p.prixAchat === 0n,
+        "drapeaux attendus",
+      );
+      const entrees = await prisma.stockMovement.count({
+        where: { productId: p.id, type: "ENTREE", motif: "STOCK_DE_DEPART" },
+      });
+      check(entrees === 1, "un stock de départ attendu");
+    },
+  );
   await step("vendeur : code inconnu → créé → vendu en moins de 60 s", async () => {
     await page.goto(`${BASE}/vente`);
     const t0 = Date.now();
@@ -274,39 +351,65 @@ async function vendeur(browser) {
     await page.getByLabel(/Combien il en reste/).fill("6");
     await shot(page, "creer-pendant-vente");
     await page.getByRole("button", { name: "Ajouter et mettre au panier" }).click();
-    await page.getByRole("button", { name: "Ajouter et mettre au panier" }).waitFor({ state: "detached", timeout: 15_000 });
-    await page.getByRole("region", { name: /Panier/ }).getByText("Thé vert menthe").waitFor({ timeout: 15_000 });
-    console.log(`      ⏱ créé et mis au panier : ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    await page
+      .getByRole("button", { name: "Ajouter et mettre au panier" })
+      .waitFor({ state: "detached", timeout: 15_000 });
+    await page
+      .getByRole("region", { name: /Panier/ })
+      .getByText("Thé vert menthe")
+      .waitFor({ timeout: 15_000 });
+    console.log(
+      `      ⏱ créé et mis au panier : ${((Date.now() - t0) / 1000).toFixed(1)} s`,
+    );
     check((await stockOf("Thé vert menthe")) === 6, "stock attendu 6");
   });
-  await step("vendeur : sans Internet, crée un produit ; il part au retour du réseau", async () => {
-    await page.goto(`${BASE}/vente`);
-    await page.waitForLoadState("networkidle");
-    await ctx.setOffline(true);
-    const search = page.getByRole("search").getByRole("textbox");
-    await search.fill("Sucre hors ligne");
-    await page.getByRole("button", { name: /Créer « Sucre hors ligne »/ }).click();
-    await page.getByLabel(/Combien il en reste/).fill("4");
-    await page.getByRole("button", { name: "Ajouter et mettre au panier" }).click();
-    await page.waitForTimeout(3000);
-    const t1 = Date.now();
-    await page.getByRole("button", { name: "Ajouter et mettre au panier" }).waitFor({ state: "detached", timeout: 60_000 });
-    console.log(`      ⏱ hors ligne, fenêtre fermée après ${((Date.now() - t1) / 1000 + 3).toFixed(1)} s`);
-    await page.getByRole("region", { name: /Panier/ }).getByText("Sucre hors ligne").waitFor({ timeout: 15_000 });
-    check((await stockOf("Sucre hors ligne")) === null, "ne doit pas être encore sur le serveur");
-    await ctx.setOffline(false);
-    await page.reload();
-    for (let i = 0; i < 60 && (await stockOf("Sucre hors ligne")) === null; i += 1) {
-      await new Promise((r) => setTimeout(r, 1000));
-    }
-    check((await stockOf("Sucre hors ligne")) === 4, "le produit n'est pas arrivé au serveur");
-    const doublons = await prisma.product.count({ where: { nom: "Sucre hors ligne" } });
-    check(doublons === 1, "doublon");
-  });
+  await step(
+    "vendeur : sans Internet, crée un produit ; il part au retour du réseau",
+    async () => {
+      await page.goto(`${BASE}/vente`);
+      await page.waitForLoadState("networkidle");
+      await ctx.setOffline(true);
+      const search = page.getByRole("search").getByRole("textbox");
+      await search.fill("Sucre hors ligne");
+      await page.getByRole("button", { name: /Créer « Sucre hors ligne »/ }).click();
+      await page.getByLabel(/Combien il en reste/).fill("4");
+      await page.getByRole("button", { name: "Ajouter et mettre au panier" }).click();
+      await page.waitForTimeout(3000);
+      const t1 = Date.now();
+      await page
+        .getByRole("button", { name: "Ajouter et mettre au panier" })
+        .waitFor({ state: "detached", timeout: 60_000 });
+      console.log(
+        `      ⏱ hors ligne, fenêtre fermée après ${((Date.now() - t1) / 1000 + 3).toFixed(1)} s`,
+      );
+      await page
+        .getByRole("region", { name: /Panier/ })
+        .getByText("Sucre hors ligne")
+        .waitFor({ timeout: 15_000 });
+      check(
+        (await stockOf("Sucre hors ligne")) === null,
+        "ne doit pas être encore sur le serveur",
+      );
+      await ctx.setOffline(false);
+      await page.reload();
+      for (let i = 0; i < 60 && (await stockOf("Sucre hors ligne")) === null; i += 1) {
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+      check(
+        (await stockOf("Sucre hors ligne")) === 4,
+        "le produit n'est pas arrivé au serveur",
+      );
+      const doublons = await prisma.product.count({ where: { nom: "Sucre hors ligne" } });
+      check(doublons === 1, "doublon");
+    },
+  );
   await step("vendeur : n'a pas accès à « À compléter »", async () => {
     await page.goto(`${BASE}/produits/a-completer`);
     await page.waitForTimeout(1500);
-    check((await page.getByRole("button", { name: "Compléter" }).count()) === 0, "liste visible");
+    check(
+      (await page.getByRole("button", { name: "Compléter" }).count()) === 0,
+      "liste visible",
+    );
   });
   await ctx.close();
 }
@@ -321,7 +424,8 @@ async function largeurs(browser, identifiant, motDePasse, urls) {
         await page.waitForLoadState("networkidle");
         check(await noOverflow(page), `débordement sur ${url} à ${width} px (${scheme})`);
       }
-      if (identifiant === "622000111" && width === 1440 && scheme === "dark") await shot(page, "bureau-sombre");
+      if (identifiant === "622000111" && width === 1440 && scheme === "dark")
+        await shot(page, "bureau-sombre");
       await ctx.close();
     }
   }
@@ -332,10 +436,19 @@ async function run(browser) {
   await patron(browser);
   await vendeur(browser);
   await step("patron : pas de débordement à 390 / 820 / 1440 px, clair et sombre", () =>
-    largeurs(browser, "622000111", ADMIN_PWD, ["/produits", "/produits/ajouter", "/produits/a-completer", "/vente"]),
+    largeurs(browser, "622000111", ADMIN_PWD, [
+      "/produits",
+      "/produits/ajouter",
+      "/produits/a-completer",
+      "/vente",
+    ]),
   );
   await step("vendeur : pas de débordement à 390 / 820 / 1440 px, clair et sombre", () =>
-    largeurs(browser, "622000333", VENDEUR_PWD, ["/produits", "/produits/ajouter", "/vente"]),
+    largeurs(browser, "622000333", VENDEUR_PWD, [
+      "/produits",
+      "/produits/ajouter",
+      "/vente",
+    ]),
   );
 }
 
@@ -357,11 +470,19 @@ try {
     },
     stdio: ["ignore", "ignore", "inherit"],
   });
-  start(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(WEB_PORT)], {
-    cwd: WEB_DIR,
-    env: { ...process.env, NODE_ENV: "production", BACKEND_URL: `http://127.0.0.1:${API_PORT}` },
-    stdio: "ignore",
-  });
+  start(
+    process.execPath,
+    ["node_modules/next/dist/bin/next", "start", "-p", String(WEB_PORT)],
+    {
+      cwd: WEB_DIR,
+      env: {
+        ...process.env,
+        NODE_ENV: "production",
+        BACKEND_URL: `http://127.0.0.1:${API_PORT}`,
+      },
+      stdio: "ignore",
+    },
+  );
   await waitFor(`http://127.0.0.1:${API_PORT}/api/health`, "l'API");
   await waitFor(`${BASE}/connexion`, "le web");
   const browser = await chromium.launch();

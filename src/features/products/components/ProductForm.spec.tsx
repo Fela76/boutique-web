@@ -202,7 +202,7 @@ describe("ProductForm — création", () => {
     renderWithProviders(<ProductForm />);
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
-    expect(await screen.findByText("Au moins 2 caractères.")).toBeInTheDocument();
+    expect(await screen.findByText("Ce champ est obligatoire.")).toBeInTheDocument();
     // Le prix minimum est facultatif : le prix se donne à la vente (RG-26).
     expect(
       screen.queryByText("Entrez un montant entier en GNF."),
@@ -321,7 +321,7 @@ describe("ProductForm — création", () => {
     });
     renderWithProviders(<ProductForm />);
     await fillRequired();
-    await userEvent.type(screen.getByLabelText("Code-barres"), "6000000000001");
+    await userEvent.type(screen.getByLabelText("Code-barres"), "6001234567899");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -579,11 +579,8 @@ describe("ProductForm — modification", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/produits/fiche?id=p1"));
     const [patch, put] = writes(calls);
     expect(patch).toMatchObject({ method: "PATCH", url: "/api/products/p1" });
-    expect(patch?.body).toMatchObject({
-      prixMin: 2700,
-      prixMinGros: null,
-      prixAchat: 1800,
-    });
+    // Seul le champ modifié part : une fiche ancienne n'est pas re-validée pour le reste.
+    expect(patch?.body).toEqual({ prixMin: 2700 });
     expect(patch?.body).not.toHaveProperty("unitId");
     expect(put).toMatchObject({
       method: "PUT",

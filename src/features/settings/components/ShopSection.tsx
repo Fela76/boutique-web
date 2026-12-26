@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { FormError } from "@/components/shared/FormError";
 import { FormSection } from "@/components/shared/FormSection";
@@ -12,18 +12,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useUnsavedGuard } from "@/lib/forms/use-unsaved-guard";
 import { useBoutique, useSetLogo, useUpdateBoutique } from "../api/queries";
-import { LIMITS, shopFormSchema, type Boutique, type ShopForm } from "../api/schemas";
+import { LIMITS, makeShopFormSchema, type Boutique, type ShopForm } from "../api/schemas";
+import { useFieldMessage } from "@/lib/validation";
+import type { InputKind } from "@/lib/validation";
 import { changedFields } from "../lib/changes";
 import { useSaveFeedback } from "../lib/use-save-feedback";
 import { SectionFrame } from "./SectionFrame";
 
 type TextField = Exclude<keyof ShopForm, "nom">;
+type Kind = "tel" | "email" | "legalId";
 
-const IDENTITY: { name: TextField; max: number; type?: "tel" | "email" }[] = [
+const IDENTITY: { name: TextField; max: number; type?: Kind }[] = [
   { name: "slogan", max: LIMITS.slogan },
 ];
-const CONTACTS: { name: TextField; max: number; type?: "tel" | "email" }[] = [
-  { name: "adresse", max: LIMITS.adresse },
+const CONTACTS: { name: TextField; max: number; type?: Kind }[] = [
+  { name: "adresse", max: 500 },
   { name: "quartier", max: LIMITS.quartier },
   { name: "ville", max: LIMITS.ville },
   { name: "telephone", max: LIMITS.telephone, type: "tel" },
@@ -31,10 +34,22 @@ const CONTACTS: { name: TextField; max: number; type?: "tel" | "email" }[] = [
   { name: "whatsapp", max: LIMITS.telephone, type: "tel" },
   { name: "email", max: LIMITS.email, type: "email" },
 ];
-const LEGAL: { name: TextField; max: number }[] = [
-  { name: "rccm", max: LIMITS.rccm },
-  { name: "nif", max: LIMITS.nif },
+const LEGAL: { name: TextField; max: number; type?: Kind }[] = [
+  { name: "rccm", max: LIMITS.rccm, type: "legalId" },
+  { name: "nif", max: LIMITS.nif, type: "legalId" },
 ];
+
+function kindOf(name: TextField, type: Kind | undefined): InputKind {
+  if (type === "tel") return "phone";
+  if (type === "email") return "email";
+  if (type === "legalId") return "legalId";
+  return name === "slogan" ||
+    name === "adresse" ||
+    name === "quartier" ||
+    name === "ville"
+    ? "text"
+    : "text";
+}
 
 function toForm(boutique: Boutique): ShopForm {
   return {
@@ -73,8 +88,10 @@ function ShopFormView({ boutique }: { boutique: Boutique }) {
   const setLogo = useSetLogo();
   const feedback = useSaveFeedback();
   const [logo, setLogoValue] = useState<string | null>(boutique.logoUrl);
+  const fieldText = useFieldMessage();
+  const schema = useMemo(() => makeShopFormSchema(initial), [initial]);
   const form = useForm<ShopForm>({
-    resolver: zodResolver(shopFormSchema),
+    resolver: zodResolver(schema),
     defaultValues: initial,
   });
   const logoChanged = logo !== boutique.logoUrl;
@@ -93,20 +110,22 @@ function ShopFormView({ boutique }: { boutique: Boutique }) {
     }
   });
 
-  const field = (name: TextField, max: number, type?: "tel" | "email") => (
+  const field = (name: TextField, max: number, type?: Kind) => (
     <div key={name} className="flex flex-col gap-1.5">
       <Label htmlFor={`boutique-${name}`}>{t(name)}</Label>
       <Input
         id={`boutique-${name}`}
-        maxLength={max}
-        {...(type !== undefined ? { type, inputMode: type } : {})}
+        kind={kindOf(name, type)}
+        maxLength={type === "tel" ? undefined : max}
         aria-invalid={errors[name] !== undefined}
         {...form.register(name)}
       />
       {name === "slogan" ? (
         <p className="text-xs text-muted-foreground">{t("sloganAide")}</p>
       ) : null}
-      <FormError message={name === "email" && errors.email ? t("emailInvalide") : null} />
+      <FormError
+        message={errors[name] ? fieldText.message(errors[name]?.message) : null}
+      />
     </div>
   );
 
@@ -139,11 +158,13 @@ function ShopFormView({ boutique }: { boutique: Boutique }) {
           <Label htmlFor="boutique-nom">{t("nom")}</Label>
           <Input
             id="boutique-nom"
-            maxLength={LIMITS.nom.max}
+            kind="commercialName"
             aria-invalid={errors.nom !== undefined}
             {...form.register("nom")}
           />
-          <FormError message={errors.nom ? t("nomObligatoire") : null} />
+          <FormError
+            message={errors.nom ? fieldText.message(errors.nom.message) : null}
+          />
         </div>
         {IDENTITY.map(({ name, max, type }) => field(name, max, type))}
       </FormSection>

@@ -23,7 +23,8 @@ const API_DIR = resolve(process.env.API_DIR ?? join(WEB_DIR, "..", "boutique-api
 const API_ENTRY = process.env.API_ENTRY ?? join(API_DIR, ".e2e-dist", "main.js");
 const DB =
   process.env.TEST_DB ?? "postgresql://boutique:boutique@localhost:5433/boutique_test";
-if (!DB.includes("boutique_test")) throw new Error("Seule la base de TEST peut être vidée.");
+if (!DB.includes("boutique_test"))
+  throw new Error("Seule la base de TEST peut être vidée.");
 const API_PORT = 3967;
 const WEB_PORT = 3968;
 const BASE = `http://localhost:${WEB_PORT}`;
@@ -83,7 +84,13 @@ async function stopAll() {
 }
 async function waitFor(url, label) {
   for (let i = 0; i < 80; i += 1) {
-    if (await fetch(url).then((r) => r.status < 500, () => false)) return;
+    if (
+      await fetch(url).then(
+        (r) => r.status < 500,
+        () => false,
+      )
+    )
+      return;
     await new Promise((r) => setTimeout(r, 500));
   }
   throw new Error(`${label} ne démarre pas`);
@@ -98,10 +105,17 @@ async function step(label, action) {
   } catch (error) {
     failures += 1;
     if (lastPage !== null) {
-      const text = await lastPage.evaluate(() => document.body.innerText.slice(0, 300)).catch(() => "");
+      const text = await lastPage
+        .evaluate(() => document.body.innerText.slice(0, 300))
+        .catch(() => "");
       console.log(`      [page] ${lastPage.url()} :: ${text.replace(/\s+/g, " ")}`);
     }
-    console.log(`  ✗ ${label}\n      ${String(error.message ?? error).split("\n").slice(0, 5).join("\n      ")}`);
+    console.log(
+      `  ✗ ${label}\n      ${String(error.message ?? error)
+        .split("\n")
+        .slice(0, 5)
+        .join("\n      ")}`,
+    );
     throw error;
   }
 }
@@ -160,7 +174,10 @@ async function changePassword(page, actuel, nouveau) {
   await page.fill("#motDePasseActuel", actuel);
   await page.fill("#nouveauMotDePasse", nouveau);
   await page.fill("#confirmation", nouveau);
-  await page.getByRole("button", { name: /valider|changer|enregistrer/i }).last().click();
+  await page
+    .getByRole("button", { name: /valider|changer|enregistrer/i })
+    .last()
+    .click();
   await page.waitForURL(`${BASE}/accueil`, { timeout: 30_000, waitUntil: "commit" });
 }
 
@@ -171,7 +188,9 @@ async function newPage(browser, width, height) {
   const forbidden = [];
   page.on("response", (response) => {
     if (response.status() === 403 && response.url().includes("/api/")) {
-      forbidden.push(`${response.request().method()} ${new URL(response.url()).pathname}`);
+      forbidden.push(
+        `${response.request().method()} ${new URL(response.url()).pathname}`,
+      );
     }
   });
   return { context, page, forbidden };
@@ -181,11 +200,17 @@ async function relog(browser, width, height, identifiant, nouveau) {
   const logout = await newPage(browser, width, height);
   await login(logout.page, identifiant, PROVISOIRE);
   await logout.page.waitForTimeout(1500);
-  check(!logout.page.url().endsWith("/accueil"), "l'ancien mot de passe ouvre encore la session");
+  check(
+    !logout.page.url().endsWith("/accueil"),
+    "l'ancien mot de passe ouvre encore la session",
+  );
   await logout.context.close();
   const again = await newPage(browser, width, height);
   await login(again.page, identifiant, nouveau);
-  await again.page.waitForURL(`${BASE}/accueil`, { timeout: 30_000, waitUntil: "commit" });
+  await again.page.waitForURL(`${BASE}/accueil`, {
+    timeout: 30_000,
+    waitUntil: "commit",
+  });
   await again.context.close();
 }
 
@@ -198,7 +223,10 @@ async function run(browser, [width, height], label) {
   const admin = await newPage(browser, width, height);
   await step("l'admin crée un vendeur", async () => {
     await login(admin.page, "622000111", ADMIN_PWD);
-    await admin.page.waitForURL(`${BASE}/accueil`, { timeout: 30_000, waitUntil: "commit" });
+    await admin.page.waitForURL(`${BASE}/accueil`, {
+      timeout: 30_000,
+      waitUntil: "commit",
+    });
     await admin.page.goto(`${BASE}/reglages/utilisateurs/nouveau`);
     await admin.page.fill("#nom", "Mamadou");
     check(
@@ -262,11 +290,19 @@ try {
     },
     stdio: ["ignore", "ignore", "inherit"],
   });
-  start(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(WEB_PORT)], {
-    cwd: WEB_DIR,
-    env: { ...process.env, NODE_ENV: "production", BACKEND_URL: `http://127.0.0.1:${API_PORT}` },
-    stdio: "ignore",
-  });
+  start(
+    process.execPath,
+    ["node_modules/next/dist/bin/next", "start", "-p", String(WEB_PORT)],
+    {
+      cwd: WEB_DIR,
+      env: {
+        ...process.env,
+        NODE_ENV: "production",
+        BACKEND_URL: `http://127.0.0.1:${API_PORT}`,
+      },
+      stdio: "ignore",
+    },
+  );
   await waitFor(`http://127.0.0.1:${API_PORT}/api/health`, "l'API");
   await waitFor(`${BASE}/connexion`, "le web");
   const browser = await chromium.launch();

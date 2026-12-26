@@ -32,6 +32,7 @@ export const API_ERROR_CODES = [
   "IMAGE_TOO_LARGE",
   "IMAGE_INVALID",
   "WRONG_PASSWORD",
+  "VALIDATION_ERROR",
   // Posé par le proxy Next.js quand l'API ne répond pas.
   "BACKEND_UNREACHABLE",
   // Posé par le client quand le réseau est coupé.

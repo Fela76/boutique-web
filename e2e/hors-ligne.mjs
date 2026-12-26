@@ -335,7 +335,12 @@ const check = async (label, action) => {
     console.log(`  ✓ ${label}`);
   } catch (error) {
     failures += 1;
-    console.log(`  ✗ ${label}\n      ${String(error.message ?? error).split("\n")[0]}`);
+    console.log(
+      `  ✗ ${label}\n      ${String(error.message ?? error)
+        .split("\n")
+        .slice(0, 8)
+        .join("\n      ")}`,
+    );
   }
 };
 const see = (locator) => locator.first().waitFor({ state: "visible", timeout: 10_000 });
@@ -652,8 +657,16 @@ try {
 
   console.log("\nProduits et contacts, réseau coupé");
   const enregistrer = () => cliquer(bouton(/^(Enregistrer|Créer)/));
+  // Sur la fiche d'un client ou d'un fournisseur, « Modifier » ouvre une fenêtre (un bouton) ;
+  // ailleurs c'est un lien vers l'écran de modification.
   const modifier = () =>
-    cliquer(p.getByRole("link", { name: "Modifier" }).filter({ visible: true }).first());
+    cliquer(
+      p
+        .getByRole("link", { name: "Modifier" })
+        .or(p.getByRole("button", { name: "Modifier" }))
+        .filter({ visible: true })
+        .first(),
+    );
   await check("un nouveau produit s'enregistre et sa fiche s'ouvre", async () => {
     await open("/produits/nouveau");
     await p.locator("#nom").fill("Riz parfumé");
@@ -709,7 +722,7 @@ try {
     await cliquer(p.getByRole("link", { name: /Kadiatou Sow/ }));
     await see(p.getByRole("heading", { name: "Kadiatou Sow" }));
     await modifier();
-    await p.waitForURL(/\/clients\/fiche\/modifier\?id=/, { timeout: 15_000 });
+    await p.waitForSelector("#customer-quartier", { timeout: 15_000 });
     await p.fill("#customer-quartier", "Ratoma");
     await enregistrer();
     await see(p.getByText("Ratoma"));
@@ -726,7 +739,7 @@ try {
     await cliquer(p.getByRole("link", { name: /Diallo et frères/ }));
     await see(p.getByRole("heading", { name: "Diallo et frères" }));
     await modifier();
-    await p.waitForURL(/\/fournisseurs\/fiche\/modifier\?id=/, { timeout: 15_000 });
+    await p.waitForSelector("#supplier-quartier", { timeout: 15_000 });
     await p.fill("#supplier-quartier", "Madina");
     await enregistrer();
     await see(p.getByText("Madina", { exact: true }));

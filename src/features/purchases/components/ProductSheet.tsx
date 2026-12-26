@@ -46,6 +46,7 @@ export function ProductSheet({
         <label className="flex min-h-12 items-center gap-2 rounded-field bg-muted px-4">
           <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <input
+            maxLength={100}
             type="search"
             autoFocus
             value={query}

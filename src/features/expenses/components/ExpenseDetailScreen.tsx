@@ -18,9 +18,8 @@ import { isApiError } from "@/lib/api/errors";
 import { formatDate, formatDateTime, formatGNF } from "@/lib/format";
 import { expenseEditHref } from "@/lib/routes";
 import { useCancelExpense, useExpense } from "../api/queries";
+import { cleanValue, useFieldMessage, verdictOf, type FieldRule } from "@/lib/validation";
 import type { Expense } from "../api/schemas";
-
-const MIN_REASON = 3;
 
 /** Fiche d'une dépense : le détail, modifier, et annuler avec un motif (elle ne s'efface jamais). */
 export function ExpenseDetailScreen({ id }: { id: string }) {
@@ -49,6 +48,9 @@ export function ExpenseDetailScreen({ id }: { id: string }) {
   }
   return <Fiche expense={expense.data} />;
 }
+
+/** Le motif d'annulation : un texte court de 3 à 200 caractères (règle de l'API). */
+const REASON_RULE: FieldRule = { type: "short" };
 
 function Fiche({ expense }: { expense: Expense }) {
   const t = useTranslations("depenses.fiche");
@@ -153,25 +155,27 @@ function CancelSheet({
 }) {
   const t = useTranslations("depenses.annulation");
   const cancel = useCancelExpense(id);
+  const fieldText = useFieldMessage();
   const [motif, setMotif] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   function submit(event: FormEvent): void {
     event.preventDefault();
-    if (motif.trim().length < MIN_REASON) {
-      setError(t("erreurs.motif"));
+    const verdict = verdictOf(REASON_RULE, motif);
+    if (verdict !== null) {
+      setError(fieldText.message(verdict));
       return;
     }
     setError(null);
     cancel.mutate(
-      { motif: motif.trim() },
+      { motif: cleanValue(REASON_RULE, motif) },
       {
         onSuccess: onClose,
         onError: (failure) =>
           setError(
             isApiError(failure) && failure.code === "EXPENSE_CANCELLED"
               ? t("erreurs.deja")
-              : t("erreurs.generale"),
+              : (fieldText.summary(failure) ?? t("erreurs.generale")),
           ),
       },
     );
@@ -186,7 +190,8 @@ function CancelSheet({
           <Input
             id="motif-depense"
             className="h-11"
-            maxLength={250}
+            kind="text"
+            maxLength={200}
             value={motif}
             aria-invalid={error !== null}
             onChange={(event) => setMotif(event.target.value)}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { isMessageCode, useFieldMessage, validationSummary } from "@/lib/validation";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FormError } from "@/components/shared/FormError";
@@ -51,6 +52,7 @@ export function QuickAddScreen({
 }) {
   const t = useTranslations("produits.ajoutProduit");
   const tErreurs = useTranslations("erreurs");
+  const fieldText = useFieldMessage();
   const router = useRouter();
   const toast = useToast();
   const user = useCurrentUser().data;
@@ -130,12 +132,16 @@ export function QuickAddScreen({
     } else if (isApiError(error) && error.code === "BARCODE_ALREADY_USED") {
       setFormError(error.message);
     } else {
-      setFormError(tErreurs("generique"));
+      setFormError(validationSummary(error) ?? tErreurs("generique"));
     }
   }
 
   const tField = (code: string | undefined): string | null =>
-    code === undefined ? null : t(`erreurs.${code}`);
+    code === undefined
+      ? null
+      : isMessageCode(code)
+        ? fieldText.message(code)
+        : t(`erreurs.${code}`);
 
   if (finished) {
     return (
@@ -203,6 +209,7 @@ export function QuickAddScreen({
           />
           <FormField label={t("nom")} id="quick-nom" error={tField(errors.nom)}>
             <Input
+              kind="commercialName"
               id="quick-nom"
               autoComplete="off"
               placeholder={t("nomExemple")}
@@ -239,7 +246,7 @@ export function QuickAddScreen({
             >
               <Input
                 id="quick-prix"
-                inputMode="numeric"
+                kind="amount"
                 placeholder={t("montantPlaceholder")}
                 value={values.prixVente}
                 onChange={(event) => set("prixVente", event.target.value)}
@@ -256,6 +263,7 @@ export function QuickAddScreen({
             />
             <FormField label={t("codeBarres")} id="quick-code" error={null}>
               <Input
+                kind="barcode"
                 id="quick-code"
                 autoComplete="off"
                 className="font-mono tracking-wider"
@@ -271,7 +279,7 @@ export function QuickAddScreen({
             >
               <Input
                 id="quick-seuil"
-                inputMode="decimal"
+                kind="quantity"
                 placeholder={t("seuilPlaceholder")}
                 value={values.seuilAlerte}
                 onChange={(event) => set("seuilAlerte", event.target.value)}

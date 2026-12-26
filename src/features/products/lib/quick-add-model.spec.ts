@@ -10,7 +10,7 @@ describe("validateQuick", () => {
 
   it("demande le nom, l'unité et la quantité", () => {
     expect(validateQuick(EMPTY_QUICK, false)).toEqual({
-      nom: "nom",
+      nom: "text.required",
       unitId: "unite",
       quantite: "quantite",
     });

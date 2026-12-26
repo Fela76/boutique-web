@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { checkNewPassword, field } from "@/lib/validation";
 
 /** Champs affichés d'un compte ; tout autre champ renvoyé est ignoré. */
 export const userSchema = z.object({
@@ -12,10 +13,18 @@ export const userSchema = z.object({
 });
 export type User = z.infer<typeof userSchema>;
 
-export const createUserFormSchema = z.object({
-  nom: z.string().trim().min(2).max(80),
-  identifiant: z.string().trim().min(3).max(64),
-  motDePasseProvisoire: z.string().min(6).max(128),
-  role: z.enum(["ADMIN", "VENDEUR"]),
-});
+export const createUserFormSchema = z
+  .object({
+    nom: field.personName(),
+    identifiant: field.identifiant(),
+    motDePasseProvisoire: field.newPassword(),
+    role: z.enum(["ADMIN", "VENDEUR"]),
+  })
+  // Le mot de passe ne peut pas être l'identifiant (même règle que l'API).
+  .superRefine((value, ctx) => {
+    const code = checkNewPassword(value.motDePasseProvisoire, value.identifiant);
+    if (code !== null) {
+      ctx.addIssue({ code: "custom", path: ["motDePasseProvisoire"], message: code });
+    }
+  });
 export type CreateUserForm = z.infer<typeof createUserFormSchema>;

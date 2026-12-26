@@ -1,16 +1,18 @@
 import * as z from "zod";
+import { field } from "@/lib/validation";
 import { sessionUserSchema } from "@/lib/auth/session-user";
 
+/** La connexion ne durcit rien : un ancien mot de passe de 6 caractères doit toujours passer. */
 export const loginFormSchema = z.object({
-  identifiant: z.string().trim().min(3).max(64),
-  motDePasse: z.string().min(6).max(128),
+  identifiant: z.string().trim().min(1).max(64),
+  motDePasse: z.string().min(1).max(128),
 });
 export type LoginForm = z.infer<typeof loginFormSchema>;
 
 export const changePasswordFormSchema = z
   .object({
-    motDePasseActuel: z.string().min(6).max(128),
-    nouveauMotDePasse: z.string().min(6).max(128),
+    motDePasseActuel: field.loginPassword(),
+    nouveauMotDePasse: field.newPassword(),
     confirmation: z.string(),
   })
   .refine((v) => v.nouveauMotDePasse === v.confirmation, {

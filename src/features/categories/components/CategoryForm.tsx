@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { isApiError } from "@/lib/api/errors";
+import { apiFieldErrors, useFieldMessage } from "@/lib/validation";
 import {
   categoryFormSchema,
   type Category,
@@ -27,6 +28,7 @@ interface CategoryFormProps {
 export function CategoryForm({ category, onDone }: CategoryFormProps) {
   const t = useTranslations("categories");
   const tErreurs = useTranslations("erreurs");
+  const fieldText = useFieldMessage();
   const create = useCreateCategory();
   const update = useUpdateCategory();
   const form = useForm<Form>({
@@ -41,6 +43,11 @@ export function CategoryForm({ category, onDone }: CategoryFormProps) {
     // Le code d'erreur désigne le champ fautif (docs/error-codes.md de l'API).
     if (isApiError(failure) && failure.code === "NAME_ALREADY_USED") {
       form.setError("nom", { type: "server", message: failure.message });
+      return;
+    }
+    const placed = apiFieldErrors(failure).find((entry) => entry.field === "nom");
+    if (placed !== undefined) {
+      form.setError("nom", { type: "custom", message: placed.code });
     }
   }
 
@@ -65,7 +72,9 @@ export function CategoryForm({ category, onDone }: CategoryFormProps) {
   // Nom vide : texte du projet. Nom déjà pris : message de l'API (il cite le doublon).
   const nomField = form.formState.errors.nom;
   const generic =
-    error !== null && !(isApiError(error) && error.code === "NAME_ALREADY_USED")
+    error !== null &&
+    !(isApiError(error) && error.code === "NAME_ALREADY_USED") &&
+    apiFieldErrors(error).length === 0
       ? tErreurs("generique")
       : null;
   const message =
@@ -73,7 +82,7 @@ export function CategoryForm({ category, onDone }: CategoryFormProps) {
       ? generic
       : nomField.type === "server"
         ? (nomField.message ?? null)
-        : t("nomObligatoire");
+        : fieldText.message(nomField.message);
 
   return (
     <div className="flex flex-col gap-4">
@@ -87,8 +96,9 @@ export function CategoryForm({ category, onDone }: CategoryFormProps) {
           <Label htmlFor="nom">{t("nom")}</Label>
           <Input
             id="nom"
+            kind="commercialName"
+            maxLength={60}
             autoFocus
-            autoComplete="off"
             aria-invalid={form.formState.errors.nom !== undefined}
             {...form.register("nom")}
           />

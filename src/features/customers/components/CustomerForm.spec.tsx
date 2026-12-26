@@ -70,7 +70,9 @@ describe("CustomerForm", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Créer le client" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Indiquez le nom");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Ce champ est obligatoire",
+    );
     expect(writes(calls)).toEqual([]);
     expect(push).not.toHaveBeenCalled();
   });

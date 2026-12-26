@@ -1,6 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import {
+  cleanValue,
+  useFieldMessage,
+  validationSummary,
+  verdictOf,
+} from "@/lib/validation";
 import { useState } from "react";
 import { ChoiceChips } from "@/components/shared/ChoiceChips";
 import { FormError } from "@/components/shared/FormError";
@@ -40,6 +46,7 @@ export function CreateProductSheet({
   onCreated: (productId: string) => void;
 }) {
   const t = useTranslations("vente.creer");
+  const fieldText = useFieldMessage();
   const tErreurs = useTranslations("erreurs");
   const user = useCurrentUser().data;
   const create = useQuickCreateProduct();
@@ -57,14 +64,15 @@ export function CreateProductSheet({
     setError(null);
     const amount = parseQuantityInput(quantity);
     const cost = price.trim() === "" ? null : Number(price.replace(/\s/g, ""));
-    if (nom.trim() === "") return setError(t("erreurNom"));
+    const nameVerdict = verdictOf({ type: "commercial" }, nom);
+    if (nameVerdict !== null) return setError(fieldText.message(nameVerdict));
     if (unit === undefined) return setError(t("erreurUnite"));
     if (amount === null || (!unit.decimale && !Number.isInteger(amount)))
       return setError(t("erreurQuantite"));
     if (cost !== null && !Number.isInteger(cost)) return setError(t("erreurPrix"));
     try {
       const result = await create.mutateAsync({
-        nom: nom.trim(),
+        nom: cleanValue({ type: "commercial" }, nom),
         unitId: unit.id,
         quantite: amount,
         ...(patron ? { prixVente: cost } : {}),
@@ -74,7 +82,10 @@ export function CreateProductSheet({
       });
       onCreated(result.productId);
     } catch (failure) {
-      setError(isApiError(failure) ? failure.message : tErreurs("generique"));
+      setError(
+        validationSummary(failure) ??
+          (isApiError(failure) ? failure.message : tErreurs("generique")),
+      );
     }
   }
 
@@ -98,6 +109,7 @@ export function CreateProductSheet({
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="creer-nom">{t("nom")}</Label>
           <Input
+            kind="commercialName"
             id="creer-nom"
             autoComplete="off"
             value={nom}
@@ -132,7 +144,7 @@ export function CreateProductSheet({
             <Label htmlFor="creer-prix">{t("prix")}</Label>
             <Input
               id="creer-prix"
-              inputMode="numeric"
+              kind="amount"
               placeholder={t("prixPlaceholder")}
               value={price}
               onChange={(event) => setPrice(event.target.value)}

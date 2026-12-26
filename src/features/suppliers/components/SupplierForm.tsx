@@ -9,6 +9,7 @@ import { FormLayout } from "@/components/shared/FormLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { apiFieldErrorMap, useFieldMessage } from "@/lib/validation";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { useCreateSupplier, usePhoneMatches, useUpdateSupplier } from "../api/queries";
 import type { Supplier } from "../api/schemas";
@@ -54,6 +55,7 @@ export function SupplierForm({
   onDone?: (saved: Supplier) => void;
 }) {
   const t = useTranslations("fournisseurs.formulaire");
+  const fieldText = useFieldMessage();
   const router = useRouter();
   const create = useCreateSupplier();
   const update = useUpdateSupplier();
@@ -82,7 +84,15 @@ export function SupplierForm({
     const options = {
       onSuccess: (saved: Supplier) =>
         onDone === undefined ? router.push(supplierHref(saved.id)) : onDone(saved),
-      onError: () => setFormError(t("erreurs.generale")),
+      onError: (error: Error) => {
+        const fromApi = apiFieldErrorMap(error);
+        setErrors(fromApi);
+        setFormError(
+          Object.keys(fromApi).length > 0
+            ? null
+            : (fieldText.summary(error) ?? t("erreurs.generale")),
+        );
+      },
     };
     if (supplier === undefined) {
       create.mutate(payload, options);
@@ -93,7 +103,7 @@ export function SupplierForm({
 
   const message = (field: keyof SupplierErrors): string | null => {
     const code = errors[field];
-    return code === undefined ? null : t(`erreurs.${code}`);
+    return code === undefined ? null : fieldText.message(code);
   };
 
   return (
@@ -116,30 +126,35 @@ export function SupplierForm({
         <Field label={t("nom")} id="supplier-nom" error={message("nom")}>
           <Input
             id="supplier-nom"
+            kind="commercialName"
             placeholder={t("exNom")}
             autoFocus={supplier === undefined}
             value={values.nom}
-            maxLength={120}
             aria-invalid={errors.nom !== undefined}
             onChange={set("nom")}
           />
         </Field>
-        <Field label={t("contact")} id="supplier-contact">
+        <Field label={t("contact")} id="supplier-contact" error={message("contact")}>
           <Input
             id="supplier-contact"
+            kind="commercialName"
+            aria-invalid={errors.contact !== undefined}
             placeholder={t("exContact")}
             value={values.contact}
-            maxLength={120}
             onChange={set("contact")}
           />
         </Field>
-        <Field label={t("telephone")} id="supplier-telephone">
+        <Field
+          label={t("telephone")}
+          id="supplier-telephone"
+          error={message("telephone")}
+        >
           <Input
             id="supplier-telephone"
             placeholder={t("exTelephone")}
-            inputMode="tel"
+            kind="phone"
+            aria-invalid={errors.telephone !== undefined}
             value={values.telephone}
-            maxLength={30}
             onChange={set("telephone")}
           />
           {duplicate !== undefined ? (
@@ -151,21 +166,23 @@ export function SupplierForm({
             </p>
           ) : null}
         </Field>
-        <Field label={t("quartier")} id="supplier-quartier">
+        <Field label={t("quartier")} id="supplier-quartier" error={message("quartier")}>
           <Input
             id="supplier-quartier"
+            kind="text"
             placeholder={t("exQuartier")}
             value={values.quartier}
             maxLength={120}
             onChange={set("quartier")}
           />
         </Field>
-        <Field label={t("adresse")} id="supplier-adresse">
+        <Field label={t("adresse")} id="supplier-adresse" error={message("adresse")}>
           <Input
             id="supplier-adresse"
+            kind="text"
             placeholder={t("exAdresse")}
             value={values.adresse}
-            maxLength={250}
+            maxLength={500}
             onChange={set("adresse")}
           />
         </Field>
@@ -173,10 +190,8 @@ export function SupplierForm({
           <Input
             id="supplier-email"
             placeholder={t("exEmail")}
-            type="email"
-            inputMode="email"
+            kind="email"
             value={values.email}
-            maxLength={120}
             aria-invalid={errors.email !== undefined}
             onChange={set("email")}
           />

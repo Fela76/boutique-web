@@ -47,15 +47,35 @@ async function seed() {
   const hash = (pwd) => bcrypt.hash(pwd, 4);
   await prisma.user.createMany({
     data: [
-      { boutiqueId: boutique.id, nom: "Patron", identifiant: "622000111", passwordHash: await hash(ADMIN_PWD), role: "ADMIN", doitChangerMdp: false },
-      { boutiqueId: boutique.id, nom: "Mariam", identifiant: "622000333", passwordHash: await hash(VENDEUR_PWD), role: "VENDEUR", doitChangerMdp: false },
+      {
+        boutiqueId: boutique.id,
+        nom: "Patron",
+        identifiant: "622000111",
+        passwordHash: await hash(ADMIN_PWD),
+        role: "ADMIN",
+        doitChangerMdp: false,
+      },
+      {
+        boutiqueId: boutique.id,
+        nom: "Mariam",
+        identifiant: "622000333",
+        passwordHash: await hash(VENDEUR_PWD),
+        role: "VENDEUR",
+        doitChangerMdp: false,
+      },
     ],
   });
   const unit = await prisma.unit.create({
     data: { id: randomUUID(), boutiqueId: boutique.id, code: "PIECE", nom: "Pièce" },
   });
   const product = await prisma.product.create({
-    data: { id: randomUUID(), boutiqueId: boutique.id, unitId: unit.id, nom: PRODUIT, prixVente: 5000n },
+    data: {
+      id: randomUUID(),
+      boutiqueId: boutique.id,
+      unitId: unit.id,
+      nom: PRODUIT,
+      prixVente: 5000n,
+    },
   });
   await prisma.productStock.create({
     data: { productId: product.id, boutiqueId: boutique.id, quantite: 50 },
@@ -123,8 +143,7 @@ async function login(page, identifiant, motDePasse) {
   await page.getByRole("button", { name: /connecter|entrer|connexion/i }).click();
 }
 
-const devices = () =>
-  prisma.device.findMany({ orderBy: { code: "asc" } });
+const devices = () => prisma.device.findMany({ orderBy: { code: "asc" } });
 
 async function vendeurSession(browser, label) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -141,10 +160,16 @@ async function vendeurSession(browser, label) {
 async function sellOffline({ context, page }) {
   lastPage = page;
   await page.goto(`${BASE}/vente`);
-  await page.getByRole("button", { name: new RegExp(PRODUIT) }).first().click({ timeout: 30_000 });
+  await page
+    .getByRole("button", { name: new RegExp(PRODUIT) })
+    .first()
+    .click({ timeout: 30_000 });
   await page.waitForTimeout(1500);
   await context.setOffline(true);
-  await page.getByRole("button", { name: /Mettre le prix|Changer le prix/ }).first().click({ timeout: 10_000 });
+  await page
+    .getByRole("button", { name: /Mettre le prix|Changer le prix/ })
+    .first()
+    .click({ timeout: 10_000 });
   const feuille = page.getByRole("dialog");
   await feuille.getByLabel(/^Prix de vente/).fill("5000");
   await feuille.getByRole("button", { name: "Appliquer ce prix" }).click();
@@ -164,29 +189,46 @@ async function run(browser) {
   await seed();
   let one;
   let two;
-  await step("le même vendeur sur deux navigateurs : deux appareils A1 et A2", async () => {
-    one = await vendeurSession(browser, "navigateur 1");
-    two = await vendeurSession(browser, "navigateur 2");
-    const list = await devices();
-    check(list.length === 2, `${list.length} appareil(s) au lieu de 2`);
-    check(list.map((d) => d.code).join() === "A1,A2", "codes : " + list.map((d) => d.code));
-    check(list.every((d) => d.nom === "Téléphone de Mariam"), "nom automatique attendu");
-  });
+  await step(
+    "le même vendeur sur deux navigateurs : deux appareils A1 et A2",
+    async () => {
+      one = await vendeurSession(browser, "navigateur 1");
+      two = await vendeurSession(browser, "navigateur 2");
+      const list = await devices();
+      check(list.length === 2, `${list.length} appareil(s) au lieu de 2`);
+      check(
+        list.map((d) => d.code).join() === "A1,A2",
+        "codes : " + list.map((d) => d.code),
+      );
+      check(
+        list.every((d) => d.nom === "Téléphone de Mariam"),
+        "nom automatique attendu",
+      );
+    },
+  );
   let numeroOne;
   let numeroTwo;
-  await step("les deux vendent sans réseau : numéros A1-… et A2-… différents", async () => {
-    numeroOne = await sellOffline(one);
-    numeroTwo = await sellOffline(two);
-    check(numeroOne !== numeroTwo, `même numéro ${numeroOne}`);
-    check(numeroOne.slice(0, 2) !== numeroTwo.slice(0, 2), `même appareil : ${numeroOne} / ${numeroTwo}`);
-  });
+  await step(
+    "les deux vendent sans réseau : numéros A1-… et A2-… différents",
+    async () => {
+      numeroOne = await sellOffline(one);
+      numeroTwo = await sellOffline(two);
+      check(numeroOne !== numeroTwo, `même numéro ${numeroOne}`);
+      check(
+        numeroOne.slice(0, 2) !== numeroTwo.slice(0, 2),
+        `même appareil : ${numeroOne} / ${numeroTwo}`,
+      );
+    },
+  );
   await step("le retour du réseau envoie les ventes avec les mêmes numéros", async () => {
     await one.context.setOffline(false);
     await two.context.setOffline(false);
     let numeros = [];
     for (let i = 0; i < 40 && numeros.length < 2; i += 1) {
       await new Promise((r) => setTimeout(r, 1000));
-      numeros = (await prisma.sale.findMany({ select: { numero: true } })).map((s) => s.numero);
+      numeros = (await prisma.sale.findMany({ select: { numero: true } })).map(
+        (s) => s.numero,
+      );
     }
     check(numeros.length === 2, `${numeros.length} vente(s) reçue(s) par l'API`);
     check(
@@ -202,7 +244,10 @@ async function run(browser) {
   await admin.waitForURL(`${BASE}/accueil`, { timeout: 30_000, waitUntil: "commit" });
   await step("l'admin retire un appareil (avec confirmation)", async () => {
     await admin.goto(`${BASE}/reglages/equipe`);
-    await admin.getByRole("button", { name: "Retirer", exact: true }).first().click({ timeout: 15_000 });
+    await admin
+      .getByRole("button", { name: "Retirer", exact: true })
+      .first()
+      .click({ timeout: 15_000 });
     await admin.getByText(/sera déconnecté tout de suite/).waitFor({ timeout: 5000 });
     const done = admin.waitForResponse(
       (r) => r.url().includes("/api/devices/") && r.request().method() === "PATCH",
@@ -215,15 +260,21 @@ async function run(browser) {
   const revoked = (await devices()).find((d) => !d.actif);
   const revokedPage = revoked.code === "A1" ? one : two;
   const keptPage = revoked.code === "A1" ? two : one;
-  await step("l'appareil retiré est déconnecté tout de suite, avec le motif", async () => {
-    lastPage = revokedPage.page;
-    await revokedPage.page.reload({ timeout: 20_000 }).catch(() => undefined);
-    await revokedPage.page.waitForURL(/\/connexion\?appareil=1/, { timeout: 30_000, waitUntil: "commit" });
-    await revokedPage.page
-      .getByText("Cet appareil a été retiré par l'administrateur")
-      .first()
-      .waitFor({ timeout: 10_000 });
-  });
+  await step(
+    "l'appareil retiré est déconnecté tout de suite, avec le motif",
+    async () => {
+      lastPage = revokedPage.page;
+      await revokedPage.page.reload({ timeout: 20_000 }).catch(() => undefined);
+      await revokedPage.page.waitForURL(/\/connexion\?appareil=1/, {
+        timeout: 30_000,
+        waitUntil: "commit",
+      });
+      await revokedPage.page
+        .getByText("Cet appareil a été retiré par l'administrateur")
+        .first()
+        .waitFor({ timeout: 10_000 });
+    },
+  );
   await step("l'autre appareil continue de marcher", async () => {
     lastPage = keptPage.page;
     const messages = [];
@@ -231,35 +282,62 @@ async function run(browser) {
     keptPage.page.on("pageerror", (e) => messages.push(String(e)));
     await keptPage.page.goto(`${BASE}/accueil`, { timeout: 20_000 });
     await keptPage.page.waitForTimeout(2000);
-    const me = await keptPage.page.evaluate(() => fetch("/api/auth/me").then((r) => r.status));
+    const me = await keptPage.page.evaluate(() =>
+      fetch("/api/auth/me").then((r) => r.status),
+    );
     check(me === 200, `/auth/me répond ${me} ; ${messages.join(" | ").slice(0, 300)}`);
-    check(!keptPage.page.url().includes("/connexion"), "renvoyé vers " + keptPage.page.url());
+    check(
+      !keptPage.page.url().includes("/connexion"),
+      "renvoyé vers " + keptPage.page.url(),
+    );
   });
-  await step("se reconnecter sur l'appareil retiré est refusé, message clair", async () => {
-    lastPage = revokedPage.page;
-    await login(revokedPage.page, "622000333", VENDEUR_PWD);
-    await revokedPage.page
-      .getByRole("alert")
-      .filter({ hasText: "Cet appareil a été retiré" })
-      .waitFor({ timeout: 15_000 });
-    check(!revokedPage.page.url().includes("/accueil"), "connecté malgré le retrait");
-  });
+  await step(
+    "se reconnecter sur l'appareil retiré est refusé, message clair",
+    async () => {
+      lastPage = revokedPage.page;
+      await login(revokedPage.page, "622000333", VENDEUR_PWD);
+      await revokedPage.page
+        .getByRole("alert")
+        .filter({ hasText: "Cet appareil a été retiré" })
+        .waitFor({ timeout: 15_000 });
+      check(!revokedPage.page.url().includes("/accueil"), "connecté malgré le retrait");
+    },
+  );
   await step("l'admin le réactive : la connexion marche de nouveau", async () => {
     lastPage = admin;
     await admin.reload();
-    await admin.getByRole("button", { name: "Réactiver", exact: true }).first().click({ timeout: 15_000 });
+    await admin
+      .getByRole("button", { name: "Réactiver", exact: true })
+      .first()
+      .click({ timeout: 15_000 });
     await admin.waitForTimeout(1500);
-    check((await devices()).every((d) => d.actif), "l'appareil devrait être actif");
+    check(
+      (await devices()).every((d) => d.actif),
+      "l'appareil devrait être actif",
+    );
     lastPage = revokedPage.page;
     await login(revokedPage.page, "622000333", VENDEUR_PWD);
-    await revokedPage.page.waitForURL(/\/(accueil|vente)$/, { timeout: 30_000, waitUntil: "commit" });
-    { const l = await devices(); check(l.length === 3, "la reconnexion ne doit pas créer d appareil : " + JSON.stringify(l.map((d) => [d.code, d.actif, d.installationId?.slice(0, 6)]))); }
+    await revokedPage.page.waitForURL(/\/(accueil|vente)$/, {
+      timeout: 30_000,
+      waitUntil: "commit",
+    });
+    {
+      const l = await devices();
+      check(
+        l.length === 3,
+        "la reconnexion ne doit pas créer d appareil : " +
+          JSON.stringify(l.map((d) => [d.code, d.actif, d.installationId?.slice(0, 6)])),
+      );
+    }
   });
   await step("se déconnecter puis se reconnecter garde le même appareil", async () => {
     await keptPage.context.clearCookies();
     lastPage = keptPage.page;
     await login(keptPage.page, "622000333", VENDEUR_PWD);
-    await keptPage.page.waitForURL(/\/(accueil|vente)$/, { timeout: 30_000, waitUntil: "commit" });
+    await keptPage.page.waitForURL(/\/(accueil|vente)$/, {
+      timeout: 30_000,
+      waitUntil: "commit",
+    });
     check((await devices()).length === 3, "un appareil de plus après reconnexion");
   });
   await step("réinstaller (stockage vidé) donne un nouvel appareil A4", async () => {
@@ -267,7 +345,10 @@ async function run(browser) {
     await new Promise((r) => setTimeout(r, 65_000));
     const fresh = await vendeurSession(browser, "réinstallation");
     const list = await devices();
-    check(list.length === 4 && list[3].code === "A4", "codes : " + list.map((d) => d.code));
+    check(
+      list.length === 4 && list[3].code === "A4",
+      "codes : " + list.map((d) => d.code),
+    );
     await fresh.context.close();
   });
   await adminCtx.close();

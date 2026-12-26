@@ -25,8 +25,10 @@ const supplier: Supplier = {
 describe("validateSupplier", () => {
   it("le nom de l'entreprise est le seul champ obligatoire", () => {
     expect(validateSupplier({ ...EMPTY_VALUES, nom: "Diallo" })).toEqual({});
-    expect(validateSupplier(EMPTY_VALUES)).toEqual({ nom: "nom" });
-    expect(validateSupplier({ ...EMPTY_VALUES, nom: " A " })).toEqual({ nom: "nom" });
+    expect(validateSupplier(EMPTY_VALUES)).toEqual({ nom: "text.required" });
+    expect(validateSupplier({ ...EMPTY_VALUES, nom: " A " })).toEqual({
+      nom: "text.too-short",
+    });
   });
 
   it("un e-mail donné doit en être un ; vide, c'est permis", () => {
@@ -35,9 +37,11 @@ describe("validateSupplier", () => {
     expect(validateSupplier({ ...base, email: "" })).toEqual({});
     expect(validateSupplier({ ...base, email: "a@b.gn" })).toEqual({});
     expect(validateSupplier({ ...base, email: "pas-un-email" })).toEqual({
-      email: "email",
+      email: "email.invalid",
     });
-    expect(validateSupplier({ ...base, email: "a@b" })).toEqual({ email: "email" });
+    expect(validateSupplier({ ...base, email: "a@b" })).toEqual({
+      email: "email.invalid",
+    });
   });
 });
 
@@ -55,7 +59,7 @@ describe("toPayload", () => {
     ).toEqual({
       nom: "Grossiste Diallo",
       contact: null,
-      telephone: "622 00 00 00",
+      telephone: "+224622000000",
       quartier: null,
       adresse: "Route du Niger",
       email: null,

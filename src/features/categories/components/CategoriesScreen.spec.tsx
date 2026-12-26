@@ -118,7 +118,9 @@ describe("CategoriesScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Ajouter une catégorie" }));
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Indiquez un nom.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Ce champ est obligatoire.",
+    );
     expect(calls).toHaveLength(0);
   });
 

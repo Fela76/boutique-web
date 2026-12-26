@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useToast } from "@/components/shared/Toast";
 import { isApiError } from "@/lib/api/errors";
+import { useFieldMessage } from "@/lib/validation";
 
 /** Le retour d'un enregistrement : toast « Enregistré », ou l'erreur (réseau coupé ou autre). */
 export function useSaveFeedback(): {
@@ -13,10 +14,11 @@ export function useSaveFeedback(): {
 } {
   const t = useTranslations("enregistrement");
   const toast = useToast();
+  const fieldText = useFieldMessage();
   const saved = (): void => toast.show(t("enregistre"));
   const failed = (error: unknown): void => {
     const offline = isApiError(error) && error.code === "NETWORK";
-    toast.show(t(offline ? "horsLigne" : "erreur"), "error");
+    toast.show(fieldText.summary(error) ?? t(offline ? "horsLigne" : "erreur"), "error");
   };
   return {
     saved,

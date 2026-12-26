@@ -76,6 +76,7 @@ function Body({ onFound }: { onFound: (product: ProductChoice) => void }) {
         </label>
         <div className="flex gap-2">
           <Input
+            kind="barcode"
             id="inventory-scan-code"
             inputMode="numeric"
             value={typed}

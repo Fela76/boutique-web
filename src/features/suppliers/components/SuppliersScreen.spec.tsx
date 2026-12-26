@@ -66,7 +66,9 @@ describe("SuppliersScreen", () => {
 
     const row = (await screen.findByText("Grossiste Diallo")).closest("a") as HTMLElement;
     expect(row).toHaveAttribute("href", "/fournisseurs/fiche?id=s1");
-    expect(within(row).getByText("Mamadou · 622 00 00 00 · Madina")).toBeInTheDocument();
+    expect(
+      within(row).getByText("Mamadou · +224 622 00 00 00 · Madina"),
+    ).toBeInTheDocument();
     expect(plain(within(row).getByText(/100\s000/).textContent)).toBe("100 000 GNF");
 
     const clean = screen.getByText("Camara et fils").closest("a") as HTMLElement;

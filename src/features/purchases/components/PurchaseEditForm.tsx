@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { validationSummary } from "@/lib/validation";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
@@ -78,7 +79,7 @@ export function PurchaseEditForm({
             ? failure.message
             : isApiError(failure) && failure.code === "NETWORK"
               ? tm("horsLigne")
-              : t("erreurs.generale"),
+              : (validationSummary(failure) ?? t("erreurs.generale")),
         ),
     });
   }
@@ -98,6 +99,7 @@ export function PurchaseEditForm({
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="edit-libre">{t("nomLibre")}</Label>
             <Input
+              kind="commercialName"
               id="edit-libre"
               value={values.fournisseurLibre}
               maxLength={120}
@@ -117,6 +119,7 @@ export function PurchaseEditForm({
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="edit-notes">{t("notes")}</Label>
           <Input
+            kind="text"
             id="edit-notes"
             value={values.notes}
             maxLength={500}

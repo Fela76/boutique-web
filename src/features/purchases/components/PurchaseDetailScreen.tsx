@@ -1,6 +1,7 @@
 "use client";
 
 import { supplierHref } from "@/lib/routes";
+import { validationSummary } from "@/lib/validation";
 import { Pencil, Truck, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -76,7 +77,7 @@ function paymentMessage(
     if (typeof left !== "number") return failure.message;
     return t("erreurs.depasse", { reste: formatGNF(left) });
   }
-  return t("erreurs.generale");
+  return validationSummary(failure) ?? t("erreurs.generale");
 }
 
 /** Détail d'un achat : total, payé, reste dû, lignes saisies en conditionnements, paiements. */

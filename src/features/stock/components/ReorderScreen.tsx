@@ -147,6 +147,7 @@ export function ReorderScreen() {
           <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-field border border-border bg-card px-4">
             <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
             <input
+              maxLength={100}
               type="search"
               value={state.q}
               onChange={(event) => void setState({ q: event.target.value })}

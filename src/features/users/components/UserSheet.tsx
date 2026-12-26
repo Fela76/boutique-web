@@ -9,13 +9,18 @@ import { FormError } from "@/components/shared/FormError";
 import { Modal } from "@/components/shared/Modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  checkNewPassword,
+  checkText,
+  cleanText,
+  TEXT_RULES,
+  useFieldMessage,
+} from "@/lib/validation";
 import { Label } from "@/components/ui/label";
 import { isApiError } from "@/lib/api/errors";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import type { User } from "../api/schemas";
 import { useResetPassword, useUpdateUser } from "../api/useManageUser";
-
-const MIN_PASSWORD = 6;
 
 /** Fiche d'un compte : renommer, rôle, suspendre, nouveau mot de passe, supprimer. */
 export function UserSheet({ user, onClose }: { user: User; onClose: () => void }) {
@@ -29,12 +34,20 @@ export function UserSheet({ user, onClose }: { user: User; onClose: () => void }
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const isMe = me?.id === user.id;
+  const fieldText = useFieldMessage();
+  const [nameTried, setNameTried] = useState(false);
+  const nameCode = checkText(cleanText(nom), TEXT_RULES.personName);
+  const nameText = nameCode === null ? null : fieldText.message(nameCode);
+  const nameError = nameTried ? nameText : null;
+  const passwordCode = checkNewPassword(password, user.identifiant);
   const [confirmSuspend, setConfirmSuspend] = useState(false);
 
   function fail(failure: unknown): void {
     setMessage(null);
     setError(
-      isApiError(failure) && failure.status === 409 ? failure.message : t("erreur"),
+      isApiError(failure) && failure.status === 409
+        ? failure.message
+        : (fieldText.summary(failure) ?? t("erreur")),
     );
   }
 
@@ -52,7 +65,14 @@ export function UserSheet({ user, onClose }: { user: User; onClose: () => void }
       <div className="flex flex-col gap-4 pb-4">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="user-nom">{t("nom")}</Label>
-          <Input id="user-nom" value={nom} onChange={(e) => setNom(e.target.value)} />
+          <Input
+            id="user-nom"
+            kind="personName"
+            value={nom}
+            aria-invalid={nameError !== null}
+            onChange={(e) => setNom(e.target.value)}
+          />
+          <FormError message={nameError} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="user-role">{t("role")}</Label>
@@ -70,8 +90,12 @@ export function UserSheet({ user, onClose }: { user: User; onClose: () => void }
         <ActionRow>
           <Button
             type="button"
-            disabled={update.isPending || nom.trim().length < 2}
-            onClick={() => save({ nom: nom.trim(), role }, t("enregistre"))}
+            disabled={update.isPending}
+            onClick={() => {
+              setNameTried(true);
+              if (nameCode !== null) return;
+              save({ nom: cleanText(nom), role }, t("enregistre"));
+            }}
           >
             {t("enregistrer")}
           </Button>
@@ -83,6 +107,7 @@ export function UserSheet({ user, onClose }: { user: User; onClose: () => void }
             id="user-mdp"
             type="password"
             autoComplete="new-password"
+            maxLength={128}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -90,8 +115,10 @@ export function UserSheet({ user, onClose }: { user: User; onClose: () => void }
             <Button
               type="button"
               variant="outline"
-              disabled={reset.isPending || password.length < MIN_PASSWORD}
+              disabled={reset.isPending}
               onClick={() => {
+                if (passwordCode !== null)
+                  return setError(fieldText.message(passwordCode));
                 setError(null);
                 reset.mutate(password, {
                   onSuccess: () => {

@@ -11,7 +11,6 @@ import { Label } from "@/components/ui/label";
 import { useUnsavedGuard } from "@/lib/forms/use-unsaved-guard";
 import { useBoutique, useUpdateBoutique } from "../api/queries";
 import {
-  LIMITS,
   PAYMENT_METHOD_VALUES,
   type Boutique,
   type PaymentMethodValue,
@@ -83,7 +82,7 @@ function PaymentsFormView({ boutique }: { boutique: Boutique }) {
             id="numero-marchand"
             type="tel"
             inputMode="tel"
-            maxLength={LIMITS.telephone}
+            kind="phone"
             value={values.numeroMarchand}
             onChange={(event) =>
               setValues({ ...values, numeroMarchand: event.target.value })

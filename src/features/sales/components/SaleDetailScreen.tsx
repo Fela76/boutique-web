@@ -1,6 +1,12 @@
 "use client";
 
 import { ActionRow } from "@/components/shared/ActionRow";
+import {
+  cleanValue,
+  useFieldMessage,
+  validationSummary,
+  verdictOf,
+} from "@/lib/validation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -40,8 +46,6 @@ function LinkedMovements() {
     </section>
   );
 }
-
-const MIN_REASON = 3;
 
 /** Une vente du serveur, dans la forme que le reçu sait afficher. */
 function toReceiptSale(sale: Sale): LocalSale {
@@ -207,6 +211,7 @@ function CancelSheet({
   const router = useRouter();
   const { setLines } = useCart();
   const cancel = useCancelSale(id);
+  const fieldText = useFieldMessage();
   const toast = useToast();
   const user = useCurrentUser().data;
   const [localPending, setLocalPending] = useState(false);
@@ -223,8 +228,9 @@ function CancelSheet({
 
   function submit(event: FormEvent): void {
     event.preventDefault();
-    if (motif.trim().length < MIN_REASON) {
-      setError(t("erreurs.motif"));
+    const verdict = verdictOf({ type: "short" }, motif);
+    if (verdict !== null) {
+      setError(fieldText.message(verdict));
       return;
     }
     setError(null);
@@ -232,7 +238,7 @@ function CancelSheet({
       setLocalPending(true);
       void cancelSaleLocally(getDb(), {
         saleId: id,
-        motif: motif.trim(),
+        motif: cleanValue({ type: "short" }, motif),
         actor: { userId: user.id, deviceId: user.deviceId },
       }).then((outcome) => {
         setLocalPending(false);
@@ -245,7 +251,7 @@ function CancelSheet({
       return;
     }
     cancel.mutate(
-      { motif: motif.trim() },
+      { motif: cleanValue({ type: "short" }, motif) },
       {
         onSuccess: () => {
           if (correction !== undefined) {
@@ -259,7 +265,7 @@ function CancelSheet({
           setError(
             isApiError(failure) && failure.code === "SALE_ALREADY_CANCELLED"
               ? t("erreurs.deja")
-              : t("erreurs.generale"),
+              : (validationSummary(failure) ?? t("erreurs.generale")),
           ),
       },
     );
@@ -272,9 +278,10 @@ function CancelSheet({
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="motif-annulation">{t("motif")}</Label>
           <Input
+            kind="text"
             id="motif-annulation"
             value={motif}
-            maxLength={250}
+            maxLength={200}
             placeholder={t("exemple")}
             onChange={(event) => setMotif(event.target.value)}
             aria-invalid={error !== null}

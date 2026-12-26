@@ -15,7 +15,7 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { isApiError } from "@/lib/api/errors";
-import { formatGNF } from "@/lib/format";
+import { formatGNF, formatPhone } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { usePaySupplier, useSupplier, useUpdateSupplier } from "../api/queries";
 import type { Supplier } from "../api/schemas";
@@ -140,7 +140,7 @@ function Fiche({ supplier }: { supplier: Supplier }) {
                     href={`tel:${supplier.telephone.replace(/\s/g, "")}`}
                     className="font-semibold"
                   >
-                    {supplier.telephone}
+                    {formatPhone(supplier.telephone)}
                   </a>
                 </Info>
               ) : null}
