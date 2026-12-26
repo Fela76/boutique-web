@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { validationSummary } from "@/lib/validation";
 import { useState } from "react";
 import { ChoiceChips } from "@/components/shared/ChoiceChips";
 import { FormError } from "@/components/shared/FormError";
@@ -85,7 +86,10 @@ export function AddStockSheet({
       setPrice("");
       onAdded(result);
     } catch (failure) {
-      setError(isApiError(failure) ? failure.message : tErreurs("generique"));
+      setError(
+        validationSummary(failure) ??
+          (isApiError(failure) ? failure.message : tErreurs("generique")),
+      );
     }
   }
 
@@ -140,7 +144,7 @@ export function AddStockSheet({
             </Label>
             <Input
               id="stock-prix"
-              inputMode="numeric"
+              kind="amount"
               placeholder={t("prixPlaceholder")}
               value={price}
               onChange={(event) => setPrice(event.target.value)}

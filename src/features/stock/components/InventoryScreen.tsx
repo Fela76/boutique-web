@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { validationSummary } from "@/lib/validation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormError } from "@/components/shared/FormError";
@@ -90,7 +91,7 @@ function Session({ inventory }: { inventory: InventoryDetail }) {
       if (failure.code === "INVENTORY_CLOSED") return t("erreurs.termine");
       if (failure.code === "DECIMAL_NOT_ALLOWED") return t("erreurs.entier");
     }
-    return t("erreurs.generale");
+    return validationSummary(failure) ?? t("erreurs.generale");
   }
 
   function save(productId: string, quantity: number): void {

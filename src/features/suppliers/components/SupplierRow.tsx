@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { PendingMark } from "@/components/shared/PendingMark";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { formatGNF } from "@/lib/format";
+import { formatGNF, formatPhone } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Supplier } from "../api/schemas";
 
@@ -15,7 +15,11 @@ export function initials(name: string): string {
 /** Ligne de la liste : pastille, nom, contact et téléphone, ce qu'on doit (ou « À jour »). */
 export function SupplierRow({ supplier }: { supplier: Supplier }) {
   const t = useTranslations("fournisseurs");
-  const details = [supplier.contact, supplier.telephone, supplier.quartier]
+  const details = [
+    supplier.contact,
+    supplier.telephone === null ? null : formatPhone(supplier.telephone),
+    supplier.quartier,
+  ]
     .filter((part): part is string => part !== null)
     .join(" · ");
 

@@ -58,7 +58,7 @@ export function PurchasePriceField({
       >
         <Input
           id="prixAchat"
-          inputMode="numeric"
+          kind="amount"
           placeholder={t("montantPlaceholder")}
           aria-invalid={error !== null}
           {...input}

@@ -198,7 +198,7 @@ describe("briques zod", () => {
   });
   it("identifiant, code-barres, dates", () => {
     expect(field.identifiant().parse("Fatou.D")).toBe("fatou.d");
-    expect(codeOf(field.identifiant(), "")).toBe(MessageCode.textRequired);
+    expect(codeOf(field.identifiant(), "")).toBe(MessageCode.identifiantInvalid);
     expect(codeOf(field.barcode(), "6001234567890")).toBe(MessageCode.barcodeChecksum);
     expect(field.barcode().parse("")).toBe("");
     expect(codeOf(field.dateField("business"), "2019-01-01")).toBe(

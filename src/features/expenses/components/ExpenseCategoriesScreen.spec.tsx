@@ -93,7 +93,7 @@ describe("ExpenseCategoriesScreen", () => {
       }),
     );
 
-    expect(await screen.findByText("Indiquez un nom.")).toBeInTheDocument();
+    expect(await screen.findByText("Ce champ est obligatoire.")).toBeInTheDocument();
     expect(calls.filter((c) => c.method === "POST")).toEqual([]);
   });
 });

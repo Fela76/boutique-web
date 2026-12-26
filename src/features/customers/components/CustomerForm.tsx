@@ -9,6 +9,7 @@ import { FormLayout } from "@/components/shared/FormLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { apiFieldErrorMap, useFieldMessage } from "@/lib/validation";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { useCreateCustomer, usePhoneMatches, useUpdateCustomer } from "../api/queries";
 import type { Customer } from "../api/schemas";
@@ -54,6 +55,7 @@ export function CustomerForm({
   onDone?: (saved: Customer) => void;
 }) {
   const t = useTranslations("clients.formulaire");
+  const fieldText = useFieldMessage();
   const router = useRouter();
   const create = useCreateCustomer();
   const update = useUpdateCustomer();
@@ -82,7 +84,15 @@ export function CustomerForm({
     const options = {
       onSuccess: (saved: Customer) =>
         onDone === undefined ? router.push(customerHref(saved.id)) : onDone(saved),
-      onError: () => setFormError(t("erreurs.generale")),
+      onError: (error: Error) => {
+        const fromApi = apiFieldErrorMap(error);
+        setErrors(fromApi);
+        setFormError(
+          Object.keys(fromApi).length > 0
+            ? null
+            : (fieldText.summary(error) ?? t("erreurs.generale")),
+        );
+      },
     };
     if (customer === undefined) {
       create.mutate(payload, options);
@@ -93,7 +103,7 @@ export function CustomerForm({
 
   const message = (field: keyof CustomerErrors): string | null => {
     const code = errors[field];
-    return code === undefined ? null : t(`erreurs.${code}`);
+    return code === undefined ? null : fieldText.message(code);
   };
 
   return (
@@ -116,19 +126,23 @@ export function CustomerForm({
         <Field label={t("nom")} id="customer-nom" error={message("nom")}>
           <Input
             id="customer-nom"
+            kind="commercialName"
             autoFocus={customer === undefined}
             value={values.nom}
-            maxLength={120}
             aria-invalid={errors.nom !== undefined}
             onChange={set("nom")}
           />
         </Field>
-        <Field label={t("telephone")} id="customer-telephone">
+        <Field
+          label={t("telephone")}
+          id="customer-telephone"
+          error={message("telephone")}
+        >
           <Input
             id="customer-telephone"
-            inputMode="tel"
+            kind="phone"
             value={values.telephone}
-            maxLength={30}
+            aria-invalid={errors.telephone !== undefined}
             onChange={set("telephone")}
           />
           {duplicate !== undefined ? (
@@ -140,25 +154,32 @@ export function CustomerForm({
             </p>
           ) : null}
         </Field>
-        <Field label={t("quartier")} id="customer-quartier">
+        <Field label={t("quartier")} id="customer-quartier" error={message("quartier")}>
           <Input
             id="customer-quartier"
+            kind="text"
             value={values.quartier}
             maxLength={120}
             onChange={set("quartier")}
           />
         </Field>
-        <Field label={t("adresse")} id="customer-adresse">
+        <Field label={t("adresse")} id="customer-adresse" error={message("adresse")}>
           <Input
             id="customer-adresse"
+            kind="text"
             value={values.adresse}
-            maxLength={250}
+            maxLength={500}
             onChange={set("adresse")}
           />
         </Field>
-        <Field label={t("observations")} id="customer-observations">
+        <Field
+          label={t("observations")}
+          id="customer-observations"
+          error={message("observations")}
+        >
           <Input
             id="customer-observations"
+            kind="text"
             value={values.observations}
             maxLength={500}
             onChange={set("observations")}

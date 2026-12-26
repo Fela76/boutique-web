@@ -96,6 +96,7 @@ function ReceiptFormView({
             <Label htmlFor="recu-message">{t("message")}</Label>
             <Input
               id="recu-message"
+              kind="text"
               maxLength={LIMITS.messageRecu}
               placeholder={t("messagePlaceholder")}
               value={values.messageRecu}

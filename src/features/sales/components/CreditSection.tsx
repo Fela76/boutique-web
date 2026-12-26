@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatGNF } from "@/lib/format";
+import { cleanValue, useFieldMessage, verdictOf } from "@/lib/validation";
 import { getDb, type LocalCustomer } from "@/lib/offline/db";
 import { cn } from "@/lib/utils";
 import { createLocalCustomer } from "../lib/local-customer";
@@ -146,6 +147,7 @@ function NewCustomerSheet({
   onCreated: (id: string) => void;
 }) {
   const t = useTranslations("vente.paiement");
+  const fieldText = useFieldMessage();
   const [nom, setNom] = useState("");
   const [telephone, setTelephone] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -162,15 +164,17 @@ function NewCustomerSheet({
     // Cette fenêtre est dans le formulaire de l'encaissement : sans ceci, « Créer le client »
     // validerait aussi la vente (qui s'annulait, panier vidé).
     event.stopPropagation();
-    if (nom.trim().length < 2) {
-      setError(t("clientNomErreur"));
+    const nameVerdict = verdictOf({ type: "commercial" }, nom);
+    const phoneVerdict = verdictOf({ type: "phone", optional: true }, telephone);
+    if (nameVerdict !== null || phoneVerdict !== null) {
+      setError(fieldText.message(nameVerdict ?? phoneVerdict ?? undefined));
       return;
     }
     if (duplicate !== null) return;
     setSaving(true);
     const created = await createLocalCustomer(getDb(), {
-      nom,
-      telephone: telephone.trim() === "" ? null : telephone.trim(),
+      nom: cleanValue({ type: "commercial" }, nom),
+      telephone: cleanValue({ type: "phone" }, telephone) || null,
       userId: user.id,
       deviceId: user.deviceId,
     });
@@ -191,6 +195,7 @@ function NewCustomerSheet({
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="nouveau-client-nom">{t("clientNom")}</Label>
           <Input
+            kind="commercialName"
             id="nouveau-client-nom"
             value={nom}
             placeholder={t("clientNomExemple")}
@@ -200,8 +205,8 @@ function NewCustomerSheet({
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="nouveau-client-tel">{t("clientTelephone")}</Label>
           <Input
+            kind="phone"
             id="nouveau-client-tel"
-            inputMode="tel"
             value={telephone}
             placeholder={t("clientTelephoneExemple")}
             onChange={(event) => setTelephone(event.target.value)}

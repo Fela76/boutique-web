@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { showProductApiError } from "../lib/api-errors";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -11,6 +12,7 @@ import { MoreOptions } from "@/components/shared/MoreOptions";
 import { SearchSelect } from "@/components/shared/SearchSelect";
 import { Input } from "@/components/ui/input";
 import { isApiError } from "@/lib/api/errors";
+import { isMessageCode, useFieldMessage, validationSummary } from "@/lib/validation";
 import { inSentence, plural } from "@/lib/text/plural";
 import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
@@ -70,6 +72,7 @@ export function ProductForm({
 }: ProductFormProps) {
   const t = useTranslations("produits.formulaire");
   const tErreurs = useTranslations("erreurs");
+  const fieldText = useFieldMessage();
   const router = useRouter();
   const { data: user } = useCurrentUser();
   const isEdit = product !== undefined;
@@ -145,28 +148,31 @@ export function ProductForm({
   function fieldMessage(name: keyof ProductFormValues): string | null {
     const error = form.formState.errors[name];
     if (error === undefined) return null;
-    return error.type === "server"
-      ? (error.message ?? null)
+    if (error.type === "server") return error.message ?? null;
+    return isMessageCode(error.message)
+      ? fieldText.message(error.message)
       : t(`erreurs.${error.message ?? "nom"}`);
   }
 
   /** Les erreurs de l'API qui ont un champ (code-barres, décimales) s'affichent sur ce champ. */
   function showApiError(error: unknown): void {
-    if (isApiError(error) && error.code === "NAME_ALREADY_USED") {
-      setFormError(error.message);
-    } else if (isApiError(error) && error.code === "BARCODE_ALREADY_USED") {
-      form.setError("codeBarres", { type: "server", message: error.message });
-    } else if (isApiError(error) && error.code === "DECIMAL_NOT_ALLOWED") {
-      form.setError("seuilAlerte", { type: "server", message: error.message });
-    } else {
-      setFormError(tErreurs("generique"));
-    }
+    showProductApiError(error, {
+      setFieldError: (name, message) => form.setError(name, { type: "server", message }),
+      setFormError,
+      message: fieldText.message,
+      generic: tErreurs("generique"),
+    });
   }
 
   const onSubmit = form.handleSubmit(async (typed) => {
     setFormError(null);
     const submitted = { ...typed, prixAchat: toUnitPrice(typed.prixAchat, perBasis) };
-    const errors = validateProduct(submitted, unit?.decimale ?? product?.unite.decimale);
+    const initial = product === undefined ? undefined : valuesFromProduct(product);
+    const errors = validateProduct(
+      submitted,
+      unit?.decimale ?? product?.unite.decimale,
+      initial,
+    );
     const rowErrors = validatePackagings(drafts);
     for (const [name, code] of Object.entries(errors)) {
       form.setError(name as keyof ProductFormValues, {
@@ -188,7 +194,7 @@ export function ProductForm({
       } else {
         await updateProduct.mutateAsync({
           id: product.id,
-          payload: toUpdatePayload(submitted),
+          payload: toUpdatePayload(submitted, initial),
         });
       }
     } catch (error) {
@@ -206,7 +212,9 @@ export function ProductForm({
       }
     } catch (error) {
       setSaving(false);
-      const message = isApiError(error) ? error.message : tErreurs("generique");
+      const message =
+        validationSummary(error) ??
+        (isApiError(error) ? error.message : tErreurs("generique"));
       setFormError(t("erreurs.conditionnements", { message }));
       // Le produit existe : on passe en modification pour réessayer les conditionnements.
       if (!isEdit)
@@ -262,7 +270,7 @@ export function ProductForm({
         <FormField label={t("nom")} id="nom" error={fieldMessage("nom")}>
           <Input
             id="nom"
-            autoComplete="off"
+            kind="commercialName"
             placeholder={t("nomExemple")}
             aria-invalid={form.formState.errors.nom !== undefined}
             {...form.register("nom")}
@@ -337,7 +345,7 @@ export function ProductForm({
         >
           <Input
             id="seuilAlerte"
-            inputMode="decimal"
+            kind="quantity"
             placeholder={t("seuilPlaceholder")}
             aria-invalid={form.formState.errors.seuilAlerte !== undefined}
             {...form.register("seuilAlerte")}

@@ -113,6 +113,7 @@ function Picker({ options, value, clearLabel, onCreate, labels, onPick }: Picker
   return (
     <div className="flex flex-col gap-3">
       <input
+        maxLength={100}
         type="search"
         autoFocus
         value={query}

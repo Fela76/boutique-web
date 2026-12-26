@@ -1,3 +1,10 @@
+import {
+  cleanValue,
+  validateForm,
+  valueOrNull,
+  type FieldRule,
+  type MessageCodeValue,
+} from "@/lib/validation";
 import type { Supplier, SupplierPayload } from "../api/schemas";
 
 /** Tout est du texte : c'est ce que tape l'utilisateur. */
@@ -30,34 +37,32 @@ export function valuesFromSupplier(supplier: Supplier): SupplierFormValues {
   };
 }
 
-/** Le code de l'erreur est aussi la clé du texte : `fournisseurs.formulaire.erreurs.<code>`. */
-export type SupplierFieldError = "nom" | "email";
-export type SupplierErrors = Partial<
-  Record<keyof SupplierFormValues, SupplierFieldError>
->;
+export type SupplierErrors = Partial<Record<keyof SupplierFormValues, MessageCodeValue>>;
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Mêmes règles que l'API (`supplier.dto.ts`) : quartier 120, adresse 500, e-mail 120. */
+const RULES: Record<keyof SupplierFormValues, FieldRule> = {
+  nom: { type: "commercial" },
+  contact: { type: "commercial", optional: true },
+  telephone: { type: "phone", optional: true },
+  quartier: { type: "text", max: 120 },
+  adresse: { type: "text", max: 500 },
+  email: { type: "email", optional: true },
+};
 
-/** Le nom de l'entreprise est le seul champ obligatoire ; un e-mail, s'il est donné, doit en être un. */
+/** Le nom de l'entreprise est le seul champ obligatoire ; un e-mail ou un téléphone donné doit être valide. */
 export function validateSupplier(values: SupplierFormValues): SupplierErrors {
-  const errors: SupplierErrors = {};
-  if (values.nom.trim().length < 2) errors.nom = "nom";
-  const email = values.email.trim();
-  if (email !== "" && !EMAIL.test(email)) errors.email = "email";
-  return errors;
+  return validateForm(values, RULES);
 }
 
 /** Les champs vides partent en `null` : à la modification, cela efface la valeur. */
 export function toPayload(values: SupplierFormValues): SupplierPayload {
-  const orNull = (text: string): string | null =>
-    text.trim() === "" ? null : text.trim();
   return {
-    nom: values.nom.trim(),
-    contact: orNull(values.contact),
-    telephone: orNull(values.telephone),
-    quartier: orNull(values.quartier),
-    adresse: orNull(values.adresse),
-    email: orNull(values.email),
+    nom: cleanValue(RULES.nom, values.nom),
+    contact: valueOrNull(RULES.contact, values.contact),
+    telephone: valueOrNull(RULES.telephone, values.telephone),
+    quartier: valueOrNull(RULES.quartier, values.quartier),
+    adresse: valueOrNull(RULES.adresse, values.adresse),
+    email: valueOrNull(RULES.email, values.email),
   };
 }
 

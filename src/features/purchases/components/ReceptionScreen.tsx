@@ -1,6 +1,7 @@
 "use client";
 
 import { purchaseHref } from "@/lib/routes";
+import { validationSummary } from "@/lib/validation";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
@@ -67,7 +68,7 @@ function LineCard({
         <div className="flex items-center gap-2">
           <Input
             id={`${id}-q`}
-            inputMode="decimal"
+            kind="quantity"
             placeholder="0"
             className="min-w-0 flex-1 font-semibold"
             value={draft.quantite}
@@ -190,7 +191,7 @@ function ReceptionForm({ purchase }: { purchase: PurchaseDetail }) {
       }
       if (failure.code === "DECIMAL_NOT_ALLOWED") return t("erreurs.entier");
     }
-    return t("erreurs.generale");
+    return validationSummary(failure) ?? t("erreurs.generale");
   }
 
   function submit(event: FormEvent): void {
@@ -240,7 +241,7 @@ function ReceptionForm({ purchase }: { purchase: PurchaseDetail }) {
           <Label htmlFor="reception-frais">{t("frais")}</Label>
           <Input
             id="reception-frais"
-            inputMode="numeric"
+            kind="amount"
             placeholder="0"
             value={values.frais}
             onChange={(event) =>

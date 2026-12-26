@@ -10,12 +10,14 @@ import { Avatar } from "@/components/shared/Avatar";
 import { FormSection } from "@/components/shared/FormSection";
 import { ImageField } from "@/components/shared/ImageField";
 import { SaveBar } from "@/components/shared/SaveBar";
+import { FormError } from "@/components/shared/FormError";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useUnsavedGuard } from "@/lib/forms/use-unsaved-guard";
 import { useUpdateProfile } from "../api/queries";
-import { LIMITS, profileFormSchema, type ProfileForm } from "../api/schemas";
+import { makeProfileFormSchema, type ProfileForm } from "../api/schemas";
+import { useFieldMessage } from "@/lib/validation";
 import { changedFields } from "../lib/changes";
 import { useSaveFeedback } from "../lib/use-save-feedback";
 import { IdentifiantCard } from "./IdentifiantCard";
@@ -62,10 +64,11 @@ function ProfileForm({
 }) {
   const t = useTranslations("reglages.profil");
   const update = useUpdateProfile();
+  const fieldText = useFieldMessage();
   const feedback = useSaveFeedback();
   const [photo, setPhoto] = useState<string | null>(initialPhoto);
   const form = useForm<ProfileForm>({
-    resolver: zodResolver(profileFormSchema),
+    resolver: zodResolver(makeProfileFormSchema(initial)),
     defaultValues: initial,
   });
   const photoChanged = photo !== initialPhoto;
@@ -100,21 +103,25 @@ function ProfileForm({
           <Label htmlFor="profil-nom">{t("nom")}</Label>
           <Input
             id="profil-nom"
-            maxLength={LIMITS.nom.max}
+            kind="personName"
             autoComplete="name"
             aria-invalid={form.formState.errors.nom !== undefined}
             {...form.register("nom")}
+          />
+          <FormError
+            message={fieldText.messageOrNull(form.formState.errors.nom?.message)}
           />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="profil-telephone">{t("telephone")}</Label>
           <Input
             id="profil-telephone"
-            type="tel"
-            inputMode="tel"
-            maxLength={LIMITS.telephone}
-            autoComplete="tel"
+            kind="phone"
+            aria-invalid={form.formState.errors.telephone !== undefined}
             {...form.register("telephone")}
+          />
+          <FormError
+            message={fieldText.messageOrNull(form.formState.errors.telephone?.message)}
           />
           <p className="text-xs text-muted-foreground">{t("telephoneAide")}</p>
         </div>

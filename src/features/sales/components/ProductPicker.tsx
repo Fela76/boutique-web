@@ -98,6 +98,7 @@ export function ProductPicker({
         <label className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-field border border-border bg-card px-4 shadow-card">
           <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <input
+            maxLength={100}
             type="text"
             value={search}
             onChange={(event) => setSearch(event.target.value)}

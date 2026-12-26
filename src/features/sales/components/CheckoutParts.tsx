@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Plus, X } from "lucide-react";
+import { guardValue } from "@/lib/validation";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { ChoiceChips } from "@/components/shared/ChoiceChips";
@@ -118,7 +119,7 @@ export function AmountField({
             enterKeyHint="done"
             value={value}
             placeholder={placeholder ?? "0"}
-            onChange={(event) => onChange(event.target.value)}
+            onChange={(event) => onChange(guardValue("amount", event.target.value))}
             className="min-h-14 min-w-0 flex-1 bg-transparent text-[32px] font-extrabold tabular-nums outline-none placeholder:text-subtle"
           />
           <span aria-hidden className="text-sm font-medium text-muted-foreground">
@@ -132,7 +133,7 @@ export function AmountField({
     <Label className="flex flex-col gap-1.5">
       {label}
       <Input
-        inputMode="numeric"
+        kind="amount"
         value={value}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}

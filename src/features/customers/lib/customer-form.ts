@@ -1,3 +1,10 @@
+import {
+  cleanValue,
+  validateForm,
+  valueOrNull,
+  type FieldRule,
+  type MessageCodeValue,
+} from "@/lib/validation";
 import type { Customer, CustomerPayload } from "../api/schemas";
 
 /** Tout est du texte : c'est ce que tape l'utilisateur. */
@@ -27,23 +34,30 @@ export function valuesFromCustomer(customer: Customer): CustomerFormValues {
   };
 }
 
-export type CustomerErrors = Partial<Record<keyof CustomerFormValues, "nom">>;
+export type CustomerErrors = Partial<Record<keyof CustomerFormValues, MessageCodeValue>>;
 
-/** Le nom est le seul champ obligatoire. */
+/** Mêmes règles que l'API (`customer.dto.ts`) : quartier 120, adresse et observations 500. */
+const RULES: Record<keyof CustomerFormValues, FieldRule> = {
+  nom: { type: "commercial" },
+  telephone: { type: "phone", optional: true },
+  quartier: { type: "text", max: 120 },
+  adresse: { type: "text", max: 500 },
+  observations: { type: "text", max: 500 },
+};
+
+/** Le nom est le seul champ obligatoire ; le téléphone, s'il est rempli, doit être valide. */
 export function validateCustomer(values: CustomerFormValues): CustomerErrors {
-  return values.nom.trim().length < 2 ? { nom: "nom" } : {};
+  return validateForm(values, RULES);
 }
 
 /** Les champs vides partent en `null` : à la modification, cela efface la valeur. */
 export function toPayload(values: CustomerFormValues): CustomerPayload {
-  const orNull = (text: string): string | null =>
-    text.trim() === "" ? null : text.trim();
   return {
-    nom: values.nom.trim(),
-    telephone: orNull(values.telephone),
-    quartier: orNull(values.quartier),
-    adresse: orNull(values.adresse),
-    observations: orNull(values.observations),
+    nom: cleanValue(RULES.nom, values.nom),
+    telephone: valueOrNull(RULES.telephone, values.telephone),
+    quartier: valueOrNull(RULES.quartier, values.quartier),
+    adresse: valueOrNull(RULES.adresse, values.adresse),
+    observations: valueOrNull(RULES.observations, values.observations),
   };
 }
 

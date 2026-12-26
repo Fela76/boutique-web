@@ -5,6 +5,19 @@
 
 /** Garde ce qui peut faire une quantité pendant la frappe (chiffres, une virgule). */
 export function sanitizeQuantityInput(text: string, decimal: boolean): string {
+  return capQuantity(sanitizeRaw(text, decimal));
+}
+
+/** Une quantité ne dépasse pas 1 000 000 (même plafond que l'API) : le chiffre en trop n'est pas pris. */
+function capQuantity(text: string): string {
+  let result = text;
+  while (result !== "" && Number(result.replace(",", ".")) > 1_000_000) {
+    result = result.slice(0, -1);
+  }
+  return result;
+}
+
+function sanitizeRaw(text: string, decimal: boolean): string {
   const unified = text.replace(/\./g, ",");
   if (!decimal) {
     return unified.replace(/\D/g, "");

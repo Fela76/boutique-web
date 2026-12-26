@@ -41,7 +41,7 @@ export function PurchaseSettlement({
             <Label htmlFor="purchase-frais">{t("frais")}</Label>
             <Input
               id="purchase-frais"
-              inputMode="numeric"
+              kind="amount"
               placeholder="0"
               value={values.frais}
               onChange={(event) => set("frais", digitsOnly(event.target.value))}
@@ -68,7 +68,7 @@ export function PurchaseSettlement({
             <Label htmlFor="purchase-paye">{t("paye")}</Label>
             <Input
               id="purchase-paye"
-              inputMode="numeric"
+              kind="amount"
               placeholder="0"
               value={values.paye}
               onChange={(event) => set("paye", digitsOnly(event.target.value))}

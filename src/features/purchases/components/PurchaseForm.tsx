@@ -1,6 +1,7 @@
 "use client";
 
 import { purchaseHref } from "@/lib/routes";
+import { validationSummary } from "@/lib/validation";
 import { Plus, Printer } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -113,7 +114,7 @@ export function PurchaseForm({
       if (failure.code === "PAYMENT_EXCEEDS_DEBT") return t("erreurs.paiementTrop");
       if (failure.code === "DECIMAL_NOT_ALLOWED") return t("erreurs.entier");
     }
-    return t("erreurs.generale");
+    return validationSummary(failure) ?? t("erreurs.generale");
   }
 
   function submit(event: FormEvent): void {
@@ -163,6 +164,7 @@ export function PurchaseForm({
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="purchase-libre">{t("nomLibre")}</Label>
             <Input
+              kind="commercialName"
               id="purchase-libre"
               value={values.fournisseurLibre}
               maxLength={120}
@@ -255,6 +257,7 @@ export function PurchaseForm({
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="purchase-notes">{t("notes")}</Label>
             <Input
+              kind="text"
               id="purchase-notes"
               value={values.notes}
               maxLength={500}

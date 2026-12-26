@@ -103,7 +103,7 @@ function LabelsForm({
         <Label htmlFor="copies">{t("nombre")}</Label>
         <Input
           id="copies"
-          inputMode="numeric"
+          kind="integer"
           value={copiesText}
           aria-invalid={copies === null}
           onChange={(event) => setCopiesText(event.target.value)}

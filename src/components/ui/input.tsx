@@ -1,5 +1,6 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { guardAttrs, guardValue, type InputKind } from "@/lib/validation/guard";
 import { PasswordInput } from "./password-input";
 
 const BASE =
@@ -14,11 +15,23 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   icon?: ReactNode;
   /** `soft` : champs de la connexion et du nouveau mot de passe. */
   variant?: "form" | "soft";
+  /**
+   * Type de saisie : règle le clavier du téléphone, la longueur maximale et nettoie ce qui est tapé
+   * ou collé (lettres dans un montant, « 12 000 GNF » → 12000…). Voir `lib/validation/guard`.
+   */
+  kind?: InputKind;
 }
 
 /** Champ du design, icône optionnelle à gauche ; un mot de passe a son bouton « œil ». */
-export function Input({ className, icon, variant = "form", ...props }: InputProps) {
+export function Input({
+  className,
+  icon,
+  variant = "form",
+  kind,
+  ...rawProps
+}: InputProps) {
   const field = variant === "soft" ? SOFT : FORM;
+  const props = kind === undefined ? rawProps : guarded(kind, rawProps);
   if (props.type === "password") {
     return <PasswordInput className={cn(field, className)} icon={icon} {...props} />;
   }
@@ -36,4 +49,23 @@ export function Input({ className, icon, variant = "form", ...props }: InputProp
       <input className={cn(field, "pl-12", className)} {...props} />
     </span>
   );
+}
+
+/** Ajoute les attributs du type et nettoie la valeur AVANT que le formulaire ne la lise. */
+function guarded(
+  kind: InputKind,
+  props: InputHTMLAttributes<HTMLInputElement>,
+): InputHTMLAttributes<HTMLInputElement> {
+  const { onChange, maxLength, ...rest } = props;
+  return {
+    ...guardAttrs(kind, maxLength),
+    ...rest,
+    onChange: (event) => {
+      const cleaned = guardValue(kind, event.target.value, maxLength);
+      if (cleaned !== event.target.value) {
+        event.target.value = cleaned;
+      }
+      onChange?.(event);
+    },
+  };
 }

@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { isApiError } from "@/lib/api/errors";
+import { isMessageCode, useFieldMessage } from "@/lib/validation";
 import { useChangePassword } from "../api/useChangePassword";
 import { changePasswordFormSchema, type ChangePasswordForm } from "../api/schemas";
 
@@ -26,6 +27,7 @@ const LABELS = {
 export function ChangePasswordScreen() {
   const t = useTranslations("motDePasse");
   const tErreurs = useTranslations("erreurs");
+  const fieldText = useFieldMessage();
   const router = useRouter();
   const change = useChangePassword();
   const form = useForm<ChangePasswordForm>({
@@ -38,24 +40,28 @@ export function ChangePasswordScreen() {
     name: ["nouveauMotDePasse", "confirmation"],
   });
   const checks = [
-    { key: "regleLongueur", ok: next.length >= 6 },
+    { key: "regleLongueur", ok: next.length >= 8 },
+    { key: "regleLettreChiffre", ok: /\p{L}/u.test(next) && /\p{Nd}/u.test(next) },
     { key: "regleIdentiques", ok: next.length > 0 && next === confirm },
   ] as const;
   const confirmationError = form.formState.errors.confirmation?.message;
+  const newPasswordMessage = form.formState.errors.nouveauMotDePasse?.message;
   const fieldError =
     confirmationError === "differents"
       ? t("differents")
       : form.formState.errors.nouveauMotDePasse?.message === "identique"
         ? t("identique")
-        : form.formState.errors.nouveauMotDePasse !== undefined
-          ? t("tropCourt")
-          : null;
+        : newPasswordMessage !== undefined && isMessageCode(newPasswordMessage)
+          ? fieldText.message(newPasswordMessage)
+          : form.formState.errors.nouveauMotDePasse !== undefined
+            ? t("tropCourt")
+            : null;
   const apiError =
     change.error === null
       ? null
       : isApiError(change.error) && change.error.status === 401
         ? change.error.message
-        : tErreurs("generique");
+        : (fieldText.summary(change.error) ?? tErreurs("generique"));
 
   const onSubmit = form.handleSubmit((values) => {
     change.mutate(values, { onSuccess: () => router.replace("/accueil") });
@@ -89,6 +95,7 @@ export function ChangePasswordScreen() {
                 autoComplete={
                   name === "motDePasseActuel" ? "current-password" : "new-password"
                 }
+                maxLength={128}
                 aria-invalid={form.formState.errors[name] !== undefined}
                 {...form.register(name)}
               />

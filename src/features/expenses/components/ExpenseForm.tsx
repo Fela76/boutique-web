@@ -10,6 +10,7 @@ import { FormFooter } from "@/components/shared/FormFooter";
 import { FormSection } from "@/components/shared/FormSection";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { guardValue, isMessageCode, useFieldMessage } from "@/lib/validation";
 import { Label } from "@/components/ui/label";
 import { isApiError } from "@/lib/api/errors";
 import { useCreateExpense, useExpenseCategories, useUpdateExpense } from "../api/queries";
@@ -28,6 +29,7 @@ export function ExpenseForm({ expense }: { expense?: Expense }) {
   const t = useTranslations("depenses.formulaire");
   const tPay = useTranslations("paiement");
   const router = useRouter();
+  const fieldText = useFieldMessage();
   const categories = useExpenseCategories();
   const create = useCreateExpense();
   const update = useUpdateExpense();
@@ -55,7 +57,7 @@ export function ExpenseForm({ expense }: { expense?: Expense }) {
       setFormError(
         isApiError(failure) && failure.code === "EXPENSE_CANCELLED"
           ? t("erreurs.annulee")
-          : t("erreurs.generale"),
+          : (fieldText.summary(failure) ?? t("erreurs.generale")),
       );
     if (expense === undefined) {
       create.mutate(payload, {
@@ -75,7 +77,8 @@ export function ExpenseForm({ expense }: { expense?: Expense }) {
 
   const message = (field: keyof ExpenseErrors): string | null => {
     const code = errors[field];
-    return code === undefined ? null : t(`erreurs.${code}`);
+    if (code === undefined) return null;
+    return isMessageCode(code) ? fieldText.message(code) : t(`erreurs.${code}`);
   };
 
   if (queued) {
@@ -120,7 +123,12 @@ export function ExpenseForm({ expense }: { expense?: Expense }) {
               className="min-h-14 min-w-0 flex-1 bg-transparent text-[28px] font-extrabold tabular-nums outline-none placeholder:text-muted-foreground"
               value={values.montant}
               aria-invalid={errors.montant !== undefined}
-              onChange={(event) => setValues({ ...values, montant: event.target.value })}
+              onChange={(event) =>
+                setValues({
+                  ...values,
+                  montant: guardValue("amount", event.target.value),
+                })
+              }
             />
             <span aria-hidden className="text-sm font-medium text-muted-foreground">
               GNF
@@ -155,12 +163,15 @@ export function ExpenseForm({ expense }: { expense?: Expense }) {
             variant="soft"
             className="h-12"
             placeholder={t("descriptionPlaceholder")}
-            maxLength={250}
+            kind="text"
+            maxLength={500}
+            aria-invalid={errors.description !== undefined}
             value={values.description}
             onChange={(event) =>
               setValues({ ...values, description: event.target.value })
             }
           />
+          <FormError message={message("description")} />
         </div>
       </FormSection>
       <FormError message={formError} />

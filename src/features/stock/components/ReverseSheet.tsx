@@ -90,6 +90,7 @@ export function ReverseSheet({
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="reverse-motif">{t("motif")}</Label>
           <Input
+            kind="text"
             id="reverse-motif"
             value={motif}
             maxLength={200}

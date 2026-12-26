@@ -56,6 +56,8 @@ export function PackagingEditor({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label={t("nom")} id={`nom-${draft.key}`}>
                 <Input
+                  kind="text"
+                  maxLength={40}
                   id={`nom-${draft.key}`}
                   value={draft.nom}
                   placeholder={t("nomExemple")}
@@ -66,7 +68,7 @@ export function PackagingEditor({
               <Field label={t("quantite", { unites, nom })} id={`quantite-${draft.key}`}>
                 <Input
                   id={`quantite-${draft.key}`}
-                  inputMode="numeric"
+                  kind="integer"
                   value={draft.quantiteBase}
                   aria-invalid={rowErrors.quantite === true}
                   onChange={(event) =>
@@ -76,6 +78,7 @@ export function PackagingEditor({
               </Field>
               <Field label={t("code", { nom })} id={`code-${draft.key}`}>
                 <Input
+                  kind="barcode"
                   id={`code-${draft.key}`}
                   value={draft.codeBarres}
                   onChange={(event) =>

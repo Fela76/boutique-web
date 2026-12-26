@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { field } from "@/lib/validation";
 
 /** Les moyens de paiement que la boutique peut accepter. */
 export const PAYMENT_METHOD_VALUES = ["ESPECES", "ORANGE_MONEY", "MTN_MOMO"] as const;
@@ -18,13 +19,13 @@ export const LIMITS = {
   adresse: 200,
   quartier: 80,
   ville: 80,
-  telephone: 30,
+  telephone: 24,
   email: 120,
   rccm: 40,
   nif: 40,
   messageRecu: 200,
-  identifiant: { min: 3, max: 64 },
-  motDePasse: { min: 6, max: 128 },
+  identifiant: { min: 3, max: 32 },
+  motDePasse: { min: 1, max: 128 },
 } as const;
 
 /** `GET /boutique` : la fiche, le reçu et les moyens de paiement (le vendeur n'a ni e-mail ni RCCM/NIF cachés). */
@@ -75,23 +76,41 @@ export const mySessionSchema = z.object({
 });
 export type MySession = z.infer<typeof mySessionSchema>;
 
-const optionalText = (max: number) => z.string().trim().max(max);
+/** Les valeurs d'origine d'un formulaire : un champ non modifié n'est jamais refusé. */
+type Initial<K extends string> = Record<K, string>;
+const keep = (initial: string, schema: z.ZodType<string, string>) =>
+  field.orUnchanged(initial, schema);
 
-/** Ma boutique : le nom est la seule information obligatoire. */
-export const shopFormSchema = z.object({
-  nom: z.string().trim().min(LIMITS.nom.min).max(LIMITS.nom.max),
-  slogan: optionalText(LIMITS.slogan),
-  adresse: optionalText(LIMITS.adresse),
-  quartier: optionalText(LIMITS.quartier),
-  ville: optionalText(LIMITS.ville),
-  telephone: optionalText(LIMITS.telephone),
-  telephone2: optionalText(LIMITS.telephone),
-  whatsapp: optionalText(LIMITS.telephone),
-  email: z.union([z.literal(""), z.string().trim().max(LIMITS.email).pipe(z.email())]),
-  rccm: optionalText(LIMITS.rccm),
-  nif: optionalText(LIMITS.nif),
-});
-export type ShopForm = z.infer<typeof shopFormSchema>;
+/** Ma boutique : le nom est la seule information obligatoire. Mêmes règles que l'API (`boutique.dto.ts`). */
+export function makeShopFormSchema(initial: Initial<keyof ShopFormShape>) {
+  return z.object({
+    nom: keep(initial.nom, field.commercialName()),
+    slogan: keep(initial.slogan, field.freeText(LIMITS.slogan)),
+    adresse: keep(initial.adresse, field.freeText(500)),
+    quartier: keep(initial.quartier, field.freeText(LIMITS.quartier)),
+    ville: keep(initial.ville, field.freeText(LIMITS.ville)),
+    telephone: keep(initial.telephone, field.phone()),
+    telephone2: keep(initial.telephone2, field.phone()),
+    whatsapp: keep(initial.whatsapp, field.phone()),
+    email: keep(initial.email, field.email()),
+    rccm: keep(initial.rccm, field.legalId()),
+    nif: keep(initial.nif, field.legalId()),
+  });
+}
+type ShopFormShape = {
+  nom: string;
+  slogan: string;
+  adresse: string;
+  quartier: string;
+  ville: string;
+  telephone: string;
+  telephone2: string;
+  whatsapp: string;
+  email: string;
+  rccm: string;
+  nif: string;
+};
+export type ShopForm = ShopFormShape;
 
 export const receiptFormSchema = z.object({
   recuAfficheLogo: z.boolean(),
@@ -100,24 +119,29 @@ export const receiptFormSchema = z.object({
   recuAfficheLegal: z.boolean(),
   recuAfficheQr: z.boolean(),
   recuLargeurMm: z.union([z.literal(58), z.literal(80)]),
-  messageRecu: optionalText(LIMITS.messageRecu),
+  messageRecu: field.freeText(LIMITS.messageRecu, true),
 });
 export type ReceiptForm = z.infer<typeof receiptFormSchema>;
 
 export const paymentsFormSchema = z.object({
   moyensPaiement: z.array(z.enum(PAYMENT_METHOD_VALUES)).min(1),
-  numeroMarchand: optionalText(LIMITS.telephone),
+  numeroMarchand: field.phone(),
 });
 export type PaymentsForm = z.infer<typeof paymentsFormSchema>;
 
-export const profileFormSchema = z.object({
-  nom: z.string().trim().min(LIMITS.nom.min).max(LIMITS.nom.max),
-  telephone: optionalText(LIMITS.telephone),
-});
-export type ProfileForm = z.infer<typeof profileFormSchema>;
+export function makeProfileFormSchema(initial: ProfileForm) {
+  return z.object({
+    nom: keep(initial.nom, field.personName()),
+    telephone: keep(initial.telephone, field.phone()),
+  });
+}
+export type ProfileForm = {
+  nom: string;
+  telephone: string;
+};
 
 export const identifiantFormSchema = z.object({
-  identifiant: z.string().trim().min(LIMITS.identifiant.min).max(LIMITS.identifiant.max),
-  motDePasse: z.string().min(LIMITS.motDePasse.min).max(LIMITS.motDePasse.max),
+  identifiant: field.identifiant(),
+  motDePasse: field.loginPassword(),
 });
 export type IdentifiantForm = z.infer<typeof identifiantFormSchema>;

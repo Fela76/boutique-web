@@ -9,14 +9,16 @@ import { useToast } from "@/components/shared/Toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { isMessageCode, useFieldMessage } from "@/lib/validation";
 import { isApiError } from "@/lib/api/errors";
 import { useChangeIdentifiant } from "../api/queries";
-import { identifiantFormSchema, LIMITS, type IdentifiantForm } from "../api/schemas";
+import { identifiantFormSchema, type IdentifiantForm } from "../api/schemas";
 
 /** Changer l'identifiant de connexion : le mot de passe actuel est exigé, l'identifiant doit être libre. */
 export function IdentifiantCard({ identifiant }: { identifiant: string }) {
   const t = useTranslations("reglages.profil.identifiant");
   const toast = useToast();
+  const fieldText = useFieldMessage();
   const change = useChangeIdentifiant();
   const form = useForm<IdentifiantForm>({
     resolver: zodResolver(identifiantFormSchema),
@@ -35,13 +37,15 @@ export function IdentifiantCard({ identifiant }: { identifiant: string }) {
         } else if (isApiError(error) && error.code === "WRONG_PASSWORD") {
           form.setError("motDePasse", { message: t("mauvaisMotDePasse") });
         } else {
-          toast.show(error.message, "error");
+          toast.show(fieldText.summary(error) ?? error.message, "error");
         }
       },
     });
   });
 
   const errors = form.formState.errors;
+  const textOf = (message: string): string =>
+    isMessageCode(message) ? fieldText.message(message) : message;
   return (
     <FormSection title={t("titre")} hint={t("actuel", { identifiant })}>
       <form
@@ -54,16 +58,20 @@ export function IdentifiantCard({ identifiant }: { identifiant: string }) {
           <Input
             id="nouvel-identifiant"
             type="text"
-            inputMode="text"
+            kind="identifiant"
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            autoComplete="off"
-            maxLength={LIMITS.identifiant.max}
             aria-invalid={errors.identifiant !== undefined}
             {...form.register("identifiant")}
           />
-          <FormError message={errors.identifiant?.message ?? null} />
+          <FormError
+            message={
+              errors.identifiant?.message === undefined
+                ? null
+                : textOf(errors.identifiant.message)
+            }
+          />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="identifiant-mot-de-passe">{t("motDePasse")}</Label>
@@ -74,7 +82,13 @@ export function IdentifiantCard({ identifiant }: { identifiant: string }) {
             aria-invalid={errors.motDePasse !== undefined}
             {...form.register("motDePasse")}
           />
-          <FormError message={errors.motDePasse?.message ?? null} />
+          <FormError
+            message={
+              errors.motDePasse?.message === undefined
+                ? null
+                : textOf(errors.motDePasse.message)
+            }
+          />
         </div>
         <p className="rounded-field bg-muted p-3 text-sm text-muted-foreground">
           {t("avertissement")}

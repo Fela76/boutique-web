@@ -102,7 +102,7 @@ export function PaymentSheet({
           <div className="flex gap-2">
             <Input
               id="payment-amount"
-              inputMode="numeric"
+              kind="amount"
               placeholder="0"
               className="h-14 flex-1 bg-muted text-[22px] font-bold"
               value={text}

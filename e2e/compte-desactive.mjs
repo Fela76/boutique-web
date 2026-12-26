@@ -167,6 +167,8 @@ async function run(browser) {
         r.url().includes(`/api/users/${target.id}`) && r.request().method() === "PATCH",
     );
     await admin.getByRole("button", { name: "Suspendre le compte" }).click();
+    // Une fenêtre demande de confirmer avant de suspendre un compte.
+    await admin.getByRole("button", { name: "Oui, suspendre" }).click();
     check((await done).status() === 200, "la désactivation a échoué");
   });
   await adminCtx.close();

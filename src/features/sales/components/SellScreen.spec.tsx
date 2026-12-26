@@ -345,7 +345,7 @@ describe("SellScreen", () => {
     expect(op?.type).toBe("customer.create");
     expect(op?.payload).toMatchObject({
       nom: "Kadiatou Sylla",
-      telephone: "622 00 11 22",
+      telephone: "+224622001122",
     });
   });
 

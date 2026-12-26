@@ -44,7 +44,8 @@ function textField(rule: TextRule, optional: boolean) {
 /** Nom de personne (client, fournisseur, utilisateur) : 2 à 80, lettres. */
 export const personName = () => textField(TEXT_RULES.personName, false);
 /** Nom commercial (produit, catégorie, boutique) : 2 à 120. */
-export const commercialName = () => textField(TEXT_RULES.commercialName, false);
+export const commercialName = (max: number = TEXT_RULES.commercialName.max) =>
+  textField({ ...TEXT_RULES.commercialName, max }, false);
 export const unitName = () => textField(TEXT_RULES.unitName, false);
 export const shortText = (optional = false) => textField(TEXT_RULES.shortText, optional);
 export const longText = () => textField(TEXT_RULES.longText, true);
@@ -71,7 +72,7 @@ export function identifiant() {
     .string({ error: MessageCode.textType })
     .transform((value) => normalizeIdentifiant(cleanText(value)))
     .superRefine((value, ctx) => {
-      refuse(ctx, value === "" ? MessageCode.textRequired : checkIdentifiant(value));
+      refuse(ctx, checkIdentifiant(value));
     });
 }
 
@@ -186,4 +187,33 @@ export function dateField(kind: DateKind, optional = false) {
           : checkFilterDate(value);
     refuse(ctx, verdict);
   });
+}
+
+/** Texte libre facultatif (slogan, adresse, observations…) de `max` caractères au plus. */
+export function freeText(max: number, multiline = false) {
+  return textField({ kind: "free", min: 0, max, allowEmpty: true, multiline }, true);
+}
+
+/**
+ * Un champ qu'on n'a pas touché passe tel quel, même s'il ne respecte pas les règles d'aujourd'hui
+ * (fiche ancienne) : on ne bloque jamais un enregistrement à cause d'une donnée que l'utilisateur
+ * n'a pas modifiée. Un champ modifié suit `schema`.
+ */
+export function orUnchanged(initial: string, schema: z.ZodType<string, string>) {
+  return z
+    .string({ error: MessageCode.textType })
+    .superRefine((value, ctx) => {
+      if (value === initial) return;
+      const result = schema.safeParse(value);
+      if (!result.success) {
+        for (const issue of result.error.issues) {
+          ctx.addIssue({ code: "custom", message: issue.message });
+        }
+      }
+    })
+    .transform((value) => {
+      if (value === initial) return value;
+      const result = schema.safeParse(value);
+      return result.success ? result.data : value;
+    });
 }

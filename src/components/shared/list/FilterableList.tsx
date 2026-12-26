@@ -53,6 +53,7 @@ export function FilterableList<T>(props: FilterableListProps<T>) {
         <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-field border border-border bg-card px-3">
           <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <input
+            maxLength={100}
             type="search"
             value={props.searchValue}
             onChange={(event) => props.onSearchChange(event.target.value)}

@@ -44,7 +44,7 @@ export function TariffGrid({
         <Label htmlFor={`${idPrefix}-${key}`}>{label}</Label>
         <Input
           id={`${idPrefix}-${key}`}
-          inputMode="numeric"
+          kind="amount"
           placeholder={t("placeholder")}
           value={values[key]}
           aria-invalid={error !== undefined}

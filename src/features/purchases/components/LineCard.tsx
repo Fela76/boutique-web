@@ -101,7 +101,7 @@ export function LineCard({
           </Label>
           <Input
             id={`${idPrefix}-nb`}
-            inputMode="decimal"
+            kind="quantity"
             placeholder="0"
             value={line.nb}
             aria-invalid={error === "quantite" || error === "entier"}
@@ -117,7 +117,7 @@ export function LineCard({
           <Label htmlFor={`${idPrefix}-cout`}>{t("prix", { nom: bought })}</Label>
           <Input
             id={`${idPrefix}-cout`}
-            inputMode="numeric"
+            kind="amount"
             placeholder="0"
             value={line.cout}
             aria-invalid={error === "cout"}

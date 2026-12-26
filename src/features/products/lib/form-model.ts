@@ -1,5 +1,16 @@
 import { assertPackagingQuantity } from "@/lib/domain/packaging";
 import { normalizeText } from "@/lib/text/normalize-name";
+import {
+  barcodeCode,
+  checkAmount,
+  checkBarcode,
+  checkExpiryDate,
+  checkQuantity,
+  cleanValue,
+  verdictOf,
+  type FieldRule,
+  type MessageCodeValue,
+} from "@/lib/validation";
 import type {
   Packaging,
   PackagingPayload,
@@ -66,19 +77,38 @@ const amountText = (value: number | null): string =>
 
 /** Le code de l'erreur est aussi la clé du texte : `produits.formulaire.erreurs.<code>`. */
 export type ProductFieldError =
-  "nom" | "unite" | "montant" | "seuil" | "seuilEntier" | "peremption";
+  "nom" | "unite" | "montant" | "seuil" | "seuilEntier" | "peremption" | MessageCodeValue;
 
 export type ProductErrors = Partial<Record<keyof ProductFormValues, ProductFieldError>>;
 
-/** Contrôles avant l'envoi. `unitDecimal` : l'unité choisie accepte-t-elle les décimales ? */
+const NAME_RULE: FieldRule = { type: "commercial" };
+
+/**
+ * Contrôles avant l'envoi. `unitDecimal` : l'unité choisie accepte-t-elle les décimales ?
+ * `initial` (modification) : un champ qu'on n'a pas touché n'est jamais refusé, même si la fiche
+ * est ancienne et ne respecte pas les règles d'aujourd'hui.
+ */
 export function validateProduct(
   values: ProductFormValues,
   unitDecimal: boolean | undefined,
+  initial?: ProductFormValues,
 ): ProductErrors {
   const errors: ProductErrors = {};
-  if (values.nom.trim().length < 2) errors.nom = "nom";
+  const touched = (
+    key: Exclude<keyof ProductFormValues, "categoryId" | "supplierId">,
+  ): boolean => initial === undefined || values[key].trim() !== initial[key].trim();
+  if (touched("nom")) {
+    const verdict = verdictOf(NAME_RULE, values.nom);
+    if (verdict !== null) errors.nom = verdict;
+  }
   if (values.unitId === "") errors.unitId = "unite";
   Object.assign(errors, validateTariffs(values));
+  for (const key of ["prixMin", "prixMinGros", "prixAchat"] as const) {
+    const amount = parseAmount(values[key]);
+    if (errors[key] === undefined && amount !== null && checkAmount(amount, 0) !== null) {
+      errors[key] = checkAmount(amount, 0) ?? "montant";
+    }
+  }
   if (!isBlank(values.prixAchat) && parseAmount(values.prixAchat) === null) {
     errors.prixAchat = "montant";
   }
@@ -87,12 +117,22 @@ export function validateProduct(
     if (threshold === null) errors.seuilAlerte = "seuil";
     else if (unitDecimal === false && !Number.isInteger(threshold))
       errors.seuilAlerte = "seuilEntier";
+    else if (touched("seuilAlerte")) {
+      const verdict = checkQuantity(threshold, "zero");
+      if (verdict !== null) errors.seuilAlerte = verdict;
+    }
   }
-  if (
-    !isBlank(values.datePeremption) &&
-    !/^\d{4}-\d{2}-\d{2}$/.test(values.datePeremption)
-  ) {
-    errors.datePeremption = "peremption";
+  if (!isBlank(values.datePeremption)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(values.datePeremption)) {
+      errors.datePeremption = "peremption";
+    } else if (touched("datePeremption")) {
+      const verdict = checkExpiryDate(values.datePeremption);
+      if (verdict !== null) errors.datePeremption = verdict;
+    }
+  }
+  if (touched("codeBarres") && !isBlank(values.codeBarres)) {
+    const verdict = barcodeCode(checkBarcode(values.codeBarres.trim()));
+    if (verdict !== null) errors.codeBarres = verdict;
   }
   return errors;
 }
@@ -111,7 +151,7 @@ function sharedPayload(values: ProductFormValues): ProductPayload {
   const prixAchat = parseAmount(values.prixAchat);
   const seuil = parseQuantity(values.seuilAlerte);
   return {
-    nom: values.nom.trim(),
+    nom: cleanValue(NAME_RULE, values.nom),
     categoryId: values.categoryId,
     supplierId: values.supplierId,
     ...tariffPayload(values),
@@ -128,8 +168,21 @@ export function toCreatePayload(values: ProductFormValues): ProductPayload {
 }
 
 /** L'unité n'y figure pas : elle ne change plus après la création. */
-export function toUpdatePayload(values: ProductFormValues): ProductPayload {
-  return sharedPayload(values);
+export function toUpdatePayload(
+  values: ProductFormValues,
+  initial?: ProductFormValues,
+): ProductPayload {
+  const next = sharedPayload(values);
+  if (initial === undefined) return next;
+  // Seuls les champs modifiés partent : une fiche ancienne n'est pas re-validée par le serveur
+  // pour ce que l'utilisateur n'a pas touché.
+  const before = sharedPayload(initial);
+  const changed: Record<string, unknown> = {};
+  for (const key of Object.keys(next) as (keyof ProductPayload)[]) {
+    if (JSON.stringify(next[key]) !== JSON.stringify(before[key]))
+      changed[key] = next[key];
+  }
+  return changed;
 }
 
 /** Un carton, un sac… pour lequel on peut donner le prix d'achat. */
@@ -227,7 +280,7 @@ export function validatePackagings(
   for (const draft of drafts) {
     const row: PackagingErrors = {};
     const name = normalizeText(draft.nom);
-    if (name === "") row.nom = true;
+    if (name === "" || verdictOf({ type: "unit" }, draft.nom) !== null) row.nom = true;
     else if (seen.has(name)) row.doublon = true;
     seen.add(name);
     const quantity = parseQuantity(draft.quantiteBase);
@@ -254,7 +307,7 @@ export function toPackagingPayloads(
 ): PackagingPayload[] {
   return drafts.map((draft) => ({
     ...(draft.id !== undefined ? { id: draft.id } : {}),
-    nom: draft.nom.trim(),
+    nom: cleanValue({ type: "unit" }, draft.nom),
     quantiteBase: parseQuantity(draft.quantiteBase) ?? 0,
     ...tariffPayload(draft),
     prixVente: null,

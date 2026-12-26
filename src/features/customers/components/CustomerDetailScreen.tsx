@@ -16,7 +16,7 @@ import { DeleteRecord } from "@/components/shared/DeleteRecord";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { isApiError } from "@/lib/api/errors";
-import { formatDateTime, formatGNF } from "@/lib/format";
+import { formatDateTime, formatGNF, formatPhone } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useCustomer, usePayCustomer, useUpdateCustomer } from "../api/queries";
 import type { CustomerDetail, CustomerPaymentResult } from "../api/schemas";
@@ -120,7 +120,7 @@ function Fiche({ customer }: { customer: CustomerDetail }) {
                     href={`tel:${customer.telephone.replace(/\s/g, "")}`}
                     className="text-muted-foreground"
                   >
-                    {customer.telephone}
+                    {formatPhone(customer.telephone)}
                   </a>
                 ) : null}
                 {place !== "" ? (

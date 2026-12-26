@@ -18,6 +18,7 @@ Commandes Claude Code du projet : `/tache <id>` (réaliser une tâche), `/verifi
 - **Quoi faire, dans quel ordre** : `docs/roadmap.md`. Une session = une tâche.
 - **À quoi ressemble chaque écran** : `docs/design/README.md` (jetons clair et sombre, trois largeurs, menus, route de chaque écran) et les prototypes validés `docs/design/Boutik v18.dc.html` (téléphone), `Boutik v18 sombre.dc.html` (sombre), `Boutik v19 desktop.dc.html` (tablette et ordinateur). Chercher avec `grep -n`, chaque fichier fait 440 Ko.
 - **Ce que veut le commerçant** : `docs/reference/cahier-des-charges-v1.md` ; stories et règles RG-xx : `docs/reference/prd.md` ; architecture : `docs/reference/architecture-v1.md`.
+- **Règles de saisie** : `docs/reference/regles-saisie.md` (mêmes règles que l'API ; exemples communs dans `regles-saisie.exemples.json`).
 - **Règles de code** : `docs/coding-rules.md` ; décisions : `docs/adr/`.
 - **Calculs métier** : `lib/domain/sale-totals.ts`, `lib/domain/packaging.ts` — copies exactes de l'API, à garder identiques (mêmes tests).
 - **Hors ligne** : `lib/offline/db.ts` (Dexie, file d'attente). Une vente s'écrit dans Dexie et la file d'attente dans **une seule transaction**.
@@ -37,6 +38,7 @@ Commandes Claude Code du projet : `/tache <id>` (réaliser une tâche), `/verifi
 - Clés TanStack Query uniquement depuis `lib/api/query-keys.ts`.
 - Toute réponse d'API est validée par un schéma zod.
 - Textes de l'interface dans `messages/fr.json`, jamais en dur.
+- Tout champ de saisie passe par le catalogue `lib/validation/` : `kind` sur `<Input>` pour guider la frappe, briques `field.*` ou `verdictOf` pour juger, message sous le champ. Jamais `type="number"`, jamais de règle écrite à la main.
 - Couleurs par les jetons de `globals.css` (`bg-primary`, `text-muted-foreground`…), jamais de code couleur en dur.
 - Montants, dates, téléphones par `lib/format`.
 - Mobile d'abord, puis tablette et ordinateur : chaque écran tient sur 360 px, 820 px et 1280 px de large ; zones tactiles d'au moins 44 px.

@@ -122,7 +122,7 @@ function DefaultThresholdCard() {
           <Label htmlFor="seuil-defaut">{t("label")}</Label>
           <Input
             id="seuil-defaut"
-            inputMode="decimal"
+            kind="quantity"
             value={shown}
             onChange={(event) => setTyped(event.target.value)}
           />
@@ -217,7 +217,7 @@ function ToCompleteRow({ item }: { item: ToCompleteItem }) {
               <Label htmlFor={`achat-${item.id}`}>{t("prixAchat")}</Label>
               <Input
                 id={`achat-${item.id}`}
-                inputMode="numeric"
+                kind="amount"
                 placeholder={t("montantPlaceholder")}
                 value={price}
                 onChange={(event) => setPrice(event.target.value)}
@@ -228,7 +228,7 @@ function ToCompleteRow({ item }: { item: ToCompleteItem }) {
             <Label htmlFor={`seuil-${item.id}`}>{t("avertir")}</Label>
             <Input
               id={`seuil-${item.id}`}
-              inputMode="decimal"
+              kind="quantity"
               value={threshold}
               onChange={(event) => setThreshold(event.target.value)}
             />

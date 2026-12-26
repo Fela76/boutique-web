@@ -132,6 +132,7 @@ function ScanBody({ onClose }: { onClose: () => void }) {
         </label>
         <div className="flex gap-2">
           <Input
+            kind="barcode"
             id="code-manuel"
             inputMode="numeric"
             autoComplete="off"

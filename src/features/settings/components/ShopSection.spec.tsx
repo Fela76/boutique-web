@@ -41,9 +41,7 @@ describe("ShopSection", () => {
     await user.clear(name);
     await user.click(await screen.findByRole("button", { name: "Enregistrer" }));
 
-    expect(
-      await screen.findByText("Le nom de la boutique est obligatoire."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Ce champ est obligatoire.")).toBeInTheDocument();
     expect(calls.some((c) => c.method === "PATCH")).toBe(false);
   });
 

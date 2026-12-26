@@ -1,6 +1,7 @@
 "use client";
 
 import { movementHref } from "@/lib/routes";
+import { validationSummary } from "@/lib/validation";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
@@ -62,7 +63,7 @@ export function ExitScreen() {
       if (failure.code === "DECIMAL_NOT_ALLOWED") return t("erreurs.entier");
       if (failure.status === 404) return t("erreurs.introuvable");
     }
-    return t("erreurs.generale");
+    return validationSummary(failure) ?? t("erreurs.generale");
   }
 
   function submit(event: FormEvent): void {
@@ -122,7 +123,7 @@ export function ExitScreen() {
             </Label>
             <Input
               id="exit-quantity"
-              inputMode="decimal"
+              kind="quantity"
               placeholder="0"
               value={quantity}
               aria-invalid={submitted && (amount === null || amount <= 0)}
@@ -156,6 +157,7 @@ export function ExitScreen() {
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="exit-precision">{t("precision")}</Label>
             <Input
+              kind="text"
               id="exit-precision"
               maxLength={200}
               placeholder={t("precisionExemple")}

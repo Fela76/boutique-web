@@ -43,7 +43,7 @@ export function BarcodeSection({
       >
         <Input
           id="codeBarres"
-          autoComplete="off"
+          kind="barcode"
           placeholder={t("codeBarresPlaceholder")}
           className="font-mono tracking-wider"
           aria-invalid={error !== null}

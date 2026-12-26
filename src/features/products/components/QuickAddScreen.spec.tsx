@@ -84,7 +84,7 @@ describe("QuickAddScreen", () => {
     const api = setup(vendeur);
     await screen.findByRole("radio", { name: "Pièce" });
     await userEvent.click(add());
-    expect(screen.getByText("Écrivez le nom du produit.")).toBeInTheDocument();
+    expect(screen.getByText("Ce champ est obligatoire.")).toBeInTheDocument();
     expect(api.calls.some((call) => call.method === "POST")).toBe(false);
   });
 

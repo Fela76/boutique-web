@@ -8,8 +8,18 @@ import {
 
 describe("customer-form", () => {
   it("le nom (2 lettres au moins) est le seul champ obligatoire", () => {
-    expect(validateCustomer(EMPTY_VALUES)).toEqual({ nom: "nom" });
-    expect(validateCustomer({ ...EMPTY_VALUES, nom: " A " })).toEqual({ nom: "nom" });
+    expect(validateCustomer(EMPTY_VALUES)).toEqual({ nom: "text.required" });
+    expect(validateCustomer({ ...EMPTY_VALUES, nom: " A " })).toEqual({
+      nom: "text.too-short",
+    });
+    expect(validateCustomer({ ...EMPTY_VALUES, nom: "=SUM(A1)" })).toEqual({
+      nom: "name.formula",
+    });
+    expect(
+      validateCustomer({ ...EMPTY_VALUES, nom: "Mariam", telephone: "123" }),
+    ).toEqual({
+      telephone: "phone.invalid",
+    });
     expect(validateCustomer({ ...EMPTY_VALUES, nom: "Mariam" })).toEqual({});
   });
 
@@ -23,7 +33,7 @@ describe("customer-form", () => {
       }),
     ).toEqual({
       nom: "Mariam",
-      telephone: "622 11 22 33",
+      telephone: "+224622112233",
       quartier: null,
       adresse: null,
       observations: null,

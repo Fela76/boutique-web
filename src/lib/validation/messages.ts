@@ -2,6 +2,7 @@
  * Du code de message au texte français, et des erreurs de l'API aux champs du formulaire.
  * Les textes sont dans `messages/fr.json`, section `saisie.codes` (une clé par code).
  */
+import fr from "../../../messages/fr.json";
 import { ApiError } from "@/lib/api/errors";
 import { isMessageCode, type MessageCodeValue } from "./rules";
 
@@ -75,4 +76,26 @@ export function applyApiFieldErrors(
     }
   }
   return placed;
+}
+
+/** Les erreurs de l'API sous forme `{ champ: code }`, pour les formulaires qui gardent leurs erreurs dans un état. */
+export function apiFieldErrorMap(error: unknown): Record<string, MessageCodeValue> {
+  const map: Record<string, MessageCodeValue> = {};
+  for (const { field, code } of apiFieldErrors(error)) {
+    map[field] = code;
+  }
+  return map;
+}
+
+/**
+ * Le texte français d'un refus de saisie de l'API (premier champ fautif), ou `null` si l'erreur n'en
+ * est pas un. Fonction simple, sans hook : elle sert aux écrans qui construisent leur message hors
+ * d'un composant.
+ */
+export function validationSummary(error: unknown): string | null {
+  const first = apiFieldErrors(error)[0];
+  if (first === undefined) return null;
+  const [group, ...rest] = first.code.split(".");
+  const codes = fr.saisie.codes as Record<string, Record<string, string>>;
+  return codes[group ?? ""]?.[rest.join(".")] ?? fr.saisie.generique;
 }

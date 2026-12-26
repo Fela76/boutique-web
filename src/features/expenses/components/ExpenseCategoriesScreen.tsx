@@ -20,6 +20,7 @@ import {
   useExpenseCategories,
   useUpdateExpenseCategory,
 } from "../api/queries";
+import { cleanValue, useFieldMessage, verdictOf, type FieldRule } from "@/lib/validation";
 import type { ExpenseCategory } from "../api/schemas";
 
 /** `"new"` : création ; une catégorie : modification ; `null` : feuille fermée. */
@@ -92,6 +93,9 @@ export function ExpenseCategoriesScreen() {
   );
 }
 
+/** Mêmes règles que l'API : nom commercial, 60 caractères au plus. */
+const NAME_RULE: FieldRule = { type: "commercial" };
+
 function CategoryForm({
   category,
   onDone,
@@ -102,6 +106,7 @@ function CategoryForm({
   const t = useTranslations("depenses.categories");
   const create = useCreateExpenseCategory();
   const update = useUpdateExpenseCategory();
+  const fieldText = useFieldMessage();
   const [nom, setNom] = useState(category?.nom ?? "");
   const [error, setError] = useState<string | null>(null);
   const pending = create.isPending || update.isPending;
@@ -110,21 +115,23 @@ function CategoryForm({
     setError(
       isApiError(failure) && failure.code === "NAME_ALREADY_USED"
         ? failure.message
-        : t("erreurs.generale"),
+        : (fieldText.summary(failure) ?? t("erreurs.generale")),
     );
 
   function submit(event: FormEvent): void {
     event.preventDefault();
-    if (nom.trim() === "") {
-      setError(t("erreurs.nom"));
+    const verdict = verdictOf(NAME_RULE, nom);
+    if (verdict !== null) {
+      setError(fieldText.message(verdict));
       return;
     }
     setError(null);
+    const clean = cleanValue(NAME_RULE, nom);
     if (category === undefined)
-      create.mutate({ nom: nom.trim() }, { onSuccess: onDone, onError });
+      create.mutate({ nom: clean }, { onSuccess: onDone, onError });
     else
       update.mutate(
-        { id: category.id, changes: { nom: nom.trim() } },
+        { id: category.id, changes: { nom: clean } },
         { onSuccess: onDone, onError },
       );
   }
@@ -137,7 +144,8 @@ function CategoryForm({
           <Input
             id="categorie-depense-nom"
             autoFocus
-            autoComplete="off"
+            kind="commercialName"
+            maxLength={60}
             className="h-11"
             value={nom}
             onChange={(event) => setNom(event.target.value)}

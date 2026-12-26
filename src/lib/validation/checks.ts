@@ -194,7 +194,9 @@ const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2
 
 /** E-mail (déjà en minuscules) : forme valide, 120 caractères au plus. */
 export function checkEmail(value: string): MessageCodeValue | null {
-  return value.length <= LIMITS.email.max && EMAIL.test(value)
+  const local = value.split("@")[0] ?? "";
+  const dotsOk = !local.startsWith(".") && !local.endsWith(".") && !value.includes("..");
+  return value.length <= LIMITS.email.max && EMAIL.test(value) && dotsOk
     ? null
     : MessageCode.emailInvalid;
 }

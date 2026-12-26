@@ -57,7 +57,7 @@ export function QuantityField({
         </button>
         <Input
           id={id}
-          inputMode={decimal ? "decimal" : "numeric"}
+          kind={decimal ? "quantity" : "integer"}
           autoComplete="off"
           placeholder="0"
           className="text-center text-lg font-bold"

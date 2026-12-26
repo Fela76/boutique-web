@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { validationSummary } from "@/lib/validation";
 import { useState, type FormEvent } from "react";
 import { ChoiceChips } from "@/components/shared/ChoiceChips";
 import { FormError } from "@/components/shared/FormError";
@@ -66,7 +67,7 @@ export function CorrectionSheet({
       if (failure.code === "REASON_INVALID") return t("erreurs.precision");
       if (failure.code === "DECIMAL_NOT_ALLOWED") return t("erreurs.entier");
     }
-    return t("erreurs.generale");
+    return validationSummary(failure) ?? t("erreurs.generale");
   }
 
   function submit(event: FormEvent): void {
@@ -138,7 +139,7 @@ export function CorrectionSheet({
           <Label htmlFor="correction-counted">{t("compte")}</Label>
           <Input
             id="correction-counted"
-            inputMode="decimal"
+            kind="quantity"
             placeholder="0"
             className="h-14 bg-muted text-[22px] font-bold"
             value={counted}
@@ -167,6 +168,7 @@ export function CorrectionSheet({
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="correction-precision">{t("precision")}</Label>
           <Input
+            kind="text"
             id="correction-precision"
             maxLength={200}
             placeholder={t("precisionExemple")}

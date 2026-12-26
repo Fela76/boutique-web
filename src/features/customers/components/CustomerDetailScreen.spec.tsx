@@ -63,7 +63,7 @@ describe("CustomerDetailScreen", () => {
     expect(
       await screen.findByRole("heading", { name: "Mariam Camara" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "622 11 22 33" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "+224 622 11 22 33" })).toHaveAttribute(
       "href",
       "tel:622112233",
     );

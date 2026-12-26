@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { field } from "@/lib/validation";
 
 /** Champs affichés d'une catégorie ; tout autre champ renvoyé est ignoré. */
 export const categorySchema = z.object({
@@ -12,7 +13,7 @@ export type Category = z.infer<typeof categorySchema>;
 export const categoryListSchema = z.array(categorySchema);
 
 export const categoryFormSchema = z.object({
-  nom: z.string().trim().min(1).max(60),
+  nom: field.commercialName(60),
 });
 export type CategoryForm = z.infer<typeof categoryFormSchema>;
 

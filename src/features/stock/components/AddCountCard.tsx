@@ -65,7 +65,7 @@ export function AddCountCard({
             </Label>
             <Input
               id="count-quantity"
-              inputMode="decimal"
+              kind="quantity"
               placeholder="0"
               autoFocus
               value={text}
