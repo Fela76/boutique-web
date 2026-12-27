@@ -79,9 +79,17 @@ export function LoginForm({
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="motDePasse" className={label}>
-          {t("connexion.motDePasse")}
-        </Label>
+        <div className="flex items-center justify-between gap-3">
+          <Label htmlFor="motDePasse" className={label}>
+            {t("connexion.motDePasse")}
+          </Label>
+          <Link
+            href="/mot-de-passe-oublie"
+            className="press -my-2 -mr-1 rounded-md px-1 py-2 text-xs font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 md:text-accent"
+          >
+            {t("connexion.motDePasseOublie")}
+          </Link>
+        </div>
         <Input
           variant="soft"
           id="motDePasse"
@@ -108,12 +116,6 @@ export function LoginForm({
       >
         {login.isPending ? t("connexion.enCours") : t("connexion.valider")}
       </Button>
-      <Link
-        href="/mot-de-passe-oublie"
-        className="press flex min-h-11 items-center justify-center text-sm font-semibold text-primary md:text-accent"
-      >
-        {t("connexion.motDePasseOublie")}
-      </Link>
     </form>
   );
 }
