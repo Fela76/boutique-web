@@ -70,6 +70,34 @@ describe("syncCatalog", () => {
     });
   }
 
+  it("garde l’ordre des unités voulu par le profil de la boutique (et rien d’ajouté sans ordre)", async () => {
+    stubApi({
+      "GET /api/units": [
+        { ...units[0], ordre: 1 },
+        { ...units[1], ordre: 2 },
+        { id: "u-sac", code: "SAC", nom: "sac", decimale: false, actif: true },
+      ],
+      "GET /api/categories": categories,
+      "GET /api/products/catalog": () => pageOf([], { page: 1, total: 0, limit: 2 }),
+    });
+
+    await syncCatalog(db, () => NOW);
+
+    expect(await db.units.get("u-piece")).toEqual({
+      id: "u-piece",
+      nom: "pièce",
+      decimale: false,
+      actif: true,
+      ordre: 1,
+    });
+    expect(await db.units.get("u-sac")).toEqual({
+      id: "u-sac",
+      nom: "sac",
+      decimale: false,
+      actif: true,
+    });
+  });
+
   it("copie les produits, conditionnements, stock, unités et catégories de toutes les pages", async () => {
     const { calls } = api3({ 1: [item(1), item(2)], 2: [item(3)] }, 3);
 

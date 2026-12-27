@@ -1554,10 +1554,17 @@ export interface components {
         ResetPasswordDto: {
             motDePasseProvisoire: string;
         };
+        /**
+         * @description Profil de départ (unités, catégories, suggestions de noms). Non modifiable depuis l’interface en V1.
+         * @enum {string}
+         */
+        ProfilBoutique: "GENERAL" | "ELECTRONIQUE";
         BoutiqueResponseDto: {
             /** Format: uuid */
             id: string;
             nom: string;
+            /** @description Profil de départ (unités, catégories, suggestions de noms). Non modifiable depuis l’interface en V1. */
+            profil: components["schemas"]["ProfilBoutique"];
             slogan: string | null;
             adresse: string | null;
             quartier: string | null;
@@ -1633,6 +1640,11 @@ export interface components {
             /** @description Accepte une quantité décimale (kg, litre…). */
             decimale: boolean;
             actif: boolean;
+            /**
+             * @description Position d’affichage (1, 2, 3…) ; 0 = pas d’ordre voulu, tri par nom.
+             * @example 1
+             */
+            ordre: number;
         };
         CreateUnitDto: {
             /**
@@ -1874,7 +1886,7 @@ export interface components {
             datePeremption?: Record<string, never> | null;
             /**
              * @description Code du fabricant ou code interne.
-             * @example 6001234567890
+             * @example 6001234567899
              */
             codeBarres?: Record<string, never> | null;
             /**
@@ -2696,7 +2708,7 @@ export interface components {
             datePeremption?: Record<string, never> | null;
             /**
              * @description Code du fabricant ou code interne.
-             * @example 6001234567890
+             * @example 6001234567899
              */
             codeBarres?: Record<string, never> | null;
             /**
@@ -3429,6 +3441,8 @@ export interface components {
         };
         PullBoutiqueDto: {
             nom: string;
+            /** @description Profil de départ : l’appareil en déduit les suggestions de noms à proposer, même hors ligne. */
+            profil: components["schemas"]["ProfilBoutique"];
             adresse: string | null;
             telephone: string | null;
             /** @description Remise maximale autorisée au vendeur, en % (RG-04). */
@@ -3519,6 +3533,8 @@ export interface components {
             actif: boolean;
             /** @description Autorise 2,5 (RG-17). */
             decimale: boolean;
+            /** @description Position d’affichage (1, 2, 3…) ; 0 = pas d’ordre voulu, tri par nom. */
+            ordre: number;
         };
         PullCustomerDto: {
             /** Format: uuid */

@@ -6,6 +6,8 @@ import { SHOP_SETTINGS } from "./sync-engine";
 
 export interface ShopSettings {
   nom: string;
+  /** Absent dans une copie faite avant les profils : général. */
+  profil?: "GENERAL" | "ELECTRONIQUE";
   adresse: string | null;
   telephone: string | null;
   /** Remise maximale du vendeur, en % du sous-total (RG-04). */

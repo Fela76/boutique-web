@@ -1,5 +1,6 @@
 import { toBaseQuantity } from "@/lib/domain/packaging";
 import {
+  indicativePrice,
   isBelowMinimum,
   maxDiscountKeepingFloors,
   minimumPrice,
@@ -36,6 +37,23 @@ export interface CartLine {
   tarifChoisi: boolean;
   /** Coût d'une unité saisie ; `null` sur l'appareil d'un vendeur, ou coût inconnu. */
   cout: number | null;
+  /** Le prix de vente enregistré (détail) de cette unité saisie ; `null` : aucun. */
+  indicatif?: number | null;
+  /** Le prix vient de la proposition (prix de vente ou minimum), pas du vendeur : il suit le tarif. */
+  prixPropose?: boolean;
+}
+
+/**
+ * Le prix proposé quand l'article entre au panier, ou quand son tarif change : le prix de vente
+ * enregistré au détail ; au gros, le minimum gros (à défaut le prix de vente). Sans prix de vente,
+ * le minimum du tarif. `null` : rien à proposer, le vendeur saisit le prix.
+ */
+function proposedPrice(
+  indicatif: number | null,
+  minimums: Record<Tarif, number | null>,
+  tarif: Tarif,
+): number | null {
+  return tarif === "GROS" ? (minimums.GROS ?? indicatif) : (indicatif ?? minimums.DETAIL);
 }
 
 function priced(product: LocalProduct): PricedProduct {
@@ -65,7 +83,10 @@ function minimumsOf(
   };
 }
 
-/** La ligne à ajouter pour un produit (et son conditionnement), au tarif en cours du panier. */
+/**
+ * La ligne à ajouter pour un produit (et son conditionnement), au tarif en cours du panier.
+ * Le prix de vente enregistré est proposé ; le vendeur peut le changer. Sans prix : à saisir.
+ */
 export function newCartLine(
   product: LocalProduct,
   unit: { nom: string; decimale: boolean } | null,
@@ -75,6 +96,8 @@ export function newCartLine(
   const unitName = unit?.nom ?? "";
   if (packaging === null) {
     const minimums = minimumsOf(product, null);
+    const indicatif = indicativePrice(priced(product), null);
+    const proposed = proposedPrice(indicatif, minimums, tarif);
     return {
       key: cartKey(product.id, null),
       productId: product.id,
@@ -84,7 +107,9 @@ export function newCartLine(
       quantiteBase: 1,
       decimal: unit?.decimale ?? false,
       quantiteSaisie: 1,
-      prixUnitaire: null,
+      prixUnitaire: proposed,
+      indicatif,
+      prixPropose: proposed !== null,
       prixMin: minimums[tarif],
       tarif,
       minimums,
@@ -99,6 +124,8 @@ export function newCartLine(
     prixMinGros: packaging.prixMinGros ?? null,
   };
   const minimums = minimumsOf(product, pack);
+  const indicatif = indicativePrice(priced(product), pack);
+  const proposed = proposedPrice(indicatif, minimums, tarif);
   return {
     key: cartKey(product.id, packaging.id),
     productId: product.id,
@@ -108,7 +135,9 @@ export function newCartLine(
     quantiteBase: packaging.quantiteBase,
     decimal: false,
     quantiteSaisie: 1,
-    prixUnitaire: null,
+    prixUnitaire: proposed,
+    indicatif,
+    prixPropose: proposed !== null,
     prixMin: minimums[tarif],
     tarif,
     minimums,
@@ -142,6 +171,14 @@ export function setQuantity(
   return lines.map((l) => (l.key === key ? { ...l, quantiteSaisie: quantity } : l));
 }
 
+/** La ligne au nouveau tarif : son minimum change, et son prix aussi tant que c'est une proposition. */
+function withTarif(line: CartLine, tarif: Tarif): CartLine {
+  const next = { ...line, tarif, prixMin: line.minimums[tarif] };
+  if (line.prixPropose !== true) return next;
+  const proposed = proposedPrice(line.indicatif ?? null, line.minimums, tarif);
+  return { ...next, prixUnitaire: proposed, prixPropose: proposed !== null };
+}
+
 /** Le tarif d'une seule ligne : c'est un choix du vendeur, le choix global ne le change plus. */
 export function setLineTarif(
   lines: readonly CartLine[],
@@ -149,15 +186,13 @@ export function setLineTarif(
   tarif: Tarif,
 ): CartLine[] {
   return lines.map((l) =>
-    l.key === key ? { ...l, tarif, prixMin: l.minimums[tarif], tarifChoisi: true } : l,
+    l.key === key ? { ...withTarif(l, tarif), tarifChoisi: true } : l,
   );
 }
 
 /** Le tarif de tout le panier, sauf les lignes dont le tarif a été choisi une à une. */
 export function setCartTarif(lines: readonly CartLine[], tarif: Tarif): CartLine[] {
-  return lines.map((l) =>
-    l.tarifChoisi ? l : { ...l, tarif, prixMin: l.minimums[tarif] },
-  );
+  return lines.map((l) => (l.tarifChoisi ? l : withTarif(l, tarif)));
 }
 
 /** Le prix négocié d'une ligne. */
@@ -166,7 +201,9 @@ export function setPrice(
   key: string,
   price: number,
 ): CartLine[] {
-  return lines.map((l) => (l.key === key ? { ...l, prixUnitaire: price } : l));
+  return lines.map((l) =>
+    l.key === key ? { ...l, prixUnitaire: price, prixPropose: false } : l,
+  );
 }
 
 /** Peut-on encaisser ce panier ? Chaque ligne a un prix ; un vendeur reste au-dessus des minimums. */

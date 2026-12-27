@@ -108,7 +108,9 @@ async function givePrice(nom: string, price: string): Promise<void> {
     screen.getByRole("button", { name: `Changer le prix de ${nom}` }),
   );
   const sheet = await screen.findByRole("dialog");
-  await userEvent.type(within(sheet).getByLabelText(/^Prix de vente/), price);
+  const field = within(sheet).getByLabelText(/^Prix de vente/);
+  await userEvent.clear(field);
+  await userEvent.type(field, price);
   await userEvent.click(within(sheet).getByRole("button", { name: "Appliquer ce prix" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 }
@@ -170,6 +172,7 @@ describe("SellScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: /tarif Détail/ }));
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
     await screen.findByRole("heading", { name: "Encaisser" });
+    await userEvent.clear(screen.getByLabelText("Montant donné par le client (GNF)"));
     await userEvent.type(
       screen.getByLabelText("Montant donné par le client (GNF)"),
       "1600",
@@ -237,6 +240,7 @@ describe("SellScreen", () => {
     await addSavon();
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
     await screen.findByRole("heading", { name: "Encaisser" });
+    await userEvent.clear(screen.getByLabelText("Montant donné par le client (GNF)"));
     await userEvent.type(
       screen.getByLabelText("Montant donné par le client (GNF)"),
       "5000",
@@ -268,6 +272,7 @@ describe("SellScreen", () => {
     await screen.findByRole("heading", { name: "Encaisser" });
     const montant = screen.getByLabelText("Montant donné par le client (GNF)");
     await userEvent.clear(montant);
+    await userEvent.clear(montant);
     await userEvent.type(montant, "1000");
     await userEvent.click(screen.getByRole("button", { name: /^Valider/ }));
 
@@ -297,6 +302,7 @@ describe("SellScreen", () => {
     await screen.findByRole("heading", { name: "Encaisser" });
     const montant = screen.getByLabelText("Montant donné par le client (GNF)");
     await userEvent.clear(montant);
+    await userEvent.clear(montant);
     await userEvent.type(montant, "500");
     await userEvent.click(screen.getByRole("button", { name: /Choisir un client/ }));
     await userEvent.type(await screen.findByRole("searchbox"), "Fodé Bah");
@@ -321,6 +327,7 @@ describe("SellScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
     await screen.findByRole("heading", { name: "Encaisser" });
     const montant = screen.getByLabelText("Montant donné par le client (GNF)");
+    await userEvent.clear(montant);
     await userEvent.clear(montant);
     await userEvent.type(montant, "500");
     await userEvent.click(screen.getByRole("button", { name: "Nouveau client" }));
@@ -361,6 +368,7 @@ describe("SellScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
     await screen.findByRole("heading", { name: "Encaisser" });
     const montant = screen.getByLabelText("Montant donné par le client (GNF)");
+    await userEvent.clear(montant);
     await userEvent.clear(montant);
     await userEvent.type(montant, "500");
     await userEvent.click(await screen.findByRole("button", { name: "Nouveau client" }));
@@ -421,6 +429,51 @@ describe("SellScreen", () => {
       remise: 500,
       total: 2_000,
     });
+  });
+
+  it("espèces : le montant donné est déjà le total, on valide sans rien taper", async () => {
+    setup();
+    await addSavon();
+    await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
+    await screen.findByRole("heading", { name: "Encaisser" });
+
+    const montant = screen.getByLabelText("Montant donné par le client (GNF)");
+    expect((montant as HTMLInputElement).value.replace(/\D/g, "")).toBe("2500");
+    await userEvent.click(screen.getByRole("button", { name: /^Valider/ }));
+
+    await screen.findByText("Vente enregistrée");
+    expect((await getDb().sales.toArray())[0]).toMatchObject({ total: 2_500 });
+  });
+
+  it("espèces : le montant suit la remise de l'admin tant qu'il n'est pas tapé", async () => {
+    setup("ADMIN");
+    await addSavon();
+    await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
+    await screen.findByRole("heading", { name: "Encaisser" });
+
+    await userEvent.type(screen.getByLabelText("Remise (GNF)"), "500");
+    const montant = screen.getByLabelText("Montant donné par le client (GNF)");
+    expect((montant as HTMLInputElement).value.replace(/\D/g, "")).toBe("2000");
+    await userEvent.click(screen.getByRole("button", { name: /^Valider/ }));
+
+    await screen.findByText("Vente enregistrée");
+    expect((await getDb().sales.toArray())[0]).toMatchObject({
+      remise: 500,
+      total: 2_000,
+    });
+  });
+
+  it("espèces : un montant tapé plus petit que le total reste possible (crédit)", async () => {
+    setup();
+    await addSavon();
+    await userEvent.click(screen.getByRole("button", { name: "Encaisser" }));
+    await screen.findByRole("heading", { name: "Encaisser" });
+
+    const montant = screen.getByLabelText("Montant donné par le client (GNF)");
+    await userEvent.clear(montant);
+    await userEvent.type(montant, "1000");
+    expect((montant as HTMLInputElement).value.replace(/\D/g, "")).toBe("1000");
+    expect((await screen.findAllByText(/crédit/i)).length).toBeGreaterThan(0);
   });
 
   it("« Nouvelle vente » vide le panier et le stock affiché est à jour", async () => {

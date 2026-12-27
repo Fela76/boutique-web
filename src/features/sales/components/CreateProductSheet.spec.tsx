@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { PERMISSION_KEYS } from "@/lib/auth/permissions";
 import type { SessionUser } from "@/lib/auth/session-user";
 import { buildCatalogIndex } from "@/lib/offline/catalog-index";
+import { getDb } from "@/lib/offline/db";
+import { SHOP_SETTINGS } from "@/lib/offline/shop-settings-key";
 import { stubApi } from "@/test/fake-api";
 import { renderWithProviders } from "@/test/render";
 import { CreateProductSheet } from "./CreateProductSheet";
@@ -131,5 +133,71 @@ describe("ProductPicker : produit manquant", () => {
       />,
     );
     expect(screen.queryByRole("button", { name: /Créer/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("CreateProductSheet : suggestions de noms", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  async function open(profil: "GENERAL" | "ELECTRONIQUE", active = true) {
+    const db = getDb();
+    await Promise.all(db.tables.map((table) => table.clear()));
+    await db.meta.put({
+      key: SHOP_SETTINGS,
+      value: JSON.stringify({ nom: "Boutik", plafondRemisePct: 0, profil }),
+    });
+    await db.categories.put({ id: "c1", nom: "Accessoires téléphone", actif: active });
+    currentUser = vendeur;
+    const api = stubApi({ "POST /api/quick-add/products": result });
+    const onCreated = vi.fn();
+    renderWithProviders(
+      <CreateProductSheet
+        seed={{ nom: "", codeBarres: "" }}
+        units={units}
+        onClose={vi.fn()}
+        onCreated={onCreated}
+      />,
+    );
+    return { api, onCreated };
+  }
+  const body = (api: ReturnType<typeof stubApi>) =>
+    api.calls.find((call) => call.method === "POST")?.body as Record<string, unknown>;
+
+  it("touche une suggestion : nom et catégorie remplis, catégorie envoyée", async () => {
+    const { api, onCreated } = await open("ELECTRONIQUE");
+    await userEvent.type(screen.getByLabelText(/Nom du produit/), "chargeur sams");
+    await userEvent.click(
+      await screen.findByRole("option", { name: /Chargeur Samsung 25 W/ }),
+    );
+    expect(
+      await screen.findByText("Catégorie : Accessoires téléphone"),
+    ).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/Combien il en reste/), "2");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Ajouter et mettre au panier" }),
+    );
+    await waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(body(api)).toMatchObject({ nom: "Chargeur Samsung 25 W", categoryId: "c1" });
+  });
+
+  it("catégorie désactivée : la suggestion remplit le nom seulement", async () => {
+    const { api, onCreated } = await open("ELECTRONIQUE", false);
+    await userEvent.type(screen.getByLabelText(/Nom du produit/), "chargeur sams");
+    await userEvent.click(
+      await screen.findByRole("option", { name: /Chargeur Samsung 25 W/ }),
+    );
+    expect(screen.queryByText(/^Catégorie :/)).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/Combien il en reste/), "2");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Ajouter et mettre au panier" }),
+    );
+    await waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(body(api)).not.toHaveProperty("categoryId");
+  });
+
+  it("boutique générale : aucune suggestion", async () => {
+    await open("GENERAL");
+    await userEvent.type(screen.getByLabelText(/Nom du produit/), "chargeur sams");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 });

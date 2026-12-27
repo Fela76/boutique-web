@@ -1,7 +1,25 @@
 import { ApiError, isApiError } from "@/lib/api/errors";
 import { normalizeText } from "@/lib/text/normalize-name";
+import { applyCatalogEffect } from "./catalog-effects";
 import { getDb, type OperationType } from "./db";
+import { resetCatalogIndex } from "./local-catalog";
 import { hasWaiting, queueOperation, type Author, type Operation } from "./send-or-queue";
+
+/**
+ * Le serveur a accepté : la fiche entre aussi dans la copie de l'appareil, tout de suite. Sans cela,
+ * la vente (qui lit cette copie) ne verrait un produit créé ou modifié qu'à la prochaine mise à jour.
+ * Un échec ici ne gêne pas : la mise à jour suivante apportera la fiche.
+ */
+async function rememberOnDevice(operation: () => Operation | null): Promise<void> {
+  try {
+    const op = operation();
+    if (op === null) return;
+    await applyCatalogEffect(getDb(), op);
+    resetCatalogIndex();
+  } catch {
+    // Pas de stockage sur cet appareil : la fiche viendra avec la prochaine mise à jour.
+  }
+}
 
 /**
  * Créer ou modifier une fiche (produit, client, fournisseur, catégorie, unité) : par sa route
@@ -21,7 +39,9 @@ export async function saveOrQueue<T>(options: {
   // Ce qui attend déjà part d'abord : une modification ne double pas sa création.
   if (!(await hasWaiting())) {
     try {
-      return await options.direct();
+      const result = await options.direct();
+      await rememberOnDevice(options.operation);
+      return result;
     } catch (error) {
       if (!isApiError(error) || (error.status !== 0 && error.status < 500)) throw error;
     }

@@ -55,6 +55,8 @@ const unitSchema = z.object({
   nom: z.string(),
   decimale: z.boolean(),
   actif: z.boolean(),
+  /** Ordre d’affichage voulu par le profil de la boutique (ADR 0013) : gardé pour l’écran hors ligne. */
+  ordre: z.number().optional(),
 });
 
 const categorySchema = z.object({
