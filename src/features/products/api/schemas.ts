@@ -49,6 +49,7 @@ export const unitSchema = z.object({
   nom: z.string(),
   decimale: z.boolean(),
   actif: z.boolean(),
+  ordre: z.number().optional(),
 });
 export type Unit = z.infer<typeof unitSchema>;
 export const unitListSchema = z.array(unitSchema);

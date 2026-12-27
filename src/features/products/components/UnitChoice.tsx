@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { ChoiceChips } from "@/components/shared/ChoiceChips";
 import { FormError } from "@/components/shared/FormError";
 import { SearchSelect } from "@/components/shared/SearchSelect";
+import { inUnitOrder } from "@/lib/domain/unit-order";
 import { useCreateUnit, useUnits } from "../api/queries";
 
 /** Les unités montrées en puces avant « Autre » : les plus courantes d'abord. */
@@ -23,7 +24,8 @@ export function UnitChoice({
   const units = useUnits();
   const createUnit = useCreateUnit();
   const active = (units.data ?? []).filter((unit) => unit.actif);
-  const sorted = [...active].sort(
+  // L’ordre du profil de la boutique d’abord (sans ordre : celui de l’API), puis la pièce en tête.
+  const sorted = inUnitOrder(active).sort(
     (a, b) => Number(b.code === "PIECE") - Number(a.code === "PIECE"),
   );
   const chips = sorted.slice(0, CHIP_COUNT);

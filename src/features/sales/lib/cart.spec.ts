@@ -35,13 +35,13 @@ const piece = { nom: "pièce", decimale: false };
 const kg = { nom: "kg", decimale: true };
 
 describe("newCartLine", () => {
-  it("l'unité de base : sans prix, quantité 1", () => {
+  it("l'unité de base : prix de vente proposé, quantité 1", () => {
     expect(newCartLine(savon, piece, null)).toMatchObject({
       key: "p1",
       libelle: "pièce",
       quantiteBase: 1,
       quantiteSaisie: 1,
-      prixUnitaire: null,
+      prixUnitaire: 2_500,
       decimal: false,
     });
   });
@@ -50,14 +50,26 @@ describe("newCartLine", () => {
     expect(newCartLine(savon, kg, null).decimal).toBe(true);
   });
 
-  it("un carton : sans prix, jamais de décimales", () => {
+  it("un carton : son prix proposé, jamais de décimales", () => {
     expect(newCartLine(savon, kg, carton)).toMatchObject({
       key: "p1|c1",
       libelle: "Carton de 24",
       quantiteBase: 24,
-      prixUnitaire: null,
+      prixUnitaire: 58_000,
       decimal: false,
     });
+  });
+
+  it("un produit sans prix de vente arrive sans prix : à saisir", () => {
+    expect(
+      newCartLine({ ...savon, prixVente: null }, piece, null).prixUnitaire,
+    ).toBeNull();
+  });
+
+  it("un carton sans prix propre : prix de l'unité × contenu", () => {
+    expect(newCartLine(savon, piece, { ...carton, prixVente: null }).prixUnitaire).toBe(
+      60_000,
+    );
   });
 
   it("un carton sans minimum propre : contenu × minimum de l'unité", () => {

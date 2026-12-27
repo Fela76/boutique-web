@@ -31,6 +31,8 @@ export const pullSchema = z.object({
     .optional(),
   boutique: z.object({
     nom: z.string(),
+    /** Profil de départ : décide si les suggestions de noms s’affichent, même hors ligne. */
+    profil: z.enum(["GENERAL", "ELECTRONIQUE"]).optional(),
     adresse: z.string().nullable(),
     telephone: z.string().nullable(),
     plafondRemisePct: z.number(),
@@ -92,6 +94,7 @@ export const pullSchema = z.object({
       nom: z.string(),
       decimale: z.boolean(),
       actif: z.boolean(),
+      ordre: z.number().optional(),
     }),
   ),
   clients: z.array(

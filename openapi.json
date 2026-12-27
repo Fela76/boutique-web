@@ -6920,6 +6920,14 @@
           "motDePasseProvisoire"
         ]
       },
+      "ProfilBoutique": {
+        "type": "string",
+        "enum": [
+          "GENERAL",
+          "ELECTRONIQUE"
+        ],
+        "description": "Profil de départ (unités, catégories, suggestions de noms). Non modifiable depuis l’interface en V1."
+      },
       "BoutiqueResponseDto": {
         "type": "object",
         "properties": {
@@ -6929,6 +6937,14 @@
           },
           "nom": {
             "type": "string"
+          },
+          "profil": {
+            "description": "Profil de départ (unités, catégories, suggestions de noms). Non modifiable depuis l’interface en V1.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfilBoutique"
+              }
+            ]
           },
           "slogan": {
             "type": "string",
@@ -7024,6 +7040,7 @@
         "required": [
           "id",
           "nom",
+          "profil",
           "slogan",
           "adresse",
           "quartier",
@@ -7172,6 +7189,11 @@
           },
           "actif": {
             "type": "boolean"
+          },
+          "ordre": {
+            "type": "number",
+            "example": 1,
+            "description": "Position d’affichage (1, 2, 3…) ; 0 = pas d’ordre voulu, tri par nom."
           }
         },
         "required": [
@@ -7179,7 +7201,8 @@
           "code",
           "nom",
           "decimale",
-          "actif"
+          "actif",
+          "ordre"
         ]
       },
       "CreateUnitDto": {
@@ -7745,7 +7768,7 @@
           },
           "codeBarres": {
             "type": "object",
-            "example": "6001234567890",
+            "example": "6001234567899",
             "nullable": true,
             "description": "Code du fabricant ou code interne."
           },
@@ -9754,7 +9777,7 @@
           },
           "codeBarres": {
             "type": "object",
-            "example": "6001234567890",
+            "example": "6001234567899",
             "nullable": true,
             "description": "Code du fabricant ou code interne."
           },
@@ -11699,6 +11722,14 @@
           "nom": {
             "type": "string"
           },
+          "profil": {
+            "description": "Profil de départ : l’appareil en déduit les suggestions de noms à proposer, même hors ligne.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfilBoutique"
+              }
+            ]
+          },
           "adresse": {
             "type": "string",
             "nullable": true
@@ -11780,6 +11811,7 @@
         },
         "required": [
           "nom",
+          "profil",
           "adresse",
           "telephone",
           "plafondRemisePct",
@@ -11993,13 +12025,18 @@
           "decimale": {
             "type": "boolean",
             "description": "Autorise 2,5 (RG-17)."
+          },
+          "ordre": {
+            "type": "number",
+            "description": "Position d’affichage (1, 2, 3…) ; 0 = pas d’ordre voulu, tri par nom."
           }
         },
         "required": [
           "id",
           "nom",
           "actif",
-          "decimale"
+          "decimale",
+          "ordre"
         ]
       },
       "PullCustomerDto": {

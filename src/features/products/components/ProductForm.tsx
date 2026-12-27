@@ -47,6 +47,7 @@ import { CategoryField } from "./CategoryField";
 import { FormField } from "./FormField";
 import { MarginWarning } from "./MinPriceField";
 import { PackagingEditor } from "./PackagingEditor";
+import { ProductNameField } from "./ProductNameField";
 import { TariffGrid } from "./TariffGrid";
 import { ProductImageField } from "./ProductImageField";
 import { PurchasePriceField } from "./PurchasePriceField";
@@ -267,15 +268,7 @@ export function ProductForm({
     >
       <FormError message={formError} />
       <FormSection>
-        <FormField label={t("nom")} id="nom" error={fieldMessage("nom")}>
-          <Input
-            id="nom"
-            kind="commercialName"
-            placeholder={t("nomExemple")}
-            aria-invalid={form.formState.errors.nom !== undefined}
-            {...form.register("nom")}
-          />
-        </FormField>
+        <ProductNameField form={form} error={fieldMessage("nom")} />
 
         <ProductImageField
           value={imageUrl}

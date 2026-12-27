@@ -40,6 +40,8 @@ export interface LocalUnit {
   nom: string;
   decimale: boolean;
   actif: boolean;
+  /** Position d’affichage voulue par le profil de la boutique ; 0 ou absent : pas d’ordre. */
+  ordre?: number;
 }
 
 /** Conditionnement d'un produit : Carton = 24 pièces (RG-21, ADR 0007 de l'API). */

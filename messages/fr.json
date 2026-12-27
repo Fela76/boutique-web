@@ -814,8 +814,13 @@
         "echec": "Impossible d'enregistrer. Réessayez."
       }
     },
+    "suggestions": {
+      "liste": "Suggestions de noms",
+      "existe": "Déjà dans vos produits"
+    },
     "ajoutProduit": {
       "titre": "Ajouter un produit",
+      "categorieChoisie": "Catégorie : {nom}",
       "bouton": "Ajouter un produit vite",
       "boutonAide": "Photo, nom, combien vous en avez : c'est tout.",
       "aCompleterTitre": "Produits à compléter",
@@ -1818,6 +1823,7 @@
       "titre": "Créer ce produit",
       "nom": "Nom du produit *",
       "code": "Code-barres : {code}",
+      "categorie": "Catégorie : {nom}",
       "combien": "Combien il en reste en boutique ? *",
       "moins": "Un de moins",
       "plus": "Un de plus",

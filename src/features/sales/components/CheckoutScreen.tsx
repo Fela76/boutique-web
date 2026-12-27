@@ -57,6 +57,8 @@ export function CheckoutScreen() {
   const cart = useCart();
   const accepted = useAcceptedPayments();
   const [state, setState] = useState<CheckoutState>(INITIAL);
+  /** Le vendeur a tapé un montant d'espèces : il ne suit plus le total tout seul. */
+  const [cashTyped, setCashTyped] = useState(false);
   const [customerId, setCustomerId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -104,13 +106,32 @@ export function CheckoutScreen() {
   const discountPct = user.role === "ADMIN" ? 100 : 0;
   const isAdmin = user.role === "ADMIN";
   const roomAboveMinimums = maxDiscountAboveMinimums(cart.lines);
-  const view = viewCheckout(
+  const discountLimit = isAdmin ? Number.POSITIVE_INFINITY : roomAboveMinimums;
+  const baseView = viewCheckout(
     cart.lines,
     state,
     discountPct > 0,
     discountPct,
-    isAdmin ? Number.POSITIVE_INFINITY : roomAboveMinimums,
+    discountLimit,
   );
+  // Espèces seules, rien tapé : le montant donné est le total (il suit la remise). Le vendeur
+  // le change en tapant ; un moins-que-le-total part à crédit, comme avant.
+  const autoCash =
+    !cashTyped && state.rows.length === 1 && state.rows[0]?.moyen === "ESPECES";
+  const cashText = autoCash
+    ? baseView.total > 0
+      ? String(baseView.total)
+      : ""
+    : state.especesText;
+  const view = autoCash
+    ? viewCheckout(
+        cart.lines,
+        { ...state, especesText: cashText },
+        discountPct > 0,
+        discountPct,
+        discountLimit,
+      )
+    : baseView;
   const typedDiscount = parsePaymentAmount(state.remiseText) ?? 0;
   const discountWarning = !isAdmin
     ? typedDiscount > roomAboveMinimums
@@ -130,11 +151,11 @@ export function CheckoutScreen() {
   const credit = view.totals?.estACredit === true;
   const needsCustomer = credit && customer === null;
   /** Espèces seules : il faut dire combien le client a donné (bouton « Exact » possible). */
-  const missingAmount =
-    hasCash && state.rows.length === 1 && state.especesText.trim() === "";
+  const missingAmount = hasCash && state.rows.length === 1 && cashText.trim() === "";
 
   /** Montant donné en espèces : s'il est sous le total, le reste part à crédit. */
   function setCash(especesText: string): void {
+    setCashTyped(true);
     if (state.rows.length > 1) {
       setState({ ...state, especesText });
       return;
@@ -151,6 +172,8 @@ export function CheckoutScreen() {
   function setMethod(moyen: PaymentMethod): void {
     const rows = state.rows.map((row, i) => (i === 0 ? { moyen, texte: null } : row));
     const keepCash = rows.some((row) => row.moyen === "ESPECES");
+    // Revenir à Espèces repart du total : le montant tapé avant ne reste pas.
+    if (moyen === "ESPECES" && state.rows[0]?.moyen !== "ESPECES") setCashTyped(false);
     setState({ ...state, rows, especesText: keepCash ? state.especesText : "" });
   }
 
@@ -342,7 +365,7 @@ export function CheckoutScreen() {
             <AmountField
               big
               label={t("paiement.especesDonnees")}
-              value={state.especesText}
+              value={cashText}
               onChange={setCash}
             />
             <QuickCash exact={view.total} onPick={(amount) => setCash(String(amount))} />

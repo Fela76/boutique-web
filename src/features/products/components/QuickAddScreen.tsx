@@ -12,13 +12,16 @@ import { QuantityField } from "@/components/shared/QuantityField";
 import { ScreenHeader } from "@/components/shared/ScreenHeader";
 import { useToast } from "@/components/shared/Toast";
 import { Button } from "@/components/ui/button";
+import { NameSuggestInput } from "@/components/shared/NameSuggestInput";
 import { Input } from "@/components/ui/input";
 import { isApiError } from "@/lib/api/errors";
 import { can } from "@/lib/auth/permissions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useQuickCreateProduct } from "@/lib/quick-add/mutations";
 import { productHref } from "@/lib/routes";
-import { useUnits } from "../api/queries";
+import { categoryIdFor, type NameSuggestion } from "@/lib/suggestions/search";
+import { useSuggestionsEnabled } from "@/lib/suggestions/use-name-suggestions";
+import { useCategories, useUnits } from "../api/queries";
 import {
   EMPTY_QUICK,
   toQuickPayload,
@@ -57,6 +60,8 @@ export function QuickAddScreen({
   const toast = useToast();
   const user = useCurrentUser().data;
   const units = useUnits();
+  const categories = useCategories();
+  const suggestionsOn = useSuggestionsEnabled();
   const create = useQuickCreateProduct();
   const patron = can(user, "products.write");
   const seesCost = can(user, "products.read-cost");
@@ -82,10 +87,22 @@ export function QuickAddScreen({
   };
 
   const unit = units.data?.find((candidate) => candidate.id === values.unitId);
+  const chosenCategory = categories.data?.find((c) => c.id === values.categoryId);
 
   function set<K extends keyof QuickValues>(key: K, value: QuickValues[K]): void {
     setValues((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: undefined }));
+  }
+
+  /** Une suggestion touchée : le nom, et la catégorie si elle existe et est active dans la boutique. */
+  function pickSuggestion(suggestion: NameSuggestion): void {
+    const categoryId = categoryIdFor(suggestion.categorie, categories.data ?? []);
+    setValues((current) => ({
+      ...current,
+      nom: suggestion.nom,
+      categoryId: categoryId ?? current.categoryId,
+    }));
+    setErrors((current) => ({ ...current, nom: undefined }));
   }
 
   async function submit(ignoreDuplicate: boolean): Promise<void> {
@@ -208,15 +225,19 @@ export function QuickAddScreen({
             onChange={(url) => set("imageUrl", url)}
           />
           <FormField label={t("nom")} id="quick-nom" error={tField(errors.nom)}>
-            <Input
-              kind="commercialName"
+            <NameSuggestInput
               id="quick-nom"
-              autoComplete="off"
               placeholder={t("nomExemple")}
               value={values.nom}
-              aria-invalid={errors.nom !== undefined}
-              onChange={(event) => set("nom", event.target.value)}
+              invalid={errors.nom !== undefined}
+              onChange={(nom) => set("nom", nom)}
+              onPick={pickSuggestion}
             />
+            {suggestionsOn && chosenCategory !== undefined ? (
+              <p className="text-sm text-muted-foreground">
+                {t("categorieChoisie", { nom: chosenCategory.nom })}
+              </p>
+            ) : null}
           </FormField>
         </FormSection>
 
