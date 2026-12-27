@@ -42,6 +42,12 @@ export function useLogin(): UseMutationResult<SessionUser, Error, LoginForm> {
           // Compte coupé : plus de connexion sans réseau non plus.
           await clearOfflineSession(getDb()).catch(() => undefined);
         }
+        if (isApiError(error) && error.status === 401) {
+          // Le serveur refuse ce mot de passe, mais la copie de cet appareil l'accepte encore : il
+          // a changé ailleurs (réinitialisation par e-mail). L'ancienne empreinte est effacée.
+          const stale = await verifyOfflineLogin(getDb(), form).catch(() => null);
+          if (stale !== null) await clearOfflineSession(getDb()).catch(() => undefined);
+        }
         if (!isOfflineError(error)) throw error;
         const user = await verifyOfflineLogin(getDb(), form).catch(() => null);
         if (user === null) throw error;

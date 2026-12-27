@@ -12,7 +12,9 @@
     "erreurIdentifiants": "Identifiant ou mot de passe incorrect.",
     "appareilRetire": "Cet appareil a été retiré par l'administrateur de la boutique. Demandez-lui de le réactiver dans Paramètres > Appareils.",
     "desactive": "Votre compte est désactivé. Contactez l'administrateur de la boutique pour le réactiver.",
-    "horsLigne": "Pas de connexion Internet. La connexion hors ligne arrivera avec la synchronisation."
+    "horsLigne": "Pas de connexion Internet. La connexion hors ligne arrivera avec la synchronisation.",
+    "motDePasseOublie": "Mot de passe oublié ?",
+    "motDePasseChange": "Mot de passe changé. Connectez-vous avec le nouveau."
   },
   "compteDesactive": {
     "titre": "Votre compte a été désactivé",
@@ -181,6 +183,33 @@
         "deconnecterTexte": "Tous vos autres téléphones et navigateurs seront déconnectés tout de suite. Celui-ci reste connecté. Ils pourront se reconnecter avec votre mot de passe.",
         "deconnecterConfirmer": "Déconnecter",
         "deconnecterErreur": "La déconnexion a échoué. Réessayez."
+      },
+      "email": {
+        "titre": "E-mail de récupération",
+        "aide": "Pour retrouver votre mot de passe si vous l'oubliez. Réservé au patron.",
+        "aucun": "Aucun e-mail enregistré",
+        "verifie": "Vérifié",
+        "aVerifier": "À vérifier",
+        "adresseActuelle": "Adresse actuelle : {email}",
+        "enAttente": "En attente de vérification : {email}",
+        "nouvelle": "Adresse e-mail",
+        "motDePasse": "Mot de passe actuel",
+        "envoyer": "Envoyer le code",
+        "envoyerAutre": "Changer l'adresse",
+        "envoi": "Envoi en cours…",
+        "avertissement": "Si vous changez d'adresse, un message d'avertissement est envoyé à l'ancienne.",
+        "codeEnvoye": "Un code à 6 chiffres a été envoyé à {email}. Il est valable 10 minutes. Pensez à regarder dans les spams.",
+        "code": "Code reçu par e-mail",
+        "verifierBouton": "Vérifier",
+        "verification": "Vérification…",
+        "ok": "E-mail vérifié.",
+        "pris": "Cette adresse est déjà utilisée par un autre compte.",
+        "mauvaisMotDePasse": "Mot de passe actuel incorrect.",
+        "codeFaux": "Code incorrect. Il vous reste {restants, plural, one {# essai} other {# essais}}.",
+        "codeExpire": "Ce code a expiré. Envoyez-en un nouveau.",
+        "codeTrop": "Trop d'essais. Envoyez un nouveau code.",
+        "mailKo": "L'e-mail n'a pas pu partir. Réessayez dans un instant.",
+        "limite": "Trop de demandes. Réessayez plus tard."
       }
     },
     "boutique": {
@@ -502,7 +531,11 @@
     "dontCredit": "dont {montant} à crédit",
     "beneficeAide": "D'après le coût de revient",
     "beneficeSurPct": "Calculé sur {pct} % des ventes",
-    "depensesAide": "Saisies aujourd'hui"
+    "depensesAide": "Saisies aujourd'hui",
+    "rappelEmail": {
+      "texte": "Ajoutez un e-mail pour pouvoir récupérer votre mot de passe.",
+      "action": "Ajouter un e-mail"
+    }
   },
   "rapports": {
     "titre": "Rapports",
@@ -2115,6 +2148,9 @@
       "email": {
         "invalid": "Adresse e-mail invalide."
       },
+      "code": {
+        "invalid": "Saisissez les 6 chiffres reçus par e-mail."
+      },
       "legal-id": {
         "invalid": "5 à 40 caractères : lettres, chiffres, point, barre oblique, tiret."
       },
@@ -2131,6 +2167,36 @@
       "object": {
         "too-large": "Ces données sont trop volumineuses."
       }
+    }
+  },
+  "recuperation": {
+    "oubli": {
+      "titre": "Mot de passe oublié",
+      "explication": "Saisissez votre identifiant ou votre e-mail de récupération. Seul le patron peut recevoir un lien par e-mail.",
+      "champ": "Identifiant ou e-mail",
+      "valider": "Recevoir un lien",
+      "enCours": "Envoi en cours…",
+      "lenteur": "Le serveur peut mettre jusqu'à une minute à répondre. Gardez cette page ouverte.",
+      "envoye": "Si un compte correspond, un e-mail vient d'être envoyé. Pensez à regarder dans les spams.",
+      "envoyeTitre": "Vérifiez vos e-mails",
+      "vendeur": "Vous êtes vendeur ? Demandez à votre patron de réinitialiser votre mot de passe.",
+      "retour": "Retour à la connexion",
+      "limite": "Trop de demandes. Réessayez dans une heure.",
+      "horsLigne": "Pas de connexion Internet. Reconnectez-vous au réseau puis réessayez."
+    },
+    "reinit": {
+      "titre": "Nouveau mot de passe",
+      "explication": "Choisissez un nouveau mot de passe pour votre compte.",
+      "nouveau": "Nouveau mot de passe",
+      "confirmation": "Confirmer",
+      "valider": "Changer le mot de passe",
+      "enCours": "Changement en cours…",
+      "verification": "Vérification du lien…",
+      "invalideTitre": "Lien expiré ou déjà utilisé",
+      "invalideTexte": "Ce lien ne fonctionne plus. Recevez-en un nouveau pour choisir votre mot de passe.",
+      "nouveauLien": "Recevoir un nouveau lien",
+      "limite": "Trop d'essais. Réessayez dans une heure.",
+      "horsLigne": "Pas de connexion Internet. Reconnectez-vous au réseau puis réessayez."
     }
   }
 }

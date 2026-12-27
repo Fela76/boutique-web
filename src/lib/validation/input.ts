@@ -77,6 +77,14 @@ export function sanitizeEmailInput(text: string): string {
   return text.replace(/\s/g, "").toLowerCase().slice(0, LIMITS.email.max);
 }
 
+/** Code reçu par e-mail : six chiffres, rien d'autre (les espaces d'un « 123 456 » collé sont retirés). */
+/** Nombre de chiffres d'un code reçu par e-mail. */
+export const CODE_DIGITS = 6;
+
+export function sanitizeCodeInput(text: string): string {
+  return text.replace(/\D/g, "").slice(0, CODE_DIGITS);
+}
+
 /** RCCM / NIF : en majuscules, caractères permis seulement. */
 export function sanitizeLegalIdInput(text: string): string {
   return text
@@ -104,4 +112,5 @@ export const INPUT_ATTRS = {
   barcode: { inputMode: "text", autoComplete: "off", maxLength: LIMITS.barcode.max },
   email: { inputMode: "email", autoComplete: "email", maxLength: LIMITS.email.max },
   identifiant: { inputMode: "text", autoComplete: "username", maxLength: 40 },
+  code: { inputMode: "numeric", autoComplete: "one-time-code", maxLength: 6 },
 } as const;

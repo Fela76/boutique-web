@@ -11,6 +11,7 @@ export const keys = {
   auth: {
     me: () => ["auth", "me"] as const,
     sessions: () => ["auth", "sessions"] as const,
+    recoveryEmail: () => ["auth", "recovery-email"] as const,
   },
   users: {
     all: ["users"] as const,

@@ -2,6 +2,7 @@
 
 import { Bell, Menu, PackagePlus } from "lucide-react";
 import { BoutiqueLogo } from "@/components/layout/BoutiqueLogo";
+import { RecoveryEmailReminder } from "@/components/shared/RecoveryEmailReminder";
 import { useBoutiqueBrand } from "@/lib/brand/boutique-brand";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -176,6 +177,7 @@ export function AccueilScreen({ stock }: { stock?: ReactNode }) {
             aria-hidden
             className="absolute left-1/2 top-2.5 h-1 w-10 -translate-x-1/2 rounded-full bg-border-strong"
           />
+          <RecoveryEmailReminder />
           <DayLists data={data} />
         </div>
       ) : null}

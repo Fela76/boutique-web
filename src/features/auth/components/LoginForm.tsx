@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Lock, User } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
@@ -21,10 +22,12 @@ export function LoginForm({
   expired,
   disabled,
   deviceRevoked = false,
+  passwordChanged = false,
 }: {
   expired: boolean;
   disabled: boolean;
   deviceRevoked?: boolean;
+  passwordChanged?: boolean;
 }) {
   const t = useTranslations();
   const router = useRouter();
@@ -89,6 +92,14 @@ export function LoginForm({
           {...form.register("motDePasse")}
         />
       </div>
+      {passwordChanged && login.error === null ? (
+        <p
+          role="status"
+          className="rounded-field bg-success-muted p-3 text-sm font-semibold text-success"
+        >
+          {t("connexion.motDePasseChange")}
+        </p>
+      ) : null}
       <FormError message={errorMessage()} />
       <Button
         type="submit"
@@ -97,6 +108,12 @@ export function LoginForm({
       >
         {login.isPending ? t("connexion.enCours") : t("connexion.valider")}
       </Button>
+      <Link
+        href="/mot-de-passe-oublie"
+        className="press flex min-h-11 items-center justify-center text-sm font-semibold text-primary md:text-accent"
+      >
+        {t("connexion.motDePasseOublie")}
+      </Link>
     </form>
   );
 }
