@@ -22,6 +22,7 @@ import { changedFields } from "../lib/changes";
 import { useSaveFeedback } from "../lib/use-save-feedback";
 import { IdentifiantCard } from "./IdentifiantCard";
 import { MySessionsList } from "./MySessionsList";
+import { RecoveryEmailCard } from "./RecoveryEmailCard";
 import { SectionFrame } from "./SectionFrame";
 
 /** Mon profil (tous) : photo, nom, téléphone, identifiant, mot de passe, mes appareils. */
@@ -39,6 +40,7 @@ export function ProfileSection() {
         guard={tg("quitter")}
       />
       <IdentifiantCard identifiant={user.identifiant ?? ""} />
+      {user.role === "ADMIN" ? <RecoveryEmailCard /> : null}
       <FormSection title={t("profil.motDePasse.titre")}>
         <Link
           href="/changer-mot-de-passe"

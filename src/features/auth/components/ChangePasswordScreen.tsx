@@ -1,17 +1,17 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useForm, useWatch } from "react-hook-form";
 import { FormError } from "@/components/shared/FormError";
 import { LogoutButton } from "@/components/shared/LogoutButton";
+import { PasswordChecklist } from "@/components/shared/PasswordChecklist";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
 import { isApiError } from "@/lib/api/errors";
 import { isMessageCode, useFieldMessage } from "@/lib/validation";
 import { useChangePassword } from "../api/useChangePassword";
@@ -39,11 +39,6 @@ export function ChangePasswordScreen() {
     control: form.control,
     name: ["nouveauMotDePasse", "confirmation"],
   });
-  const checks = [
-    { key: "regleLongueur", ok: next.length >= 8 },
-    { key: "regleLettreChiffre", ok: /\p{L}/u.test(next) && /\p{Nd}/u.test(next) },
-    { key: "regleIdentiques", ok: next.length > 0 && next === confirm },
-  ] as const;
   const confirmationError = form.formState.errors.confirmation?.message;
   const newPasswordMessage = form.formState.errors.nouveauMotDePasse?.message;
   const fieldError =
@@ -101,20 +96,7 @@ export function ChangePasswordScreen() {
               />
             </div>
           ))}
-          <ul className="flex flex-col gap-1.5">
-            {checks.map(({ key, ok }) => (
-              <li
-                key={key}
-                className={cn(
-                  "flex items-center gap-2 text-sm",
-                  ok ? "font-semibold text-success" : "text-muted-foreground",
-                )}
-              >
-                <Check className="size-4" aria-hidden />
-                {t(key)}
-              </li>
-            ))}
-          </ul>
+          <PasswordChecklist next={next} confirm={confirm} />
           <FormError message={fieldError ?? apiError} />
           <Button type="submit" size="lg" disabled={change.isPending}>
             {t("valider")}

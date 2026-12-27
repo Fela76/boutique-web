@@ -11,6 +11,8 @@ import { DeviceBinder } from "@/components/layout/DeviceBinder";
 import { isApiError } from "@/lib/api/errors";
 import { currentDeadline, noteAccountDisabled } from "@/lib/auth/account-disabled";
 import { onFreshRead } from "@/lib/api/fresh-reads";
+import { clearOfflineSession } from "@/lib/auth/offline-session";
+import { getDb } from "@/lib/offline/db";
 import { noteVisit } from "@/lib/navigation/history";
 import {
   CHANGE_PASSWORD_PATH,
@@ -35,6 +37,13 @@ export function handleGlobalError(error: unknown): void {
     redirectTo(`${LOGIN_PATH}?appareil=1`, { reload: true });
   } else if (error.status === 401 && currentDeadline() === null) {
     // (Pendant le compte à rebours d'un compte désactivé, les 401 qui suivent ne coupent rien.)
+    // Le serveur a refusé la session (changement de mot de passe, déconnexion forcée) : la
+    // copie de connexion hors ligne de cet appareil n'a plus lieu d'être.
+    try {
+      void clearOfflineSession(getDb()).catch(() => undefined);
+    } catch {
+      // Pas de base locale (navigateur sans IndexedDB) : rien à effacer.
+    }
     // Rechargement complet voulu : il vide le cache de la session morte.
     redirectTo(`${LOGIN_PATH}?expire=1`, { reload: true });
   } else if (error.code === "MUST_CHANGE_PASSWORD") {

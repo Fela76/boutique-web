@@ -148,6 +148,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/me/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProfileController_email_v1"];
+        put?: never;
+        post: operations["ProfileController_setEmail_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/me/email/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ProfileController_verifyEmail_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/me/appareils": {
         parameters: {
             query?: never;
@@ -159,6 +191,54 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["ProfileController_signOutOthers_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PasswordRecoveryController_forgot_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/reset-password/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PasswordRecoveryController_check_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PasswordRecoveryController_reset_v1"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1488,6 +1568,27 @@ export interface components {
             /** @description Mot de passe actuel, exigé pour confirmer. */
             motDePasse: string;
         };
+        RecoveryEmailDto: {
+            /** @description E-mail de récupération vérifié ; null = aucun. */
+            email: string | null;
+            /** @description Adresse en attente de vérification ; null = aucune. */
+            enAttente: string | null;
+            /** @description Fin de validité du code envoyé à l’adresse en attente. */
+            codeExpireLe: string | null;
+        };
+        SetEmailDto: {
+            /** @example patron@exemple.com */
+            email: string;
+            /** @description Mot de passe actuel, exigé pour confirmer. */
+            motDePasse: string;
+        };
+        VerifyEmailDto: {
+            /**
+             * @description Code à 6 chiffres reçu par e-mail.
+             * @example 482913
+             */
+            code: string;
+        };
         MySessionDto: {
             /** Format: uuid */
             id: string;
@@ -1497,6 +1598,24 @@ export interface components {
             creeeLe: string;
             /** @description Vrai pour l’appareil qui fait cette demande. */
             courant: boolean;
+        };
+        ForgotPasswordDto: {
+            /**
+             * @description Identifiant ou e-mail de récupération.
+             * @example 622000111
+             */
+            identifiant: string;
+        };
+        ForgotPasswordResponseDto: {
+            /** @example Si un compte correspond, un e-mail vient d’être envoyé. Pensez à regarder dans les spams. */
+            message: string;
+        };
+        ResetLinkDto: {
+            /** @description Jeton lu dans le lien reçu par e-mail. */
+            jeton: string;
+        };
+        ResetPasswordDto: {
+            motDePasseProvisoire: string;
         };
         DeviceResponseDto: {
             /** Format: uuid */
@@ -1550,9 +1669,6 @@ export interface components {
             role?: "ADMIN" | "VENDEUR";
             /** @description Désactiver ferme toutes ses sessions. */
             actif?: boolean;
-        };
-        ResetPasswordDto: {
-            motDePasseProvisoire: string;
         };
         /**
          * @description Profil de départ (unités, catégories, suggestions de noms). Non modifiable depuis l’interface en V1.
@@ -3944,6 +4060,74 @@ export interface operations {
             };
         };
     };
+    ProfileController_email_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description EMAIL_NOT_ALLOWED (403) pour un vendeur. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryEmailDto"];
+                };
+            };
+        };
+    };
+    ProfileController_setEmail_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetEmailDto"];
+            };
+        };
+        responses: {
+            /** @description WRONG_PASSWORD (403), EMAIL_NOT_ALLOWED (403), EMAIL_ALREADY_USED (409), MAIL_UNAVAILABLE (502). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryEmailDto"];
+                };
+            };
+        };
+    };
+    ProfileController_verifyEmail_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyEmailDto"];
+            };
+        };
+        responses: {
+            /** @description EMAIL_CODE_INVALID (400, details.restants), EMAIL_CODE_EXPIRED (410), EMAIL_CODE_TOO_MANY (429), EMAIL_ALREADY_USED (409). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryEmailDto"];
+                };
+            };
+        };
+    };
     ProfileController_sessions_v1: {
         parameters: {
             query?: never;
@@ -3973,6 +4157,73 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Ferme toutes mes autres connexions (téléphones, navigateurs) ; celle-ci reste ouverte. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PasswordRecoveryController_forgot_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotPasswordDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForgotPasswordResponseDto"];
+                };
+            };
+        };
+    };
+    PasswordRecoveryController_check_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetLinkDto"];
+            };
+        };
+        responses: {
+            /** @description RESET_LINK_INVALID (410) si le lien ne vaut plus. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PasswordRecoveryController_reset_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordDto"];
+            };
+        };
+        responses: {
+            /** @description RESET_LINK_INVALID (410) ; erreurs de champ pour le mot de passe. */
             204: {
                 headers: {
                     [name: string]: unknown;

@@ -11,9 +11,20 @@ import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/lib/auth/cookies";
  * session.
  */
 const PUBLIC_PREFIXES = ["/connexion"];
+/**
+ * Récupération du mot de passe : accessibles à tous, avec ou sans session, sans jamais être
+ * redirigées (un visiteur sans session ne va pas vers /connexion, et le patron qui a ouvert le lien
+ * sur un appareil déjà connecté peut quand même choisir son nouveau mot de passe).
+ */
+const ALWAYS_PUBLIC = ["/mot-de-passe-oublie", "/reinitialiser-mot-de-passe"];
 
 export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
+  if (
+    ALWAYS_PUBLIC.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+  ) {
+    return NextResponse.next();
+  }
   const isPublic = PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   const hasSession =
     request.cookies.has(ACCESS_COOKIE) || request.cookies.has(REFRESH_COOKIE);

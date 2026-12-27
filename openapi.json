@@ -285,6 +285,102 @@
         ]
       }
     },
+    "/api/v1/auth/me/email": {
+      "get": {
+        "operationId": "ProfileController_email_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "EMAIL_NOT_ALLOWED (403) pour un vendeur.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryEmailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      },
+      "post": {
+        "operationId": "ProfileController_setEmail_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "WRONG_PASSWORD (403), EMAIL_NOT_ALLOWED (403), EMAIL_ALREADY_USED (409), MAIL_UNAVAILABLE (502).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryEmailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/me/email/verification": {
+      "post": {
+        "operationId": "ProfileController_verifyEmail_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "EMAIL_CODE_INVALID (400, details.restants), EMAIL_CODE_EXPIRED (410), EMAIL_CODE_TOO_MANY (429), EMAIL_ALREADY_USED (409).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryEmailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/v1/auth/me/appareils": {
       "get": {
         "operationId": "ProfileController_sessions_v1",
@@ -326,6 +422,85 @@
             "bearer": []
           }
         ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/forgot-password": {
+      "post": {
+        "operationId": "PasswordRecoveryController_forgot_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForgotPasswordResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/reset-password/check": {
+      "post": {
+        "operationId": "PasswordRecoveryController_check_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetLinkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "RESET_LINK_INVALID (410) si le lien ne vaut plus."
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/reset-password": {
+      "post": {
+        "operationId": "PasswordRecoveryController_reset_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "RESET_LINK_INVALID (410) ; erreurs de champ pour le mot de passe."
+          }
+        },
         "tags": [
           "auth"
         ]
@@ -6727,6 +6902,61 @@
           "motDePasse"
         ]
       },
+      "RecoveryEmailDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "E-mail de récupération vérifié ; null = aucun."
+          },
+          "enAttente": {
+            "type": "string",
+            "nullable": true,
+            "description": "Adresse en attente de vérification ; null = aucune."
+          },
+          "codeExpireLe": {
+            "type": "string",
+            "nullable": true,
+            "description": "Fin de validité du code envoyé à l’adresse en attente."
+          }
+        },
+        "required": [
+          "email",
+          "enAttente",
+          "codeExpireLe"
+        ]
+      },
+      "SetEmailDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "patron@exemple.com"
+          },
+          "motDePasse": {
+            "type": "string",
+            "description": "Mot de passe actuel, exigé pour confirmer."
+          }
+        },
+        "required": [
+          "email",
+          "motDePasse"
+        ]
+      },
+      "VerifyEmailDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "482913",
+            "description": "Code à 6 chiffres reçu par e-mail."
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
       "MySessionDto": {
         "type": "object",
         "properties": {
@@ -6756,6 +6986,55 @@
           "dernierUsageAt",
           "creeeLe",
           "courant"
+        ]
+      },
+      "ForgotPasswordDto": {
+        "type": "object",
+        "properties": {
+          "identifiant": {
+            "type": "string",
+            "example": "622000111",
+            "description": "Identifiant ou e-mail de récupération."
+          }
+        },
+        "required": [
+          "identifiant"
+        ]
+      },
+      "ForgotPasswordResponseDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Si un compte correspond, un e-mail vient d’être envoyé. Pensez à regarder dans les spams."
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "ResetLinkDto": {
+        "type": "object",
+        "properties": {
+          "jeton": {
+            "type": "string",
+            "description": "Jeton lu dans le lien reçu par e-mail."
+          }
+        },
+        "required": [
+          "jeton"
+        ]
+      },
+      "ResetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "motDePasseProvisoire": {
+            "type": "string",
+            "minLength": 6
+          }
+        },
+        "required": [
+          "motDePasseProvisoire"
         ]
       },
       "DeviceResponseDto": {
@@ -6907,18 +7186,6 @@
             "description": "Désactiver ferme toutes ses sessions."
           }
         }
-      },
-      "ResetPasswordDto": {
-        "type": "object",
-        "properties": {
-          "motDePasseProvisoire": {
-            "type": "string",
-            "minLength": 6
-          }
-        },
-        "required": [
-          "motDePasseProvisoire"
-        ]
       },
       "ProfilBoutique": {
         "type": "string",

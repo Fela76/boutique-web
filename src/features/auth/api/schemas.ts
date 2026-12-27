@@ -28,3 +28,20 @@ export type ChangePasswordForm = z.infer<typeof changePasswordFormSchema>;
 
 /** Réponse des handlers `/api/login` et `/api/auth/change-password`. */
 export const sessionResponseSchema = z.object({ user: sessionUserSchema });
+
+/** « Mot de passe oublié » : un identifiant ou un e-mail. */
+export const forgotFormSchema = z.object({ identifiant: field.recoveryLookup() });
+export type ForgotForm = z.infer<typeof forgotFormSchema>;
+export const forgotResponseSchema = z.object({ message: z.string() });
+
+/** Nouveau mot de passe choisi depuis le lien reçu par e-mail. */
+export const resetFormSchema = z
+  .object({
+    nouveauMotDePasse: field.newPassword(),
+    confirmation: z.string(),
+  })
+  .refine((v) => v.nouveauMotDePasse === v.confirmation, {
+    path: ["confirmation"],
+    message: "differents",
+  });
+export type ResetForm = z.infer<typeof resetFormSchema>;
