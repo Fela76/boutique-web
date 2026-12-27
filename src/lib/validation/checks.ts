@@ -210,3 +210,8 @@ export function checkLegalId(value: string): MessageCodeValue | null {
     ? null
     : MessageCode.legalIdInvalid;
 }
+
+/** Code à usage unique reçu par e-mail : exactement six chiffres. */
+export function checkCode(value: string): MessageCodeValue | null {
+  return /^\d{6}$/.test(value) ? null : MessageCode.codeInvalid;
+}

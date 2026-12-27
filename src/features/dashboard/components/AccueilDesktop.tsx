@@ -18,6 +18,7 @@ import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { formatGNF } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { DayDashboard } from "../lib/offline-dashboard";
+import { RecoveryEmailReminder } from "@/components/shared/RecoveryEmailReminder";
 import { DayLists } from "./DayLists";
 
 const ACTION =
@@ -122,6 +123,7 @@ export function AccueilDesktop({
               tone="bg-cat-1 text-cat-1-fg"
             />
           </div>
+          <RecoveryEmailReminder />
           <DayLists data={data} stock={stock} />
         </>
       )}

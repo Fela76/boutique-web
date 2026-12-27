@@ -60,11 +60,14 @@ export function LoginScreen({
   expired = false,
   disabled = false,
   deviceRevoked = false,
+  passwordChanged = false,
 }: {
   expired?: boolean;
   /** Déconnecté parce que l'administrateur a désactivé le compte. */
   disabled?: boolean;
   deviceRevoked?: boolean;
+  /** Arrive de la réinitialisation par e-mail : le mot de passe vient de changer. */
+  passwordChanged?: boolean;
 }) {
   const t = useTranslations();
   const online = useOnlineStatus();
@@ -130,6 +133,7 @@ export function LoginScreen({
               expired={expired}
               disabled={disabled}
               deviceRevoked={deviceRevoked}
+              passwordChanged={passwordChanged}
             />
           </div>
           <p className="mt-4 text-center text-sm text-muted-foreground md:mt-6 md:text-sidebar-foreground">

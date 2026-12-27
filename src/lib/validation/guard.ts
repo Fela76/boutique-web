@@ -7,6 +7,7 @@ import {
   INPUT_ATTRS,
   sanitizeAmountInput,
   sanitizeBarcodeInput,
+  sanitizeCodeInput,
   sanitizeEmailInput,
   sanitizeIdentifiantInput,
   sanitizeLegalIdInput,
@@ -26,6 +27,7 @@ export type InputKind =
   | "barcode"
   | "email"
   | "identifiant"
+  | "code"
   | "legalId"
   | "personName"
   | "commercialName"
@@ -81,6 +83,11 @@ const GUARDS: Record<InputKind, GuardSpec> = {
     clean: (t) => sanitizeIdentifiantInput(t),
     attrs: INPUT_ATTRS.identifiant,
     max: 40,
+  },
+  code: {
+    clean: (t) => sanitizeCodeInput(t),
+    attrs: INPUT_ATTRS.code,
+    max: INPUT_ATTRS.code.maxLength,
   },
   legalId: {
     clean: (t) => sanitizeLegalIdInput(t),

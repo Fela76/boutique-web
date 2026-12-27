@@ -44,6 +44,14 @@ const config: NextConfig = {
         headers: securityHeaders(process.env.NODE_ENV !== "production"),
       },
       {
+        // Le lien de réinitialisation porte un secret : aucune adresse transmise, rien gardé en cache.
+        source: "/reinitialiser-mot-de-passe",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "no-store" },
+        ],
+      },
+      {
         // Le navigateur doit toujours revoir sw.js : c’est lui qui annonce les mises à jour.
         source: "/sw.js",
         headers: [

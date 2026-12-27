@@ -8,6 +8,7 @@ import {
   barcodeCode,
   checkAmount,
   checkBarcode,
+  checkCode,
   checkEmail,
   checkIdentifiant,
   checkLegalId,
@@ -215,5 +216,26 @@ export function orUnchanged(initial: string, schema: z.ZodType<string, string>) 
       if (value === initial) return value;
       const result = schema.safeParse(value);
       return result.success ? result.data : value;
+    });
+}
+
+/** Code à 6 chiffres reçu par e-mail (les espaces collés avec le code sont retirés). */
+export function code() {
+  return z
+    .string({ error: MessageCode.textType })
+    .transform((value) => value.replace(/\s+/g, ""))
+    .superRefine((value, ctx) => {
+      refuse(ctx, checkCode(value));
+    });
+}
+
+/** « Mot de passe oublié » : un identifiant OU un e-mail, 3 à 120 caractères, sous la forme enregistrée. */
+export function recoveryLookup() {
+  return z
+    .string({ error: MessageCode.textType })
+    .transform((value) => normalizeIdentifiant(cleanText(value)))
+    .superRefine((value, ctx) => {
+      if (value.length < 3) refuse(ctx, MessageCode.textTooShort);
+      else if (value.length > LIMITS.email.max) refuse(ctx, MessageCode.textTooLong);
     });
 }
